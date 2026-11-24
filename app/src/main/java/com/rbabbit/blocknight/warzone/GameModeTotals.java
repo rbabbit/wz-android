@@ -80,6 +80,8 @@ final class GameModeTotals {
             if ("multiplayer".equals(mode) && "Online map".equals(map)) map = value;
         }
 
+        long elapsedMs() { return elapsedMs; }
+
         void finish(boolean finished) {
             if (mode == null) return;
             setForeground(false);

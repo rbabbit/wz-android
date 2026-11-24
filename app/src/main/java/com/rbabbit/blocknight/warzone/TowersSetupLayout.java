@@ -28,7 +28,8 @@ final class TowersSetupLayout {
         FfaSetupLayout.Box next=new FfaSetupLayout.Box(position.right,bottom-touch,position.right+touch,bottom);
         int difficultyTop=bodyTop+px(12,density);
         FfaSetupLayout.Box difficulty=new FfaSetupLayout.Box(settingsLeft,difficultyTop,right,difficultyTop+touch);
-        int startWidth=Math.min(settingsWidth,Math.max(px(128,density),desiredStartWidth));
+        int startLimit=Math.max(px(96,density),settingsWidth-px(86,density));
+        int startWidth=Math.min(startLimit,Math.max(px(128,density),desiredStartWidth));
         FfaSetupLayout.Box start=new FfaSetupLayout.Box(right-startWidth,bottom-touch,right,bottom);
         FfaSetupLayout.Box facts=new FfaSetupLayout.Box(settingsLeft,difficulty.bottom+px(14,density),right,start.top-gap);
         return new TowersSetupLayout(header,preview,previous,position,next,difficulty,facts,start);

@@ -1,0 +1,15 @@
+[Unit]
+Description=Publish the approved Warzone Android APK to SourceForge
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/wz2100-sourceforge/wz2100_sourceforge.py
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/var/lib/wz2100-sourceforge /srv/wz2100/public/download

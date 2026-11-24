@@ -25,11 +25,12 @@ final class SurvivalSetupView extends FrameLayout {
     private final MapPreviewPager maps;
     private final LinearLayout header, choices, copy;
     private final ScrollView facts;
-    private final TextView name, meta, description, error, position;
+    private final TextView name, meta, description, error, position, bestTime;
     private final Button first, second, previous, next, play, rewards;
     private String selected;
     private int insetLeft, insetTop, insetRight, insetBottom;
     private TowersSetupLayout layout;
+    private FfaSetupLayout.Box timeBox;
 
     SurvivalSetupView(Context context, String selectedMap, Actions actions) {
         super(context); this.actions = actions;
@@ -72,7 +73,10 @@ final class SurvivalSetupView extends FrameLayout {
         }
         facts.addView(copy); addView(facts);
         play = button("PLAY SURVIVAL", true);
+        play.setAutoSizeTextTypeUniformWithConfiguration(10, 18, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         play.setOnClickListener(v -> { maps.settleSelection(); actions.start(selected); }); addView(play);
+        bestTime = MapMenu.timeLabel(context);
+        addView(bestTime);
         refresh();
         setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
@@ -89,7 +93,10 @@ final class SurvivalSetupView extends FrameLayout {
     }
     private void refresh() {
         MapLevelCatalog.Level level=SurvivalMapCatalog.get(selected);
-        name.setText(level.name.toUpperCase(Locale.ROOT)); meta.setText("60 waves · 4 min preparation"); description.setText(level.description);
+        name.setText(level.name.toUpperCase(Locale.ROOT));
+        meta.setText("60 waves · 4 min preparation\n" + MapMenu.waves(getContext(), "survival", level.id, level.rounds));
+        MapMenu.showTime(bestTime, "survival", level.id, level.difficulty);
+        description.setText(level.description);
         first.setSelected("tdn2".equals(selected)); second.setSelected("wave".equals(selected));
         first.setTextColor(TowersTheme.buttonText(first.isSelected())); second.setTextColor(TowersTheme.buttonText(second.isSelected()));
         first.setContentDescription("TDN2, " + (first.isSelected()?"selected":"not selected")); second.setContentDescription("Wave, " + (second.isSelected()?"selected":"not selected"));
@@ -108,10 +115,12 @@ final class SurvivalSetupView extends FrameLayout {
     @Override protected void onMeasure(int width,int height) {
         int w=MeasureSpec.getSize(width),h=MeasureSpec.getSize(height);
         layout=TowersSetupLayout.calculate(w,h,getResources().getDisplayMetrics().density,insetLeft,insetTop,insetRight,insetBottom,dp(160));
+        timeBox = MapMenu.timeBox(layout.facts, layout.start, dp(8));
+        measureBox(bestTime, timeBox);
         measureBox(header,layout.header);measureBox(choices,layout.difficulty);measureBox(maps,layout.preview);measureBox(previous,layout.previous);measureBox(position,layout.position);measureBox(next,layout.next);measureBox(facts,layout.facts);measureBox(play,layout.start);setMeasuredDimension(w,h);
     }
     private void measureBox(View view,FfaSetupLayout.Box box) {view.measure(MeasureSpec.makeMeasureSpec(box.width(),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(box.height(),MeasureSpec.EXACTLY));}
     private void place(View view,FfaSetupLayout.Box box) {view.layout(box.left,box.top,box.right,box.bottom);}
-    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom) {place(header,layout.header);place(choices,layout.difficulty);place(maps,layout.preview);place(previous,layout.previous);place(position,layout.position);place(next,layout.next);place(facts,layout.facts);place(play,layout.start);}
+    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom) {place(header,layout.header);place(choices,layout.difficulty);place(maps,layout.preview);place(previous,layout.previous);place(position,layout.position);place(next,layout.next);place(facts,layout.facts);place(bestTime,timeBox);place(play,layout.start);}
     private int dp(int n) {return Math.round(n*getResources().getDisplayMetrics().density);}
 }

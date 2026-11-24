@@ -92,7 +92,8 @@ final class CampaignSetupView extends FrameLayout {
     void update(boolean ready, boolean working, long bytes, String phase, String error) {
         busy = working;
         start.setEnabled(ready && !working); start.setAlpha(start.isEnabled() ? 1f : .45f);
-        saves.setEnabled(!working);
+        saves.setEnabled(ready && !working);
+        saves.setAlpha(saves.isEnabled() ? 1f : .45f);
         download.setVisibility(ready ? GONE : VISIBLE);
         download.setEnabled(!"checking".equals(phase));
         download.setText(working ? "CANCEL DOWNLOAD" : "DOWNLOAD VIDEOS · 205 MB");
@@ -104,7 +105,7 @@ final class CampaignSetupView extends FrameLayout {
                 : "verifying".equals(phase) ? "Verifying download…"
                 : "installing".equals(phase) ? "Installing campaign videos…"
                 : working ? "Downloading videos · " + (bytes * 100 / 215283360L) + "%"
-                : "Campaign videos are required · allow 500 MB of free space.";
+                : "Download the campaign videos to play or continue. Allow 500 MB free for the download and unpacking.";
         status.setText(error == null || error.isEmpty() ? message : error);
         content.requestLayout();
     }

@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "BlockNightWarzone"
 include(":app")
+include(":warzone-data")

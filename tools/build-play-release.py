@@ -1,4 +1,4 @@
-"""Build the signed Play APK and AAB without storing signing credentials."""
+"""Build the signed Play AAB with its install-time game-data pack."""
 from pathlib import Path
 import argparse, getpass, os, subprocess, sys
 
@@ -12,7 +12,7 @@ def main():
     parser.add_argument('--android-sdk', default=os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT'))
     parser.add_argument('--test-ads', action='store_true', help='Use Google sample rewarded-ad IDs instead of publisher IDs.')
     parser.add_argument('--online', action='store_true', help='Allow Gradle to fetch missing dependencies.')
-    parser.add_argument('--bundle-only', action='store_true', help='Retry bundle packaging without rebuilding a previously validated APK.')
+    parser.add_argument('--bundle-only', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not args.keystore or not Path(args.keystore).is_file():
         parser.error('Provide an existing private keystore through --keystore or WZ_RELEASE_KEYSTORE.')
@@ -28,8 +28,7 @@ def main():
     env['WZ_RELEASE_STORE_PASSWORD'] = env.get('WZ_RELEASE_STORE_PASSWORD') or getpass.getpass('Keystore password: ')
     env['WZ_RELEASE_KEY_PASSWORD'] = env.get('WZ_RELEASE_KEY_PASSWORD') or env['WZ_RELEASE_STORE_PASSWORD']
     env['PATH'] = str(Path(args.java_home)/'bin') + os.pathsep + env.get('PATH', '')
-    tasks = [':app:bundleRelease'] if args.bundle_only else [':app:clean', ':app:assembleRelease', ':app:bundleRelease']
-    command = [str(ROOT/'gradlew.bat'), *tasks,
+    command = [str(ROOT/'gradlew.bat'), ':app:bundleRelease',
                '-PplayStoreBuild=true', '-PadmobLiveAds='+str(not args.test_ads).lower(),
                '--no-daemon', '--console=plain',
                '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:-HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8']

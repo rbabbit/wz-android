@@ -430,7 +430,7 @@ public final class PlayGamesController {
                 if (!live(token,owner)) { discard(snapshot); return; }
                 try {
                     if (!snapshot.getSnapshotContents().writeBytes(bytes)) throw new IllegalStateException("write failed");
-                    SnapshotMetadataChange metadata=new SnapshotMetadataChange.Builder().setDescription("Warzone Towers manual device backup").build();
+                    SnapshotMetadataChange metadata=new SnapshotMetadataChange.Builder().setDescription("Warzone 2100 manual device backup").build();
                     snapshots.commitAndClose(snapshot,metadata).addOnSuccessListener(saved->{
                         opened.remove(snapshot);
                         if (live(token,owner)) { busy=false; message("Backup uploaded to your Google Play Games account."); }

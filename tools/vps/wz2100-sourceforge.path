@@ -1,0 +1,9 @@
+[Unit]
+Description=Mirror a Warzone APK when the approved website release changes
+
+[Path]
+PathChanged=/srv/wz2100/public/downloads/warzone/latest.json
+Unit=wz2100-sourceforge.service
+
+[Install]
+WantedBy=multi-user.target

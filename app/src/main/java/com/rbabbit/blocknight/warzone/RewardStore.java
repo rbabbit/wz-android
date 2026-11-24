@@ -31,6 +31,15 @@ final class RewardStore {
   }
 
   synchronized int balance() { return ledger.balance; }
+  synchronized boolean claimSupporterBonus() {
+    String today = MapRecords.today();
+    if (today.compareTo(ledger.lastSupporterClaim) <= 0) return false;
+    return transaction(() -> {
+      ledger.balance = Math.addExact(ledger.balance, 450);
+      ledger.lastSupporterClaim = today;
+      return true;
+    });
+  }
   synchronized int clearedWave(String session) {
     RewardLedger.Run run = ledger.runs.get(session);
     int highest = 0;
@@ -332,6 +341,7 @@ final class RewardStore {
       JSONObject root = new JSONObject().put("version", 6).put("balance", value.balance)
           .put("crystalWinDays", new JSONArray(value.crystalWinDays))
           .put("lastCrystalMatch", value.lastCrystalMatch)
+          .put("lastSupporterClaim", value.lastSupporterClaim)
           .put("inventory", new JSONObject(value.inventory)).put("loadout", new JSONObject(value.loadout))
           .put("survivalLoadout",new JSONObject(value.survivalLoadout))
           .put("challengeLoadout",new JSONObject(value.challengeLoadout))
@@ -399,6 +409,7 @@ final class RewardStore {
           value.crystalWinDays.add(LocalDate.parse(crystalWinDays.getString(i)).toString());
       }
       value.lastCrystalMatch = root.optString("lastCrystalMatch", "");
+      value.lastSupporterClaim = root.optString("lastSupporterClaim", "");
       // Legacy ad-attempt tokens are ignored; saved balances and wave claims remain intact.
       JSONArray completed = root.getJSONArray("completed");
       for (int i = 0; i < completed.length(); i++) value.completed.add(completed.getString(i));

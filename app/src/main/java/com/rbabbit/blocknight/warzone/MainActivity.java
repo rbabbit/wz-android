@@ -90,6 +90,8 @@ public final class MainActivity extends Activity {
   private boolean startupAutomationStarted;
   private String webViewVersion = "unknown";
   private GraphicsSetupView graphicsSetup;
+  private QuickGameSetupView quickGameSetup;
+  private QuickTowersProgress quickGameProgress;
   private GuideView guideView;
   private HubView hubView;
   private AboutView aboutView;
@@ -132,6 +134,9 @@ public final class MainActivity extends Activity {
   private volatile boolean musicSuspended = true;
   private final Object musicPreferenceLock = new Object();
   private RewardStore rewards;
+  private MapRecords mapRecords;
+  private MapMonetisation monetisation;
+  private boolean recordStartsFromBeginning;
   private RewardsView rewardsView;
   private RewardsView livePurchaseView;
   private boolean activityResumed;
@@ -174,6 +179,10 @@ public final class MainActivity extends Activity {
     root = new FrameLayout(this);
     root.setBackgroundColor(TowersTheme.BACKGROUND);
     setContentView(root);
+    mapRecords = new MapRecords(this);
+    quickGameProgress = new QuickTowersProgress(this);
+    if (BuildConfig.MONETISATION_ENABLED)
+      monetisation = new MapMonetisation(this, message -> showAppNotice(message, true), this::refreshMapAccess);
 
     appUpdates = new AppUpdateController(this);
     updateHomeLayoutListener = this::refreshUpdateHomeVisibility;
@@ -247,6 +256,7 @@ public final class MainActivity extends Activity {
             new GraphicsSetupView.Actions() {
               @Override
               public void start(String mode, String map, String selectedMatch, String selectedWeapon) {
+                if ("towers".equals(selectedMatch) && !allowMapStart("towers", map)) return;
                 cancelCampaignHomeCheck();
                 mapId = map;
                 matchMode = BattleLaunchSpec.matchMode(selectedMatch);
@@ -268,6 +278,8 @@ public final class MainActivity extends Activity {
               @Override
               public void survival() { showSurvivalSetup(); }
               @Override
+              public void quickTowers() { showQuickGame(); }
+              @Override
               public void campaign() { showCampaignSetup(); }
               @Override
               public void ffa() { showFfaSetup(); }
@@ -282,6 +294,8 @@ public final class MainActivity extends Activity {
               public void hub() { showHub(); }
               @Override
               public void about() { showAbout(); }
+              @Override
+              public void supporterPack() { showSupporterPack(); }
               @Override
               public void playGames() { showPlayGames(); }
               @Override
@@ -300,6 +314,28 @@ public final class MainActivity extends Activity {
     graphicsSetup.setRewardBalance(rewards.balance());
     root.addView(graphicsSetup, new FrameLayout.LayoutParams(-1, -1));
     if (completionError != null) graphicsSetup.showError(completionError);
+  }
+
+  private void showQuickGame() {
+    if (graphicsSetup == null || quickGameSetup != null || loadingOverlay != null || !graphicsSetup.isHomeModesVisible()) return;
+    cancelCampaignHomeCheck();
+    quickGameSetup = new QuickGameSetupView(this, quickGameProgress, new QuickGameSetupView.Actions() {
+      @Override public void start(int level) {
+        if (quickGameSetup == null || loadingOverlay != null || !quickGameProgress.canPlayLevel(level)) return;
+        launchGame(BattleLaunchSpec.quickTowers(level, musicEnabled && musicCached));
+      }
+      @Override public void back() { closeQuickGame(); }
+    });
+    graphicsSetup.setVisibility(View.GONE);
+    root.addView(quickGameSetup, new FrameLayout.LayoutParams(-1, -1));
+    quickGameSetup.requestFocus();
+  }
+
+  private void closeQuickGame() {
+    if (quickGameSetup == null) return;
+    root.removeView(quickGameSetup);
+    quickGameSetup = null;
+    if (graphicsSetup != null) graphicsSetup.setVisibility(View.VISIBLE);
   }
 
   private void showSurvivalSetup() {
@@ -357,7 +393,8 @@ public final class MainActivity extends Activity {
 
   private void showAbout() {
     if (aboutView != null || hubView != null || guideView != null || playGamesView != null || graphicsSetup == null || campaignHomeBusy) return;
-    aboutView = new AboutView(this, this::closeAbout);
+    Runnable adPrivacy = monetisation != null && monetisation.needsPrivacyOptions() ? monetisation::privacyOptions : null;
+    aboutView = new AboutView(this, this::closeAbout, adPrivacy);
     graphicsSetup.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
     root.addView(aboutView, new FrameLayout.LayoutParams(-1, -1));
     aboutView.requestFocus();
@@ -413,6 +450,7 @@ public final class MainActivity extends Activity {
           graphicsSetup.setCompletedMaps(rewards.completedMaps());
           graphicsSetup.setRewardBalance(rewards.balance());
         }
+        if (quickGameSetup != null) quickGameSetup.refresh();
       }
       if (playGamesView != null) playGamesView.refresh();
     });
@@ -420,10 +458,13 @@ public final class MainActivity extends Activity {
 
   private void recordPlayGamesWave(String session) {
     final BattleLaunchSpec launch = battleLaunch;
-    if (playGames == null || launch == null || isChallengeBattle()
+    if (launch == null || isChallengeBattle()
         || !("towers".equals(launch.matchMode) || "survival".equals(launch.matchMode))) return;
     int cleared = rewards.clearedWave(rewardRunId);
     if (cleared < 1) return;
+    if (session.equals(rewardSession) || session.equals(battleSession))
+      mapRecords.recordWave(launch.matchMode, launch.mapId, cleared);
+    if (playGames == null) return;
     final int wave = cleared;
     final String difficulty = currentTowersLevel().difficulty;
     final JSONObject event = playGamesMatchEvent("wave_cleared", false);
@@ -457,6 +498,19 @@ public final class MainActivity extends Activity {
   }
 
   private void recordPlayGamesMatch(boolean won) {
+    BattleLaunchSpec launch = battleLaunch;
+    if (launch != null && !launch.isCrystalSkirmish()) {
+      long elapsed = playGamesElapsedMs;
+      if (elapsed <= 0 && recordStartsFromBeginning && matchStartCounted) elapsed = gameTotals.elapsedMs();
+      if (launch.isSurvival()) {
+        mapRecords.recordSurvival(launch.mapId, currentTowersLevel().difficulty, elapsed);
+      } else if (won && (launch.isFfa() || launch.isChallenge() || "towers".equals(launch.matchMode))) {
+        boolean skirmish = launch.isFfa() || launch.isChallenge();
+        String mode = launch.isFfa() && FfaMapCatalog.isDownloaded(launch.mapId) ? "maps" : launch.matchMode;
+        String difficulty = skirmish ? launch.ffaDifficulty : currentTowersLevel().difficulty;
+        mapRecords.recordWin(mode, launch.mapId, difficulty, playGamesRunId, elapsed);
+      }
+    }
     if (playGames == null) return;
     JSONObject event = playGamesMatchEvent("match_finished", won);
     if (event != null) playGames.recordEvent(event);
@@ -562,6 +616,52 @@ public final class MainActivity extends Activity {
     refreshCampaignSetup(null);
   }
 
+  MapRecords mapRecords() { return mapRecords; }
+
+  boolean canStartMap(String mode, String map) {
+    boolean firstOrPreviouslyWon = switch (mode) {
+      case "ffa" -> "emag".equals(map);
+      case "challenge" -> ChallengeMapCatalog.get(this).maps().get(0).id.equals(map);
+      case "towers" -> "beginner".equals(map) || rewards.completedMaps().contains(map);
+      case "quick-towers" -> quickGameProgress.isMapPermanentlyUnlocked(map);
+      default -> false;
+    };
+    return mapRecords.canStart(mode, map, firstOrPreviouslyWon || (monetisation != null && monetisation.ownsPack()));
+  }
+
+  boolean allowMapStart(String mode, String map) {
+    if (canStartMap(mode, map)) return true;
+    refreshMapAccess();
+    if (monetisation != null) monetisation.watch(() -> {
+      boolean granted = mapRecords.grantToday(mode, map);
+      refreshMapAccess();
+      showAppNotice(granted ? "Map available until midnight UTC. Win to unlock it forever."
+          : "The ad reward couldn’t be saved.", true);
+    });
+    return false;
+  }
+
+  void showSupporterPack() {
+    if (monetisation == null) return;
+    monetisation.showOffer(() -> {
+      if (!monetisation.ownsPack() || rewards == null) return;
+      try {
+        boolean granted = rewards.claimSupporterBonus();
+        if (graphicsSetup != null) graphicsSetup.setRewardBalance(rewards.balance());
+        if (challengeSetup != null) challengeSetup.setRewardBalance(rewards.balance());
+        showAppNotice(granted ? "Added 450 Krystals." : "Already claimed today. Come back after midnight UTC.", true);
+      } catch (RuntimeException error) { showAppNotice(error.getMessage(), true); }
+    });
+  }
+
+  private void refreshMapAccess() {
+    if (graphicsSetup != null) graphicsSetup.refreshMapAccess();
+    if (quickGameSetup != null) quickGameSetup.refresh();
+    if (ffaSetup != null) ffaSetup.refreshMapAccess();
+    if (challengeSetup != null) challengeSetup.refreshMapAccess();
+    if (mapsSetup != null) mapsSetup.refreshMapAccess();
+  }
+
   private void showFfaSetup() {
     if (graphicsSetup == null || ffaSetup != null || loadingOverlay != null) return;
     cancelCampaignHomeCheck();
@@ -570,6 +670,7 @@ public final class MainActivity extends Activity {
     closeSavedGames();
     ffaSetup = new FfaSetupView(this, new FfaSetupView.Actions() {
       @Override public void start(String selectedMap, String difficulty) {
+        if (!allowMapStart("ffa", selectedMap)) return;
         ffaBotType = "cobra";
         mapsTeams = null;
         ffaMapId = BattleLaunchSpec.ffaMapId(selectedMap);
@@ -604,6 +705,11 @@ public final class MainActivity extends Activity {
     mapsSetup = new MapsSetupView(this, mapsStore, new MapsSetupView.Actions() {
       @Override public void start(JSONObject installed, String difficulty, String botType, int[] teams) {
         try {
+          if (!canStartMap("maps", installed.getString("id"))) {
+            refreshMapAccess();
+            showAppNotice("This map’s daily access ended. Watch an ad to play today.", true);
+            return;
+          }
           FfaMapCatalog.registerDownloaded(installed);
           ffaMapId = BattleLaunchSpec.ffaMapId(installed.getString("id"));
           ffaDifficulty = BattleLaunchSpec.ffaDifficulty(difficulty);
@@ -665,6 +771,7 @@ public final class MainActivity extends Activity {
     cancelCampaignHomeCheck(); closeCampaignSetup(); closeFfaSetup(); closeRewards(); closeSavedGames();
     challengeSetup = new ChallengeSetupView(this, new ChallengeSetupView.Actions() {
       @Override public void start(String selectedMap, String difficulty) {
+        if (!allowMapStart("challenge", selectedMap)) return;
         challengeMapId = BattleLaunchSpec.challengeMapId(selectedMap);
         challengeDifficulty = BattleLaunchSpec.ffaDifficulty(difficulty);
         // Choose once per new match. Restored games keep their saved branch.
@@ -788,6 +895,7 @@ public final class MainActivity extends Activity {
     startupBriefingSession = "";
     closeRewards();
     closeSavedGames();
+    closeQuickGame();
     dismissRewardReceipt();
     loadingSave = null;
     loadingSaveId = "";
@@ -827,8 +935,9 @@ public final class MainActivity extends Activity {
     final String selectedMap = currentRewardMap(), profile = currentRewardProfile();
     final boolean crystalSkirmishAvailable = !inGame && "towers".equals(profile);
     final String crystalSkirmishOffer = !crystalSkirmishAvailable ? null
-        : rewards.wonCrystalSkirmishToday() ? "25 Krystals per completed match today"
-            : "35 Krystals for your first win today";
+        : (rewards.wonCrystalSkirmishToday() ? "25 Krystals per completed match today"
+            : "35 Krystals for your first win today") + "\n"
+            + mapRecords.winSummary("crystal-skirmish", BattleLaunchSpec.CRYSTAL_SKIRMISH_MAP);
     String selectedName = "challenge".equals(profile) ? ChallengeMapCatalog.get(this).map(selectedMap).name : "survival".equals(profile) ? SurvivalMapCatalog.get(selectedMap).name : MapLevelCatalog.get(this).level(selectedMap).name;
     rewardsView = new RewardsView(this, profile, selectedMap, selectedName, rewards.balance(), rewards.inventory(),
         inGame ? rewards.active(rewardRunId) : rewards.loadout(profile), inGame, crystalSkirmishOffer,
@@ -968,6 +1077,28 @@ public final class MainActivity extends Activity {
 
   private void finishTowersRewards(boolean won) {
     gameTotals.finish(true);
+    if (isQuickTowersBattle()) {
+      if (battleSession.isEmpty()) return;
+      int level = battleLaunch.quickTowersLevel;
+      boolean replay = level <= quickGameProgress.completedLevel();
+      boolean saved = won && (replay || quickGameProgress.complete(level));
+      returnToMainMenu();
+      if (!won) {
+        showAppNotice("Level " + level + " failed. Your command centre was destroyed.", false);
+      } else if (!saved) {
+        showAppNotice("Quick Game could not save level " + level + ".", true);
+      } else if (replay) {
+        showAppNotice("Level " + level + " replay cleared.", true);
+      } else if (level == QuickTowersProgress.LAST_LEVEL) {
+        showAppNotice("Quick Game complete. All 100 levels cleared.", true);
+      } else {
+        String message = "Level " + level + " complete.";
+        if (level % QuickTowersProgress.LEVELS_PER_MAP == 0) message += " Next map unlocked.";
+        if (level == QuickTowersProgress.LEVELS_PER_MAP) message += " Mini-Rocket Battery unlocked.";
+        showAppNotice(message, true);
+      }
+      return;
+    }
     if (isCampaignBattle()) return;
     if (isChallengeBattle()) { finishChallenge(won); return; }
     if (isFfaBattle()) { finishFfa(won); return; }
@@ -1075,7 +1206,7 @@ public final class MainActivity extends Activity {
             : launch.isDuel()
             ? ORIGIN + "/warzone/mobile-duel.html?blocknight=1&match_mode=duel&weapon="
                 + launch.duelWeapon
-            : URL)
+            : launch.isQuickTowers() ? URL + "&mode=quick-towers" : URL)
             + "&battle_session="
             + battleSession
             + "&bnProgressRunId=" + android.net.Uri.encode(playGamesRunId)
@@ -1099,6 +1230,7 @@ public final class MainActivity extends Activity {
   private boolean isSkirmishBattle() { return isFfaBattle() || isChallengeBattle(); }
   private boolean isRewardBattle() { return isTowersBattle() || isChallengeBattle(); }
   private boolean isSurvivalBattle() { return battleLaunch != null && battleLaunch.isSurvival(); }
+  private boolean isQuickTowersBattle() { return battleLaunch != null && battleLaunch.isQuickTowers(); }
   private boolean isTowersBattle() { return battleLaunch != null && ("towers".equals(battleLaunch.matchMode) || isSurvivalBattle()); }
 
   private void createWebView() {
@@ -1200,7 +1332,9 @@ public final class MainActivity extends Activity {
           @Override
           public boolean onConsoleMessage(ConsoleMessage message) {
             String engineMessage = message.message();
-            if ((engineMessage.contains("BNWAVE:") || isDuelBattle() && engineMessage.contains("BNDUEL:")
+            if (isQuickTowersBattle() && engineMessage.contains("BNQUICK:")) {
+              webView.evaluateJavascript("window.__towersHtml?.nativeOutput(" + JSONObject.quote(engineMessage) + ");true", null);
+            } else if ((engineMessage.contains("BNWAVE:") || isDuelBattle() && engineMessage.contains("BNDUEL:")
                     || isSkirmishBattle() && engineMessage.contains("BNFFA:"))
                 && (engineMessage.contains("\"phase\":\"victory\"")
                     || engineMessage.contains("\"phase\":\"defeated\""))) {
@@ -1303,6 +1437,7 @@ public final class MainActivity extends Activity {
         progressMetadata.optString("rewardRunId", progressMetadata.optString("session", battleSession)));
     if (playGamesRunId.isEmpty() || playGamesRunId.length() > 160) playGamesRunId = battleSession;
     playGamesElapsedMs = -1;
+    recordStartsFromBeginning = progressMetadata == null;
     rewardSetupFailed = false;
     rewardTerminalFreshSession = "";
     rewardInventoryFreshSession = "";
@@ -1498,7 +1633,10 @@ public final class MainActivity extends Activity {
   }
 
   private void installTouchControls() {
-    String[] scripts = isChallengeBattle() ? new String[] {
+    String[] scripts = isQuickTowersBattle() ? new String[] {
+      "warzone-html-session.js", "warzone-terrain-picker.js", "warzone/ui/mobile-patrol.js",
+      "warzone-touch-controls.js", "warzone/quick-towers.js", "warzone-intelligence.js"
+    } : isChallengeBattle() ? new String[] {
       "warzone-html-session.js", "warzone/ui/research-art.js", "warzone-towers-notices.js", "warzone-terrain-picker.js",
       "warzone-command-pages.js", "warzone/rewards.js", "warzone/challenge-saved-games.js", "warzone/ui/mobile-patrol.js", "warzone-touch-controls.js",
       "warzone-mobile-research.js", "warzone-intelligence.js", "warzone-challenge-hud.js"
@@ -1526,6 +1664,30 @@ public final class MainActivity extends Activity {
     };
     try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
       byte[] buffer = new byte[8192];
+      if (isQuickTowersBattle()) {
+        MapLevelCatalog.Level map = MapLevelCatalog.get(this).level(battleLaunch.mapId);
+        JSONObject scenario = new JSONObject();
+        scenario.put("level", battleLaunch.quickTowersLevel);
+        scenario.put("name", map.name);
+        scenario.put("folder", map.nativeFolder);
+        scenario.put("rounds", QuickTowersProgress.wavesForMap(map.id));
+        scenario.put("lastLevel", QuickTowersProgress.LAST_LEVEL);
+        output.write(("window.__quickTowersScenario=" + scenario + ";\n").getBytes(StandardCharsets.UTF_8));
+        try (InputStream input = getAssets().open("warzone/quick-towers-intelligence.json");
+             ByteArrayOutputStream reports = new ByteArrayOutputStream()) {
+          int read;
+          while ((read = input.read(buffer)) != -1) reports.write(buffer, 0, read);
+          output.write(("window.__quickTowersReports=" + new JSONObject(
+              new String(reports.toByteArray(), StandardCharsets.UTF_8)) + ";\n").getBytes(StandardCharsets.UTF_8));
+        }
+        try (InputStream input = getAssets().open("warzone/quick-towers-rules.js");
+             ByteArrayOutputStream rules = new ByteArrayOutputStream()) {
+          int read;
+          while ((read = input.read(buffer)) != -1) rules.write(buffer, 0, read);
+          output.write(("window.__quickTowersRules=" + JSONObject.quote(new String(rules.toByteArray(), StandardCharsets.UTF_8))
+              + ";\n").getBytes(StandardCharsets.UTF_8));
+        }
+      }
       for (String script : scripts) {
         try (InputStream input = getAssets().open(script)) {
           int read;
@@ -1547,7 +1709,7 @@ public final class MainActivity extends Activity {
               + ";\n"
               + new String(output.toByteArray(), StandardCharsets.UTF_8),
           null);
-    } catch (IOException error) {
+    } catch (IOException | org.json.JSONException error) {
       Log.e(TAG, "Touch controls unavailable", error);
     }
   }
@@ -2104,14 +2266,15 @@ public final class MainActivity extends Activity {
         || replayPanel != null || mainMenuReturnPending || mainMenuDialog != null) return;
     Typeface dialogFace = Typeface.createFromAsset(getAssets(), "warzone/ui/Oswald.ttf");
     TextView title = new TextView(this);
-    title.setText("Return to main menu?");
+    String question = isQuickTowersBattle() ? "Return to Quick Game?" : "Return to main menu?";
+    title.setText(question);
     title.setTextColor(isDuelBattle() ? Color.WHITE : TowersTheme.TEXT);
     title.setTextSize(18);
     title.setTypeface(dialogFace);
     title.setPadding(dp(20), dp(18), dp(20), dp(14));
     AlertDialog dialog =
         new AlertDialog.Builder(this)
-            .setTitle("Return to main menu?")
+            .setTitle(question)
             .setCustomTitle(title)
             .setNegativeButton("Cancel", (ignored, which) -> cancelMainMenuReturn(session))
             .setPositiveButton("Return", (ignored, which) -> {
@@ -2185,6 +2348,7 @@ public final class MainActivity extends Activity {
 
   private void returnToMainMenu() {
     gameTotals.finish(false);
+    final boolean returnToQuickGame = graphicsSetup == null && isQuickTowersBattle();
     final boolean returnToCrystalSkirmish = graphicsSetup == null && isCrystalSkirmish();
     final boolean returnToSurvival = graphicsSetup == null && isSurvivalBattle();
     final boolean returnToTowersMap = graphicsSetup == null && isTowersBattle() && !returnToSurvival;
@@ -2196,6 +2360,7 @@ public final class MainActivity extends Activity {
     startupBriefingSession = "";
     closeRewards();
     closeSavedGames();
+    closeQuickGame();
     closeCampaignSetup();
     closeFfaSetup();
     closeMapsSetup();
@@ -2232,6 +2397,7 @@ public final class MainActivity extends Activity {
     if (returnToMaps) showMapsSetup();
     else if (returnToFfa) showFfaSetup();
     if (returnToChallenge) showChallengeSetup();
+    if (returnToQuickGame) showQuickGame();
   }
 
   private void finishChallenge(boolean won) {
@@ -2270,6 +2436,8 @@ public final class MainActivity extends Activity {
     battleOutcome = won ? "victory" : "defeated";
     try {
       RewardLedger.Receipt receipt = rewards.finishCrystalSkirmish(battleSession, won);
+      if (won && receipt != null) mapRecords.recordWin("crystal-skirmish",
+          BattleLaunchSpec.CRYSTAL_SKIRMISH_MAP, playGamesRunId, gameTotals.elapsedMs());
       returnToMainMenu();
       if (receipt == null) return;
       rewardReceipt = new RewardReceiptView(this, won, "Crystal Skirmish · Centerpede", "T4",
@@ -2295,7 +2463,7 @@ public final class MainActivity extends Activity {
     hideLoadingPanel();
     TextView exit = new TextView(this);
     replayPanel = exit;
-    exit.setText((isDuelBattle() ? "WARZONE 1v1" : "WARZONE TOWERS")
+    exit.setText((isDuelBattle() ? "WARZONE 1v1" : "TOWERS")
         + "\n\nBATTLE ENDED\n\nTap to return to the start screen");
     exit.setTextColor(isDuelBattle() ? 0xFFE2ECE8 : TowersTheme.TEXT);
     exit.setTextSize(22);
@@ -2353,10 +2521,10 @@ public final class MainActivity extends Activity {
         ? "WARZONE 1v1\n\nVICTORY\n\nEnemy command centre destroyed\n\nTap to play again"
         : "WARZONE 1v1\n\nDEFEAT\n\nYour command centre was destroyed\n\nTap to try again";
     return won
-        ? "WARZONE TOWERS\n\nVICTORY\n\nAll "
+        ? "TOWERS\n\nVICTORY\n\nAll "
             + currentTowersLevel().rounds
             + " rounds cleared\n\nTap to play again"
-        : "WARZONE TOWERS\n\nYOU HAVE FAILED\n\nCommand centre destroyed\n\nTap to try again";
+        : "TOWERS\n\nYOU HAVE FAILED\n\nCommand centre destroyed\n\nTap to try again";
   }
 
   private void dumpEngineErrors() {
@@ -2468,6 +2636,10 @@ public final class MainActivity extends Activity {
 
   private void awaitBattlefieldReady(int attempt, String expectedSession) {
     if (webView == null || isFinishing() || !expectedSession.equals(battleSession) || graphicsSetup != null) return;
+    if (isQuickTowersBattle()) {
+      awaitQuickTowers(attempt, expectedSession, "");
+      return;
+    }
     String script =
         "(() => {const r=window."
             + (isSkirmishBattle() ? "__warzoneFfa" : isDuelBattle() ? "__warzoneDuel" : "__warzoneTowersWaves") + "?.report?.();"
@@ -2485,6 +2657,7 @@ public final class MainActivity extends Activity {
             showEngineFailure(isDuelBattle()
                 ? "The 1v1 battlefield did not become ready in time."
                 : "The tower-defence battlefield did not become ready in time.");
+            if (loading != null) loading.setOnClickListener(v -> returnToMainMenu());
             return;
           }
           if (attempt == 40) updateLoadingStatus("ASSEMBLING THE BATTLEFIELD…");
@@ -2493,8 +2666,42 @@ public final class MainActivity extends Activity {
         });
   }
 
+  private void awaitQuickTowers(int attempt, String session, String previousStage) {
+    if (webView == null || isFinishing() || !session.equals(battleSession) || loadingOverlay == null) return;
+    webView.evaluateJavascript("(()=>{const r=window.QuickTowers?.report();return r?{"
+        + "ready:r.snapshot?.mode==='quick-towers'&&!!document.getElementById('canvas'),"
+        + "stage:r.startup,failed:r.startupFailed}:null;})()", result -> {
+      if (!session.equals(battleSession) || graphicsSetup != null || loadingOverlay == null) return;
+      String stage = "The Quick Game interface did not initialize.";
+      boolean failed = false;
+      try {
+        JSONObject status = new JSONObject(result == null ? "" : result);
+        if (status.optBoolean("ready")) {
+          revealBattlefield();
+          return;
+        }
+        stage = status.optString("stage", stage);
+        failed = status.optBoolean("failed");
+      } catch (org.json.JSONException ignored) { }
+      if (failed || attempt >= 80) {
+        showEngineFailure(stage + "\nTap to return Home.");
+        if (loading != null) loading.setOnClickListener(v -> returnToMainMenu());
+        return;
+      }
+      if (!stage.equals(previousStage)) updateLoadingStatus(stage);
+      final String currentStage = stage;
+      webView.postDelayed(() -> awaitQuickTowers(attempt + 1, session, currentStage), 500);
+    });
+  }
+
   private void revealBattlefield() {
     if (webView == null || isFinishing()) return;
+    if (isQuickTowersBattle()) {
+      showCombatHud();
+      hideLoadingPanel();
+      webView.requestFocus();
+      return;
+    }
     countMatchStart();
     // Establish this map's battlefield-facing view while the splash still covers
     // the canvas. Waves and BASE must never change the camera direction.
@@ -2914,6 +3121,8 @@ public final class MainActivity extends Activity {
   @Override
   protected void onResume() {
     super.onResume();
+    if (monetisation != null) monetisation.refresh(false);
+    refreshMapAccess();
     if (playGames != null) playGames.refreshProgress();
     if (hubView != null) hubView.resume();
     activityResumed = true;
@@ -2925,6 +3134,7 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onDestroy() {
+    if (monetisation != null) monetisation.close();
     if (isFinishing()) gameTotals.finish(false);
     if (root != null && updateHomeLayoutListener != null) {
       root.getViewTreeObserver().removeOnGlobalLayoutListener(updateHomeLayoutListener);
@@ -3045,6 +3255,7 @@ public final class MainActivity extends Activity {
     if (campaignSetup != null) { closeCampaignSetup(); return; }
     if (ffaSetup != null) { closeFfaSetup(); return; }
     if (rewardsView != null) { closeRewards(); return; }
+    if (quickGameSetup != null) { closeQuickGame(); return; }
     if (survivalSetup != null) { closeSurvivalSetup(); return; }
     if (rewardReceipt != null) { dismissRewardReceipt(); return; }
     if (challengeSetup != null) { closeChallengeSetup(); showFfaSetup(); return; }

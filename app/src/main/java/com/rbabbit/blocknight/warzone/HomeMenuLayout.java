@@ -1,10 +1,13 @@
 package com.rbabbit.blocknight.warzone;
 
+import java.util.stream.IntStream;
+
 /** Home artwork and touch bounds, using label sizes measured by the real views. */
 final class HomeMenuLayout {
     private static final float LOGO_ASPECT = 483f / 228f;
     private static final float TANK_ASPECT = 1619f / 971f;
     private static final int[] MOCK_WIDTHS = {168, 152, 108, 196, 116, 104};
+    private static final int[] QUICK_TOWERS_WIDTHS = {148, 124, 166, 96, 170, 108, 92};
 
     static final class Box {
         final int left, top, width, height;
@@ -30,8 +33,10 @@ final class HomeMenuLayout {
     static Result measure(int width, int height, float density, int insetLeft, int insetTop,
             int insetRight, int insetBottom, int[] labelWidths, int fontHeight, int footerHeight) {
         int count = labelWidths.length;
-        if (count < 5 || count > 6 || density <= 0 || !Float.isFinite(density))
-            throw new IllegalArgumentException("Home needs five or six measured labels and a valid density");
+        if (count < 5 || count > 7 || density <= 0 || !Float.isFinite(density))
+            throw new IllegalArgumentException("Home needs five to seven measured labels and a valid density");
+        int[] widths = count == 7 ? QUICK_TOWERS_WIDTHS : MOCK_WIDTHS;
+        int guideIndex = count == 7 ? 5 : 4;
         int safeLeft = Math.max(0, insetLeft), safeTop = Math.max(0, insetTop);
         int safeWidth = Math.max(0, width - safeLeft - Math.max(0, insetRight));
         int safeHeight = Math.max(0, height - safeTop - Math.max(0, insetBottom));
@@ -47,7 +52,7 @@ final class HomeMenuLayout {
         int minimumTotal = gap * (count - 1) + guideGap;
         for (int index = 0; index < count; index++) {
             minimum[index] = Math.max(dp(48, density), labelWidths[index] + dp(20, density));
-            preferred[index] = Math.max(minimum[index], Math.round(safeWidth * MOCK_WIDTHS[index] / 1200f));
+            preferred[index] = Math.max(minimum[index], Math.round(safeWidth * widths[index] / 1200f));
             minimumTotal += minimum[index];
         }
         if (minimumTotal > available) {
@@ -65,12 +70,13 @@ final class HomeMenuLayout {
                 footerBottom - Math.max(0, footerHeight) - dp(8, density) - rowsHeight));
         Box[] buttons = new Box[count];
         if (wrapped) {
-            row(buttons, new int[]{0, 1, 2}, minimum, preferred, left, available,
-                    rowTop, buttonHeight, gap, guideGap);
-            row(buttons, count == 6 ? new int[]{3, 4, 5} : new int[]{3, 4}, minimum, preferred, left, available,
-                    rowTop + buttonHeight + gap, buttonHeight, gap, guideGap);
-        } else row(buttons, count == 6 ? new int[]{0, 1, 2, 3, 4, 5} : new int[]{0, 1, 2, 3, 4}, minimum, preferred, left, available,
-                rowTop, buttonHeight, gap, guideGap);
+            int split = count == 7 ? 4 : 3;
+            row(buttons, IntStream.range(0, split).toArray(), minimum, preferred, left, available,
+                    rowTop, buttonHeight, gap, guideGap, guideIndex);
+            row(buttons, IntStream.range(split, count).toArray(), minimum, preferred, left, available,
+                    rowTop + buttonHeight + gap, buttonHeight, gap, guideGap, guideIndex);
+        } else row(buttons, IntStream.range(0, count).toArray(), minimum, preferred, left, available,
+                rowTop, buttonHeight, gap, guideGap, guideIndex);
 
         int stageBottom = Math.max(top, rowTop - dp(16, density));
         int stageHeight = stageBottom - top;
@@ -90,9 +96,9 @@ final class HomeMenuLayout {
     }
 
     private static void row(Box[] boxes, int[] indices, int[] minimum, int[] preferred,
-            int left, int available, int top, int height, int gap, int guideGap) {
+            int left, int available, int top, int height, int gap, int guideGap, int guideIndex) {
         int spaces = gap * (indices.length - 1), base = 0, extra = 0;
-        for (int i = 1; i < indices.length; i++) if (indices[i] == 4) spaces += guideGap;
+        for (int i = 1; i < indices.length; i++) if (indices[i] == guideIndex) spaces += guideGap;
         for (int index : indices) { base += minimum[index]; extra += preferred[index] - minimum[index]; }
         float fraction = extra == 0 ? 0 : Math.max(0f, Math.min(1f, (available - spaces - base) / (float) extra));
         int[] widths = new int[indices.length]; int total = spaces;
@@ -103,7 +109,7 @@ final class HomeMenuLayout {
         int x = left + Math.max(0, (available - total) / 2);
         for (int i = 0; i < indices.length; i++) {
             int index = indices[i];
-            if (i > 0) x += gap + (index == 4 ? guideGap : 0);
+            if (i > 0) x += gap + (index == guideIndex ? guideGap : 0);
             boxes[index] = new Box(x, top, widths[i], height); x += widths[i];
         }
     }

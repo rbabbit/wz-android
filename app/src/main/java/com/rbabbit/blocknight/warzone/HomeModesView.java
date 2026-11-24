@@ -19,7 +19,7 @@ import android.widget.TextView;
 final class HomeModesView extends FrameLayout {
     private final Typeface face;
     private final ImageView logo, tank;
-    private final Button campaign, towers, ffa, multiplayer, guide, hub, about;
+    private final Button campaign, towers, quickTowers, ffa, multiplayer, guide, hub, about, supporterPack;
     private final ImageButton playGames;
     private final TextView version, status, tagline;
     private HomeMenuLayout.Result menuLayout;
@@ -34,7 +34,7 @@ final class HomeModesView extends FrameLayout {
 
         tank = artwork(R.drawable.towers_home_grey_tank, null);
         logo = artwork(R.drawable.warzone_official_logo, "Warzone 2100");
-        tagline = text("Research Tech - Build & Deploy Units - Upgrade Structures",
+        tagline = text("Quick Game · Protect your Command Centre. Survive the waves to advance.",
                 12, TowersTheme.SECONDARY);
         tagline.setGravity(Gravity.CENTER);
         tagline.setLetterSpacing(.02f);
@@ -44,10 +44,14 @@ final class HomeModesView extends FrameLayout {
         campaign.setContentDescription("Campaign");
         campaign.setOnClickListener(v -> actions.campaign());
         addView(campaign);
-        towers = button("TOWERS", true);
+        towers = button("TOWERS", false);
         towers.setContentDescription("Towers");
         towers.setOnClickListener(v -> chooseMap.run());
         addView(towers);
+        quickTowers = button("QUICK GAME", true);
+        quickTowers.setContentDescription("Quick Game");
+        quickTowers.setOnClickListener(v -> actions.quickTowers());
+        addView(quickTowers);
         ffa = button("FFA", false);
         ffa.setContentDescription("Free for all");
         ffa.setOnClickListener(v -> actions.ffa());
@@ -83,6 +87,12 @@ final class HomeModesView extends FrameLayout {
         playGames.setMinimumHeight(0);
         playGames.setOnClickListener(v -> actions.playGames());
         addView(playGames);
+        supporterPack = button("SUPPORTER PACK", false);
+        supporterPack.setContentDescription("Supporter Pack");
+        supporterPack.setTextSize(12);
+        supporterPack.setOnClickListener(v -> actions.supporterPack());
+        supporterPack.setVisibility(BuildConfig.MONETISATION_ENABLED ? VISIBLE : GONE);
+        addView(supporterPack);
 
         String installedVersion = GraphicsSetupView.appVersion(context);
         version = text("rbabbit v" + installedVersion + " - Check for updates", 12,
@@ -150,11 +160,11 @@ final class HomeModesView extends FrameLayout {
         int width = MeasureSpec.getSize(widthSpec), height = MeasureSpec.getSize(heightSpec);
         tagline.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        Button[] modes = {campaign, towers, ffa, multiplayer, guide, hub};
+        Button[] modes = {campaign, towers, quickTowers, ffa, multiplayer, guide, hub};
         int[] labelWidths = new int[modes.length]; int fontHeight = 0;
         for (int index = 0; index < modes.length; index++) {
             Button button = modes[index];
-            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, index >= 4 ? 14 : 16);
+            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, index >= 5 ? 14 : 16);
             labelWidths[index] = (int) Math.ceil(button.getPaint().measureText(button.getText().toString()));
             fontHeight = Math.max(fontHeight, button.getPaint().getFontMetricsInt(null));
         }
@@ -174,6 +184,13 @@ final class HomeModesView extends FrameLayout {
                         dp(4), aboutInset, dp(4), aboutInset), null));
         playGames.setPadding(dp(17), aboutInset + dp(2), dp(17), aboutInset + dp(2));
         exact(playGames, aboutWidth, aboutHeight);
+        int supporterWidth = 0;
+        if (supporterPack.getVisibility() == VISIBLE) {
+            supporterWidth = Math.max(dp(104), (int) Math.ceil(
+                    supporterPack.getPaint().measureText(supporterPack.getText().toString())) + dp(18));
+            exact(supporterPack, supporterWidth, aboutHeight);
+        }
+        int headerContentLeft = safeLeft + dp(24) + aboutWidth + supporterWidth;
         // Preserve the existing tagline position while shrinking the ancillary action.
         int aboutLeft = width - safeRight - dp(12) - Math.max(dp(72), aboutWidth);
         HomeMenuLayout.Result safeLayout = HomeMenuLayout.measure(width, height, density,
@@ -197,12 +214,12 @@ final class HomeModesView extends FrameLayout {
         tagline.measure(MeasureSpec.makeMeasureSpec(footerWidth, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
         taglineBox = taglineBounds(menuLayout, safeTop, density, tagline.getMeasuredHeight(),
-                safeLeft + dp(24) + aboutWidth, aboutLeft - dp(12));
+                headerContentLeft, aboutLeft - dp(12));
         if (taglineBox.width != tagline.getMeasuredWidth()) {
             tagline.measure(MeasureSpec.makeMeasureSpec(taglineBox.width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
             taglineBox = taglineBounds(menuLayout, safeTop, density, tagline.getMeasuredHeight(),
-                    safeLeft + dp(24) + aboutWidth, aboutLeft - dp(12));
+                    headerContentLeft, aboutLeft - dp(12));
         }
         setMeasuredDimension(width, height);
     }
@@ -214,7 +231,9 @@ final class HomeModesView extends FrameLayout {
         if (taglineBox != null) place(tagline, taglineBox.left, taglineBox.top);
         place(about, r - l - safeRight - dp(12) - about.getMeasuredWidth(), safeTop + dp(4));
         place(playGames, safeLeft + dp(12), safeTop + dp(4));
-        Button[] modes = {campaign, towers, ffa, multiplayer, guide, hub};
+        if (supporterPack.getVisibility() == VISIBLE)
+            place(supporterPack, playGames.getRight() + dp(4), safeTop + dp(4));
+        Button[] modes = {campaign, towers, quickTowers, ffa, multiplayer, guide, hub};
         for (int index = 0; index < modes.length; index++)
             place(modes[index], menuLayout.buttons[index].left, menuLayout.buttons[index].top);
         place(version, menuLayout.contentRight - version.getMeasuredWidth(),

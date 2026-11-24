@@ -10,6 +10,7 @@ final class BattleLaunchSpec {
   final String ffaDifficulty;
   final String ffaBotType;
   final int[] mapTeams;
+  final int quickTowersLevel;
 
   BattleLaunchSpec(String matchMode, String duelWeapon, String mapId, boolean musicEnabled) {
     this(matchMode, duelWeapon, mapId, musicEnabled, "easy");
@@ -24,6 +25,16 @@ final class BattleLaunchSpec {
   }
 
   BattleLaunchSpec(String matchMode, String duelWeapon, String mapId, boolean musicEnabled, String difficulty, String botType, int[] teams) {
+    this(matchMode, duelWeapon, mapId, musicEnabled, difficulty, botType, teams, 0);
+  }
+
+  static BattleLaunchSpec quickTowers(int level, boolean musicEnabled) {
+    return new BattleLaunchSpec("quick-towers", "cannon", QuickTowersProgress.mapForLevel(level), musicEnabled,
+        "easy", "cobra", null, level);
+  }
+
+  private BattleLaunchSpec(String matchMode, String duelWeapon, String mapId, boolean musicEnabled,
+                           String difficulty, String botType, int[] teams, int quickTowersLevel) {
     this.matchMode = matchMode(matchMode);
     this.duelWeapon = duelWeapon(duelWeapon);
     this.mapId = "challenge".equals(this.matchMode) ? challengeMapId(mapId)
@@ -35,10 +46,14 @@ final class BattleLaunchSpec {
     if (teams != null && (!isFfa() || !FfaMapCatalog.isDownloaded(this.mapId)))
       throw new IllegalArgumentException("Team selection is available for downloaded Maps games.");
     this.mapTeams = teams == null ? null : MapsTeamSetup.validate(teams, FfaMapCatalog.playerCount(this.mapId));
+    this.quickTowersLevel = quickTowersLevel;
   }
 
   static String matchMode(String value) {
-    return "challenge".equals(value) ? "challenge" : "survival".equals(value) ? "survival" : "ffa".equals(value) ? "ffa" : "campaign".equals(value) ? "campaign" : "duel".equals(value) ? "duel" : "towers";
+    return switch (value == null ? "" : value) {
+      case "challenge", "survival", "ffa", "campaign", "duel", "quick-towers" -> value;
+      default -> "towers";
+    };
   }
   static String ffaDifficulty(String value) {
     String normalized = value == null ? "" : value.toLowerCase(java.util.Locale.ROOT);
@@ -69,6 +84,7 @@ final class BattleLaunchSpec {
   boolean isDuel() { return "duel".equals(matchMode); }
   boolean isCampaign() { return "campaign".equals(matchMode); }
   boolean isSurvival() { return "survival".equals(matchMode); }
+  boolean isQuickTowers() { return "quick-towers".equals(matchMode); }
   static String campaignChapter(String level) {
     String name = level == null ? "" : level.toUpperCase(java.util.Locale.ROOT);
     if (name.startsWith("CAM_1") || name.startsWith("SUB_1")) return "Alpha campaign";

@@ -39,3 +39,5 @@
 #wt-intelligence-panel button.active {color:var(--towers-ink,#101010)}
 #wt-intelligence-list>button.active small {color:var(--towers-ink,#101010)}
 #wt-intelligence-search::placeholder {color:var(--towers-muted,#bcbcbc);opacity:1}
+#wt-intelligence-panel.wt-intel-single-report{width:min(520px,calc(100vw - 20px))}
+#wt-intelligence-panel.wt-intel-single-report .wt-intel-content{grid-template-columns:minmax(0,1fr);padding-inline:16px}

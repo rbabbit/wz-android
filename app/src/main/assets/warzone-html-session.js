@@ -6,9 +6,10 @@
   const ffa = window.__warzoneFfaConfig?.mode === 'ffa' && Object.isFrozen(window.__warzoneFfaConfig);
   const challenge = window.__warzoneFfaConfig?.mode === 'challenge' && Object.isFrozen(window.__warzoneFfaConfig);
   const session = new URLSearchParams(location.search).get('battle_session') || window.__towersHtmlSession || '';
+  const quick = new URLSearchParams(location.search).get('mode') === 'quick-towers';
   const config=window.__warzoneDuelConfig;
   const survival=window.__warzoneSurvivalConfig?.mode==='survival'&&Object.isFrozen(window.__warzoneSurvivalConfig);
-  const duel=config?.mode==='duel'&&Object.isFrozen(config),mode=challenge?'challenge':ffa?'ffa':campaign?'campaign':duel?'duel':survival?'survival':'tower-defense';
+  const duel=config?.mode==='duel'&&Object.isFrozen(config),mode=quick?'quick-towers':challenge?'challenge':ffa?'ffa':campaign?'campaign':duel?'duel':survival?'survival':'tower-defense';
   let result = '', phase = 'loading', exitReason = '', menuRequested = false;
   function activate(wave) {
     // Only a packet emitted by the running scenario establishes a battle.
@@ -17,10 +18,10 @@
     if(duel&&(!['active','victory','defeated'].includes(wave.phase)||wave.humanBranch!==config.humanBranch||wave.botBranch!==config.botBranch))return false;
     if(survival&&(wave.map!==window.__warzoneSurvivalConfig.map||wave.nativeLevel!==window.__warzoneSurvivalConfig.level||wave.profile!=='survival'||wave.totalRounds!==60))return false;
     // The native simulation clock is used for optional score timing only.
-    if (!campaign && !duel && Number.isFinite(Number(wave.gameTime))) {
+    if (!quick && !campaign && !duel && Number.isFinite(Number(wave.gameTime))) {
       try { window.BlockNightAndroid?.playGamesFrame?.(session, JSON.stringify({mode:wave.mode,gameTime:Number(wave.gameTime)})); } catch (_) {}
     }
-    if (challenge || !duel && !campaign && !ffa) {
+    if (!quick && (challenge || !duel && !campaign && !ffa)) {
       const credited = window.BlockNightAndroid?.rewardProgress?.(session, JSON.stringify({
         wave:challenge?0:wave.wave, phase:wave.phase, completedWaves:challenge?[]:wave.completedWaves || [], rewards:wave.rewards || null}));
       if (Number(credited) > 0) window.WarzoneRewards?.waveCredited?.(Number(credited));
@@ -50,7 +51,7 @@
     const module = window.LaunchedModule || window.Module;
     // A return to the native frontend is not a process exit, so explicitly
     // persist ordinary saves/config before allowing the WebView to unload.
-    if (reason !== 'engine-exit' && typeof module?.wzSaveConfigDirToPersistentStore === 'function') {
+    if (!quick && reason !== 'engine-exit' && typeof module?.wzSaveConfigDirToPersistentStore === 'function') {
       try { module.wzSaveConfigDirToPersistentStore(notify); } catch (_) { notify(); }
     } else notify();
   }
@@ -120,15 +121,17 @@
     return true;
   }
   function observeNativeOutput(text) {
-    const prefix=ffa||challenge?'BNFFA:':campaign?'BNCAMPAIGN:':duel?'BNDUEL:':'BNWAVE:',marker = text.indexOf(prefix);
+    const prefix=quick?'BNQUICK:':ffa||challenge?'BNFFA:':campaign?'BNCAMPAIGN:':duel?'BNDUEL:':'BNWAVE:',marker = text.indexOf(prefix);
     if (marker >= 0) {
       try {
         const wave = JSON.parse(text.slice(marker + prefix.length));
+        if (quick && wave.session !== session) return;
         if (ffa && window.__warzoneFfaConfig.map === 'crystal-skirmish') {
           window.__warzoneFfa?.accept?.(wave);
           return;
         }
         if(!activate(wave))return;
+        if(quick)window.QuickTowers?.accept(wave);
         if (!campaign && ['defeated','victory'].includes(wave.phase)) finish(wave.phase === 'victory');
       } catch (_) {}
       return;
@@ -147,7 +150,7 @@
     const original = console[method];
     console[method] = function (...args) {
       const text = args.map(String).join(' ');
-      if (/BNWAVE:|BNDUEL:|BNCAMPAIGN:|BNFFA:|\bGAMECODE_QUITGAME\b|Trying to load Game .* failed!|(?:Exiting|Restarting) main menu/i.test(text)) observeNativeOutput(text);
+      if (/BNQUICK:|BNWAVE:|BNDUEL:|BNCAMPAIGN:|BNFFA:|\bGAMECODE_QUITGAME\b|Trying to load Game .* failed!|(?:Exiting|Restarting) main menu/i.test(text)) observeNativeOutput(text);
       return original.apply(this, args);
     };
   }

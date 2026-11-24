@@ -3,6 +3,7 @@
   'use strict';
   if (window.__warzoneIntelligence || window.__warzoneDuelConfig?.mode === 'duel') return;
   const campaign = window.__warzoneCampaignMode === true || (typeof location !== 'undefined' && typeof URLSearchParams === 'function' && new URLSearchParams(location.search).get('mode') === 'campaign');
+  const quick = Boolean(window.__quickTowersScenario);
   const host = window.parent?.WarzoneHost ? window.parent : window;
   const doc = host.document, session = window.__towersHtml?.session || '';
   const COMMAND = '/tmp/warzone-towers-intelligence-command.json';
@@ -36,14 +37,28 @@
   const list=panel.querySelector('#wt-intelligence-list'),title=panel.querySelector('#wt-intelligence-name');
   const slot=panel.querySelector('#wt-intelligence-preview'),cover=slot.querySelector('.wt-intel-preview-cover');
   const copy=panel.querySelector('#wt-intelligence-copy'),status=panel.querySelector('#wt-intelligence-status');
+  const quickDetails = id => id.startsWith('R-QuickIntel-') && window.QuickTowers?.intelligenceDetails(id);
+  if(quick){
+    panel.classList.add('wt-intel-single-report');
+    panel.setAttribute('aria-label','Quick Game defence report');
+    panel.querySelector('.wt-intel-history').hidden=true;
+    panel.querySelector('#wt-intelligence-count').hidden=true;
+  }
   function setImage(image,topic) {
-    if(window.WarzoneResearchArt?.apply)window.WarzoneResearchArt.apply(image,topic);
+    if(quick){
+      const source=quickDetails(topic.id)?.image;
+      image.hidden=!source;
+      if(source)image.src=source;
+      else image.removeAttribute('src');
+    }
+    else if(window.WarzoneResearchArt?.apply)window.WarzoneResearchArt.apply(image,topic);
     else {image.onerror=null;image.removeAttribute('src');image.hidden=true;}
   }
   // The native list already contains completed topics. Authored descriptions or
   // map grants are not proof that the engine issued an Intelligence message.
   const eligible=topic=>Boolean(topic&&typeof topic.id==='string'&&topic.id&&
-    typeof topic.name==='string'&&topic.hasMessage===true&&topic.initialGrant!==true);
+    typeof topic.name==='string'&&(quick ? quickDetails(topic.id)
+      : topic.hasMessage===true&&topic.initialGrant!==true));
   function reportHistory(rows) {
     const seen=new Set();
     return (Array.isArray(rows)?rows:[]).filter(topic=>eligible(topic)&&!seen.has(topic.id)&&seen.add(topic.id));
@@ -53,6 +68,7 @@
     const b=doc.getElementById('wt-intelligence');
     if(b){b.classList.toggle('active',state.open||state.opening);b.setAttribute('aria-expanded',String(state.open||state.opening));b.setAttribute('aria-controls',panel.id);}
     if(campaign)window.dispatchEvent(new CustomEvent('warzone-intelligence-state',{detail:{open:state.open,opening:state.opening,closing:state.closing}}));
+    if(quick)doc.body.classList.toggle('quick-intelligence-open',state.open||state.opening||state.closing);
   }
   function updateResponse(value) {
     if(value.viewport){
@@ -102,11 +118,11 @@
     list.scrollTop=oldScroll;
   }
   function renderDetails(topic) {
-    title.textContent=topic?.name||'Research reports';cover.hidden=false;slot.classList.remove('preview-ready');panel.classList.remove('has-native-preview');
+    title.textContent=topic?.name||(quick?'Defence reports':'Research reports');cover.hidden=false;slot.classList.remove('preview-ready');panel.classList.remove('has-native-preview');
     const image=cover.querySelector('img');image.hidden=!topic;
     if(topic)setImage(image,topic);
     copy.replaceChildren();
-    if(!topic){const p=doc.createElement('p');p.textContent='Choose a completed research item to read its report.';copy.append(p);return;}
+    if(!topic){const p=doc.createElement('p');p.textContent=quick?'Choose a defence to see its report.':'Choose a completed research item to read its report.';copy.append(p);return;}
     const paragraphs=Array.isArray(topic.description)?topic.description.filter(t=>typeof t==='string'&&t.trim()):[];
     for(const line of paragraphs){const p=doc.createElement('p');p.textContent=line;copy.append(p);}
     if(!paragraphs.length){
@@ -115,7 +131,12 @@
     }
     const unlocks=(topic.unlocks||[]).filter(t=>t.name);
     if(unlocks.length){const h=doc.createElement('h3');h.textContent='Unlocked';copy.append(h);for(const entry of unlocks){const p=doc.createElement('p');p.textContent=entry.name;copy.append(p);}}
-    if(!copy.childNodes.length){const p=doc.createElement('p');p.textContent='Research completed.';copy.append(p);}
+    if(!copy.childNodes.length){const p=doc.createElement('p');p.textContent=quick?'Warzone has no report text for this defence.':'Research completed.';copy.append(p);}
+    if(quick){
+      const h=doc.createElement('h3'), p=doc.createElement('p');
+      h.textContent='Quick Game';p.textContent='Available from Wave '+quickDetails(topic.id).wave;
+      copy.append(h,p);
+    }
     copy.scrollTop=0;
   }
   function nativeRect() {
@@ -138,7 +159,11 @@
     try{
       const value=await request('layout',{topicId:state.selectedId,rect},serial);
       if(serial!==state.serial||selection!==state.selection||!state.open)return;
-      if(!eligible(value.selected)||value.selected.id!==state.selectedId){await retirePreview(serial);return;}
+      if(!eligible(value.selected)||value.selected.id!==state.selectedId){
+        if(quick)await close();
+        else await retirePreview(serial);
+        return;
+      }
       state.rectKey=key;await paint();
       if(value.preview?.active&&serial===state.serial&&selection===state.selection){
         const area=panel.getBoundingClientRect(),hole=slot.getBoundingClientRect();
@@ -181,7 +206,7 @@
     }catch(error){if(generation===state.serial&&error.message!=='cancelled'){state.lastError=error.message;status.textContent=error.message;}return false;}
   }
   async function refresh() {
-    if(!state.open||state.closing)return false;
+    if(quick||!state.open||state.closing)return false;
     if(refreshTask)return refreshTask;
     const generation=state.serial;
     state.lastRefresh=performance.now();
@@ -203,8 +228,13 @@
     if(!active())return false;
     if(campaign&&window.__warzoneCampaign?.nativeUiActive?.())return false;
     topicId=typeof topicId==='string'?topicId:'';
+    if(quick&&!quickDetails(topicId))return false;
     if(state.closing)await state.closingPromise;
-    if(state.open){if(topicId){if(!await refresh())return false;return choose(topicId);}return true;}
+    if(state.open){
+      if(quick)return state.selectedId===topicId;
+      if(topicId){if(!await refresh())return false;return choose(topicId);}
+      return true;
+    }
     if(state.opening)return false;
     if(window.__kalaWarzoneTouch?.prepareHeaderMenu?.('wt-intelligence')===false)return false;
     window.__warzoneCommands?.cancelDemolish?.();
@@ -214,17 +244,31 @@
       if(generation!==state.serial||!active())return false;
       host.TowersStatus?.close?.();window.__kalaWarzoneTouch?.cancelFacilityNavigation?.();
       window.__kalaWarzoneTouch?.releaseAll?.(true,false);
-      const value=await request('open',{},generation);
+      const value=quick
+        ? await request('select',{topicId,playAudio:true},generation)
+        : await request('open',{},generation);
       if(generation!==state.serial||!active())return false;
-      state.history=reportHistory(value.history);
-      if(topicId&&!state.history.some(t=>t.id===topicId)){await request('close',{},generation);return false;}
+      if(quick){
+        if(!eligible(value.selected)||value.selected.id!==topicId)throw Error('The engine did not provide this defence report.');
+      }else{
+        state.history=reportHistory(value.history);
+        if(topicId&&!state.history.some(t=>t.id===topicId)){
+          await request('close',{},generation);return false;
+        }
+      }
       state.open=true;state.opening=false;state.opens++;state.lastRefresh=performance.now();
       state.lastClock=nativeGameTime(value);
-      state.query='';panel.querySelector('input').value='';state.selected=null;state.selectedId='';state.rectKey='';
-      panel.hidden=false;scrim.hidden=false;status.textContent='';renderList();renderDetails(null);syncButtons();
+      state.query='';panel.querySelector('input').value='';state.selected=quick?value.selected:null;
+      state.selectedId=quick?topicId:'';state.rectKey='';
+      panel.hidden=false;scrim.hidden=false;status.textContent='';
+      if(!quick)renderList();
+      renderDetails(state.selected);syncButtons();
       panel.querySelector('#wt-intelligence-title').focus({preventScroll:true});
-      const first=topicId||state.history[state.history.length-1]?.id;
-      if(first)await choose(first,Boolean(topicId));
+      if(quick)scheduleLayout();
+      else{
+        const first=topicId||state.history[state.history.length-1]?.id;
+        if(first)await choose(first,Boolean(topicId));
+      }
       return true;
     }catch(error){if(generation===state.serial){state.lastError=error.message;window.WarzoneNotices?.show?.('Intelligence',error.message);void close();}return false;}
     finally{if(generation===state.serial)state.opening=false;syncButtons();}
@@ -259,7 +303,11 @@
   function toggle(){return state.open||state.opening||state.closing?close():open();}
   panel.querySelector('#wt-intelligence-title').addEventListener('click',()=>void close());
   scrim.addEventListener('click',()=>void close());
-  slot.addEventListener('click',()=>{if(state.open&&state.selectedId)void choose(state.selectedId);});
+  slot.addEventListener('click',()=>{
+    if(!state.open||!state.selectedId)return;
+    if(quick){state.rectKey='';scheduleLayout();}
+    else void choose(state.selectedId);
+  });
   panel.querySelector('input').addEventListener('input',event=>{state.query=event.target.value.trim().toLowerCase();renderList();});
   panel.addEventListener('click',event=>{
     const topic=event.target.closest('[data-intel-topic]');if(topic)void choose(topic.dataset.intelTopic);
@@ -316,11 +364,14 @@
   },true);
   const onKey=event=>{
     if(campaign&&event.code==='F5'&&(window.__warzoneCampaign?.briefingKeyActive?.()||window.__warzoneCampaign?.nativeUiActive?.()))return;
-    if(event.code==='F5'&&active()){event.preventDefault();event.stopImmediatePropagation();void toggle();}
+    if(event.code==='F5'&&active()){
+      event.preventDefault();event.stopImmediatePropagation();
+      if(!quick||state.open||state.opening)void toggle();
+    }
     else if(event.key==='Escape'&&(state.open||state.opening)){event.preventDefault();event.stopImmediatePropagation();void close();}
   };
   window.addEventListener('keydown',onKey,true);if(host!==window)host.addEventListener('keydown',onKey,true);
-  window.addEventListener('blocknight-research-completed',()=>{if(state.open){clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh,200);}});
+  window.addEventListener('blocknight-research-completed',()=>{if(!quick&&state.open){clearTimeout(refreshTimer);refreshTimer=setTimeout(refresh,200);}});
   window.addEventListener('warzone-battle-ended',()=>void close(true));
   if(campaign)window.addEventListener('warzone-campaign-session',event=>{
     const session=event.detail?.session;if(typeof session!=='string'||session===state.campaignSession)return;
@@ -348,7 +399,7 @@
       if(state.open&&state.selected?.hasModel&&!value.preview?.active){cover.hidden=false;slot.classList.remove('preview-ready');panel.classList.remove('has-native-preview');state.rectKey='';scheduleLayout();}
       // Missed completion notifications must not leave a permanently stale list.
       // A single coalesced request every 1.8s also stays within the native lease.
-      if(state.open&&performance.now()-state.lastRefresh>=1800)void refresh();
+      if(!quick&&state.open&&performance.now()-state.lastRefresh>=1800)void refresh();
     }
     catch(error){if(generation===state.serial&&state.open&&!state.closing){state.lastError=error.message;void close();}}
   },600);

@@ -47,7 +47,7 @@ final class MultiplayerLobbyView extends LinearLayout {
         setOrientation(VERTICAL);setBackgroundColor(BACKGROUND);setPadding(dp(14),dp(10),dp(14),dp(5));setClickable(true);setFocusableInTouchMode(true);
         Header header=new Header(context);addView(header,new LayoutParams(-1,-2));
         LinearLayout profile=new LinearLayout(context);profile.setGravity(Gravity.CENTER_VERTICAL);
-        TextView label=text("Player name",17,TowersTheme.TEXT);label.setPadding(0,0,dp(8),0);profile.addView(label,new LayoutParams(-2,dp(48)));
+        TextView label=text("Player name\n12 max",15,TowersTheme.TEXT);label.setPadding(0,0,dp(8),0);profile.addView(label,new LayoutParams(-2,dp(48)));
         LinearLayout field=new LinearLayout(context);field.setGravity(Gravity.CENTER_VERTICAL);field.setBackground(TowersTheme.control(context,TowersTheme.CONTROL,5));
         name=new EditText(context);name.setSingleLine(true);name.setTypeface(face);name.setTextSize(20);name.setTextColor(TowersTheme.TEXT);name.setBackgroundColor(0x00000000);name.setPadding(dp(10),0,dp(2),0);name.setSelectAllOnFocus(false);name.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);name.setImeOptions(EditorInfo.IME_ACTION_DONE|EditorInfo.IME_FLAG_NO_EXTRACT_UI|EditorInfo.IME_FLAG_NO_FULLSCREEN);name.setContentDescription("Player name, up to twelve characters, fixed mobile suffix");
         name.setFilters(new InputFilter[]{(source,start,end,dest,dstart,dend)->{

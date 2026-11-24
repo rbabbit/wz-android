@@ -16,7 +16,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 /** The selected grey tank on Towers Home; original artwork remains for Duel. */
 final class WarzoneSplashView extends FrameLayout {
@@ -24,7 +23,6 @@ final class WarzoneSplashView extends FrameLayout {
     private static Bitmap towersArtwork;
     private final View scene;
     private final ImageView logo;
-    private final TextView subtitle;
 
     WarzoneSplashView(Context context) {
         this(context, false);
@@ -78,10 +76,7 @@ final class WarzoneSplashView extends FrameLayout {
                     float safeLeft = panelLeft + panelWidth + dp(12);
                     float safeRight = w - dp(14);
                     int logoHeight = Math.min(dp(86), Math.max(dp(46), Math.round(h * .17f)));
-                    float subtitleHeight = subtitle == null ? dp(16)
-                            : subtitle.getPaint().getFontSpacing();
-                    float safeTop = Math.max(h * .36f,
-                            dp(16) + logoHeight + dp(4) + subtitleHeight + dp(14));
+                    float safeTop = Math.max(h * .36f, dp(16) + logoHeight + dp(14));
                     float safeBottom = Math.min(h * .91f, h - dp(28));
                     if (towersArtwork == null || safeRight <= safeLeft || safeBottom <= safeTop) {
                         bounds.setEmpty();
@@ -131,24 +126,11 @@ final class WarzoneSplashView extends FrameLayout {
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setContentDescription("Warzone 2100");
         addView(logo, new LayoutParams(1, 1, Gravity.TOP | Gravity.END));
-
-        subtitle = new TextView(context);
-        subtitle.setText("WARZONE TOWERS");
-        subtitle.setTextSize(10);
-        subtitle.setTextColor(monochrome ? TowersTheme.TEXT : 0xFFF0C27B);
-        subtitle.setLetterSpacing(.08f);
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setIncludeFontPadding(false);
-        addView(subtitle, new LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
     }
 
     /** Result sheets replace the decorative tank, rather than cutting through it. */
     void setArtworkVisible(boolean visible) {
         scene.setVisibility(visible ? VISIBLE : INVISIBLE);
-    }
-
-    void setSubtitleVisible(boolean visible) {
-        subtitle.setVisibility(visible ? VISIBLE : GONE);
     }
 
     @Override protected void onMeasure(int width, int height) {
@@ -159,10 +141,6 @@ final class WarzoneSplashView extends FrameLayout {
         p.width = Math.round(logoHeight * 490f / 226f);
         p.topMargin = dp(16);
         p.rightMargin = dp(26);
-        LayoutParams s = (LayoutParams) subtitle.getLayoutParams();
-        s.width = p.width;
-        s.topMargin = p.topMargin + logoHeight + dp(4);
-        s.rightMargin = p.rightMargin;
         super.onMeasure(width, height);
     }
 

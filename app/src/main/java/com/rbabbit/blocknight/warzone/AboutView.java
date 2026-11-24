@@ -49,7 +49,7 @@ final class AboutView extends FrameLayout {
     private int overviewScrollY;
     private View documentOpener;
 
-    AboutView(Context context, Runnable onClose) {
+    AboutView(Context context, Runnable onClose, Runnable adPrivacy) {
         super(context);
         this.onClose = onClose;
         setBackgroundColor(PAPER);
@@ -88,6 +88,13 @@ final class AboutView extends FrameLayout {
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, -2, 1);
         titleParams.leftMargin = dp(16);
         header.addView(title, titleParams);
+        if (adPrivacy != null) {
+            Button privacy = new Button(context);
+            privacy.setText("Ad Privacy");
+            privacy.setAllCaps(false);
+            privacy.setOnClickListener(v -> adPrivacy.run());
+            header.addView(privacy, new LinearLayout.LayoutParams(-2, dp(48)));
+        }
         page.addView(header, new LinearLayout.LayoutParams(-1, -2));
         View rule = new View(context);
         rule.setBackgroundColor(RULE);
@@ -134,7 +141,7 @@ final class AboutView extends FrameLayout {
     }
 
     private void renderCatalogue(JSONObject catalogue) throws Exception {
-        TextView app = text("Warzone Towers", 21, INK);
+        TextView app = text("Warzone 2100", 21, INK);
         app.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         overviewContent.addView(app, new LinearLayout.LayoutParams(-1, -2));
         TextView version = text("Version " + GraphicsSetupView.appVersion(getContext()) + " \u00b7 rbabbit", 14, MUTED);

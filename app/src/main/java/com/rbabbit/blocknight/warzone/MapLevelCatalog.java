@@ -17,6 +17,7 @@ final class MapLevelCatalog {
     static final class Level {
         final String id, name, difficulty, description, mapName, nativeFolder, tileset, preview;
         final int rounds, preparationSeconds, humanPosition, entryCount;
+        final int mapWidth, mapHeight;
         final boolean northFacing, legacy;
 
         Level(JSONObject value) throws Exception { this(value, false); }
@@ -36,6 +37,9 @@ final class MapLevelCatalog {
             northFacing = value.getBoolean("northFacing");
             legacy = value.getBoolean("legacy");
             entryCount = value.optInt("entryCount", 0);
+            JSONArray dimensions = value.optJSONArray("dimensions");
+            mapWidth = dimensions == null ? 0 : dimensions.optInt(0);
+            mapHeight = dimensions == null ? 0 : dimensions.optInt(1);
             if (!(survival ? SurvivalMapCatalog.isKnownId(id) : isKnownId(id)) || !("easy".equals(difficulty) || "medium".equals(difficulty)
                     || "hard".equals(difficulty)) || rounds < 1 || humanPosition < 0
                     || humanPosition > 7) throw new IllegalArgumentException("Invalid map: " + id);

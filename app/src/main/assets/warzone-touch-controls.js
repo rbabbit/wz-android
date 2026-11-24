@@ -1841,6 +1841,12 @@
   }
 
   function radarPoint(x, y) {
+    if (window.QuickTowers) {
+      const radar = window.QuickTowers.radarBounds();
+      if (!radar || x < radar.left || x >= radar.right || y < radar.top || y >= radar.bottom) return null;
+      const {viewport} = radar;
+      return {x:(x - viewport.left) / viewport.width, y:(y - viewport.top) / viewport.height};
+    }
     if(campaign&&(!window.__warzoneCampaign||window.__warzoneCampaign.nativeUiActive()))return null;
     if(campaign){
       const geometry=campaignRadarGeometry();if(!geometry)return null;
@@ -1950,6 +1956,11 @@
 
   function showCombatHud() {
     if (!state.battleActive) return false;
+    if (window.QuickTowers) {
+      state.hudVisible = true;
+      showBattlefieldViewport();
+      return true;
+    }
     const hudDocument = commandDocument();
     let hud = hudDocument.getElementById("blocknight-combat-hud");
     if (!hud) {
@@ -2083,7 +2094,7 @@
       hud = document.createElement("div");
       hud.id = "blocknight-combat-hud";
       hud.setAttribute("role", "toolbar");
-      hud.setAttribute("aria-label", "Warzone Towers commands");
+      hud.setAttribute("aria-label", "Warzone 2100 commands");
       const makeButton = (id, label, title, action) => {
         const button = document.createElement("button");
         button.id = id;
@@ -2448,7 +2459,7 @@
             <p>The bottom-left units icon opens <b>DEMOLISH</b>, <b>INTELLIGENCE</b>, <b>ALL UNITS</b>, <b>DESELECT</b>, <b>STOP</b> and <b>TRUCKS</b>. ALL UNITS selects combat units. DESELECT clears selection while units continue their existing orders. Android <b>Back</b> closes the current panel first; from the battlefield it asks <b>Return to Main Menu</b>.</p>
             <p>Tap a top menu button again to close its menu. Set control size above. Music is included in the app and available offline. Each map has an assigned soundtrack; top <b>MUSIC</b> shows its title and lets you turn music <b>ON</b> or <b>OFF</b>. Your choice stays saved on this phone and does not change sound effects.</p></section>`;
       help.innerHTML = `
-        <header><div><span class="wt-help-eyebrow">${duel?'WARZONE 1V1':'WARZONE TOWERS'}</span>
+        <header><div><span class="wt-help-eyebrow">${duel?'WARZONE 1V1':'TOWERS'}</span>
           <h1 id="wt-help-title">${duel?'FIELD GUIDE':'HOW TO PLAY'}</h1></div>
           ${duel ? '<button type="button" class="wt-help-close" aria-label="Close help">CLOSE</button>' : ''}</header>
         <div class="wt-help-content"${duel?'':' tabindex="0" aria-label="How to play; scroll for more"'}>${guideContent}</div>
@@ -2483,7 +2494,7 @@
         help.querySelector('footer').style.display = 'none';
         help.classList.add('wt-towers-guide');
         const version = window.BlockNightAndroid?.appVersion?.();
-        if (version) help.querySelector('.wt-help-eyebrow').textContent = (campaign?'CAMPAIGN':ffa?'FREE FOR ALL':'WARZONE TOWERS') + ' · v' + version;
+        if (version) help.querySelector('.wt-help-eyebrow').textContent = (campaign?'CAMPAIGN':ffa?'FREE FOR ALL':'TOWERS') + ' · v' + version;
         if (!hudDocument.getElementById('wt-towers-guide-style')) {
           const guideStyle = hudDocument.createElement('style');
           guideStyle.id = 'wt-towers-guide-style';
@@ -3107,6 +3118,8 @@
       if(!canceled&&!gesture.moved&&isBattlefieldPoint(gesture.x,gesture.y)){
         if(window.__warzoneCommands?.demolishAt?.(gesture.x,gesture.y))feedback(gesture.x,gesture.y,'order');
       }
+    } else if (!canceled && !gesture.moved && window.QuickTowers?.place(gesture.x, gesture.y)) {
+      state.taps += 1;
     } else if (!canceled && !gesture.moved && isBattlefieldPoint(gesture.x, gesture.y)
         && placePatrol(gesture.x, gesture.y)) {
       state.taps += 1;

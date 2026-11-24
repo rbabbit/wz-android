@@ -8,6 +8,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -262,7 +263,7 @@ final class MapPreviewPager extends HorizontalScrollView {
             background.setColor(TowersTheme.PANEL);
             background.setCornerRadius(dp(8));
             setBackground(background);
-            image = new MapImage(level.preview);
+            image = new MapImage(level);
             addView(image);
             title = copy(level.name.toUpperCase(Locale.ROOT), 22, TowersTheme.TEXT);
             title.setTypeface(face);
@@ -453,19 +454,21 @@ final class MapPreviewPager extends HorizontalScrollView {
     }
 
     private final class MapImage extends View {
-        private final String path;
+        private final MapLevelCatalog.Level level;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF target = new RectF();
+        private final Rect source = new Rect();
         private boolean unavailable;
 
-        MapImage(String path) {
+        MapImage(MapLevelCatalog.Level level) {
             super(MapPreviewPager.this.getContext());
-            this.path = path;
+            this.level = level;
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
+            String path = level.preview;
             Bitmap bitmap = PREVIEWS.get(path);
             if (bitmap == null && !unavailable) {
                 try (InputStream input = getContext().getAssets().open(path)) {
@@ -479,11 +482,27 @@ final class MapPreviewPager extends HorizontalScrollView {
             paint.setColor(TowersTheme.BACKGROUND);
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), dp(5), dp(5), paint);
             if (bitmap == null) return;
-            float scale = Math.min(getWidth() / (float) bitmap.getWidth(), getHeight() / (float) bitmap.getHeight());
-            float w = bitmap.getWidth() * scale, h = bitmap.getHeight() * scale;
+            mapPixels(bitmap);
+            float scale = Math.min(getWidth() / (float) source.width(), getHeight() / (float) source.height());
+            float w = source.width() * scale, h = source.height() * scale;
             target.set((getWidth() - w) / 2f, (getHeight() - h) / 2f,
                     (getWidth() + w) / 2f, (getHeight() + h) / 2f);
-            canvas.drawBitmap(bitmap, null, target, paint);
+            canvas.drawBitmap(bitmap, source, target, paint);
+        }
+
+        private void mapPixels(Bitmap bitmap) {
+            int width = bitmap.getWidth(), height = bitmap.getHeight();
+            source.set(0, 0, width, height);
+            if (level.mapWidth <= 0 || level.mapHeight <= 0) return;
+
+            // Legacy and simple previews were exported with text strips outside the terrain.
+            if (level.legacy && width == level.mapWidth * 4 + 24 && height == level.mapHeight * 4 + 92) {
+                source.set(12, 44, width - 12, height - 48);
+            } else if (level.id.startsWith("simple") && width == level.mapWidth * 5 && height == level.mapHeight * 5 + 68) {
+                source.set(0, 34, width, height - 34);
+            } else if (width == level.mapWidth * 4 + 24 && height == level.mapHeight * 4 + 102) {
+                source.set(12, 52, width - 12, height - 50);
+            }
         }
     }
 }

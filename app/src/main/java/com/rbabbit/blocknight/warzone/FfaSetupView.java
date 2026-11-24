@@ -51,6 +51,7 @@ final class FfaSetupView extends FrameLayout {
     private final CompactRow groups, choices;
     private final LinearLayout heading, compactHeading;
     private final TextView title, meta, compactTitle, compactMeta, bots, description, position, screenTitle;
+    private final TextView bestTime;
     private final ScrollView facts;
     private final BrowseArrow previous, next;
     private final FfaPager maps;
@@ -106,6 +107,8 @@ final class FfaSetupView extends FrameLayout {
         factsContent.addView(bots,botParams);
         LinearLayout.LayoutParams descriptionParams=new LinearLayout.LayoutParams(-1,-2);descriptionParams.topMargin=dp(6);
         factsContent.addView(description,descriptionParams);
+        bestTime = MapMenu.timeLabel(context);
+        start.setAutoSizeTextTypeUniformWithConfiguration(10, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         facts=new ScrollView(context);facts.setOverScrollMode(OVER_SCROLL_NEVER);facts.setFillViewport(false);
         facts.setContentDescription("Selected FFA map details; scroll for more information when needed");
         facts.addView(factsContent,new ScrollView.LayoutParams(-1,-2));
@@ -167,15 +170,22 @@ final class FfaSetupView extends FrameLayout {
         meta.setText(summary);compactMeta.setText(summary);
         bots.setText("You + "+map.bots+(map.bots==1?" Cobra bot":" independent Cobra bots"));
         String text=map.description,prefix=map.width+" × "+map.height+". ";
-        description.setText(text.startsWith(prefix)?text.substring(prefix.length()):text);
+        boolean locked = MapMenu.locked(getContext(), "ffa", map.id);
+        MapMenu.showTime(bestTime, "ffa", map.id, difficulty);
+        description.setText((text.startsWith(prefix)?text.substring(prefix.length()):text)
+                + "\n" + MapMenu.wins(getContext(), "ffa", map.id)
+                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
         position.setText((browser.selectedIndex()+1)+" / "+browser.size());
         previous.setEnabled(browser.selectedIndex()>0);next.setEnabled(browser.selectedIndex()<browser.size()-1);
-        start.setContentDescription("Start "+map.name+", "+difficulty+", you and "+map.bots+" Cobra bots, VTOL off");
+        start.setText(locked ? "WATCH AD TO PLAY TODAY" : "START FFA");
+        start.setContentDescription(locked ? "Watch ad to play " + map.name + " today"
+                : "Start "+map.name+", "+difficulty+", you and "+map.bots+" Cobra bots, VTOL off");
     }
+    void refreshMapAccess() { updateDetails(); }
     private void selectDifficulty(String value) {
         difficulty="Hard".equalsIgnoreCase(value)?"Hard":"Medium".equalsIgnoreCase(value)?"Medium":"Easy";
         select(easy,"Easy");select(medium,"Medium");select(hard,"Hard");
-        if(start!=null)start.setContentDescription("Start selected FFA map, "+difficulty+" Cobra bots, VTOL off");
+        if (maps != null) updateDetails();
     }
     private void select(Button button,String value) {
         boolean selected=value.equals(difficulty);button.setSelected(selected);
@@ -230,9 +240,10 @@ final class FfaSetupView extends FrameLayout {
     /** No outer scrolling: only long/right-side facts may scroll. Start is fixed. */
     private final class LaunchPanel extends FrameLayout {
         private FfaSetupLayout layout;
+        private FfaSetupLayout.Box timeBox;
         LaunchPanel(Context context) {
             super(context);addView(back);addView(screenTitle);addView(saves);addView(challenge);addView(mapBrowser);addView(maps);addView(previous);addView(position);addView(next);
-            addView(heading);addView(groups);addView(choices);addView(facts);addView(start);
+            addView(heading);addView(groups);addView(choices);addView(facts);addView(bestTime);addView(start);
         }
         @Override protected void onMeasure(int width,int height) {
             int w=MeasureSpec.getSize(width),h=MeasureSpec.getSize(height);float density=getResources().getDisplayMetrics().density;
@@ -248,6 +259,8 @@ final class FfaSetupView extends FrameLayout {
             exact(position,layout.position.width(),layout.position.height());exact(next,layout.next.width(),layout.next.height());
             if(!layout.compactHeading)exact(heading,layout.heading.width(),layout.heading.height());
             exact(groups,layout.groups.width(),layout.groups.height());exact(choices,layout.difficulty.width(),layout.difficulty.height());
+            timeBox = MapMenu.timeBox(layout.facts, layout.start, dp(8));
+            exact(bestTime, timeBox.width(), timeBox.height());
             exact(facts,layout.facts.width(),layout.facts.height());exact(start,layout.start.width(),layout.start.height());setMeasuredDimension(w,h);
         }
         @Override protected void onLayout(boolean changed,int l,int t,int r,int b) {
@@ -259,7 +272,7 @@ final class FfaSetupView extends FrameLayout {
             screenTitle.layout(titleLeft,layout.header.top,titleLeft+screenTitle.getMeasuredWidth(),layout.header.bottom);
             place(maps,layout.preview);place(previous,layout.previous);place(position,layout.position);place(next,layout.next);
             if(!layout.compactHeading)place(heading,layout.heading);
-            place(groups,layout.groups);place(choices,layout.difficulty);place(facts,layout.facts);place(start,layout.start);
+            place(groups,layout.groups);place(choices,layout.difficulty);place(facts,layout.facts);place(bestTime,timeBox);place(start,layout.start);
         }
     }
 

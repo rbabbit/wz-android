@@ -71,7 +71,7 @@
     if (!Number.isFinite(parsed.getTime())) return 'Date unavailable';
     return parsed.toLocaleString(undefined, full
       ? {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}
-      : {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+      : {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
   }
   function percent(value) {
     return finite(value) && value >= 0 ? Math.round(value * 100) + '%' : '—';

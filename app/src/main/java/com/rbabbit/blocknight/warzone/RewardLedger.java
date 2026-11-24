@@ -17,6 +17,7 @@ final class RewardLedger {
   int balance = STARTER_CRYSTALS;
   final Set<String> crystalWinDays = new LinkedHashSet<>();
   String lastCrystalMatch = "";
+  String lastSupporterClaim = "";
   final Map<String, Integer> inventory = new LinkedHashMap<>();
   final Map<String, Integer> loadout = new LinkedHashMap<>();
   final Map<String, Integer> survivalLoadout = new LinkedHashMap<>();

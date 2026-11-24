@@ -28,12 +28,14 @@ final class GraphicsSetupView extends FrameLayout {
         void rewards();
         void savedGames();
         default void survival() {}
+        default void quickTowers() {}
         void campaign();
         void ffa();
         void multiplayer();
         void guide();
         void hub();
         default void about() {}
+        default void supporterPack() {}
         default void playGames() {}
         void campaignContinue();
         void campaignNew();
@@ -58,6 +60,7 @@ final class GraphicsSetupView extends FrameLayout {
     private final FrameLayout mapScroll;
     private final HomeModesView homeModes;
     private final TextView screenTitle, mapTitle, mapMeta, mapDescription, mapCompletion, mapPosition;
+    private final TextView bestTime;
     private final ScrollView mapFacts;
     private final Button previous, next;
     private String map, matchMode, duelWeapon, difficulty;
@@ -80,7 +83,6 @@ final class GraphicsSetupView extends FrameLayout {
         setClickable(true);
         setFocusable(true);
         splash = new WarzoneSplashView(context, !"duel".equals(matchMode));
-        splash.setSubtitleVisible(false);
         addView(splash, new LayoutParams(-1, -1));
 
         towers = choice("Towers");
@@ -109,6 +111,8 @@ final class GraphicsSetupView extends FrameLayout {
         detail.setGravity(Gravity.CENTER_VERTICAL);
         detail.setMaxLines(2);
         start = button("PLAY", true);
+        start.setAutoSizeTextTypeUniformWithConfiguration(10, 18, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        bestTime = MapMenu.timeLabel(context);
         start.setOnClickListener(v -> {
             if (start.isEnabled()) {
                 if (!"duel".equals(matchMode)) maps.settleSelection();
@@ -214,7 +218,7 @@ final class GraphicsSetupView extends FrameLayout {
         homeParams.topMargin = dp(8);
         addView(homeActions, homeParams);
         version = text("rbabbit v" + appVersion(context), 11, MUTED);
-        version.setContentDescription("rbabbit, Warzone Towers version " + appVersion(context));
+        version.setContentDescription("rbabbit, Warzone 2100 version " + appVersion(context));
         LayoutParams versionParams = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
         versionParams.rightMargin = dp(14);
         versionParams.bottomMargin = dp(8);
@@ -364,13 +368,14 @@ final class GraphicsSetupView extends FrameLayout {
         mapFacts.setVisibility(botMatch?GONE:VISIBLE);
         previous.setVisibility(botMatch?GONE:VISIBLE);next.setVisibility(botMatch?GONE:VISIBLE);
         mapPosition.setVisibility(botMatch?GONE:VISIBLE);
-        updateMapDetails();
         detail.setVisibility(botMatch ? VISIBLE : GONE);
         detail.setText("You: " + ("cannon".equals(duelWeapon)
                 ? "Cannon  ·  Bot: Rockets" : "Rockets  ·  Bot: Cannon"));
-        String name = catalog.level(map).name;
-        start.setText(botMatch ? "PLAY 1v1" : "PLAY");
-        start.setContentDescription("Start game, " + (botMatch ? "1v1 vs Bot" : name));
+        bestTime.setVisibility(botMatch ? GONE : VISIBLE);
+        if (botMatch) {
+            start.setText("PLAY 1v1");
+            start.setContentDescription("Start game, 1v1 vs Bot");
+        } else updateMapDetails();
         start.setEnabled(true);
         start.setAlpha(start.isEnabled() ? 1f : .45f);
         rewards.setEnabled(true);
@@ -382,13 +387,26 @@ final class GraphicsSetupView extends FrameLayout {
 
     private void updateMapDetails() {
         MapLevelCatalog.Level level=catalog.level(map);
+        boolean locked = MapMenu.locked(getContext(), "towers", level.id);
         mapTitle.setText(level.name.toUpperCase(Locale.ROOT));
-        mapMeta.setText(level.rounds+" waves · "+level.preparationSeconds+"s prep");
-        mapDescription.setText(level.description);
+        mapMeta.setText(level.rounds+" waves · "+level.preparationSeconds+"s prep\n"
+                + MapMenu.waves(getContext(), "towers", level.id, level.rounds));
+        mapDescription.setText(level.description + "\n\nBlue: your base · Gold: uplink"
+                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
+        MapMenu.showTime(bestTime, "towers", level.id, level.difficulty);
+        start.setText(locked ? "WATCH AD TO PLAY TODAY" : "PLAY");
+        start.setContentDescription(locked ? "Watch ad to play " + level.name + " today" : "Start game, " + level.name);
         mapCompletion.setVisibility(maps.isCompleted(map)?VISIBLE:GONE);
         mapCompletion.setContentDescription(level.name+", Complete");
         mapPosition.setText((maps.selectedIndex()+1)+" / "+maps.pageCount());
         previous.setEnabled(maps.selectedIndex()>0);next.setEnabled(maps.selectedIndex()<maps.pageCount()-1);
+    }
+
+    void refreshMapAccess() {
+        if (towersMapVisible && "towers".equals(matchMode)) {
+            updateMapDetails();
+            panel.requestLayout();
+        }
     }
 
     private void applyCompactTowersStyle() {
@@ -441,6 +459,7 @@ final class GraphicsSetupView extends FrameLayout {
     void showTowersMap() {
         maps.settleSelection();
         towersMapVisible = true;
+        refreshMapAccess();
         homeModes.setVisibility(GONE);
         mapScroll.setVisibility(VISIBLE);
         homeActions.setVisibility(VISIBLE);
@@ -562,11 +581,12 @@ final class GraphicsSetupView extends FrameLayout {
         private int left, top, panelWidth, contentHeight, gap, previewHeight;
         private int messageHeight, detailHeight;
         private TowersSetupLayout towersLayout;
+        private FfaSetupLayout.Box timeBox;
 
         LaunchPanel(Context context) {
             super(context);
             for (View view : new View[] {matchChoices, weaponChoices, difficultyChoices,
-                    maps, detail, launchActions, message,mapFacts,previous,mapPosition,next}) addView(view);
+                    maps, detail, launchActions, bestTime, message,mapFacts,previous,mapPosition,next}) addView(view);
         }
 
         private void exact(View view, int width, int height) {
@@ -590,6 +610,8 @@ final class GraphicsSetupView extends FrameLayout {
                 messageHeight=message.getVisibility()==VISIBLE?dp(48):0;
                 exact(mapFacts,towersLayout.facts.width(),Math.max(0,towersLayout.facts.height()-messageHeight));
                 exact(message,towersLayout.facts.width(),messageHeight);
+                timeBox = MapMenu.timeBox(towersLayout.facts, towersLayout.start, dp(8));
+                exact(bestTime, timeBox.width(), timeBox.height());
                 LinearLayout.LayoutParams playParams=(LinearLayout.LayoutParams)start.getLayoutParams();
                 playParams.width=towersLayout.start.width();playParams.height=towersLayout.start.height();
                 exact(launchActions,towersLayout.start.width(),towersLayout.start.height());
@@ -632,7 +654,7 @@ final class GraphicsSetupView extends FrameLayout {
         @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
             if(towersLayout!=null) {
                 place(maps,towersLayout.preview);place(previous,towersLayout.previous);place(mapPosition,towersLayout.position);place(next,towersLayout.next);
-                place(difficultyChoices,towersLayout.difficulty);place(launchActions,towersLayout.start);
+                place(difficultyChoices,towersLayout.difficulty);place(bestTime,timeBox);place(launchActions,towersLayout.start);
                 FfaSetupLayout.Box facts=towersLayout.facts;
                 mapFacts.layout(facts.left,facts.top,facts.right,facts.bottom-messageHeight);
                 message.layout(facts.left,facts.bottom-messageHeight,facts.right,facts.bottom);

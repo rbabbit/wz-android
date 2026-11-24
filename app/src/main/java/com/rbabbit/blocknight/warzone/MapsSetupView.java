@@ -60,6 +60,7 @@ final class MapsSetupView extends FrameLayout {
     private final EditText search;
     private final TextView status, pageLabel, mapName, mapFacts, mapCredits, opponentFacts;
     private final ImageView preview;
+    private final TextView bestTime;
     private final Button play, previous, next, teamButton;
     private final ImageButton refresh;
     private List<MapsStore.Entry> catalogue = Collections.emptyList(), filtered = Collections.emptyList();
@@ -169,8 +170,17 @@ final class MapsSetupView extends FrameLayout {
         status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE); listPanel.addView(status, new LinearLayout.LayoutParams(-1, -2));
         play = button("DOWNLOAD & PLAY", true); play.setEnabled(false);
         play.setOnClickListener(v -> downloadAndPlay());
+        play.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        bestTime = MapMenu.timeLabel(context);
+        LinearLayout launch = new LinearLayout(context);
+        launch.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams timeParams = new LinearLayout.LayoutParams(dp(80), -1);
+        timeParams.rightMargin = dp(8);
+        launch.addView(bestTime, timeParams);
+        launch.addView(play, new LinearLayout.LayoutParams(0, -1, 1));
         LinearLayout.LayoutParams playParams = new LinearLayout.LayoutParams(-1, dp(36)); playParams.topMargin = dp(3);
-        listPanel.addView(play, playParams);
+        listPanel.addView(launch, playParams);
+        difficulty.setOnItemSelectedListener(selection(this::updateSelectedFacts));
 
         setOnApplyWindowInsetsListener((view, insets) -> {
             int left, top, right, bottom;
@@ -217,7 +227,7 @@ final class MapsSetupView extends FrameLayout {
         else if (choice == null) {
             selected = null; mapName.setText("Choose a map"); mapFacts.setText(""); mapCredits.setText(""); opponentFacts.setText("");
             gameType.setEnabled(false); teamButton.setVisibility(GONE);
-            preview.setImageDrawable(null); play.setEnabled(false);
+            preview.setImageDrawable(null); play.setEnabled(false); bestTime.setText("");
             if (previewWork != null) previewWork.cancel(true);
         }
         renderRows();
@@ -267,15 +277,21 @@ final class MapsSetupView extends FrameLayout {
 
     private void updateSelectedFacts() {
         if (selected == null || mapFacts == null || bot == null) return;
-        mapFacts.setText(selected.players + " players · " + selected.width + " × " + selected.height);
+        MapMenu.showTime(bestTime, "maps", selected.id, difficulty.getSelectedItem().toString());
+        boolean locked = MapMenu.locked(getContext(), "maps", selected.id);
+        mapFacts.setText(selected.players + " players · " + selected.width + " × " + selected.height
+                + "\n" + MapMenu.wins(getContext(), "maps", selected.id)
+                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
         String opponents = gameType.getSelectedItemPosition() == 1
                 ? teamSummary(teamIds) : "You + " + (selected.players - 1) + (selected.players == 2 ? " bot" : " bots");
         opponentFacts.setText(opponents
                 + " · VTOL on" + (selected.scavengers > 0 ? " · Scavengers" : ""));
-        play.setText(store.isInstalled(selected) ? "PLAY" : "DOWNLOAD & PLAY");
-        play.setContentDescription((store.isInstalled(selected) ? "Play " : "Download and play ") + selected.name);
+        play.setText(locked ? "WATCH AD TO PLAY TODAY" : store.isInstalled(selected) ? "PLAY" : "DOWNLOAD & PLAY");
+        play.setContentDescription((locked ? "Watch ad to play today: " :
+                store.isInstalled(selected) ? "Play " : "Download and play ") + selected.name);
         play.setEnabled(!busy && selected.supported());
     }
+    void refreshMapAccess() { updateSelectedFacts(); }
 
     private void loadTeamSetup(MapsStore.Entry entry) {
         teamIds = defaultTeams(entry.players);
@@ -394,7 +410,9 @@ final class MapsSetupView extends FrameLayout {
 
     private void downloadAndPlay() {
         if (busy || selected == null) return; hideKeyboard();
-        final MapsStore.Entry entry = selected; final String botId = MapsBotCatalog.ALL.get(bot.getSelectedItemPosition()).id;
+        final MapsStore.Entry entry = selected;
+        if (!MapMenu.allow(getContext(), "maps", entry.id)) return;
+        final String botId = MapsBotCatalog.ALL.get(bot.getSelectedItemPosition()).id;
         final String level = MapsBotCatalog.difficulty(difficulty.getSelectedItem().toString());
         final int[] teams;
         try { teams = gameType.getSelectedItemPosition() == 1 ? MapsTeamSetup.validate(teamIds, entry.players) : null; }
@@ -406,7 +424,12 @@ final class MapsSetupView extends FrameLayout {
                 JSONObject installed = store.install(entry);
                 post(() -> {
                     if (!active) return;
-                    try { FfaMapCatalog.registerDownloaded(installed); busy = false; actions.start(installed, level, botId, teams); }
+                    try {
+                        FfaMapCatalog.registerDownloaded(installed);
+                        busy = false;
+                        setBusy(false);
+                        actions.start(installed, level, botId, teams);
+                    }
                     catch (Exception error) { busy = false; setBusy(false); showStatus(message(error)); }
                 });
             } catch (Exception error) { post(() -> { if (active) { busy = false; setBusy(false); showStatus(message(error)); } }); }

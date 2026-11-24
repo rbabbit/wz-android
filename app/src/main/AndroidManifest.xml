@@ -14,10 +14,12 @@
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="Warzone Towers"
+        android:label="Warzone 2100"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/warzone_admob_app_id" />
         <!-- The optional service is initialized only after an explicit Connect. -->
         <provider
             android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"

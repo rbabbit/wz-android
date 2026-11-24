@@ -50,6 +50,7 @@ final class ChallengeSetupView extends FrameLayout {
     private final CompactRow groups, choices;
     private final LinearLayout heading, compactHeading;
     private final TextView title, meta, compactTitle, compactMeta, bots, description, position, screenTitle;
+    private final TextView bestTime;
     private final ScrollView facts;
     private final BrowseArrow previous, next;
     private final FfaPager maps;
@@ -104,6 +105,8 @@ final class ChallengeSetupView extends FrameLayout {
         factsContent.addView(bots,botParams);
         LinearLayout.LayoutParams descriptionParams=new LinearLayout.LayoutParams(-1,-2);descriptionParams.topMargin=dp(6);
         factsContent.addView(description,descriptionParams);
+        bestTime = MapMenu.timeLabel(context);
+        start.setAutoSizeTextTypeUniformWithConfiguration(10, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         facts=new ScrollView(context);facts.setOverScrollMode(OVER_SCROLL_NEVER);facts.setFillViewport(false);
         facts.setContentDescription("Selected Challenge map details; scroll for more information when needed");
         facts.addView(factsContent,new ScrollView.LayoutParams(-1,-2));
@@ -166,15 +169,22 @@ final class ChallengeSetupView extends FrameLayout {
         meta.setText(summary);compactMeta.setText(summary);
         bots.setText("You + Dumbot25a · Random cannon or rockets");
         String text=map.description,prefix=map.width+" × "+map.height+". ";
-        description.setText(text.startsWith(prefix)?text.substring(prefix.length()):text);
+        boolean locked = MapMenu.locked(getContext(), "challenge", map.id);
+        MapMenu.showTime(bestTime, "challenge", map.id, difficulty);
+        description.setText((text.startsWith(prefix)?text.substring(prefix.length()):text)
+                + "\n" + MapMenu.wins(getContext(), "challenge", map.id)
+                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
         position.setText((browser.selectedIndex()+1)+" / "+browser.size());
         previous.setEnabled(browser.selectedIndex()>0);next.setEnabled(browser.selectedIndex()<browser.size()-1);
-        start.setContentDescription("Start "+map.name+", "+difficulty+", you and "+map.bots+" Dumbot25a, VTOL on");
+        start.setText(locked ? "WATCH AD TO PLAY TODAY" : "PLAY CHALLENGE");
+        start.setContentDescription(locked ? "Watch ad to play " + map.name + " today"
+                : "Start "+map.name+", "+difficulty+", you and "+map.bots+" Dumbot25a, VTOL on");
     }
+    void refreshMapAccess() { updateDetails(); }
     private void selectDifficulty(String value) {
         difficulty="Hard".equalsIgnoreCase(value)?"Hard":"Medium".equalsIgnoreCase(value)?"Medium":"Easy";
         select(easy,"Easy");select(medium,"Medium");select(hard,"Hard");
-        if(start!=null)start.setContentDescription("Start selected Challenge map, "+difficulty+" Dumbot25a, VTOL on");
+        if (maps != null) updateDetails();
     }
     private void select(Button button,String value) {
         boolean selected=value.equals(difficulty);button.setSelected(selected);
@@ -229,9 +239,10 @@ final class ChallengeSetupView extends FrameLayout {
     /** No outer scrolling: only long/right-side facts may scroll. Start is fixed. */
     private final class LaunchPanel extends FrameLayout {
         private ChallengeSetupLayout layout;
+        private ChallengeSetupLayout.Box timeBox;
         LaunchPanel(Context context) {
             super(context);addView(back);addView(screenTitle);addView(saves);addView(rewards);addView(maps);addView(previous);addView(position);addView(next);
-            addView(heading);addView(choices);addView(facts);addView(start);
+            addView(heading);addView(choices);addView(facts);addView(bestTime);addView(start);
         }
         @Override protected void onMeasure(int width,int height) {
             int w=MeasureSpec.getSize(width),h=MeasureSpec.getSize(height);float density=getResources().getDisplayMetrics().density;
@@ -246,6 +257,9 @@ final class ChallengeSetupView extends FrameLayout {
             exact(position,layout.position.width(),layout.position.height());exact(next,layout.next.width(),layout.next.height());
             if(!layout.compactHeading)exact(heading,layout.heading.width(),layout.heading.height());
             exact(choices,layout.difficulty.width(),layout.difficulty.height());
+            timeBox = new ChallengeSetupLayout.Box(layout.facts.left, layout.start.top,
+                    Math.max(layout.facts.left, layout.start.left - dp(8)), layout.start.bottom);
+            exact(bestTime, timeBox.width(), timeBox.height());
             exact(facts,layout.facts.width(),layout.facts.height());exact(start,layout.start.width(),layout.start.height());setMeasuredDimension(w,h);
         }
         @Override protected void onLayout(boolean changed,int l,int t,int r,int b) {
@@ -256,7 +270,7 @@ final class ChallengeSetupView extends FrameLayout {
             screenTitle.layout(titleLeft,layout.header.top,titleLeft+screenTitle.getMeasuredWidth(),layout.header.bottom);
             place(maps,layout.preview);place(previous,layout.previous);place(position,layout.position);place(next,layout.next);
             if(!layout.compactHeading)place(heading,layout.heading);
-            place(choices,layout.difficulty);place(facts,layout.facts);place(start,layout.start);
+            place(choices,layout.difficulty);place(facts,layout.facts);place(bestTime,timeBox);place(start,layout.start);
         }
     }
 

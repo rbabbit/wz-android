@@ -1,0 +1,9 @@
+[Unit]
+Description=Retry pending Warzone SourceForge release uploads
+
+[Timer]
+OnCalendar=*-*-* *:0/5:00
+Unit=wz2100-sourceforge.service
+
+[Install]
+WantedBy=timers.target

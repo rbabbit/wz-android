@@ -49,7 +49,8 @@ final class ChallengeSetupLayout {
         Box heading=new Box(settingsLeft,bodyTop,right,bodyTop+fixedHeading);
         int difficultyTop=compact?bodyTop:heading.bottom+gap;
         Box difficulty=new Box(settingsLeft,difficultyTop,right,difficultyTop+touch);
-        int startWidth=Math.min(settingsWidth,Math.max(px(128,density),desiredStartWidth));
+        int startLimit=Math.max(px(96,density),settingsWidth-px(86,density));
+        int startWidth=Math.min(startLimit,Math.max(px(128,density),desiredStartWidth));
         Box start=new Box(right-startWidth,bottom-launch,right,bottom);
         Box facts=new Box(settingsLeft,difficulty.bottom+gap,right,Math.max(difficulty.bottom+gap,start.top-gap));
         return new ChallengeSetupLayout(header,preview,previous,position,next,heading,groups,difficulty,facts,start,compact);

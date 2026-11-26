@@ -37,7 +37,7 @@ final class AboutView extends FrameLayout {
     private static final int PAPER = 0xFFF6F5F2;
     private static final int INK = 0xFF202225;
     private static final int MUTED = 0xFF52565D;
-    private static final int LINK = 0xFF1555A2;
+    private static final int LINK = 0xFF774400;
     private static final int RULE = 0xFFD6D7D8;
     private static final String PAGE_TITLE = "About & Licences";
     private final Runnable onClose;
@@ -48,11 +48,13 @@ final class AboutView extends FrameLayout {
     private boolean reading;
     private int overviewScrollY;
     private View documentOpener;
+    private WarTableScene catalogueScene,landing;
+    private boolean catalogueOpen,documentFromLanding;
 
     AboutView(Context context, Runnable onClose, Runnable adPrivacy) {
         super(context);
         this.onClose = onClose;
-        setBackgroundColor(PAPER);
+        WarTable.install(this);
         setClickable(true);
         setFocusable(true);
         setFocusableInTouchMode(true);
@@ -105,6 +107,8 @@ final class AboutView extends FrameLayout {
         reader = scroll();
         overviewContent = column();
         readerContent = column();
+        overview.setBackground(WarTable.paper(context));
+        reader.setBackground(WarTable.paper(context));
         overview.addView(overviewContent, new ScrollView.LayoutParams(-1, -2));
         reader.addView(readerContent, new ScrollView.LayoutParams(-1, -2));
         sheets.addView(overview, new LayoutParams(-1, -1, Gravity.CENTER_HORIZONTAL));
@@ -118,6 +122,31 @@ final class AboutView extends FrameLayout {
             addParagraph(overviewContent,
                     "The bundled licence catalogue could not be opened. Return to the app and try again.");
         }
+        WarTableScene scene=new WarTableScene(context);scene.chrome("ABOUT & LICENCES",back);
+        overview.setBackground(null);reader.setBackground(null);scene.reader(sheets);
+        catalogueScene=scene;catalogueScene.setVisibility(GONE);
+        landing=new WarTableScene(context);landing.chrome("ABOUT & LICENCES",landing.button("BACK",false,this::back));
+        LinearLayout identity=landing.column(landing.label("WARZONE 2100",24,true),landing.label("Version "+GraphicsSetupView.appVersion(context)+" · rbabbit",13,false));
+        landing.add(identity,landing.button("Android adaptation",false,this::showCatalogue),48);
+        landing.add(identity,landing.button("Licences & source",false,this::showCatalogue),48);
+        android.widget.ImageView scenery=landing.image(ReferenceArt088.sprite(context,R.drawable.wt_reference_about_088,new android.graphics.Rect(90,565,635,800)));
+        landing.add(identity,scenery,150);
+        if(adPrivacy!=null)landing.add(identity,landing.button("Ad Privacy",false,adPrivacy),48);
+        LinearLayout information=landing.column(landing.label("An open-source real-time strategy game.\nRecover pre-war technology and rebuild civilisation.",14,false));
+        String[] linkLabels={"Official Warzone 2100 website","Upstream source","Android source"};
+        String[] urls={"https://wz2100.net/","https://github.com/Warzone2100/warzone2100","https://github.com/rbabbit/wz-android"};
+        for(int n=0;n<linkLabels.length;n++){
+            final String url=urls[n];Button entry=landing.button(linkLabels[n],false,()->openBrowser(httpsUri(url)));
+            entry.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);entry.setContentDescription(linkLabels[n]+(n==2?", private repository access required":"")+". Long press to copy link.");
+            entry.setOnLongClickListener(v->{ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);if(clipboard!=null)clipboard.setPrimaryClip(ClipData.newPlainText("Project link",url));Toast.makeText(getContext(),"Link copied",Toast.LENGTH_SHORT).show();return true;});
+            landing.add(information,entry,48);
+        }
+        landing.add(information,landing.button("Bundled licences",false,this::showCatalogue),48);
+        landing.add(information,landing.button("Third-party notices",false,()->{showCatalogue();documentFromLanding=true;openDocument("Third-party notices","content/WARZONE-COPYING.NONGPL.txt",null);}),48);
+        android.widget.ImageView photograph=landing.image(ReferenceArt088.sprite(context,R.drawable.wt_reference_about_088,new android.graphics.Rect(1270,285,1655,610)));
+        landing.add(information,photograph,130);landing.add(information,landing.label("Copyright and licence notices are available offline.",13,false),-2);
+        landing.page(landing.split(landing.panel(landing.scroll(identity),null),landing.panel(landing.scroll(information),null),.40f,.40f));
+        removeAllViews();addView(landing,new LayoutParams(-1,-1));addView(catalogueScene,new LayoutParams(-1,-1));
         setOnApplyWindowInsetsListener((view, insets) -> {
             int left, top, right, bottom;
             if (Build.VERSION.SDK_INT >= 30) {
@@ -135,7 +164,7 @@ final class AboutView extends FrameLayout {
                     bottom = Math.max(bottom, insets.getDisplayCutout().getSafeInsetBottom());
                 }
             }
-            setPadding(left, top, right, bottom);
+            setPadding(0,0,0,0);
             return insets;
         });
     }
@@ -236,6 +265,7 @@ final class AboutView extends FrameLayout {
 
     void back() {
         if (!reading) {
+            if(catalogueOpen){catalogueOpen=false;catalogueScene.setVisibility(GONE);landing.setVisibility(VISIBLE);return;}
             onClose.run();
             return;
         }
@@ -244,11 +274,16 @@ final class AboutView extends FrameLayout {
         overview.setVisibility(VISIBLE);
         title.setText(PAGE_TITLE);
         readerContent.removeAllViews();
+        if(documentFromLanding){documentFromLanding=false;catalogueOpen=false;catalogueScene.setVisibility(GONE);landing.setVisibility(VISIBLE);return;}
         overview.post(() -> {
             if (documentOpener != null) documentOpener.requestFocus();
             overview.scrollTo(0, overviewScrollY);
         });
         announceForAccessibility(PAGE_TITLE);
+    }
+    private void showCatalogue(){
+        catalogueOpen=true;landing.setVisibility(GONE);catalogueScene.setVisibility(VISIBLE);
+        overview.setVisibility(VISIBLE);reader.setVisibility(GONE);reading=false;overview.scrollTo(0,0);
     }
 
     private void openBrowser(Uri uri) {

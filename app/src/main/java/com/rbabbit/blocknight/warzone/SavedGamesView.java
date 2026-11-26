@@ -35,6 +35,8 @@ final class SavedGamesView extends FrameLayout {
     private final ScrollView scroll;
     private final TextView status;
     private JSONArray saves = new JSONArray();
+    private WarTableScene scene;private TextView selectedDetail;private android.widget.ImageView selectedPreview;private String selectedId="";
+    private android.view.View listPaper,selectionPaper,selectionTitle;
     private String confirming = "", busyId = "";
 
     SavedGamesView(Context context, JSONArray saves, Actions actions) {
@@ -48,15 +50,15 @@ final class SavedGamesView extends FrameLayout {
     SavedGamesView(Context context, JSONArray saves, Actions actions, String mode) {
         super(context);
         this.actions = actions;
-        face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
-        setBackgroundColor(0x66000000);
+        face = WarTable.face(context);
+        WarTable.install(this);
         setClickable(true);
         setFocusableInTouchMode(true);
         setOnClickListener(v -> actions.close());
         panel = new LinearLayout(context);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(16), dp(8), dp(16), dp(12));
-        panel.setBackground(RewardsView.surface(context, TowersTheme.PANEL, 8));
+        panel.setBackground(WarTable.paper(context));
         panel.setClickable(true);
         panel.setOnClickListener(v -> { });
         addView(panel, new LayoutParams(dp(520), dp(360), Gravity.CENTER));
@@ -68,14 +70,15 @@ final class SavedGamesView extends FrameLayout {
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        ImageButton close = new ImageButton(context);
-        close.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
-        close.setImageTintList(ColorStateList.valueOf(INK));
+        Button close = new Button(context);
+        close.setText("BACK"); close.setTypeface(face); close.setTextColor(INK);
+        
+        
         close.setBackgroundTintList(null);
         close.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
                 TowersTheme.control(context, TowersTheme.CONTROL, 5), null));
         close.setPadding(dp(12), dp(12), dp(12), dp(12));
-        close.setContentDescription("Close saved games");
+        close.setContentDescription("Back from saved games");
         close.setOnClickListener(v -> actions.close());
         header.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
         panel.addView(header, new LinearLayout.LayoutParams(-1, dp(48)));
@@ -94,6 +97,16 @@ final class SavedGamesView extends FrameLayout {
         status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setPadding(0, dp(4), 0, 0);
         panel.addView(status, new LinearLayout.LayoutParams(-1, -2));
+        scene=new WarTableScene(context);scene.chrome(title.getText().toString(),close);
+        scene.text(hint,14,false);scene.text(status,12,false);
+        LinearLayout listing=scene.column(hint);scene.fill(listing,scroll);scene.add(listing,status,-2);
+        selectedPreview=new android.widget.ImageView(context);selectedPreview.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        selectedDetail=scene.label("Select a saved match",14,false);
+        selectionTitle=scene.label("SELECTED SAVE",18,true);
+        LinearLayout details=scene.column(selectionTitle);scene.add(details,selectedPreview,150);scene.add(details,selectedDetail,-2);
+        listPaper=scene.panel(listing,null);selectionPaper=scene.panel(scene.scroll(details),null);
+        scene.page(scene.split(listPaper,selectionPaper,.62f,.56f));
+        removeAllViews();addView(scene,new LayoutParams(-1,-1));
         refresh(saves);
     }
 
@@ -132,14 +145,16 @@ final class SavedGamesView extends FrameLayout {
             long savedAt = save.optLong("savedAt", 0);
             boolean ask = id.equals(confirming), busy = !busyId.isEmpty();
             LinearLayout row = new LinearLayout(getContext());
+            row.setTag(id);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(4), dp(10), dp(4), dp(10));
             row.setMinimumHeight(dp(72));
-            row.setBackground(RewardsView.surface(getContext(), ask ? TowersTheme.CONTROL : 0x00000000, 6));
+            row.setBackground(WarTable.row(getContext(),ask||id.equals(selectedId)));
             LinearLayout labels = new LinearLayout(getContext());
             labels.setOrientation(LinearLayout.VERTICAL);
             TextView map = copy(name, 16, INK);
-            map.setTypeface(face);
+            map.setTag("wt-heading");
+            map.setTypeface(WarTable.face(getContext()));
             labels.addView(map, new LinearLayout.LayoutParams(-1, -2));
             int bots = save.optInt("bots", FfaMapCatalog.playerCount(save.optString("mapId")) - 1);
             String detail = difficulty.isEmpty() ? "" : difficulty.toUpperCase(Locale.ROOT) + " · ";
@@ -165,6 +180,12 @@ final class SavedGamesView extends FrameLayout {
                 question.setPadding(0, dp(5), 0, 0);
                 labels.addView(question, new LinearLayout.LayoutParams(-1, -2));
             }
+            android.widget.ImageView thumbnail=new android.widget.ImageView(getContext());thumbnail.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            final android.graphics.Bitmap preview=WarTable.savedPreview(getContext(),save.optString("mode"),save.optString("mapId"));
+            thumbnail.setImageBitmap(preview);row.addView(thumbnail,new LinearLayout.LayoutParams(dp(52),dp(52)));
+            final String selectedName=name,selectedCopy=detail;
+            Runnable select=()->{selectedId=id;selectedPreview.setImageBitmap(preview);selectedDetail.setText(selectedName+"\n\n"+selectedCopy+"\nContinue your saved match.");for(int index=0;index<rows.getChildCount();index++){android.view.View item=rows.getChildAt(index);item.setBackground(WarTable.row(getContext(),id.equals(item.getTag())));}};
+            row.setOnClickListener(v->select.run());if(selectedId.isEmpty()||selectedId.equals(id))select.run();
             row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
             Button load = RewardsView.action(getContext(), face, ask ? "KEEP" : "LOAD", !ask);
             load.setTextSize(13);
@@ -199,8 +220,19 @@ final class SavedGamesView extends FrameLayout {
             deleteParams.leftMargin = dp(6);
             row.addView(delete, deleteParams);
             rows.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            row.setBackground(WarTable.row(getContext(),ask||id.equals(selectedId)));
+        }
+        boolean isEmpty=valid==0;
+        if(scene!=null){
+            int visible=isEmpty?GONE:VISIBLE;
+            selectionPaper.setVisibility(visible);selectionTitle.setVisibility(visible);
+            selectedPreview.setVisibility(visible);selectedDetail.setVisibility(visible);
+            scene.detailVisible(!isEmpty);
+            scene.heightLimit(isEmpty?190:Math.min(480,Math.max(312,144+valid*84)));
+            status.setVisibility(status.getText().length()==0?GONE:VISIBLE);
         }
         if (valid == 0) {
+            selectedId="";
             TextView empty = copy("No saved games yet. Use SAVE in the game header to keep a match on this phone.", 14, MUTED);
             empty.setPadding(dp(4), dp(20), dp(4), dp(20));
             rows.addView(empty, new LinearLayout.LayoutParams(-1, -2));
@@ -210,9 +242,10 @@ final class SavedGamesView extends FrameLayout {
 
     @Override protected void onMeasure(int width, int height) {
         int w = MeasureSpec.getSize(width), h = MeasureSpec.getSize(height);
+        if(scene!=null){super.onMeasure(width,height);return;}
         LayoutParams params = (LayoutParams) panel.getLayoutParams();
-        int panelWidth = Math.max(0, Math.min(w - dp(24), Math.min(dp(580), Math.max(dp(400), Math.round(w * .72f)))));
-        int panelHeight = Math.max(0, Math.min(h - dp(24), dp(420)));
+        int panelWidth = Math.max(0, Math.min(w - dp(24), Math.max(dp(400), Math.round(w * .90f))));
+        int panelHeight = Math.max(0, Math.max(0, h - dp(40)));
         if (params.width != panelWidth || params.height != panelHeight) {
             params.width = panelWidth;
             params.height = panelHeight;

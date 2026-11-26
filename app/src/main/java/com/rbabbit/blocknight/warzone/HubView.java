@@ -60,7 +60,7 @@ final class HubView extends FrameLayout {
         back.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE), control, null));
         back.setOnClickListener(view -> back());
 
-        browser = new WebView(context); browser.setBackgroundColor(TowersTheme.BACKGROUND);
+        browser = new WebView(context); browser.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         browser.setOverScrollMode(OVER_SCROLL_NEVER);
         WebSettings settings = browser.getSettings();
         settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true); settings.setDatabaseEnabled(true);
@@ -71,6 +71,7 @@ final class HubView extends FrameLayout {
         WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(context);
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/assets/", path -> {
             if (!allowedAssetPath(path)) return blocked();
+            WebResourceResponse skin=WarTableWeb088.response(context,path);if(skin!=null)return skin;
             WebResourceResponse response = assets.handle(path);
             if (response != null) {
                 Map<String,String> headers = new HashMap<>();
@@ -132,9 +133,12 @@ final class HubView extends FrameLayout {
                 }
             }
             if (getPaddingLeft()!=left||getPaddingTop()!=top||getPaddingRight()!=right||getPaddingBottom()!=bottom)
-                setPadding(left,top,right,bottom);
+                setPadding(0,0,0,0);
             return insets;
         });
+        WarTableScene scene=new WarTableScene(context);scene.chrome("GAME HUB",back);
+        scene.reader(browser);
+        removeAllViews();setPadding(0,0,0,0);addView(scene,new LayoutParams(-1,-1));
         browser.loadUrl(START_URL);
     }
 
@@ -145,7 +149,7 @@ final class HubView extends FrameLayout {
     private static boolean allowedAssetPath(String path) {
         return "hub/index.html".equals(path) || "hub/hub.css".equals(path) || "hub/hub.js".equals(path)
                 || "hub/hub-worker.js".equals(path) || "hub/hub-data.js".equals(path)
-                || "warzone/ui/Oswald.ttf".equals(path) || replayAssetPath(path);
+                || WarTableWeb088.allowed(path) || replayAssetPath(path);
     }
     private static boolean replayAssetPath(String path) {
         return path.startsWith("hub/replay/") && !path.contains("..") && !path.contains("\\")
@@ -311,7 +315,7 @@ final class HubView extends FrameLayout {
     void dispose() {
         if (disposed) return;disposed=true;paused=true;backGeneration++;clearBack();cancelReplayRequests();
         browser.evaluateJavascript("window.WarzoneHub?.dispose?.();", null);
-        browser.stopLoading();removeView(browser);browser.destroy();
+        browser.stopLoading();if(browser.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)browser.getParent()).removeView(browser);browser.destroy();
     }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow();requestApplyInsets(); }
     private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }

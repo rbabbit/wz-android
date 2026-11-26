@@ -1,0 +1,21 @@
+{
+  "scope": "Build current accepted .93 source as .94 normal APK and publisher-signed Play AAB. Preserve both channels/signers. Test <=1500 seconds. Upload normal APK/feed and GitHub only after checks. Deliver AAB, no Play Console submission.",
+  "fallbacks": [
+    {
+      "path": "C:/Users/punke/Downloads/Warzone-2100-Android-0.99.93-Maze-Voice-Test.apk",
+      "bytes": 989548080,
+      "sha256": "ba991089fb626ab36fbc74d7ce054b5fb36f09bfd04a9f81c9a9883148613045"
+    },
+    {
+      "path": "C:/timerApp/releases/Warzone-2100-Android-0.99.93-Maze-Voice-Source.zip",
+      "bytes": 2748520817,
+      "sha256": "02ca98b8579296064b1f1e8d7024fd561146f841765b2898c97b62c3ea40271a"
+    }
+  ],
+  "before": {
+    "app/build.gradle.kts": "67f865b7825b3e70ba57bcfbcbea90ca26b027043859a5361c3e71cf1979de06",
+    "app/src/playRelease/AndroidManifest.xml": "a705f0f191935a6c6d1151fe5e81469b3b5fe8459812a5f331d279493c5f3768",
+    "app/src/playRelease/java/com/rbabbit/blocknight/warzone/AppUpdateController.java": "51cc3c4dad3c361025accbb9cf8c542cc7e9dc610e11e2b036c13a43db4b1210",
+    "warzone-data/build.gradle.kts": "8ac7ad94a63704ca67ca60bf5a98292e559b9757eed3b12ab2f3e536cbd0460c"
+  }
+}

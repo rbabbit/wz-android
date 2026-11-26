@@ -22,10 +22,10 @@ final class GuideView extends LinearLayout {
         super(context);
         close = onClose;
         setOrientation(VERTICAL);
-        setBackgroundColor(TowersTheme.BACKGROUND);
+        WarTable.install(this);
 
         browser = new WebView(context);
-        browser.setBackgroundColor(TowersTheme.BACKGROUND);
+        browser.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         WebSettings settings = browser.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -39,6 +39,10 @@ final class GuideView extends LinearLayout {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if ("https".equals(uri.getScheme()) && "appassets.androidplatform.net".equals(uri.getHost())) {
+                    String path=uri.getPath();
+                    if(path!=null&&path.startsWith("/assets/")){
+                        WebResourceResponse skin=WarTableWeb088.response(context,path.substring(8));if(skin!=null)return skin;
+                    }
                     WebResourceResponse response = loader.shouldInterceptRequest(uri);
                     if (response != null) return response;
                 }
@@ -51,7 +55,17 @@ final class GuideView extends LinearLayout {
                     || uri.getPath() == null || !uri.getPath().startsWith("/assets/guide/");
             }
         });
-        addView(browser, new LayoutParams(-1, -1));
+        android.widget.LinearLayout header=new android.widget.LinearLayout(context);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.TextView heading=new android.widget.TextView(context);heading.setText("FIELD GUIDE");heading.setTextSize(22);heading.setTextColor(WarTable.INK);heading.setPadding(24,0,0,0);
+        header.addView(heading,new LayoutParams(0,WarTable.dp(context,48),1));
+        android.widget.Button back=RewardsView.action(context,android.graphics.Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf"),"BACK",false);
+        back.setOnClickListener(v->back());header.addView(back,new LayoutParams(WarTable.dp(context,90),WarTable.dp(context,48)));
+        addView(header,new LayoutParams(-1,-2));
+        addView(browser, new LayoutParams(-1, 0, 1));
+        WarTableScene scene=new WarTableScene(context);scene.chrome("FIELD GUIDE",back);
+        scene.reader(browser);
+        removeAllViews();setPadding(0,0,0,0);addView(scene,new LayoutParams(-1,-1));
         browser.loadUrl("https://appassets.androidplatform.net/assets/guide/index.html");
     }
 
@@ -69,6 +83,6 @@ final class GuideView extends LinearLayout {
 
     void dispose() {
         disposed = true;
-        browser.stopLoading(); removeView(browser); browser.destroy();
+        browser.stopLoading();if(browser.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)browser.getParent()).removeView(browser);browser.destroy();
     }
 }

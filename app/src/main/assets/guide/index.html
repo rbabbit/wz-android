@@ -10,6 +10,7 @@
   <script defer src="practical-data.js"></script>
   <script defer src="screenshots-data.js"></script>
   <script defer src="guide.js"></script>
+  <link rel="stylesheet" href="../warzone/ui/war-table-088.css">
 </head>
 <body>
   <header class="tools">
@@ -19,12 +20,12 @@
         <button data-root="research" aria-pressed="true">Research paths</button>
         <button data-root="play" aria-pressed="false">How to play</button>
       </nav>
+      <button id="sources">Sources</button>
       <button id="type-size" aria-label="Use larger guide text" aria-pressed="false">Aa</button>
     </div>
     <div class="search-row">
       <button id="back" aria-label="Back within guide" hidden>‹ Back</button>
       <label class="search"><span class="sr-only">Find research or help</span><input id="query" type="search" placeholder="Find a weapon, upgrade or answer…" autocomplete="off" spellcheck="false"></label>
-      <button id="sources">Sources</button>
     </div>
   </header>
   <div class="workspace">

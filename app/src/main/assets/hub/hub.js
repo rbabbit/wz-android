@@ -13,6 +13,8 @@
   let route = {view: 'results', board: 'global', search: '', offset: 0};
   const history = [];
   let replayFrame = null, replayTrigger = null, activeReplayUrl = '';
+  let selectedMatchId = '';
+  const matchDetails = el('hub-match-details');
 
   function trustedReplay(value) {
     try {
@@ -135,6 +137,7 @@
     status.textContent = text;
   }
   function empty(title, message, retry) {
+    if(matchDetails)matchDetails.hidden=true;
     main.replaceChildren();
     const box = node('section', 'empty-state');
     box.append(node('h2', '', title), node('p', '', message));
@@ -156,13 +159,34 @@
   function resultRow(match) {
     const row = node('article', 'result-row');
     row.dataset.matchId = String(match.id || '');
-    const open = button('', 'row-main', () => openMatch(match));
+    const open = button('', 'row-main', () => {
+      if (window.matchMedia('(min-width:901px)').matches) selectMatch(match);
+      else openMatch(match);
+    });
+    const photo=node('img','row-illustration');
+    const images=['battle','base','skirmish'];
+    let hash=0;for(const char of String(match.id||''))hash=(hash+char.charCodeAt(0))%3;
+    photo.src='../warzone/ui/skin-hub-'+images[hash]+'-088.png';
+    photo.alt='Decorative Warzone battlefield illustration';open.append(photo);
     const names = players(match).filter(p => p.outcome !== 'spectator').map(p => p.name || 'Unnamed player');
     open.append(node('strong', '', match.mapName || 'Unknown map'), node('span', 'row-subtitle',
       date(match.endDate || match.startDate, false) + (names.length ? ' · ' + names.join(', ') : '')));
     open.setAttribute('aria-label', 'Match on ' + (match.mapName || 'unknown map') + ', ' + date(match.endDate || match.startDate, true));
-    row.append(open, fact(duration(match.duration)), fact(number(playerCount(match))));
+    const replay=trustedReplay(match.replayUrl);
+    const watch=button('Watch Replay','row-replay',()=>watchReplay(replay,watch));watch.disabled=!replay;
+    watch.setAttribute('aria-label',replay?'Watch replay on '+(match.mapName||'unknown map'):'Replay unavailable for '+(match.mapName||'unknown map'));
+    row.append(open,fact(match.valid===false?'Unrated':'Completed',duration(match.duration)+' · '+number(playerCount(match))+' players'),watch);
     return row;
+  }
+  function selectMatch(match){
+    selectedMatchId=String(match.id||'');
+    main.querySelectorAll('.result-row').forEach(row=>row.classList.toggle('selected',row.dataset.matchId===selectedMatchId));
+    if(!matchDetails)return;
+    matchDetails.hidden=false;matchDetails.replaceChildren(node('h2','','MATCH DETAILS'));
+    const photo=node('img','match-illustration');photo.src='../warzone/ui/skin-hub-detail-088.png';photo.alt='Decorative Project battlefield photograph';
+    matchDetails.append(photo,node('h3','',match.mapName||'Unknown map'),node('p','',match.valid===false?'UNRATED MATCH.':'COMPLETED MATCH.'),
+      node('p','',duration(match.duration)+' · '+number(playerCount(match))+' players'));
+    matchDetails.append(button('Match details','',()=>openMatch(match)));
   }
   function rankingRow(player) {
     const row = node('article', 'ranking-row');
@@ -198,12 +222,14 @@
         isSearching ? 'Try a different player or map name.' : 'Refresh later to check for completed games.');
       return;
     }
-    main.replaceChildren(heading(route.view === 'rankings' ? ['Rank', 'Player', 'Rating', 'Games'] : ['Map / players', 'Length', 'Players'],
+    main.replaceChildren(heading(route.view === 'rankings' ? ['Rank', 'Player', 'Rating', 'Games'] : ['Map', 'Result', 'Replay'],
       route.view === 'rankings' ? 'rankings-heading' : 'results-heading'));
     for (const item of items) main.append(route.view === 'rankings' ? rankingRow(item) : resultRow(item));
+    if(matchDetails){matchDetails.hidden=route.view!=='results';if(route.view==='results')selectMatch(items.find(item=>String(item.id||'')===selectedMatchId)||items[0]);}
     updatePagination(response.total, items.length);
   }
   function detailHeading(title, breadcrumb) {
+    if(matchDetails)matchDetails.hidden=true;
     main.replaceChildren();
     pagination.hidden = true;
     const top = node('div', 'detail-toolbar');

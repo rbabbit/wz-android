@@ -811,6 +811,7 @@
       }
       return 1536; // Default to 1.5 GB
     })();
+    const WZ_MAZE_ESCORT = new URLSearchParams(location.search).get('escort') === '1';
     let WZ_DATA_FILES_URL_SUBDIR = (() => {
       return window.location.pathname.replace(/[^/]*$/, '');
     })();
@@ -973,7 +974,7 @@
       if (WZ_CONFIG_DIR_SUFFIX === null) {
         console.error('Config dir not initialized yet');
       }
-      return '/warzone2100' + WZ_CONFIG_DIR_SUFFIX;
+      return '/warzone2100' + (WZ_MAZE_ESCORT ? '-maze-escort' : WZ_CONFIG_DIR_SUFFIX);
     }
     
     // Deletes the current configuration directory
@@ -1382,6 +1383,9 @@
       // END TOWERS 0.19 LEVEL ARGUMENT
     
       Module['locateFile'] = function(path, prefix) {
+        if (WZ_MAZE_ESCORT && path === 'warzone2100.data') {
+          return WZ_DATA_FILES_URL_SUBDIR + 'escort/' + path;
+        }
         // This Towers-only native notice build has its own matched runtime.
         if (path === 'warzone2100.wasm') return prefix + 'warzone2100-towers-052.wasm';
         // Custom handling for .data files
@@ -1973,6 +1977,11 @@
       });
     }
   </script>
-  <script async type="text/javascript" src="warzone2100-towers-052.js"></script>
+  <script>
+    const nativeRuntime = document.createElement('script');
+    nativeRuntime.async = true;
+    nativeRuntime.src = (WZ_MAZE_ESCORT ? 'escort/' : '') + 'warzone2100-towers-052.js';
+    document.head.append(nativeRuntime);
+  </script>
   </body>
 </html>

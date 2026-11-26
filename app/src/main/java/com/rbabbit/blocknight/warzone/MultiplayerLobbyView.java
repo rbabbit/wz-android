@@ -32,7 +32,7 @@ final class MultiplayerLobbyView extends LinearLayout {
     private static final int CARD_BORDER = 0xFF4B5751;
     private static final int SAGE = 0xFFA8C79E;
 
-    interface Actions { void filter(boolean hide);boolean saveName(String base);void join(String id); }
+    interface Actions { void filter(boolean hide);boolean saveName(String base);void join(String id);default void refresh(){} }
     private final Actions actions;
     private final Typeface face;
     private final EditText name;
@@ -43,8 +43,8 @@ final class MultiplayerLobbyView extends LinearLayout {
     private List<MultiplayerLobbyModel.Room> rooms=new ArrayList<>();
 
     MultiplayerLobbyView(Context context,Actions actions,String base) {
-        super(context);this.actions=actions;face=Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf");
-        setOrientation(VERTICAL);setBackgroundColor(BACKGROUND);setPadding(dp(14),dp(10),dp(14),dp(5));setClickable(true);setFocusableInTouchMode(true);
+        super(context);this.actions=actions;face=WarTable.face(context);
+        setOrientation(VERTICAL);WarTable.install(this);setPadding(dp(14),dp(10),dp(14),dp(5));setClickable(true);setFocusableInTouchMode(true);
         Header header=new Header(context);addView(header,new LayoutParams(-1,-2));
         LinearLayout profile=new LinearLayout(context);profile.setGravity(Gravity.CENTER_VERTICAL);
         TextView label=text("Player name\n12 max",15,TowersTheme.TEXT);label.setPadding(0,0,dp(8),0);profile.addView(label,new LayoutParams(-2,dp(48)));
@@ -76,7 +76,7 @@ final class MultiplayerLobbyView extends LinearLayout {
         GridView grid=new GridView(context) {
             @Override protected void onMeasure(int widthSpec,int heightSpec) {
                 int width=MeasureSpec.getSize(widthSpec)-getPaddingLeft()-getPaddingRight();
-                int columns=Math.max(1,Math.min(3,(width+dp(8))/dp(204)));
+                int columns=1;
                 if(getNumColumns()!=columns)setNumColumns(columns);
                 super.onMeasure(widthSpec,heightSpec);
             }
@@ -92,6 +92,17 @@ final class MultiplayerLobbyView extends LinearLayout {
         empty=text("Loading public rooms…",18,TowersTheme.SECONDARY);empty.setGravity(Gravity.CENTER);empty.setPadding(dp(18),dp(8),dp(18),dp(8));body.addView(empty,new FrameLayout.LayoutParams(-1,-1));grid.setEmptyView(empty);
         name.setOnFocusChangeListener((v,focused)->{if(!focused)actions.saveName(name.getText().toString());});
         name.setOnEditorActionListener((v,action,event)->{if(action==EditorInfo.IME_ACTION_DONE){if(!actions.saveName(name.getText().toString()))return true;name.clearFocus();hideKeyboard();return true;}return false;});
+        WarTableScene scene=new WarTableScene(context);
+        scene.chrome("MULTIPLAYER",scene.button("BACK",false,()->{hideKeyboard();((android.app.Activity)context).finish();}));
+        scene.parentHandlesInsets();
+        scene.text(label,13,true);label.setBackground(WarTable.paper(context));label.setPadding(dp(8),0,dp(8),0);
+        Button refresh=scene.button("REFRESH",false,actions::refresh);
+        hide.setTextSize(14);hide.setSingleLine(true);hide.setBackground(WarTable.plate(context,false));scene.text(status,13,false);
+        android.widget.ImageView photo=scene.image(ReferenceArt088.sprite(context,R.drawable.wt_reference_multiplayer_088,new android.graphics.Rect(30,250,395,650)));
+        LinearLayout roomsPanel=scene.column(scene.label("JOIN LIVE GAME",20,true),status);scene.fill(roomsPanel,body);
+        scene.page(scene.split(photo,scene.panel(roomsPanel,null),.18f,.18f),profile,hide,refresh);
+        grid.setVerticalSpacing(dp(6));grid.setPadding(0,dp(4),0,dp(4));
+        removeAllViews();setPadding(0,0,0,0);addView(scene,new LayoutParams(-1,-1));
         updateControls();requestFocus();
     }
     void state(boolean ready,boolean loading,boolean hideEmpty,List<MultiplayerLobbyModel.Room> rooms,String error,String notice) {
@@ -135,7 +146,7 @@ final class MultiplayerLobbyView extends LinearLayout {
         GradientDrawable fill=new GradientDrawable();
         fill.setCornerRadius(dp(5));
         fill.setColor(new ColorStateList(states,new int[]{TowersTheme.CONTROL,SAGE}));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.PRIMARY_RIPPLE),fill,null));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.PRIMARY_RIPPLE),TowersTheme.control(getContext(),TowersTheme.PRIMARY,0),null));
         return button;
     }
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
@@ -162,9 +173,9 @@ final class MultiplayerLobbyView extends LinearLayout {
         RoomCard() {
             super(MultiplayerLobbyView.this.getContext());
             setOrientation(VERTICAL);
-            setPadding(dp(12),dp(13),dp(12),dp(10));
-            setBackground(cardBackground());
-            setLayoutParams(new GridView.LayoutParams(-1,dp(172)));
+            setPadding(dp(8),dp(6),dp(8),dp(6));
+            setBackground(WarTable.row(getContext(),false));
+            setLayoutParams(new GridView.LayoutParams(-1,dp(72)));
 
             map=text("",24,TowersTheme.TEXT);
             map.setSingleLine(true);
@@ -198,6 +209,15 @@ final class MultiplayerLobbyView extends LinearLayout {
                 pending(true,"Joining room…");
                 actions.join(room.id);
             });
+            removeAllViews();setOrientation(HORIZONTAL);setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout labels=new LinearLayout(getContext());labels.setOrientation(VERTICAL);
+            if(map.getParent() instanceof ViewGroup)((ViewGroup)map.getParent()).removeView(map);if(details.getParent() instanceof ViewGroup)((ViewGroup)details.getParent()).removeView(details);
+            map.setTextSize(20);map.setTypeface(WarTable.face(getContext()));details.setTextSize(13);
+            labels.addView(map,new LayoutParams(-1,-2));labels.addView(details,new LayoutParams(-1,-2));
+            addView(labels,new LayoutParams(0,-2,1));
+            if(count.getParent() instanceof ViewGroup)((ViewGroup)count.getParent()).removeView(count);if(join.getParent() instanceof ViewGroup)((ViewGroup)join.getParent()).removeView(join);
+            addView(count,new LayoutParams(dp(78),dp(52)));addView(join,new LayoutParams(dp(104),dp(52)));
+
         }
     }
     /** Keep the title at the top right while the player name and filter wrap. */

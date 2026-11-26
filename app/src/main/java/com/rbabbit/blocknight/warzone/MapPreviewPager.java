@@ -480,14 +480,14 @@ final class MapPreviewPager extends HorizontalScrollView {
                 } catch (Exception error) { unavailable = true; }
             }
             paint.setColor(TowersTheme.BACKGROUND);
-            canvas.drawRoundRect(0, 0, getWidth(), getHeight(), dp(5), dp(5), paint);
+            // The original dossier supplies the paper behind the real map.
             if (bitmap == null) return;
             mapPixels(bitmap);
             float scale = Math.min(getWidth() / (float) source.width(), getHeight() / (float) source.height());
             float w = source.width() * scale, h = source.height() * scale;
             target.set((getWidth() - w) / 2f, (getHeight() - h) / 2f,
                     (getWidth() + w) / 2f, (getHeight() + h) / 2f);
-            canvas.drawBitmap(bitmap, source, target, paint);
+            canvas.drawBitmap(WarTable.mapPreview(bitmap), source, target, paint);
         }
 
         private void mapPixels(Bitmap bitmap) {

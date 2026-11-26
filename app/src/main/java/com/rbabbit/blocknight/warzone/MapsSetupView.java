@@ -73,8 +73,8 @@ final class MapsSetupView extends FrameLayout {
     MapsSetupView(Context context, MapsStore store, Actions actions) {
         super(context); this.store = store; this.actions = actions;
         preferences = context.getSharedPreferences("maps-setup", Context.MODE_PRIVATE);
-        face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
-        setBackgroundColor(0xFF000000); setClickable(true);
+        face = WarTable.face(context);
+        WarTable.install(this); setClickable(true);
         shell = column(); shell.setPadding(dp(12), dp(6), dp(12), dp(8)); addView(shell, new LayoutParams(-1, -1));
 
         LinearLayout header = row();
@@ -103,6 +103,7 @@ final class MapsSetupView extends FrameLayout {
         LinearLayout filters = row(); filters.setPadding(0, 0, 0, dp(5));
         search = new EditText(context); search.setTextSize(12); search.setSingleLine(true); search.setTextColor(TowersTheme.TEXT);
         search.setHintTextColor(TowersTheme.SECONDARY); search.setHint("Search maps"); search.setContentDescription("Search maps by name or author");
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE|android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI|android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
         search.setPadding(dp(10), 0, dp(10), 0); search.setBackground(TowersTheme.control(context, TowersTheme.CONTROL, 4));
         filters.addView(search, weighted(1.5f, dp(34), 0));
         String[] groups = {"All players", "2 players", "3 players", "4 players", "5 players", "6 players", "7 players", "8 players", "9 players", "10 players", "Downloaded"};
@@ -182,6 +183,16 @@ final class MapsSetupView extends FrameLayout {
         listPanel.addView(launch, playParams);
         difficulty.setOnItemSelectedListener(selection(this::updateSelectedFacts));
 
+        WarTableScene scene=new WarTableScene(context);scene.chrome("SELECT GAME MAP",back);
+        refresh.setImageDrawable(ReferenceArt088.sprite(context,R.drawable.wt_reference_maps_088,new android.graphics.Rect(1080,58,1275,142)));
+        refresh.setBackground(null);refresh.setPadding(0,0,0,0);refresh.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        scene.text(mapName,20,true);scene.text(mapFacts,13,false);scene.text(opponentFacts,13,false);scene.text(mapCredits,12,false);scene.text(status,12,false);
+        LinearLayout listing=scene.column();scene.add(listing,scene.row(search,sizes),48);scene.fill(listing,rows);scene.add(listing,scene.pager(previous,pageLabel,next),48);scene.add(listing,status,-2);
+        LinearLayout information=scene.column(mapName);scene.add(information,scene.field("Game type",gameType,teamButton),48);scene.add(information,scene.field("Opponent",bot,null),48);
+        scene.add(information,mapFacts,-2);scene.add(information,opponentFacts,-2);scene.add(information,preview,120);scene.add(information,mapCredits,-2);
+        LinearLayout launchControls=scene.footer(scene.field("Difficulty",difficulty,null),play);
+        scene.page(scene.split(scene.panel(listing,null),scene.panel(scene.scroll(information),launchControls),.52f,.46f),saves,refresh);
+        removeAllViews();addView(scene,new LayoutParams(-1,-1));
         setOnApplyWindowInsetsListener((view, insets) -> {
             int left, top, right, bottom;
             if (Build.VERSION.SDK_INT >= 30) {
@@ -270,7 +281,7 @@ final class MapsSetupView extends FrameLayout {
         previewWork = previews.submit(() -> {
             try {
                 byte[] bytes = store.preview(entry); Bitmap image = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-                post(() -> { if (active && selected != null && selected.id.equals(entry.id)) preview.setImageBitmap(image); });
+                post(() -> { if (active && selected != null && selected.id.equals(entry.id)) preview.setImageBitmap(WarTable.mapPreview(image)); });
             } catch (Exception ignored) { }
         });
     }
@@ -353,7 +364,7 @@ final class MapsSetupView extends FrameLayout {
             presets.add(preset); presetNames.add(label.toString());
         }
         LinearLayout content = column(); content.setPadding(dp(18), dp(10), dp(18), dp(8));
-        content.setBackgroundColor(0xFF151515);
+        content.setBackground(WarTable.paper(getContext()));
         TextView explanation = text("Slots follow the map’s starting positions.", 12, TowersTheme.SECONDARY);
         content.addView(explanation, new LinearLayout.LayoutParams(-1, -2));
         Spinner preset = spinner(presetNames.toArray(new String[0])); preset.setContentDescription("Team layout preset");
@@ -456,7 +467,7 @@ final class MapsSetupView extends FrameLayout {
         body.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         for (int i = 0; i < body.getChildCount(); i++) body.getChildAt(i).setLayoutParams(wide
                 ? new LinearLayout.LayoutParams(0, -1, i == 0 ? .51f : .49f) : new LinearLayout.LayoutParams(-1, 0, 1));
-        details.setPadding(wide ? dp(16) : 0, wide ? 0 : dp(8), 0, 0);
+        details.setPadding(0,0,0,0);
     }
 
     /** Keep all setup controls together, using a second row only when needed. */
@@ -521,7 +532,7 @@ final class MapsSetupView extends FrameLayout {
                     android.util.TypedValue.COMPLEX_UNIT_SP, 12, getResources().getDisplayMetrics()));
             int minimum = Math.max(dp(38), fontHeight + dp(14));
             float textScale = Math.max(1f, getResources().getConfiguration().fontScale);
-            columns = width >= dp(350 * textScale) ? 3 : width >= dp(210) ? 2 : 1;
+            columns = 1;
             rowCount = Math.max(1, Math.min(4, (height + gap) / Math.max(1, minimum + gap)));
             int capacity = columns * rowCount;
             // Weighted LinearLayout first probes with a provisional height.
@@ -532,7 +543,7 @@ final class MapsSetupView extends FrameLayout {
                 renderRows();
             }
             tileWidth = Math.max(0, (width - gap * (columns - 1)) / columns);
-            tileHeight = Math.max(0, Math.min(dp(52), (height - gap * (rowCount - 1)) / rowCount));
+            tileHeight = Math.max(0, (height - gap * (rowCount - 1)) / rowCount);
             for (int i = 0; i < getChildCount(); i++) {
                 View child = getChildAt(i);
                 child.measure(MeasureSpec.makeMeasureSpec(filtered.isEmpty() ? width : tileWidth, MeasureSpec.EXACTLY),
@@ -561,7 +572,7 @@ final class MapsSetupView extends FrameLayout {
             setContentDescription(entry.name + ", " + entry.players + " players" + (store.isInstalled(entry) ? ", downloaded" : ""));
             setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
                     TowersTheme.control(getContext(), TowersTheme.CONTROL, 4), null));
-            name = text(entry.name, 12, TowersTheme.TEXT); count = text(entry.players + "p", 11, TowersTheme.TEXT);
+            name = text(entry.name, 18, TowersTheme.TEXT); name.setTypeface(WarTable.face(getContext())); count = text(entry.players + "p", 14, TowersTheme.TEXT);
             for (TextView text : new TextView[]{name, count}) {
                 text.setSingleLine(true); text.setTextColor(TowersTheme.buttonText(false)); text.setDuplicateParentStateEnabled(true);
                 text.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); addView(text);
@@ -595,7 +606,7 @@ final class MapsSetupView extends FrameLayout {
         Spinner spinner = new Spinner(getContext());
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(getContext(), android.R.layout.simple_spinner_item, values) {
             @Override public View getView(int position, View view, ViewGroup parent) {
-                TextView text = (TextView) super.getView(position, view, parent); text.setTextSize(12); text.setTextColor(TowersTheme.TEXT);
+                TextView text = (TextView) super.getView(position, view, parent); text.setTag("wt-heading");text.setTypeface(face);text.setTextSize(14); text.setTextColor(TowersTheme.TEXT);
                 text.setSingleLine(true); text.setEllipsize(android.text.TextUtils.TruncateAt.END); text.setGravity(Gravity.CENTER_VERTICAL);
                 text.setPadding(dp(8), dp(3), dp(4), dp(3)); return text;
             }
@@ -604,7 +615,7 @@ final class MapsSetupView extends FrameLayout {
             }
         };
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); spinner.setAdapter(adapter);
-        spinner.setBackground(TowersTheme.control(getContext(), TowersTheme.CONTROL, 4)); return spinner;
+        spinner.setBackground(TowersTheme.control(getContext(), TowersTheme.CONTROL, 4));spinner.setPadding(0,0,0,0); return spinner;
     }
     private Button button(String label, boolean primary) {
         Button button = new Button(getContext()); button.setText(label); button.setTypeface(face); button.setTextSize(13); button.setAllCaps(false);

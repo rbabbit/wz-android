@@ -1,0 +1,38 @@
+@font-face{font-family:BlackOpsOne;src:url("BlackOpsOne-Regular.ttf");font-display:swap}
+/* Approved Project war-table materials. Existing documents and controls stay live. */
+:root {color-scheme:light;--bg:#e6cda2;--surface:#ead6b2;--muted:#62513b;--face:#241f16;--ink:#241f16;--text:#241f16;--line:#ac8f61;--accent:#a75e12}
+html,body {color:#241f16;background:#3a3b26 url('war-table-background.png') center/cover fixed;font-family:monospace}
+body {padding:0}
+button,input,select {color:#241f16!important;border-color:#95784e!important;border-radius:2px!important;box-shadow:none!important}
+button {background:#e6cda2 url('war-table-control.png') center/100% 100%!important;font-family:Oswald, sans-serif!important;text-shadow:none!important}
+button[aria-pressed=true],button.selected,button.active,.watch-replay {background-color:#e9a031!important;background-blend-mode:multiply;border-color:#9b580c!important}
+button:disabled {opacity:.5}
+button:focus-visible,input:focus-visible,a:focus-visible {outline:3px solid #9b580c!important;outline-offset:2px}
+input,select {background:#f2dfbc!important}
+input::placeholder {color:#766044!important}
+a {color:#824708!important}
+.tools,.tool-row,.search-row,.hub-header,.hub-tools,.hub-statusline {background:transparent!important;color:#241f16!important}
+.tools {border-bottom:1px solid #ac8f61}
+.workspace>nav,#outline {background:#e6cda2 url('war-table-paper.png') center/100% 100%!important;border-color:#ac8f61!important;color:#241f16!important}
+.workspace>main,#hub-main {background:#ead6b2 url('war-table-paper.png') center/100% 100%!important;color:#241f16!important;padding:16px!important}
+#hub-app {padding:16px 24px!important}
+.workspace {padding:8px;gap:10px}
+h1,h2,h3,h4,strong,b {color:#241f16!important}
+p,small,li,dt,dd,.muted,.note,.row-subtitle,.row-fact small,.rank-number,.detail-note,.research-stat,.detail-meta,.hub-statusline,#hub-page-count {color:#62513b!important}
+.card,.result-row,.ranking-row,.detail-player,.empty-state,.topic-hero,article,.column-heading {background:transparent!important;color:#241f16!important;border-color:#b99c71!important;box-shadow:none!important;border-radius:0!important}
+.result-row,.ranking-row,.detail-player {border-bottom:1px solid #b99c71!important}
+.row-main,.player-link,.row-main:active,.player-link:active {background:transparent!important;color:#241f16!important}
+.column-heading {background:#ead6b2!important}
+.icon {background:#d4ba8e!important}
+dialog {background:#ead6b2 url('war-table-paper.png') center/100% 100%!important;color:#241f16!important}
+pre,code,table,th,td {color:#241f16!important;border-color:#ac8f61!important;background-color:transparent!important}
+@media(max-height:360px){#hub-app{padding:6px 12px!important}.workspace>main,#hub-main{padding:9px!important}}
+
+h1,h2,.hub-header h1{font-family:BlackOpsOne,Oswald,sans-serif!important}
+
+/* Native chrome provides the shared brand, Back and footer. Reading content sits on its dossier. */
+html,body{background:transparent!important}
+#hub-app{padding:8px!important}
+.hub-header{padding-right:0!important}.hub-header h1{display:none}
+.workspace>main,#hub-main,.workspace>nav,#outline{background:#ead6b2 url('war-table-paper.png') center/100% 100%!important}
+.tools{padding:6px!important}.workspace{padding:4px!important}

@@ -3,7 +3,8 @@
   'use strict';
   if (window.__warzoneIntelligence || window.__warzoneDuelConfig?.mode === 'duel') return;
   const campaign = window.__warzoneCampaignMode === true || (typeof location !== 'undefined' && typeof URLSearchParams === 'function' && new URLSearchParams(location.search).get('mode') === 'campaign');
-  const quick = Boolean(window.__quickTowersScenario);
+  const escort = window.QuickTowers?.escort === true;
+  const quick = escort || Boolean(window.__quickTowersScenario);
   const host = window.parent?.WarzoneHost ? window.parent : window;
   const doc = host.document, session = window.__towersHtml?.session || '';
   const COMMAND = '/tmp/warzone-towers-intelligence-command.json';
@@ -40,7 +41,7 @@
   const quickDetails = id => id.startsWith('R-QuickIntel-') && window.QuickTowers?.intelligenceDetails(id);
   if(quick){
     panel.classList.add('wt-intel-single-report');
-    panel.setAttribute('aria-label','Quick Game defence report');
+    panel.setAttribute('aria-label',escort ? 'Maze Escort defence report' : 'Quick Game defence report');
     panel.querySelector('.wt-intel-history').hidden=true;
     panel.querySelector('#wt-intelligence-count').hidden=true;
   }
@@ -134,7 +135,9 @@
     if(!copy.childNodes.length){const p=doc.createElement('p');p.textContent=quick?'Warzone has no report text for this defence.':'Research completed.';copy.append(p);}
     if(quick){
       const h=doc.createElement('h3'), p=doc.createElement('p');
-      h.textContent='Quick Game';p.textContent='Available from Wave '+quickDetails(topic.id).wave;
+      const details=quickDetails(topic.id);
+      h.textContent=escort ? 'Maze Escort' : 'Quick Game';
+      p.textContent=escort ? details.availability : 'Available from Wave '+details.wave;
       copy.append(h,p);
     }
     copy.scrollTop=0;

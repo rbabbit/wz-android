@@ -31,14 +31,14 @@ final class CampaignLandingLayout {
     static Frame frame(int width, int height, float density, int backWidth, int titleHeight) {
         int edge = Math.min(dp(32, density), Math.max(dp(20, density), Math.round(width * .038f)));
         int top = dp(12, density), hit = dp(48, density);
-        Box back = new Box(edge, top, Math.max(hit, backWidth), hit);
-        Box title = new Box(back.right() + dp(24, density), top + Math.max(0, (hit - titleHeight) / 2),
-                Math.max(0, width - edge - back.right() - dp(24, density)), titleHeight);
+        Box back = new Box(width-edge-Math.max(hit,backWidth), top, Math.max(hit, backWidth), hit);
+        Box title = new Box(edge, top + Math.max(0, (hit - titleHeight) / 2),
+                Math.max(0, back.left-edge-dp(24,density)), titleHeight);
         int bodyTop = Math.max(back.bottom() + dp(16, density), Math.round(height * .25f));
         int bodyWidth = Math.max(1, Math.min(dp(352, density), Math.round((width - 2 * edge) * .47f)));
-        Box body = new Box(edge, bodyTop, bodyWidth, Math.max(0, height - edge - bodyTop));
-        int artLeft = Math.round(width * .27f);
-        return new Frame(back, title, body, new Box(artLeft, 0, Math.max(0, width - artLeft), height));
+        Box body = new Box(width-edge-bodyWidth, bodyTop, bodyWidth, Math.max(0, height - edge - bodyTop));
+        int artLeft = edge;
+        return new Frame(back, title, body, new Box(artLeft, bodyTop, Math.max(0, body.left-artLeft-dp(24,density)), Math.max(0,height-edge-bodyTop)));
     }
     static Body body(int width, int viewportHeight, float density,
             int detailHeight, int statusHeight, boolean progressVisible, boolean downloadVisible,

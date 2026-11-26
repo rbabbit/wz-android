@@ -19,8 +19,8 @@ android {
         applicationId = "com.rbabbit.warzonetowers.lab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 95_000_169
-        versionName = "0.99.69"
+        versionCode = 95_000_194
+        versionName = "0.99.94"
         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())
         buildConfigField("String", "REWARDED_AD_UNIT", "\""+(if (testAds) "ca-app-pub-3940256099942544/5224354917" else liveAdUnit)+"\"")
@@ -36,7 +36,7 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("wasm", "data")
+        noCompress += listOf("wasm", "data", "ogg")
     }
 
     // Keep private signing inputs outside the project, archives and command line.

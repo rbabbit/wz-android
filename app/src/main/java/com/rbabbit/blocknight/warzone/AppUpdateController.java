@@ -87,7 +87,7 @@ final class AppUpdateController {
         pendingStartupUpdate = null;
         startupPromptShown = true;
         String whatsNew = feed.notes.isEmpty() ? "" : "\n\nWhat's new\n" + feed.notes;
-        AlertDialog prompt = new AlertDialog.Builder(activity).setTitle("Update available")
+        AlertDialog prompt = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("Update available")
                 .setMessage("Version " + feed.versionName + " is available from wz2100.uk."
                         + whatsNew + "\n\nDownload the complete app (" + megabytes(feed.sizeBytes)
                         + ")? Your saves and progress stay in place.")
@@ -100,7 +100,7 @@ final class AppUpdateController {
         prompt.setOnDismissListener(ignored -> { if (startupPrompt == prompt) startupPrompt = null; });
         try {
             prompt.show();
-            if (prompt.getWindow() != null) prompt.getWindow().setBackgroundDrawableResource(android.R.color.black);
+            if (prompt.getWindow() != null) prompt.getWindow().setBackgroundDrawable(WarTable.paper(activity));
             for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE}) {
                 prompt.getButton(which).setTextColor(TowersTheme.TEXT);
                 prompt.getButton(which).setMinHeight(dp(48));
@@ -128,19 +128,22 @@ final class AppUpdateController {
         message = new TextView(activity);
         message.setTextColor(TowersTheme.TEXT);
         message.setTextSize(15);
+        message.setTypeface(WarTable.body(activity));
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         body.addView(message, new LinearLayout.LayoutParams(-1, -2));
         progress = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(WarTable.ORANGE));
+        progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(WarTable.ORANGE));
         LinearLayout.LayoutParams bar = new LinearLayout.LayoutParams(-1, dp(12));
         bar.topMargin = dp(16); bar.bottomMargin = dp(12);
         body.addView(progress, bar);
-        dialog = new AlertDialog.Builder(activity).setTitle("App updates").setView(body)
+        dialog = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("App updates").setView(body)
                 .setPositiveButton("Check", null).setNegativeButton("Close", null).create();
         dialog.setOnDismissListener(ignored -> {
             cancelWork(); dialog = null; message = null; progress = null;
         });
         dialog.show();
-        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(android.R.color.black);
+        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(WarTable.paper(activity));
         for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE}) {
             Button button = dialog.getButton(which);
             button.setTextColor(TowersTheme.TEXT);

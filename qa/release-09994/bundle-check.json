@@ -1,0 +1,67 @@
+{
+  "passed": true,
+  "aabSHA256": "59d82b916a56b4d446436056d177782a4e194db47d49984861a45d641f4c6eef",
+  "versionName": "0.99.94",
+  "versionCode": 95000194,
+  "compressedDownloadEstimate": {
+    "total": {
+      "minBytes": 678388318,
+      "maxBytes": 679582812
+    },
+    "base": {
+      "minBytes": 336637927,
+      "maxBytes": 337832421
+    },
+    "data": {
+      "minBytes": 678388318,
+      "maxBytes": 679582812
+    },
+    "dataIncludesDependentBase": true,
+    "assetPackOnlyEstimateBytes": 341750391
+  },
+  "pageAlignment16K": true,
+  "nativeELFAlignment": [
+    {
+      "path": "base/lib/arm64-v8a/libcronet.155.0.8059.16.so",
+      "loadSegmentAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "requires16K": true
+    },
+    {
+      "path": "base/lib/armeabi-v7a/libcronet.155.0.8059.16.so",
+      "loadSegmentAlignments": [
+        4096,
+        4096,
+        4096
+      ],
+      "requires16K": false
+    },
+    {
+      "path": "base/lib/x86/libcronet.155.0.8059.16.so",
+      "loadSegmentAlignments": [
+        4096,
+        4096,
+        4096
+      ],
+      "requires16K": false
+    },
+    {
+      "path": "base/lib/x86_64/libcronet.155.0.8059.16.so",
+      "loadSegmentAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "requires16K": true
+    }
+  ],
+  "installTimePack": true,
+  "playDirectUpdaterAbsent": true,
+  "publisherCertificateMatches": true,
+  "narrationOGGs": 138,
+  "localAPKSigner": "existing emulator signer; publisher-signed delivery AAB unchanged",
+  "playConsoleUpload": false
+}

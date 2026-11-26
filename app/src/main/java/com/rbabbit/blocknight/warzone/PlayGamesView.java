@@ -23,8 +23,8 @@ import org.json.JSONObject;
 /** Home's optional Play Games page, with real Google data in the game's own UI. */
 final class PlayGamesView extends FrameLayout {
     private static final int ACHIEVEMENTS=0, LEADERBOARDS=1, CLOUD=2;
-    private static final int INK=0xFFF2F5F3, MUTED=0xFFC0C6C3, LINE=0xFF454B48;
-    private static final int MINT=0xFF7CE6B5, GOLD=0xFFFFCC57, LOCK_BLUE=0xFF90B9D5, LAVENDER=0xFFB6A4C8;
+    private static final int INK=WarTable.INK, MUTED=WarTable.MUTED, LINE=0xFFAC8F61;
+    private static final int MINT=0xFFE9A031, GOLD=0xFFFFCC57, LOCK_BLUE=0xFF90B9D5, LAVENDER=0xFFB6A4C8;
     private final PlayGamesController controller;
     private final Runnable close;
     private final Typeface face;
@@ -41,8 +41,8 @@ final class PlayGamesView extends FrameLayout {
 
     PlayGamesView(Context context, PlayGamesController controller, Runnable close) {
         super(context); this.controller=controller; this.close=close;
-        face=Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf");
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF101413,0xFF090C0B}));
+        face=WarTable.face(context);
+        WarTable.install(this);
         setClickable(true); setFocusableInTouchMode(true);
         LinearLayout page=column(); page.setPadding(dp(16),dp(8),dp(16),dp(12));
         addView(page,new LayoutParams(-1,-1));
@@ -72,7 +72,7 @@ final class PlayGamesView extends FrameLayout {
         enabled=new Switch(context); enabled.setText("Enable Play Games"); enabled.setTextSize(12);
         enabled.setTextColor(INK); enabled.setMinHeight(dp(44));
         enabled.setThumbTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{MINT,INK}));
-        enabled.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{0xFF29966B,0xFF58655F}));
+        enabled.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{0xFFC17B20,0xFFB7A17B}));
         LinearLayout.LayoutParams enabledParams=new LinearLayout.LayoutParams(-1,dp(44)); enabledParams.topMargin=dp(8);
         account.addView(enabled,enabledParams);
         enabled.setOnCheckedChangeListener((view,checked)->{ if(!refreshing)controller.setEnabled(checked); });
@@ -98,6 +98,9 @@ final class PlayGamesView extends FrameLayout {
         LinearLayout.LayoutParams contentsParams=new LinearLayout.LayoutParams(-1,0,1); contentsParams.topMargin=dp(8);
         main.addView(contents,contentsParams);
 
+        WarTableScene scene=new WarTableScene(context);scene.chrome("PLAY GAMES",back);
+        scene.heightLimit(360);account.setBackground(null);scene.page(scene.panel(body,null));
+        removeAllViews();addView(scene,new LayoutParams(-1,-1));
         setOnApplyWindowInsetsListener((view,insets)->{
             int left,top,right,bottom;
             if(Build.VERSION.SDK_INT>=30) {
@@ -114,7 +117,7 @@ final class PlayGamesView extends FrameLayout {
                     bottom=Math.max(bottom,insets.getDisplayCutout().getSafeInsetBottom());
                 }
             }
-            setPadding(left,top,right,bottom);return insets;
+            setPadding(0,0,0,0);return insets;
         });
         refresh();
     }
@@ -371,30 +374,19 @@ final class PlayGamesView extends FrameLayout {
         view.setPadding(dp(10),dp(5),dp(10),dp(5));style(view,primary);view.setOnClickListener(v->action.run());return view;
     }
     private void style(Button button,boolean primary) {
-        button.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{0xFF7E8D85,INK}));
-        GradientDrawable fill=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                primary?new int[]{0xFF205B43,0xFF153F30}:new int[]{0xFF292C2B,0xFF202322});
-        fill.setCornerRadius(dp(7));fill.setStroke(Math.max(1,dp(.5f)),primary?MINT:LINE);
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x337CE6B5),fill,null));
+        button.setTextColor(TowersTheme.buttonText(primary));button.setBackgroundTintList(null);
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
+                TowersTheme.control(getContext(),primary?TowersTheme.PRIMARY:TowersTheme.CONTROL,0),null));
     }
     private void styleTab(Button button,boolean selected) {
-        button.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{0xFF7E8D85,INK}));
-        GradientDrawable fill=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                selected?new int[]{0xFF205B43,0xFF143D2E}:new int[]{0xFF292C2B,0xFF202322});
-        fill.setCornerRadius(dp(7));fill.setStroke(selected?dp(1):Math.max(1,dp(.5f)),selected?MINT:LINE);
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x337CE6B5),fill,null));
+        button.setTextColor(TowersTheme.buttonText(selected));button.setSelected(selected);
+        button.setBackground(TowersTheme.control(getContext(),selected?TowersTheme.PRIMARY:TowersTheme.CONTROL,0));
     }
-    private android.graphics.drawable.Drawable panel() {
-        GradientDrawable value=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF171B19,0xFF101412});
-        value.setCornerRadius(dp(8));value.setStroke(Math.max(1,dp(.5f)),LINE);return value;
+    private android.graphics.drawable.Drawable panel() { return WarTable.paper(getContext());
     }
-    private android.graphics.drawable.Drawable accountPanel() {
-        GradientDrawable value=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF151C18,0xFF101512});
-        value.setCornerRadius(dp(9));value.setStroke(Math.max(1,dp(.5f)),0xFF456D5B);return value;
+    private android.graphics.drawable.Drawable accountPanel() { return WarTable.paper(getContext());
     }
-    private android.graphics.drawable.Drawable unlockedPanel() {
-        GradientDrawable value=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF183C2D,0xFF10261D});
-        value.setCornerRadius(dp(8));value.setStroke(Math.max(1,dp(.5f)),0xFF456D5B);return value;
+    private android.graphics.drawable.Drawable unlockedPanel() { return WarTable.paper(getContext());
     }
     private LinearLayout column() { LinearLayout view=new LinearLayout(getContext());view.setOrientation(LinearLayout.VERTICAL);return view; }
     private LinearLayout row() { LinearLayout view=new LinearLayout(getContext());view.setOrientation(LinearLayout.HORIZONTAL);view.setGravity(Gravity.CENTER_VERTICAL);return view; }

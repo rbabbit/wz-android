@@ -1,0 +1,9 @@
+# Warzone2100 Android0.99.93 — Maze Prunella narration test
+
+Prunella voices all fifteen Maze missions:opening briefings,story/reinforcement radio,debriefs and common failure. Commas are replaced with full stops in narration and displayed story copy. All138 clips are offline mono22.05kHz Vorbis OGG,about3.5MB total; no WAV narration in APK. No original Warzone intro or effects. Native player queues radio once,interrupts for results,stops on Begin/exit and suspends during background/Return dialogs.
+
+Normal local test APK and complete matching source only. No publication authorized. See qa/maze-voice-09993/verification.md for observed normal Mission1/compact/tablet/other-mode checks and separate same-signer asset/lifecycle fixture. All138 clips Android-prepared; later mission gameplay was not played through. Model cannot audition audio. Existing .92 fallback,saves and native engines/maps/data retained.
+
+Audio provenance:qa/maze-voice-09993/generation contains exact submitted scripts,selected public voice ID,returned word timings and audio URLs. qa/maze-voice-09993/segments retains source-to-clip mappings/hashes. Fifteen original WAV masters are included under audio-masters/maze-narration-09993 in this source archive; they are not Android runtime assets. prepare-audio.py downloads already-generated takes and compresses/splits them; it never calls synthesis. Generation used15 credits. manifest.json maps all runtime clips to text/duration/hash.
+
+Build the normal release with existing Android/JDK configuration and external signing environment. No private signing material is included. app/src/main/assets/warzone/maze-voice is complete for an offline build. The external QA instrumentation source is retained only under qa; its APK is not included in this source archive or app.

@@ -8,6 +8,7 @@ final class HomeMenuLayout {
     private static final float TANK_ASPECT = 1619f / 971f;
     private static final int[] MOCK_WIDTHS = {168, 152, 108, 196, 116, 104};
     private static final int[] QUICK_TOWERS_WIDTHS = {148, 124, 166, 96, 170, 108, 92};
+    private static final int[] MAZE_ESCORT_WIDTHS = {135, 108, 142, 142, 82, 149, 92, 76};
 
     static final class Box {
         final int left, top, width, height;
@@ -33,10 +34,10 @@ final class HomeMenuLayout {
     static Result measure(int width, int height, float density, int insetLeft, int insetTop,
             int insetRight, int insetBottom, int[] labelWidths, int fontHeight, int footerHeight) {
         int count = labelWidths.length;
-        if (count < 5 || count > 7 || density <= 0 || !Float.isFinite(density))
-            throw new IllegalArgumentException("Home needs five to seven measured labels and a valid density");
-        int[] widths = count == 7 ? QUICK_TOWERS_WIDTHS : MOCK_WIDTHS;
-        int guideIndex = count == 7 ? 5 : 4;
+        if (count < 5 || count > 8 || density <= 0 || !Float.isFinite(density))
+            throw new IllegalArgumentException("Home needs five to eight measured labels and a valid density");
+        int[] widths = count == 8 ? MAZE_ESCORT_WIDTHS : count == 7 ? QUICK_TOWERS_WIDTHS : MOCK_WIDTHS;
+        int guideIndex = count >= 7 ? count - 2 : 4;
         int safeLeft = Math.max(0, insetLeft), safeTop = Math.max(0, insetTop);
         int safeWidth = Math.max(0, width - safeLeft - Math.max(0, insetRight));
         int safeHeight = Math.max(0, height - safeTop - Math.max(0, insetBottom));
@@ -70,7 +71,7 @@ final class HomeMenuLayout {
                 footerBottom - Math.max(0, footerHeight) - dp(8, density) - rowsHeight));
         Box[] buttons = new Box[count];
         if (wrapped) {
-            int split = count == 7 ? 4 : 3;
+            int split = count >= 7 ? 4 : 3;
             row(buttons, IntStream.range(0, split).toArray(), minimum, preferred, left, available,
                     rowTop, buttonHeight, gap, guideGap, guideIndex);
             row(buttons, IntStream.range(split, count).toArray(), minimum, preferred, left, available,

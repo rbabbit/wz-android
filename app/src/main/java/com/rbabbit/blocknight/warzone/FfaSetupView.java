@@ -47,7 +47,7 @@ final class FfaSetupView extends FrameLayout {
     private final FfaMapBrowserState browser;
     private final Button easy, medium, hard, back, saves, start, challenge, mapBrowser;
     private final Button[] groupButtons = new Button[4];
-    private final int[] groupKeys = {2, 3, 4, FfaMapBrowserState.ORIGINALS};
+    private final int[] groupKeys = {FfaMapBrowserState.ORIGINALS, 2, 3, 4};
     private final CompactRow groups, choices;
     private final LinearLayout heading, compactHeading;
     private final TextView title, meta, compactTitle, compactMeta, bots, description, position, screenTitle;
@@ -70,8 +70,8 @@ final class FfaSetupView extends FrameLayout {
         int[] players = new int[ids.length];
         for (int i = 0; i < ids.length; i++) { ids[i]=catalog.maps().get(i).id;players[i]=catalog.maps().get(i).players; }
         browser = new FfaMapBrowserState(ids, players, mapId);
-        face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
-        setBackgroundColor(TowersTheme.BACKGROUND);
+        face = WarTable.face(context);
+        WarTable.install(this);
         setClickable(true);
 
         back = action("BACK", false);back.setContentDescription("Back to game modes");
@@ -121,7 +121,14 @@ final class FfaSetupView extends FrameLayout {
         challenge.setOnClickListener(v -> { maps.settleSelection(); actions.challenge(); });
         mapBrowser.setOnClickListener(v -> { maps.settleSelection(); actions.maps(); });
         start.setOnClickListener(v -> { maps.settleSelection(); actions.start(mapId, difficulty); });
-        addView(new LaunchPanel(context),new LayoutParams(-1,-1));
+        WarTableScene scene=new WarTableScene(context);
+        scene.chrome("FFA",back);
+        scene.text(title,22,true);scene.text(meta,13,false);scene.text(bots,14,false);scene.text(description,14,false);scene.text(bestTime,12,false);
+        compactHeading.setVisibility(GONE);
+        LinearLayout previewColumn=scene.column();scene.add(previewColumn,scene.groupChoices(groupButtons),-2);scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
+        LinearLayout information=scene.column(heading);scene.add(information,choices,48);scene.add(information,scene.unscroll(facts),-2);scene.add(information,bestTime,-2);
+        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(start))),mapBrowser,challenge,saves);
+        removeAllViews();addView(scene,new LayoutParams(-1,-1));
         setOnApplyWindowInsetsListener((view,insets) -> {
             int left=0,top=0,right=0,bottom=0;
             if(Build.VERSION.SDK_INT>=30) {
@@ -229,8 +236,8 @@ final class FfaSetupView extends FrameLayout {
         @Override protected void onMeasure(int width,int height) {
             int w=MeasureSpec.getSize(width),h=MeasureSpec.getSize(height),count=getChildCount();
             int[] desired=new int[count];for(int i=0;i<count;i++)desired[i]=contentWidth((Button)getChildAt(i),48);
-            widths=FfaSetupLayout.chipWidths(w,dp(4),dp(48),desired);
-            for(int i=0;i<count;i++)exact(getChildAt(i),widths[i],h);setMeasuredDimension(w,h);
+            widths=new int[count];java.util.Arrays.fill(widths,Math.max(0,(w-dp(4)*(count-1))/Math.max(1,count)));
+            for(int i=0;i<count;i++){Button chip=(Button)getChildAt(i);chip.setTextSize(Math.min(20,Math.max(14,h/getResources().getDisplayMetrics().density*.47f)));exact(chip,widths[i],h);}setMeasuredDimension(w,h);
         }
         @Override protected void onLayout(boolean changed,int l,int t,int r,int b) {
             int x=0;for(int i=0;i<getChildCount();i++) { View child=getChildAt(i);child.layout(x,0,x+widths[i],getHeight());x+=widths[i]+dp(4); }
@@ -470,11 +477,11 @@ final class FfaSetupView extends FrameLayout {
                     } catch (Exception error) { unavailable = true; }
                 }
                 paint.setColor(TowersTheme.BACKGROUND);
-                canvas.drawRoundRect(0, 0, getWidth(), getHeight(), dp(5), dp(5), paint);
+                // The original dossier supplies the paper behind the real map.
                 if (bitmap == null) return;
                 FfaSetupLayout.Box box = FfaSetupLayout.contain(getWidth(), getHeight(), bitmap.getWidth(), bitmap.getHeight());
                 target.set(box.left, box.top, box.right, box.bottom);
-                canvas.drawBitmap(bitmap, null, target, paint);
+                canvas.drawBitmap(WarTable.mapPreview(bitmap), null, target, paint);
             }
         }
     }

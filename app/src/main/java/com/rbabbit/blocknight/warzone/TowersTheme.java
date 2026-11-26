@@ -1,17 +1,17 @@
 package com.rbabbit.blocknight.warzone;
 
-/** Shared monochrome chrome; original game artwork retains its own colours. */
+/** Shared war-table materials; original game artwork retains its own colours. */
 final class TowersTheme {
-    static final int BACKGROUND = 0xFF0C0C0C;
-    static final int PANEL = 0xFF111111;
-    static final int CONTROL = 0xFF252525;
-    static final int CARD_SELECTED = 0xFF1C1C1C;
-    static final int PRIMARY = 0xFFF4F4F4;
-    static final int TEXT = 0xFFF4F4F4;
-    static final int SECONDARY = 0xFFBCBCBC;
-    static final int DISABLED = 0xFF888888;
-    static final int ON_PRIMARY = 0xFF101010;
-    static final int RIPPLE = 0x22FFFFFF;
+    static final int BACKGROUND = 0xFFE5CDA2;
+    static final int PANEL = 0xFFEAD6B2;
+    static final int CONTROL = 0xFFE3C99C;
+    static final int CARD_SELECTED = 0xFFE9BC72;
+    static final int PRIMARY = 0xFFE9A031;
+    static final int TEXT = 0xFF241F16;
+    static final int SECONDARY = 0xFF62513B;
+    static final int DISABLED = 0xFF8B795D;
+    static final int ON_PRIMARY = 0xFF241F16;
+    static final int RIPPLE = 0x22241F16;
     static final int PRIMARY_RIPPLE = 0x22101010;
 
     static android.content.res.ColorStateList buttonText(boolean primary) {
@@ -25,7 +25,7 @@ final class TowersTheme {
                 new int[] {android.R.attr.state_selected},
                 new int[] {android.R.attr.state_checked},
                 new int[] { }
-        }, new int[] {primary ? 0xFF505050 : DISABLED, TEXT, ON_PRIMARY, ON_PRIMARY,
+        }, new int[] {primary ? 0xFF77664E : DISABLED, TEXT, ON_PRIMARY, ON_PRIMARY,
                 primary ? ON_PRIMARY : normalInk});
     }
 

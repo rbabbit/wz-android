@@ -39,7 +39,7 @@ final class RewardsView extends FrameLayout {
         default void crystalSkirmish() { }
     }
 
-    private static final int INK = TowersTheme.TEXT, MUTED = TowersTheme.SECONDARY;
+    private final int INK, MUTED;
     private static final String[] CATEGORIES = {"Fortresses", "Defences", "Artillery", "Support"};
     private final Actions actions;
     private final boolean inGame;
@@ -57,6 +57,7 @@ final class RewardsView extends FrameLayout {
     private int balance, feedbackGeneration;
     private boolean busy, initialized, feedbackError;
     private PopupWindow ownedPopup;
+    private WarTableScene scene;private ImageView requisitionPreview;private TextView requisitionName,requisitionCopy;
 
     RewardsView(Context context, String mapId, String mapName, int balance,
             Map<String, Integer> inventory, Map<String, Integer> loadout, boolean inGame, Actions actions) {
@@ -74,8 +75,9 @@ final class RewardsView extends FrameLayout {
         this.profile=RewardCatalog.profile(profile);this.mapId=mapId;
         this.actions = actions;
         this.inGame = inGame;
-        face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
-        setBackgroundColor(0x44000000);
+        INK=inGame?InGameTheme.TEXT:(inGame?InGameTheme.TEXT:TowersTheme.TEXT); MUTED=inGame?InGameTheme.SECONDARY:(inGame?InGameTheme.SECONDARY:TowersTheme.SECONDARY);
+        face = inGame ? Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf") : WarTable.face(context);
+        if (!inGame) WarTable.install(this); else setBackgroundColor(0x44000000);
         setClickable(true);
         // A focusable scrim consumes its first tap to take focus. Outside taps
         // must close immediately now that the header is the normal toggle.
@@ -84,11 +86,20 @@ final class RewardsView extends FrameLayout {
         drawer = new LinearLayout(context);
         drawer.setOrientation(LinearLayout.VERTICAL);
         drawer.setPadding(dp(8), dp(4), dp(8), dp(4));
-        drawer.setBackground(surface(context, TowersTheme.PANEL, 0));
+        drawer.setBackground(inGame ? surface(context,InGameTheme.PANEL,5) : WarTable.paper(context));
         drawer.setClickable(true);
         drawer.setOnClickListener(v -> { });
         addView(drawer, new LayoutParams(dp(350), -1, Gravity.END));
 
+        if (!inGame) {
+            LinearLayout pageHeader = new LinearLayout(context);
+            pageHeader.setGravity(Gravity.CENTER_VERTICAL);
+            TextView pageTitle = copy("REWARDS", 22, INK); pageTitle.setTypeface(face);
+            pageHeader.addView(pageTitle, new LinearLayout.LayoutParams(0, dp(48), 1));
+            Button back = action(context, face, "BACK", false); back.setOnClickListener(v -> actions.close());
+            pageHeader.addView(back, new LinearLayout.LayoutParams(dp(90), dp(48)));
+            drawer.addView(pageHeader);
+        }
         LinearLayout header = new LinearLayout(context);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setMinimumHeight(dp(36));
@@ -136,6 +147,20 @@ final class RewardsView extends FrameLayout {
         rows.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(rows, new ScrollView.LayoutParams(-1, -2));
         drawer.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        if(!inGame){
+            scene=new WarTableScene(context);scene.chrome("REWARDS",scene.button("BACK",false,()->actions.close()));
+            scene.text((TextView)header.getChildAt(0),13,false);
+            for(int i=0;i<tabs.getChildCount();i++){Button tab=(Button)tabs.getChildAt(i);scene.control(tab,13);tab.getLayoutParams().height=dp(48);}
+            scene.text(wallet,16,true);
+            LinearLayout listing=scene.column(header);scene.add(listing,tabs,48);scene.fill(listing,scroll);
+            View skirmish=null;
+            for(int i=0;i<drawer.getChildCount();i++){View child=drawer.getChildAt(i);if(child instanceof Button && "CRYSTAL SKIRMISH".contentEquals(((Button)child).getText())){skirmish=child;break;}}
+            requisitionPreview=new ImageView(context);requisitionPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            requisitionName=scene.label("",20,true);requisitionCopy=scene.label("",14,false);
+            LinearLayout details=scene.column();scene.add(details,requisitionPreview,160);scene.add(details,requisitionName,-2);scene.add(details,requisitionCopy,-2);
+            scene.page(scene.split(scene.panel(listing,skirmish==null?null:scene.footer(skirmish)),scene.panel(scene.scroll(details),null),.64f,.56f));
+            removeAllViews();addView(scene,new LayoutParams(-1,-1));
+        }
         refresh(balance, inventory, loadout);
     }
 
@@ -309,6 +334,19 @@ final class RewardsView extends FrameLayout {
             }
             row.bind();
         }
+        if(requisitionPreview!=null){
+            RewardCatalog.Item selected=null;
+            for(RewardCatalog.Item entry:visible)if(entry.id.equals(selectedId)){selected=entry;break;}
+            if(selected==null&&!visible.isEmpty())selected=visible.get(0);
+            if(selected==null){
+                selectedId="";requisitionPreview.setImageDrawable(null);requisitionName.setText("");
+                requisitionCopy.setText("No rewards available in this category.");return;
+            }
+            selectedId=selected.id;
+            if("fortress".equals(selected.id))requisitionPreview.setImageDrawable(ReferenceArt088.sprite(getContext(),R.drawable.wt_reference_rewards_088,new android.graphics.Rect(1060,335,1590,645)));
+            else requisitionPreview.setImageBitmap(image(selected.id));
+            requisitionName.setText(selected.name);requisitionCopy.setText(selected.description);
+        }
     }
 
     private String itemStatus(RewardCatalog.Item entry) {
@@ -321,7 +359,7 @@ final class RewardsView extends FrameLayout {
         final RewardCatalog.Item entry;
         final LinearLayout root;
         final TextView name, status, amount, details;
-        final Button owned;
+        final Button owned,buy;
         int background = Integer.MIN_VALUE;
 
         ItemRow(RewardCatalog.Item entry) {
@@ -332,7 +370,7 @@ final class RewardsView extends FrameLayout {
             root.setMinimumHeight(dp(48));
             root.setClickable(true);
             root.setFocusable(true);
-            root.setOnClickListener(v -> commitOne(entry));
+            root.setOnClickListener(v -> {if(inGame)commitOne(entry);else{selectedId=entry.id;render();}});
 
             ImageView icon = new ImageView(getContext());
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -343,14 +381,15 @@ final class RewardsView extends FrameLayout {
                 drawable.setFilterBitmap(false);
                 icon.setImageDrawable(drawable);
             }
-            LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(dp(40), dp(32));
+            LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(dp(inGame?40:52), dp(inGame?32:48));
             imageParams.rightMargin = dp(7);
             root.addView(icon, imageParams);
 
             LinearLayout labels = new LinearLayout(getContext());
             labels.setOrientation(LinearLayout.VERTICAL);
             labels.setDuplicateParentStateEnabled(true);
-            name = copy(entry.name, 13, INK);
+            name = copy(entry.name, inGame?13:17, INK);
+            if(!inGame)name.setTag("wt-heading");
             name.setDuplicateParentStateEnabled(true);
             name.setTypeface(face);
             name.setMaxLines(2);
@@ -391,28 +430,33 @@ final class RewardsView extends FrameLayout {
             LinearLayout.LayoutParams priceParams = new LinearLayout.LayoutParams(-2, -2);
             priceParams.leftMargin = dp(5);
             root.addView(price, priceParams);
+            buy=compactAction("BUY",true,14);buy.setContentDescription("Buy "+entry.name+" for "+entry.price+" crystals");
+            buy.setOnClickListener(v->commitOne(entry));buy.setVisibility(inGame?GONE:VISIBLE);
+            LinearLayout.LayoutParams buyParams=new LinearLayout.LayoutParams(dp(70),dp(50));buyParams.leftMargin=dp(8);root.addView(buy,buyParams);
+
         }
 
         void bind() {
+            buy.setEnabled(!busy && entry.price<=balance && maxQuantity(entry)>0);
             boolean pending = busy && entry.id.equals(pendingItemId);
             boolean feedback = entry.id.equals(feedbackItemId) && !feedbackText.isEmpty();
-            int fill = feedback || entry.id.equals(selectedId) ? TowersTheme.PRIMARY : 0x00000000;
+            int fill = feedback || entry.id.equals(selectedId) ? (inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY) : 0x00000000;
             if (fill != background) {
                 background = fill;
-                root.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
-                        TowersTheme.control(getContext(), fill, 3), null));
+                root.setBackground(new RippleDrawable(ColorStateList.valueOf((inGame?InGameTheme.RIPPLE:TowersTheme.RIPPLE)),
+                        inGame?themeControl(getContext(),fill,3):WarTable.row(getContext(),fill==(inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY)), null));
             }
             root.setSelected(entry.id.equals(selectedId));
             root.setEnabled(!busy);
-            boolean light = fill == TowersTheme.PRIMARY;
-            name.setTextColor(TowersTheme.buttonText(light));
-            details.setTextColor(TowersTheme.controlText(light,MUTED));
-            amount.setTextColor(TowersTheme.buttonText(light));
+            boolean light = fill == (inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY);
+            name.setTextColor(themeButtonText(light));
+            details.setTextColor(themeControlText(light,MUTED));
+            amount.setTextColor(themeButtonText(light));
             String text = itemStatus(entry);
             if (pending) text += " · " + ("buy".equals(pendingKind) ? "Adding…" : "Saving…");
             else if (feedback) text += " · " + feedbackText;
             if (!text.contentEquals(status.getText())) status.setText(text);
-            status.setTextColor(TowersTheme.controlText(light, pending || feedback ? INK : MUTED));
+            status.setTextColor(themeControlText(light, pending || feedback ? INK : MUTED));
             amount.setAlpha(entry.price <= balance && maxQuantity(entry) > 0 ? 1f : .5f);
             int stored = count(inventory, entry.id), selected = count(loadout, entry.id);
             owned.setVisibility(!inGame && stored > 0 ? VISIBLE : GONE);
@@ -421,7 +465,7 @@ final class RewardsView extends FrameLayout {
             owned.setEnabled(!busy);
             owned.setContentDescription("Choose stored " + entry.name + " quantity, " + selected
                     + " selected from " + stored + " stored");
-            root.setContentDescription("Buy 1 " + entry.name + " for " + entry.price + " crystals. " + entry.description + " " + text);
+            root.setContentDescription((inGame?"Buy 1 ":"Select ") + entry.name + " for " + entry.price + " crystals. " + entry.description + " " + text);
         }
     }
 
@@ -432,7 +476,7 @@ final class RewardsView extends FrameLayout {
         LinearLayout content = new LinearLayout(getContext());
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(4), dp(4), dp(4), dp(4));
-        content.setBackground(surface(getContext(), TowersTheme.PANEL, 5));
+        content.setBackground(surface(getContext(), (inGame?InGameTheme.PANEL:TowersTheme.PANEL), 5));
         TextView heading = copy("Use stored " + entry.name, 12, INK);
         heading.setTypeface(face);
         heading.setMaxLines(2);
@@ -441,8 +485,8 @@ final class RewardsView extends FrameLayout {
         content.addView(heading, new LinearLayout.LayoutParams(-1, -2));
         ListView options = new ListView(getContext());
         options.setDivider(null);
-        options.setBackgroundColor(TowersTheme.PANEL);
-        options.setSelector(surface(getContext(), TowersTheme.RIPPLE, 3));
+        options.setBackgroundColor((inGame?InGameTheme.PANEL:TowersTheme.PANEL));
+        options.setSelector(surface(getContext(), (inGame?InGameTheme.RIPPLE:TowersTheme.RIPPLE), 3));
         options.setVerticalScrollBarEnabled(true);
         options.setCacheColorHint(0x00000000);
         options.setAdapter(new BaseAdapter() {
@@ -459,8 +503,8 @@ final class RewardsView extends FrameLayout {
                 option.setEllipsize(TextUtils.TruncateAt.END);
                 option.setText(position == 0 ? "0 · Leave stored" : position + " selected");
                 boolean chosen = position == count(loadout, entry.id);
-                option.setTextColor(TowersTheme.buttonText(chosen));
-                option.setBackground(TowersTheme.control(getContext(), chosen ? TowersTheme.PRIMARY : TowersTheme.CONTROL, 6));
+                option.setTextColor(themeButtonText(chosen));
+                option.setBackground(themeControl(getContext(), chosen ? (inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY) : (inGame?InGameTheme.CONTROL:TowersTheme.CONTROL), 6));
                 option.setContentDescription("Use " + position + " stored " + entry.name);
                 return option;
             }
@@ -507,7 +551,7 @@ final class RewardsView extends FrameLayout {
         int windowOriginX = anchorScreen[0] - anchorWindow[0];
         int windowOriginY = anchorScreen[1] - anchorWindow[1];
         PopupWindow popup = new PopupWindow(content, popupWidth, popupHeight, true);
-        popup.setBackgroundDrawable(surface(getContext(), TowersTheme.PANEL, 5));
+        popup.setBackgroundDrawable(surface(getContext(), (inGame?InGameTheme.PANEL:TowersTheme.PANEL), 5));
         popup.setOutsideTouchable(true);
         popup.setElevation(dp(6));
         popup.setClippingEnabled(true);
@@ -594,20 +638,21 @@ final class RewardsView extends FrameLayout {
 
     private Button compactAction(String label, boolean primary, int size) {
         Button button = action(getContext(), face, label, primary);
+        button.setTextColor(themeButtonText(primary));
         button.setTextSize(size);
         button.setPadding(dp(3), 0, dp(3), 0);
-        button.setBackground(compactBackground(primary ? TowersTheme.PRIMARY : TowersTheme.CONTROL));
+        button.setBackground(compactBackground(primary ? (inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY) : (inGame?InGameTheme.CONTROL:TowersTheme.CONTROL)));
         return button;
     }
 
     private RippleDrawable compactBackground(int fill) {
-        return new RippleDrawable(ColorStateList.valueOf(fill == TowersTheme.PRIMARY ? TowersTheme.PRIMARY_RIPPLE : TowersTheme.RIPPLE),
-                new InsetDrawable(TowersTheme.control(getContext(), fill, 5), 0, dp(3), 0, dp(3)), null);
+        return new RippleDrawable(ColorStateList.valueOf(fill == (inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY) ? (inGame?InGameTheme.PRIMARY_RIPPLE:TowersTheme.PRIMARY_RIPPLE) : (inGame?InGameTheme.RIPPLE:TowersTheme.RIPPLE)),
+                new InsetDrawable(themeControl(getContext(), fill, 5), 0, dp(3), 0, dp(3)), null);
     }
 
     private void styleTab(Button button, boolean selected) {
-        button.setBackground(compactBackground(selected ? TowersTheme.PRIMARY : 0x00000000));
-        button.setTextColor(TowersTheme.buttonText(selected));
+        button.setBackground(compactBackground(selected ? (inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY) : 0x00000000));
+        button.setTextColor(themeButtonText(selected));
         button.setSelected(selected);
     }
 
@@ -621,10 +666,12 @@ final class RewardsView extends FrameLayout {
     private static int count(Map<String, Integer> values, String id) { return values.getOrDefault(id, 0); }
 
     @Override protected void onMeasure(int width, int height) {
+        if(scene!=null){super.onMeasure(width,height);return;}
         int available = MeasureSpec.getSize(width);
-        int drawerWidth = Math.max(0, Math.min(available - dp(16),
+        int drawerWidth = !inGame ? Math.max(0, available-dp(64)) : Math.max(0, Math.min(available - dp(16),
                 Math.min(dp(420), Math.max(dp(330), Math.round(available * .38f)))));
         LayoutParams params = (LayoutParams) drawer.getLayoutParams();
+        if (!inGame) { params.gravity=Gravity.CENTER; params.height=Math.max(0,MeasureSpec.getSize(height)-dp(32)); }
         if (params.width != drawerWidth) { params.width = drawerWidth; drawer.setLayoutParams(params); }
         super.onMeasure(width, height);
     }
@@ -635,6 +682,9 @@ final class RewardsView extends FrameLayout {
         return text;
     }
 
+    private android.graphics.drawable.Drawable themeControl(Context c,int fill,int radius) { return inGame?InGameTheme.control(c,fill,radius):TowersTheme.control(c,fill,radius); }
+    private ColorStateList themeButtonText(boolean primary) { return inGame?InGameTheme.buttonText(primary):TowersTheme.buttonText(primary); }
+    private ColorStateList themeControlText(boolean primary,int normal) { return inGame?InGameTheme.controlText(primary,normal):TowersTheme.controlText(primary,normal); }
     // Shared helpers retain their existing dimensions for receipt/saved-game views.
     static Button action(Context context, Typeface face, String value, boolean primary) {
         Button button = new Button(context);

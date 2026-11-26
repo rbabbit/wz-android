@@ -55,3 +55,7 @@ Preserve prior APKs, complete source, saves and remote fallback. Google Play Con
 upload is not authorized: deliver the signed AAB to the user. Signing credentials
 remain outside source, archives, logs and GitHub. No game or Google account setup changes.
 
+# Authorized release 0.99.94
+
+2026-11-26: User explicitly authorizes making and testing the current accepted app as a release, delivering a publisher-signed Google Play AAB, uploading the matching normal APK and committing/pushing the changes to GitHub. The current test cap is 25 minutes. This authorizes the normal website APK/feed and GitHub release pipeline after its hash-bound checks, without another approval question. Keep the normal website signing identity and existing Google Play upload identity separate. Deliver the AAB for the user to submit; no Google Play Console submission is requested. Preserve previous releases, complete source, saved games and prepared states. Operate only owned headless emulator5562. Never commit signing credentials, keys, app data or temporary caches. Historical no-publication records describe their original stage.
+

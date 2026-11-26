@@ -12,6 +12,8 @@
   const mode = modes.includes(new URLSearchParams(location.search).get('mode')) ? new URLSearchParams(location.search).get('mode') : 'towers';
   let route = {kind:'research'}, stack = [], query = '', imageZoom = 1, previousImageFocus = null;
   let queryTimer;
+  const searchLabel=document.querySelector('label.search');
+  const typeButton=$('type-size');
   const node = (tag, text, cls) => {
     const el = document.createElement(tag); if (text != null) el.textContent = String(text); if (cls) el.className = cls; return el;
   };
@@ -65,15 +67,22 @@
   function renderOutline() {
     const outline=$('outline'); outline.replaceChildren();
     const entry=(label, target, selected)=>{const b=button(label,()=>go(target));if(selected)b.classList.add('selected');outline.append(b);};
-    outline.append(node('h2','RESEARCH PATHS'));
-    entry('All research families',{kind:'research'},route.kind==='research');
-    sections.forEach(s=>entry(s.title||s.name||s.id,{kind:'section',id:s.id},route.kind==='section'&&route.id===s.id));
-    outline.append(node('h2','HOW TO PLAY'));
-    chapters.forEach(ch=>entry(ch.title,{kind:'chapter',id:ch.id},route.id===ch.id||(route.kind==='page'&&pages.get(route.id)?.chapter.id===ch.id)));
+    if(searchLabel)outline.append(searchLabel);
+    const activeChapter=route.kind==='page'?pages.get(route.id)?.chapter.id:route.id;
+    entry('Getting started',{kind:'chapter',id:'first-five-minutes'},activeChapter==='first-five-minutes');
+    entry('Unit designer',{kind:'chapter',id:'manufacturing-and-design'},activeChapter==='manufacturing-and-design');
+    entry('Research',{kind:'research'},['research','section','topic'].includes(route.kind));
+    entry('Structures',{kind:'chapter',id:'building-and-recovery'},activeChapter==='building-and-recovery');
+    entry('Weapons',{kind:'weapons'},route.kind==='weapons');
+    if(typeButton)outline.append(typeButton);
+    outline.append(node('h2','FIELD NOTES'));
+    chapters.filter(ch=>!['first-five-minutes','manufacturing-and-design','building-and-recovery'].includes(ch.id)).forEach(ch=>entry(ch.title,{kind:'chapter',id:ch.id},activeChapter===ch.id));
     entry('Sources & availability',{kind:'sources'},route.kind==='sources');
   }
   function renderResearch(main) {
-    main.append(heading('Research paths','Choose a weapon family and its supporting upgrades.',modeName()+' · bundled research catalogue'));
+    const primer=node('img',null,'research-primer');primer.src='../warzone/ui/skin-guide-primer-088.png';
+    primer.alt='Research: power, engineering and weapons. Build research facilities to unlock technologies and choose paths to improve your army.';
+    const intro=node('section',null,'research-intro'),introCopy=node('div');introCopy.append(heading('Research families','Choose a weapon family and its supporting upgrades.',modeName()+' · bundled research catalogue'));intro.append(primer,introCopy);main.append(intro);
     const cards=node('div',null,'cards');
     sections.forEach(s=>{
       const count=catalogue().filter(t=>t.section===s.id || t.sections?.includes(s.id)).length;
@@ -85,6 +94,15 @@
     const researchChapter=chapters.find(ch=>ch.id.includes('research'));
     if(researchChapter)links.append(button('How to assign labs and queue topics',()=>go({kind:'chapter',id:researchChapter.id})));
     main.append(links);
+  }
+  function renderWeapons(main){
+    main.append(heading('Weapons','Choose a family to inspect its technologies and upgrades.',modeName()));
+    const cards=node('div',null,'cards');
+    sections.filter(s=>/machinegun|cannon|rocket|missile|mortar|howitzer|laser|flam|rail|weapon|artillery/i.test(s.title||s.name||s.id)).forEach(s=>{
+      const count=catalogue().filter(t=>t.section===s.id||t.sections?.includes(s.id)).length;
+      if(count)addCard(cards,s.title||s.name||s.id,count+' topics',()=>go({kind:'section',id:s.id}),s.icon);
+    });
+    main.append(cards);
   }
   function topicRow(t) {
     const b=button('',()=>go({kind:'topic',id:t.id}),'topic-row');const img=icon(t.icon||t.image);if(img)b.append(img);
@@ -278,7 +296,7 @@
     document.querySelectorAll('[data-root]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.root===active)));
     $('back').hidden=!stack.length;renderOutline();
     if(query.trim()){renderSearch(main);return;}
-    const renders={research:renderResearch,section:renderSection,topic:renderTopic,play:renderPlay,chapter:renderChapter,page:renderPage,sources:renderSources};
+    const renders={research:renderResearch,weapons:renderWeapons,section:renderSection,topic:renderTopic,play:renderPlay,chapter:renderChapter,page:renderPage,sources:renderSources};
     (renders[route.kind]||renderResearch)(main);
   }
   function openImage(record,callouts,title) {

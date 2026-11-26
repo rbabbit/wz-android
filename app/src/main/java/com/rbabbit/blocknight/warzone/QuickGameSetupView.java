@@ -23,7 +23,7 @@ final class QuickGameSetupView extends LinearLayout {
         void back();
     }
 
-    private static final int COMPLETE = 0xFFAFE1C6;
+    private static final int COMPLETE = 0xFF4D612F;
     private final QuickTowersProgress progress;
     private final Typeface face;
     private final MapPreviewPager maps;
@@ -36,9 +36,9 @@ final class QuickGameSetupView extends LinearLayout {
     QuickGameSetupView(Context context, QuickTowersProgress progress, Actions actions) {
         super(context);
         this.progress = progress;
-        face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
+        face = WarTable.face(context);
         setOrientation(VERTICAL);
-        setBackgroundColor(TowersTheme.BACKGROUND);
+        WarTable.install(this);
         setClickable(true);
         setFocusableInTouchMode(true);
         setPadding(dp(18), dp(8), dp(18), dp(12));
@@ -127,7 +127,7 @@ final class QuickGameSetupView extends LinearLayout {
                     selectedLevel = QuickTowersProgress.firstLevel(selectedMap) + offset;
                     refresh();
                 });
-                LayoutParams cell = new LayoutParams(0, dp(34), 1);
+                LayoutParams cell = new LayoutParams(0, dp(48), 1);
                 if (i > first) cell.leftMargin = dp(5);
                 row.addView(levels[i], cell);
             }
@@ -147,11 +147,19 @@ final class QuickGameSetupView extends LinearLayout {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets safe = insets.getInsets(
                         WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                setPadding(Math.max(dp(18), safe.left), Math.max(dp(8), safe.top),
-                        Math.max(dp(18), safe.right), Math.max(dp(12), safe.bottom));
+                setPadding(0,0,0,0);
             }
             return insets;
         });
+        WarTableScene scene=new WarTableScene(context);scene.chrome("QUICK GAME",back);
+        scene.text(mapName,22,true);scene.text(overall,12,false);scene.text(mapProgress,13,false);scene.text(objective,14,false);scene.text(access,12,false);
+        mapName.setGravity(Gravity.START);mapName.setBackground(null);overall.setGravity(Gravity.START);
+        LinearLayout previewColumn=scene.column(mapName,overall);scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
+        LinearLayout levelChoices=(LinearLayout)scene.unscroll(scroll);
+        for(TextView level:levels){level.setTextSize(15);level.setPadding(0,0,0,0);}
+        LinearLayout information=scene.column(mapProgress,levelChoices,objective);
+        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(start))));
+        setPadding(0,0,0,0);removeAllViews();addView(scene,new LayoutParams(-1,-1));
         refresh();
     }
 
@@ -183,7 +191,7 @@ final class QuickGameSetupView extends LinearLayout {
             fill.setCornerRadius(dp(5));
             fill.setColor(selected ? TowersTheme.PRIMARY : done ? 0xFF1D3227 : TowersTheme.PANEL);
             fill.setStroke(dp(1), selected || upcoming ? TowersTheme.PRIMARY : done ? 0xFF456B55 : TowersTheme.CONTROL);
-            cell.setBackground(fill);
+            cell.setBackground(TowersTheme.control(getContext(),selected?TowersTheme.PRIMARY:TowersTheme.CONTROL,0));
         }
 
         Set<String> finished = new HashSet<>();

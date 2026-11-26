@@ -14,4 +14,13 @@ qa/v4.6/emulator-restart*.log
 .env.*
 /dist/
 
+# Local release/test packages and compiled instrumentation stay outside Git.
+qa/**/*.apk
+qa/**/*.aab
+qa/**/*.apks
+qa/**/*.idsig
+qa/**/*.zip
+qa/**/*.class
+qa/**/*.dex
+
 qa/v5.5/emulator*.txt

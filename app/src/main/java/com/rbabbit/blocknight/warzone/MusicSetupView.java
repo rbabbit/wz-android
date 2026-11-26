@@ -38,12 +38,12 @@ final class MusicSetupView extends FrameLayout {
 
     MusicSetupView(Context context, MusicTrackCatalog catalog, Set<String> selected, Actions actions) {
         super(context); this.actions=actions;
-        face=Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf");
-        setBackgroundColor(0xFF050B0C);setClickable(true);setFocusable(true);
-        addView(new WarzoneSplashView(context),new LayoutParams(-1,-1));
+        face=WarTable.face(context);
+        WarTable.install(this);setClickable(true);setFocusable(true);
+        android.view.View backdrop=new android.view.View(context);backdrop.setBackground(WarTable.desk(context));addView(backdrop,new LayoutParams(-1,-1));
         android.view.View shade=new android.view.View(context);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xEB081315,0xE8071012,0xF5050B0C}));addView(shade,new LayoutParams(-1,-1));
+                new int[]{0x00000000,0x00000000,0x00000000}));addView(shade,new LayoutParams(-1,-1));
         LinearLayout panel=new LinearLayout(context);panel.setOrientation(LinearLayout.VERTICAL);
         compactPanel=panel;
         panel.setPadding(dp(20),dp(12),dp(20),dp(12));addView(panel,new LayoutParams(-1,-1,Gravity.CENTER));
@@ -105,14 +105,14 @@ final class MusicSetupView extends FrameLayout {
         if(!compact)return;
         compactTowers=true;
         compactPanel.setPadding(dp(16),dp(10),dp(16),dp(10));
-        compactPanel.setBackgroundColor(0xFA08191F);
+        compactPanel.setBackground(WarTable.paper(getContext()));
         getChildAt(1).setAlpha(.65f);
         for(Button b:new Button[]{start,download,back,all,clear}){
             boolean primary=b==start||b==download;
             GradientDrawable surface=new GradientDrawable();
-            surface.setColor(primary?0xFF8BD3CC:android.graphics.Color.TRANSPARENT);
+            surface.setColor(primary?0xFF9B580C:android.graphics.Color.TRANSPARENT);
             surface.setCornerRadius(dp(4));
-            b.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x228BD3CC),surface,null));b.setTextColor(primary?0xFF102629:INK);
+            b.setBackground(TowersTheme.control(getContext(),primary?TowersTheme.PRIMARY:TowersTheme.CONTROL,0));b.setTextColor(TowersTheme.buttonText(primary));
             b.setMinWidth(dp(b==download?160:b==back?88:48));
             b.setMinimumWidth(dp(b==download?160:b==back?88:48));
             if(b!=start){
@@ -216,6 +216,6 @@ final class MusicSetupView extends FrameLayout {
     void failed(String message){idle();status.setText(message);status.setTextColor(0xFFFFAE9F);download.setText("RETRY DOWNLOAD");}
     private void add(LinearLayout parent,TextView view,int top,int bottom){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(top);p.bottomMargin=dp(bottom);parent.addView(view,p);}
     private TextView text(String value,int size,int color){TextView t=new TextView(getContext());t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setIncludeFontPadding(false);return t;}
-    private Button button(String value,boolean primary){Button b=new Button(getContext());b.setText(value);b.setTextColor(INK);b.setTypeface(face);b.setTextSize(14);b.setAllCaps(false);b.setPadding(dp(10),0,dp(10),0);GradientDrawable bg=new GradientDrawable();bg.setColor(primary?0xFF075F6A:0xFF172629);bg.setCornerRadius(dp(5));bg.setStroke(dp(1),primary?CYAN:0xFF566C70);b.setBackground(bg);return b;}
+    private Button button(String value,boolean primary){Button b=new Button(getContext());b.setText(value);b.setTextColor(INK);b.setTypeface(face);b.setTextSize(14);b.setAllCaps(false);b.setPadding(dp(10),0,dp(10),0);GradientDrawable bg=new GradientDrawable();bg.setColor(primary?TowersTheme.PRIMARY:TowersTheme.CONTROL);bg.setCornerRadius(dp(5));bg.setStroke(dp(1),primary?CYAN:0xFF566C70);b.setBackground(bg);return b;}
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
 }

@@ -29,6 +29,7 @@ final class GraphicsSetupView extends FrameLayout {
         void savedGames();
         default void survival() {}
         default void quickTowers() {}
+        default void mazeEscort() {}
         void campaign();
         void ffa();
         void multiplayer();
@@ -42,6 +43,7 @@ final class GraphicsSetupView extends FrameLayout {
         void map(String id);
         default void homePage(boolean modesVisible) {}
         default void updates() {}
+        default void settings() {}
     }
 
     private static final int INK = TowersTheme.TEXT, MUTED = TowersTheme.SECONDARY;
@@ -78,8 +80,8 @@ final class GraphicsSetupView extends FrameLayout {
         duelWeapon = BattleLaunchSpec.duelWeapon(selectedWeapon);
         difficulty = catalog.level(map).difficulty;
         rememberMap();
-        face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
-        setBackgroundColor(TowersTheme.BACKGROUND);
+        face = WarTable.face(context);
+        WarTable.install(this);
         setClickable(true);
         setFocusable(true);
         splash = new WarzoneSplashView(context, !"duel".equals(matchMode));
@@ -225,6 +227,13 @@ final class GraphicsSetupView extends FrameLayout {
         addView(version, versionParams);
         homeModes = new HomeModesView(context, face, actions, this::showTowersMap, catalog.level(map));
         addView(homeModes, new LayoutParams(-1, -1));
+        WarTableScene scene=new WarTableScene(context);
+        scene.chrome("TOWERS",homeBack);
+        scene.text(mapTitle,22,true);scene.text(mapMeta,13,false);scene.text(mapDescription,14,false);scene.text(mapCompletion,12,false);scene.text(bestTime,12,false);
+        LinearLayout previewColumn=scene.column();scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,mapPosition,next),48);
+        LinearLayout information=scene.column(mapTitle);scene.add(information,difficultyChoices,48);scene.add(information,mapMeta,-2);scene.add(information,scene.unscroll(mapFacts),-2);scene.add(information,bestTime,-2);
+        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(start))),survival,rewards,savedGames);
+        removeView(homeActions);mapScroll.removeAllViews();mapScroll.addView(scene,new FrameLayout.LayoutParams(-1,-1));
         refresh();
         showHomeModes();
         setOnApplyWindowInsetsListener((view,insets) -> {
@@ -299,7 +308,7 @@ final class GraphicsSetupView extends FrameLayout {
     private LinearLayout choiceRow(Button... choices) {
         LinearLayout row = new LinearLayout(getContext());
         for (Button button : choices) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
             if (row.getChildCount() > 0) p.leftMargin = dp(6);
             row.addView(button, p);
         }

@@ -11,6 +11,7 @@ final class BattleLaunchSpec {
   final String ffaBotType;
   final int[] mapTeams;
   final int quickTowersLevel;
+  final int escortMission;
 
   BattleLaunchSpec(String matchMode, String duelWeapon, String mapId, boolean musicEnabled) {
     this(matchMode, duelWeapon, mapId, musicEnabled, "easy");
@@ -33,8 +34,14 @@ final class BattleLaunchSpec {
         "easy", "cobra", null, level);
   }
 
+  static BattleLaunchSpec mazeEscort(int mission) {
+    // Maze Escort's native campaign uses Greenhaven as its lobby slot.
+    return new BattleLaunchSpec("maze-escort", "cannon", QuickTowersProgress.mapForLevel(1),
+        false, "easy", "cobra", null, mission);
+  }
+
   private BattleLaunchSpec(String matchMode, String duelWeapon, String mapId, boolean musicEnabled,
-                           String difficulty, String botType, int[] teams, int quickTowersLevel) {
+                           String difficulty, String botType, int[] teams, int level) {
     this.matchMode = matchMode(matchMode);
     this.duelWeapon = duelWeapon(duelWeapon);
     this.mapId = "challenge".equals(this.matchMode) ? challengeMapId(mapId)
@@ -46,12 +53,13 @@ final class BattleLaunchSpec {
     if (teams != null && (!isFfa() || !FfaMapCatalog.isDownloaded(this.mapId)))
       throw new IllegalArgumentException("Team selection is available for downloaded Maps games.");
     this.mapTeams = teams == null ? null : MapsTeamSetup.validate(teams, FfaMapCatalog.playerCount(this.mapId));
-    this.quickTowersLevel = quickTowersLevel;
+    this.quickTowersLevel = isQuickTowers() ? level : 0;
+    this.escortMission = isMazeEscort() ? level : 0;
   }
 
   static String matchMode(String value) {
     return switch (value == null ? "" : value) {
-      case "challenge", "survival", "ffa", "campaign", "duel", "quick-towers" -> value;
+      case "challenge", "survival", "ffa", "campaign", "duel", "quick-towers", "maze-escort" -> value;
       default -> "towers";
     };
   }
@@ -85,6 +93,7 @@ final class BattleLaunchSpec {
   boolean isCampaign() { return "campaign".equals(matchMode); }
   boolean isSurvival() { return "survival".equals(matchMode); }
   boolean isQuickTowers() { return "quick-towers".equals(matchMode); }
+  boolean isMazeEscort() { return "maze-escort".equals(matchMode); }
   static String campaignChapter(String level) {
     String name = level == null ? "" : level.toUpperCase(java.util.Locale.ROOT);
     if (name.startsWith("CAM_1") || name.startsWith("SUB_1")) return "Alpha campaign";

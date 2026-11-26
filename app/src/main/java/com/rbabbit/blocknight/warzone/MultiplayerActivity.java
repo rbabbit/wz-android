@@ -289,6 +289,7 @@ public final class MultiplayerActivity extends Activity {
     battleControls = BattleControls.attach(root, webView, script -> webView.evaluateJavascript(script, null));
     nativeLobby = new MultiplayerLobbyView(this, new MultiplayerLobbyView.Actions() {
       public void filter(boolean hide) { landingCall("setHideEmpty(" + hide + ")"); }
+      public void refresh() { landingCall("resume()"); }
       public boolean saveName(String base) { return saveLandingName(base); }
       public void join(String id) { landingCall("join(" + JSONObject.quote(id) + ")"); }
     }, playerNameBase(savedPlayerName));
@@ -871,7 +872,7 @@ public final class MultiplayerActivity extends Activity {
       Typeface face = Typeface.createFromAsset(getAssets(), "warzone/ui/Oswald.ttf");
       TextView title = new TextView(this);
       title.setText("Return to multiplayer lobby?");
-      title.setTextColor(TowersTheme.TEXT);
+      title.setTextColor(InGameTheme.TEXT);
       title.setTextSize(18);
       title.setTypeface(face);
       title.setPadding(dp(20), dp(18), dp(20), dp(14));
@@ -894,7 +895,7 @@ public final class MultiplayerActivity extends Activity {
           "document.querySelector('iframe')?.contentWindow?.PcMultiplayerControls?.releaseAll()", null);
       dialog.show();
       GradientDrawable surface = new GradientDrawable();
-      surface.setColor(TowersTheme.PANEL);
+      surface.setColor(InGameTheme.PANEL);
       surface.setCornerRadius(dp(6));
       if (dialog.getWindow() != null) {
         dialog.getWindow().setBackgroundDrawable(surface);
@@ -907,7 +908,7 @@ public final class MultiplayerActivity extends Activity {
       for (int which : new int[]{AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_POSITIVE}) {
         Button button = dialog.getButton(which);
         boolean primary = which == AlertDialog.BUTTON_POSITIVE;
-        button.setTextColor(TowersTheme.buttonText(primary));
+        button.setTextColor(InGameTheme.buttonText(primary));
         button.setTypeface(face);
         button.setTextSize(14);
         button.setAllCaps(false);
@@ -918,8 +919,8 @@ public final class MultiplayerActivity extends Activity {
         button.setPadding(dp(16), 0, dp(16), 0);
         button.setBackgroundTintList(null);
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(primary
-            ? TowersTheme.PRIMARY_RIPPLE : TowersTheme.RIPPLE),
-            TowersTheme.control(this, primary ? TowersTheme.PRIMARY : TowersTheme.CONTROL, 4), null));
+            ? InGameTheme.PRIMARY_RIPPLE : InGameTheme.RIPPLE),
+            InGameTheme.control(this, primary ? InGameTheme.PRIMARY : InGameTheme.CONTROL, 4), null));
       }
   }
 

@@ -1,0 +1,7 @@
+# Warzone2100 Android0.99.92 — loading and in-game presentation test
+
+Approved war-table loading artwork is now shared by all native game loading paths, with live status and indeterminate activity. Multiplayer joining/loading uses the same artwork while retaining connection text and Cancel. In-game Return/leave dialogs and Rewards drawer/popup controls use an independent original monochrome theme; frontend menu styling is preserved. Long error/music prompts retain an expanded readable native surface and existing click actions.
+
+Normal local test APK and complete matching source only. No publication authorized. See qa/loading-09992/verification.md for observed checks and explicit coverage limits. Tested exact delivery APK on owned5562 within15 minutes including audit/install/recovery and a visual-review allowance. Campaign/Challenge/legacy Duel and live multiplayer were not individually launch-tested; shared source paths were reviewed.
+
+New native class: WarTableLoadingView. New InGameTheme and InGameControlDrawable retain the original monochrome theme independent of TowersTheme. Production raster: app/src/main/assets/warzone/ui/wt-loading-092.png, prepared using built-in imagegen from the approved mock; prompt and provenance are in qa/loading-09992/asset.md. QA captures, scripts, original-source snapshots, timing and installed/delivery hashes are included. Keep .91 fallbacks, saves and prepared states.

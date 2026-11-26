@@ -91,6 +91,9 @@ public final class MainActivity extends Activity {
   private String webViewVersion = "unknown";
   private GraphicsSetupView graphicsSetup;
   private QuickGameSetupView quickGameSetup;
+  private MazeEscortMenu mazeEscortMenu;
+  private MazeEscortCampaign mazeEscortCampaign;
+  private MazeNarrationPlayer mazeNarration;
   private QuickTowersProgress quickGameProgress;
   private GuideView guideView;
   private HubView hubView;
@@ -177,7 +180,7 @@ public final class MainActivity extends Activity {
     immersive();
 
     root = new FrameLayout(this);
-    root.setBackgroundColor(TowersTheme.BACKGROUND);
+    root.setBackgroundColor(InGameTheme.BACKGROUND);
     setContentView(root);
     mapRecords = new MapRecords(this);
     quickGameProgress = new QuickTowersProgress(this);
@@ -244,6 +247,26 @@ public final class MainActivity extends Activity {
     });
   }
 
+  void navigateWarTable(String destination) {
+    if (graphicsSetup == null || loadingOverlay != null) return;
+    closeAbout(); closeGuide(); closeHub(); closePlayGames(); closeRewards(); closeSavedGames();
+    closeQuickGame(); closeMazeEscort(); closeCampaignSetup(); closeFfaSetup(); closeMapsSetup(); closeChallengeSetup(); closeSurvivalSetup();
+    graphicsSetup.setVisibility(View.VISIBLE); graphicsSetup.handleHomeBack();
+    switch (destination) {
+      case "guide" -> showGuide();
+      case "hub" -> showHub();
+      case "about" -> showAbout();
+      case "updates" -> { if (appUpdates != null) appUpdates.show(); }
+    }
+  }
+
+  @Override protected void onNewIntent(android.content.Intent intent) {
+    super.onNewIntent(intent); setIntent(intent);
+    String destination=intent.getStringExtra("warTableDestination");
+    intent.removeExtra("warTableDestination");
+    if(destination!=null && root!=null) root.post(()->navigateWarTable(destination));
+  }
+
   private void showGraphicsSetup() {
     cancelCampaignHomeCheck();
     graphicsSetup =
@@ -280,6 +303,8 @@ public final class MainActivity extends Activity {
               @Override
               public void quickTowers() { showQuickGame(); }
               @Override
+              public void mazeEscort() { showMazeEscort(); }
+              @Override
               public void campaign() { showCampaignSetup(); }
               @Override
               public void ffa() { showFfaSetup(); }
@@ -298,6 +323,24 @@ public final class MainActivity extends Activity {
               public void supporterPack() { showSupporterPack(); }
               @Override
               public void playGames() { showPlayGames(); }
+              @Override
+              public void settings() {
+                android.app.AlertDialog.Builder dialog = new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Settings")
+                    .setMultiChoiceItems(new String[]{"Music on"}, new boolean[]{musicEnabled},
+                        (view, index, checked) -> {
+                          synchronized (musicPreferenceLock) {
+                            musicEnabled = checked;
+                            getPreferences(MODE_PRIVATE).edit().putBoolean("music_enabled", checked).apply();
+                          }
+                        })
+                    .setNeutralButton("Play Games", (view, which) -> showPlayGames())
+                    .setPositiveButton("Back", null);
+                if (BuildConfig.MONETISATION_ENABLED)
+                  dialog.setNegativeButton("Supporter Pack", (view, which) -> showSupporterPack());
+                android.app.AlertDialog shown=dialog.show();
+                if(shown.getWindow()!=null){shown.getWindow().setBackgroundDrawable(WarTable.paper(MainActivity.this));WarTable.style(shown.getWindow().getDecorView());shown.getListView().post(()->WarTable.style(shown.getWindow().getDecorView()));}
+              }
               @Override
               public void updates() {
                 if (appUpdates != null && isUpdateHomeVisible()) appUpdates.show();
@@ -335,6 +378,35 @@ public final class MainActivity extends Activity {
     if (quickGameSetup == null) return;
     root.removeView(quickGameSetup);
     quickGameSetup = null;
+    if (graphicsSetup != null) graphicsSetup.setVisibility(View.VISIBLE);
+  }
+
+  private void showMazeEscort() {
+    if (graphicsSetup == null || mazeEscortMenu != null || loadingOverlay != null
+        || !graphicsSetup.isHomeModesVisible()) return;
+    cancelCampaignHomeCheck();
+    try {
+      if (mazeEscortCampaign == null) mazeEscortCampaign = new MazeEscortCampaign(this);
+    } catch (IOException | org.json.JSONException error) {
+      Log.e(TAG, "Maze Escort missions could not be opened", error);
+      graphicsSetup.showError("Maze Escort missions could not be opened.");
+      return;
+    }
+    mazeEscortMenu = new MazeEscortMenu(this, mazeEscortCampaign, this::startMazeMission, this::closeMazeEscort);
+    graphicsSetup.setVisibility(View.GONE);
+    root.addView(mazeEscortMenu, new FrameLayout.LayoutParams(-1, -1));
+    mazeEscortMenu.requestFocus();
+  }
+
+  private void startMazeMission(int mission) {
+    if (mazeEscortMenu == null || loadingOverlay != null || !mazeEscortCampaign.canPlay(mission)) return;
+    launchGame(BattleLaunchSpec.mazeEscort(mission));
+  }
+
+  private void closeMazeEscort() {
+    if (mazeEscortMenu == null) return;
+    root.removeView(mazeEscortMenu);
+    mazeEscortMenu = null;
     if (graphicsSetup != null) graphicsSetup.setVisibility(View.VISIBLE);
   }
 
@@ -611,6 +683,7 @@ public final class MainActivity extends Activity {
       }
       @Override public void back() { closeCampaignSetup(); }
     });
+    graphicsSetup.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
     root.addView(campaignSetup, new FrameLayout.LayoutParams(-1, -1));
     campaignVideos.inspect(ready -> refreshCampaignSetup(null));
     refreshCampaignSetup(null);
@@ -831,7 +904,9 @@ public final class MainActivity extends Activity {
   private void closeCampaignSetup() {
     cancelCampaignHomeCheck();
     closeSavedGames();
-    if (campaignSetup != null) { root.removeView(campaignSetup); campaignSetup = null; }
+    if (campaignSetup != null) { root.removeView(campaignSetup); campaignSetup = null;
+      if (graphicsSetup != null) graphicsSetup.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+    }
     if (campaignVideos != null) campaignVideos.cancel();
   }
 
@@ -890,12 +965,14 @@ public final class MainActivity extends Activity {
   }
 
   private void launchGame(BattleLaunchSpec launch) {
+    if (mazeNarration != null) mazeNarration.endSession();
     cancelCampaignHomeCheck();
     dismissBriefing();
     startupBriefingSession = "";
     closeRewards();
     closeSavedGames();
     closeQuickGame();
+    closeMazeEscort();
     dismissRewardReceipt();
     loadingSave = null;
     loadingSaveId = "";
@@ -1076,6 +1153,7 @@ public final class MainActivity extends Activity {
   }
 
   private void finishTowersRewards(boolean won) {
+    if (isMazeEscortBattle()) return;
     gameTotals.finish(true);
     if (isQuickTowersBattle()) {
       if (battleSession.isEmpty()) return;
@@ -1206,6 +1284,7 @@ public final class MainActivity extends Activity {
             : launch.isDuel()
             ? ORIGIN + "/warzone/mobile-duel.html?blocknight=1&match_mode=duel&weapon="
                 + launch.duelWeapon
+            : launch.isMazeEscort() ? URL + "&mode=quick-towers&escort=1&mission=" + launch.escortMission
             : launch.isQuickTowers() ? URL + "&mode=quick-towers" : URL)
             + "&battle_session="
             + battleSession
@@ -1231,12 +1310,13 @@ public final class MainActivity extends Activity {
   private boolean isRewardBattle() { return isTowersBattle() || isChallengeBattle(); }
   private boolean isSurvivalBattle() { return battleLaunch != null && battleLaunch.isSurvival(); }
   private boolean isQuickTowersBattle() { return battleLaunch != null && battleLaunch.isQuickTowers(); }
+  private boolean isMazeEscortBattle() { return battleLaunch != null && battleLaunch.isMazeEscort(); }
   private boolean isTowersBattle() { return battleLaunch != null && ("towers".equals(battleLaunch.matchMode) || isSurvivalBattle()); }
 
   private void createWebView() {
     EngineWebView engine = new EngineWebView(this);
     webView = engine;
-    webView.setBackgroundColor(isDuelBattle() ? Color.BLACK : TowersTheme.BACKGROUND);
+    webView.setBackgroundColor(isDuelBattle() ? Color.BLACK : InGameTheme.BACKGROUND);
     webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
     webView.setHorizontalScrollBarEnabled(false);
     webView.setVerticalScrollBarEnabled(false);
@@ -1332,7 +1412,7 @@ public final class MainActivity extends Activity {
           @Override
           public boolean onConsoleMessage(ConsoleMessage message) {
             String engineMessage = message.message();
-            if (isQuickTowersBattle() && engineMessage.contains("BNQUICK:")) {
+            if ((isQuickTowersBattle() || isMazeEscortBattle()) && engineMessage.contains("BNQUICK:")) {
               webView.evaluateJavascript("window.__towersHtml?.nativeOutput(" + JSONObject.quote(engineMessage) + ");true", null);
             } else if ((engineMessage.contains("BNWAVE:") || isDuelBattle() && engineMessage.contains("BNDUEL:")
                     || isSkirmishBattle() && engineMessage.contains("BNFFA:"))
@@ -1457,53 +1537,10 @@ public final class MainActivity extends Activity {
     battleOutcome = "";
     if (loadingOverlay != null) root.removeView(loadingOverlay);
 
-    loadingOverlay = new FrameLayout(this);
-    loadingOverlay.setBackgroundColor(isDuelBattle() ? 0xFF0B151B : TowersTheme.BACKGROUND);
-    // Loading taps must not reach the covered native lobby or battlefield.
-    loadingOverlay.setClickable(true);
-    loadingOverlay.setFocusable(true);
-
-    WarzoneSplashView artwork = new WarzoneSplashView(this, !isDuelBattle());
-    loadingOverlay.addView(
-        artwork,
-        new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-    LinearLayout card = new LinearLayout(this);
-    card.setOrientation(LinearLayout.HORIZONTAL);
-    card.setGravity(Gravity.CENTER_VERTICAL);
-    card.setPadding(dp(16), dp(12), dp(16), dp(12));
-    GradientDrawable cardBackground = new GradientDrawable();
-    cardBackground.setColor(isDuelBattle() ? 0xF2101F26 : TowersTheme.PANEL);
-    cardBackground.setCornerRadius(dp(7));
-    if (isDuelBattle()) cardBackground.setStroke(dp(1), 0xFF29414A);
-    card.setBackground(cardBackground);
-
-    loadingSpinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
-    loadingSpinner.setIndeterminate(true);
-    loadingSpinner.getIndeterminateDrawable().setTint(isDuelBattle() ? 0xFF8BD3CC : TowersTheme.TEXT);
-    LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(dp(18), dp(18));
-    spinnerParams.rightMargin = dp(12);
-    card.addView(loadingSpinner, spinnerParams);
-
-    loading = new TextView(this);
-    loading.setText("PREPARING THE BATTLEFIELD…");
-    loading.setTextColor(isDuelBattle() ? 0xFFF0F3ED : TowersTheme.TEXT);
-    loading.setTextSize(12);
-    loading.setGravity(Gravity.CENTER_VERTICAL);
-    loading.setLetterSpacing(0.04f);
-    loading.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-    LinearLayout.LayoutParams statusParams =
-        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-    card.addView(loading, statusParams);
-
-    FrameLayout.LayoutParams cardParams =
-        new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-    cardParams.setMargins(dp(20), dp(12), dp(20), dp(16));
-    loadingOverlay.addView(card, cardParams);
+    WarTableLoadingView panel = new WarTableLoadingView(this);
+    loadingOverlay = panel;
+    loading = panel.status;
+    loadingSpinner = panel.progress;
     root.addView(
         loadingOverlay,
         new FrameLayout.LayoutParams(
@@ -1584,7 +1621,7 @@ public final class MainActivity extends Activity {
     Log.e(TAG, "Warzone engine unavailable: " + detail);
     if (loading == null) return;
     if (loadingSpinner != null) loadingSpinner.setVisibility(View.GONE);
-    loading.setTextColor(isDuelBattle() ? 0xFFFF8B7B : TowersTheme.TEXT);
+    loading.setTextColor(isDuelBattle() ? 0xFFFF8B7B : InGameTheme.TEXT);
     loading.setText(
         "WARZONE ENGINE CANNOT START\n\n"
             + detail);
@@ -1633,7 +1670,10 @@ public final class MainActivity extends Activity {
   }
 
   private void installTouchControls() {
-    String[] scripts = isQuickTowersBattle() ? new String[] {
+    String[] scripts = isMazeEscortBattle() ? new String[] {
+      "warzone-html-session.js", "warzone-terrain-picker.js", "warzone/ui/mobile-patrol.js",
+      "warzone-touch-controls.js", "warzone/world-build.js", "warzone-intelligence.js"
+    } : isQuickTowersBattle() ? new String[] {
       "warzone-html-session.js", "warzone-terrain-picker.js", "warzone/ui/mobile-patrol.js",
       "warzone-touch-controls.js", "warzone/quick-towers.js", "warzone-intelligence.js"
     } : isChallengeBattle() ? new String[] {
@@ -1664,6 +1704,9 @@ public final class MainActivity extends Activity {
     };
     try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
       byte[] buffer = new byte[8192];
+      if (isMazeEscortBattle() && mazeEscortCampaign != null) {
+        output.write(("window.__mazeMissionText=" + mazeEscortCampaign.narrationText() + ";\n").getBytes(StandardCharsets.UTF_8));
+      }
       if (isQuickTowersBattle()) {
         MapLevelCatalog.Level map = MapLevelCatalog.get(this).level(battleLaunch.mapId);
         JSONObject scenario = new JSONObject();
@@ -1714,7 +1757,47 @@ public final class MainActivity extends Activity {
     }
   }
 
+  private void playMazeVoice(String kind, String text) {
+    if (!isMazeEscortBattle() || battleSession.isEmpty() || battleLaunch == null) return;
+    try {
+      if (mazeNarration == null) mazeNarration = new MazeNarrationPlayer(this);
+      mazeNarration.session(battleSession);
+      mazeNarration.activityPaused(!activityResumed);
+      mazeNarration.dialogPaused(mainMenuDialog != null);
+      mazeNarration.speak(battleLaunch.escortMission, kind, text);
+    } catch (Exception error) { Log.w(TAG, "Maze narration unavailable", error); }
+  }
+
   public final class EngineBridge {
+    @JavascriptInterface
+    public void mazeVoice(String session, int mission, String kind, String text) {
+      if (kind == null || text == null || kind.length() > 20 || text.length() > 2048) return;
+      runOnUiThread(() -> {
+        if (session == null || !session.equals(battleSession) || !isMazeEscortBattle()
+            || battleLaunch == null || mission != battleLaunch.escortMission
+            || isFinishing() || isDestroyed() || loadingOverlay != null) return;
+        playMazeVoice(kind, text);
+      });
+    }
+
+    @JavascriptInterface
+    public boolean saveEscortWin(String session, int mission) {
+      return mazeEscortCampaign != null && session != null && !session.isEmpty()
+          && session.equals(battleSession) && isMazeEscortBattle()
+          && mission == battleLaunch.escortMission && mazeEscortCampaign.recordWin(mission);
+    }
+
+    @JavascriptInterface
+    public void advanceEscort(String session, int mission) {
+      runOnUiThread(() -> {
+        if (mazeEscortCampaign == null || session == null || session.isEmpty() || !session.equals(battleSession)
+            || !isMazeEscortBattle() || mission != battleLaunch.escortMission
+            || mission >= mazeEscortCampaign.count() || mazeEscortCampaign.completed() < mission) return;
+        returnToMainMenu();
+        startMazeMission(mission + 1);
+      });
+    }
+
     @JavascriptInterface
     public void playGamesFrame(String session, String packet) {
       if (session == null || !session.equals(battleSession) || battleLaunch == null || loadingSave != null
@@ -2266,9 +2349,10 @@ public final class MainActivity extends Activity {
         || replayPanel != null || mainMenuReturnPending || mainMenuDialog != null) return;
     Typeface dialogFace = Typeface.createFromAsset(getAssets(), "warzone/ui/Oswald.ttf");
     TextView title = new TextView(this);
-    String question = isQuickTowersBattle() ? "Return to Quick Game?" : "Return to main menu?";
+    String question = isMazeEscortBattle() ? "Return to Maze Escort?"
+        : isQuickTowersBattle() ? "Return to Quick Game?" : "Return to main menu?";
     title.setText(question);
-    title.setTextColor(isDuelBattle() ? Color.WHITE : TowersTheme.TEXT);
+    title.setTextColor(isDuelBattle() ? Color.WHITE : InGameTheme.TEXT);
     title.setTextSize(18);
     title.setTypeface(dialogFace);
     title.setPadding(dp(20), dp(18), dp(20), dp(14));
@@ -2296,15 +2380,17 @@ public final class MainActivity extends Activity {
     dialog.setOnCancelListener(ignored -> cancelMainMenuReturn(session));
     dialog.setOnDismissListener(ignored -> {
       if (mainMenuDialog == dialog) mainMenuDialog = null;
+      if (mazeNarration != null && !mainMenuReturnPending) mazeNarration.dialogPaused(false);
       if (webView != null && !isFinishing() && !isDestroyed()) {
         immersive();
         webView.requestFocus();
       }
     });
+    if (mazeNarration != null) mazeNarration.dialogPaused(true);
     dialog.show();
     // Presentation only: all navigation listeners above remain native.
     GradientDrawable surface = new GradientDrawable();
-    surface.setColor(isDuelBattle() ? Color.BLACK : TowersTheme.PANEL);
+    surface.setColor(isDuelBattle() ? Color.BLACK : InGameTheme.PANEL);
     surface.setCornerRadius(dp(6));
     if (isDuelBattle()) surface.setStroke(dp(1), 0xFF252B2F);
     if (dialog.getWindow() != null) {
@@ -2320,7 +2406,7 @@ public final class MainActivity extends Activity {
       Button button = dialog.getButton(which);
       boolean primary = which == AlertDialog.BUTTON_POSITIVE;
       if (isDuelBattle()) button.setTextColor(Color.WHITE);
-      else button.setTextColor(TowersTheme.buttonText(primary));
+      else button.setTextColor(InGameTheme.buttonText(primary));
       button.setTextSize(14);
       button.setTypeface(dialogFace);
       button.setAllCaps(false);
@@ -2331,13 +2417,13 @@ public final class MainActivity extends Activity {
       button.setPadding(dp(16), 0, dp(16), 0);
       GradientDrawable buttonSurface = new GradientDrawable();
       buttonSurface.setColor(isDuelBattle() ? (primary ? 0xFF202426 : Color.TRANSPARENT)
-          : primary ? TowersTheme.PRIMARY : TowersTheme.CONTROL);
+          : primary ? InGameTheme.PRIMARY : InGameTheme.CONTROL);
       buttonSurface.setCornerRadius(dp(4));
       button.setBackgroundTintList(null);
       button.setBackground(
           new RippleDrawable(ColorStateList.valueOf(isDuelBattle() ? 0x1AFFFFFF
-              : primary ? TowersTheme.PRIMARY_RIPPLE : TowersTheme.RIPPLE), isDuelBattle() ? buttonSurface
-                  : TowersTheme.control(this, primary ? TowersTheme.PRIMARY : TowersTheme.CONTROL, 4), null));
+              : primary ? InGameTheme.PRIMARY_RIPPLE : InGameTheme.RIPPLE), isDuelBattle() ? buttonSurface
+                  : InGameTheme.control(this, primary ? InGameTheme.PRIMARY : InGameTheme.CONTROL, 4), null));
       ViewGroup.LayoutParams params = button.getLayoutParams();
       if (params instanceof ViewGroup.MarginLayoutParams) {
         ((ViewGroup.MarginLayoutParams) params).setMarginStart(dp(8));
@@ -2347,8 +2433,10 @@ public final class MainActivity extends Activity {
   }
 
   private void returnToMainMenu() {
+    if (mazeNarration != null) mazeNarration.endSession();
     gameTotals.finish(false);
     final boolean returnToQuickGame = graphicsSetup == null && isQuickTowersBattle();
+    final boolean returnToMazeEscort = graphicsSetup == null && isMazeEscortBattle();
     final boolean returnToCrystalSkirmish = graphicsSetup == null && isCrystalSkirmish();
     final boolean returnToSurvival = graphicsSetup == null && isSurvivalBattle();
     final boolean returnToTowersMap = graphicsSetup == null && isTowersBattle() && !returnToSurvival;
@@ -2361,6 +2449,7 @@ public final class MainActivity extends Activity {
     closeRewards();
     closeSavedGames();
     closeQuickGame();
+    closeMazeEscort();
     closeCampaignSetup();
     closeFfaSetup();
     closeMapsSetup();
@@ -2398,6 +2487,7 @@ public final class MainActivity extends Activity {
     else if (returnToFfa) showFfaSetup();
     if (returnToChallenge) showChallengeSetup();
     if (returnToQuickGame) showQuickGame();
+    if (returnToMazeEscort) showMazeEscort();
   }
 
   private void finishChallenge(boolean won) {
@@ -2465,10 +2555,10 @@ public final class MainActivity extends Activity {
     replayPanel = exit;
     exit.setText((isDuelBattle() ? "WARZONE 1v1" : "TOWERS")
         + "\n\nBATTLE ENDED\n\nTap to return to the start screen");
-    exit.setTextColor(isDuelBattle() ? 0xFFE2ECE8 : TowersTheme.TEXT);
+    exit.setTextColor(isDuelBattle() ? 0xFFE2ECE8 : InGameTheme.TEXT);
     exit.setTextSize(22);
     exit.setGravity(Gravity.CENTER);
-    exit.setBackgroundColor(isDuelBattle() ? 0xFF070F13 : TowersTheme.BACKGROUND);
+    exit.setBackgroundColor(isDuelBattle() ? 0xFF070F13 : InGameTheme.BACKGROUND);
     exit.setClickable(true);
     exit.setOnClickListener(view -> {
       root.removeView(view);
@@ -2499,10 +2589,10 @@ public final class MainActivity extends Activity {
     TextView replay = new TextView(this);
     replayPanel = replay;
     replay.setText(replayText(won));
-    replay.setTextColor(isDuelBattle() ? 0xFFF0B43C : TowersTheme.TEXT);
+    replay.setTextColor(isDuelBattle() ? 0xFFF0B43C : InGameTheme.TEXT);
     replay.setTextSize(22);
     replay.setGravity(Gravity.CENTER);
-    replay.setBackgroundColor(isDuelBattle() ? 0xF7030705 : TowersTheme.BACKGROUND);
+    replay.setBackgroundColor(isDuelBattle() ? 0xF7030705 : InGameTheme.BACKGROUND);
     replay.setClickable(true);
     replay.setOnClickListener(view -> {
       root.removeView(view);
@@ -2626,7 +2716,8 @@ public final class MainActivity extends Activity {
   }
 
   private void finishStartupAutomation() {
-    updateLoadingStatus(isDuelBattle() || isSkirmishBattle() ? "PREPARING THE MATCH…" : "PREPARING THE FIRST WAVE…");
+    updateLoadingStatus(isMazeEscortBattle() ? "OPENING MAZE ESCORT…"
+        : isDuelBattle() || isSkirmishBattle() ? "PREPARING THE MATCH…" : "PREPARING THE FIRST WAVE…");
     awaitBattlefieldReady(0);
   }
 
@@ -2636,7 +2727,7 @@ public final class MainActivity extends Activity {
 
   private void awaitBattlefieldReady(int attempt, String expectedSession) {
     if (webView == null || isFinishing() || !expectedSession.equals(battleSession) || graphicsSetup != null) return;
-    if (isQuickTowersBattle()) {
+    if (isQuickTowersBattle() || isMazeEscortBattle()) {
       awaitQuickTowers(attempt, expectedSession, "");
       return;
     }
@@ -2672,7 +2763,8 @@ public final class MainActivity extends Activity {
         + "ready:r.snapshot?.mode==='quick-towers'&&!!document.getElementById('canvas'),"
         + "stage:r.startup,failed:r.startupFailed}:null;})()", result -> {
       if (!session.equals(battleSession) || graphicsSetup != null || loadingOverlay == null) return;
-      String stage = "The Quick Game interface did not initialize.";
+      String stage = isMazeEscortBattle() ? "The Maze Escort interface did not initialize."
+          : "The Quick Game interface did not initialize.";
       boolean failed = false;
       try {
         JSONObject status = new JSONObject(result == null ? "" : result);
@@ -2683,7 +2775,7 @@ public final class MainActivity extends Activity {
         stage = status.optString("stage", stage);
         failed = status.optBoolean("failed");
       } catch (org.json.JSONException ignored) { }
-      if (failed || attempt >= 80) {
+      if (failed || attempt >= (isMazeEscortBattle() ? 180 : 80)) {
         showEngineFailure(stage + "\nTap to return Home.");
         if (loading != null) loading.setOnClickListener(v -> returnToMainMenu());
         return;
@@ -2696,9 +2788,10 @@ public final class MainActivity extends Activity {
 
   private void revealBattlefield() {
     if (webView == null || isFinishing()) return;
-    if (isQuickTowersBattle()) {
+    if (isQuickTowersBattle() || isMazeEscortBattle()) {
       showCombatHud();
       hideLoadingPanel();
+      if (isMazeEscortBattle()) playMazeVoice("briefing", "");
       webView.requestFocus();
       return;
     }
@@ -3037,7 +3130,7 @@ public final class MainActivity extends Activity {
     clearAppNotice();
     TextView notice = new TextView(this);
     appNotice = notice;
-    notice.setTextColor(TowersTheme.TEXT);
+    notice.setTextColor(InGameTheme.TEXT);
     notice.setTextSize(14);
     notice.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL));
     notice.setIncludeFontPadding(false);
@@ -3047,7 +3140,7 @@ public final class MainActivity extends Activity {
     notice.setFocusable(false);
     notice.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
     GradientDrawable background = new GradientDrawable();
-    background.setColor(TowersTheme.PANEL);
+    background.setColor(InGameTheme.PANEL);
     background.setCornerRadius(dp(6));
     notice.setBackground(background);
     FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-2, -2,
@@ -3107,6 +3200,7 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onPause() {
+    if (mazeNarration != null) mazeNarration.activityPaused(true);
     if (hubView != null) hubView.pause();
     cancelCampaignHomeCheck();
     clearAppNotice();
@@ -3126,6 +3220,7 @@ public final class MainActivity extends Activity {
     if (playGames != null) playGames.refreshProgress();
     if (hubView != null) hubView.resume();
     activityResumed = true;
+    if (mazeNarration != null) mazeNarration.activityPaused(false);
     gameTotals.setForeground(true);
     musicSuspended = false;
     mapMusicLifecycle(musicSuspended ? "suspend" : "resume");
@@ -3134,6 +3229,7 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onDestroy() {
+    if (mazeNarration != null) mazeNarration.close();
     if (monetisation != null) monetisation.close();
     if (isFinishing()) gameTotals.finish(false);
     if (root != null && updateHomeLayoutListener != null) {
@@ -3256,6 +3352,7 @@ public final class MainActivity extends Activity {
     if (ffaSetup != null) { closeFfaSetup(); return; }
     if (rewardsView != null) { closeRewards(); return; }
     if (quickGameSetup != null) { closeQuickGame(); return; }
+    if (mazeEscortMenu != null) { mazeEscortMenu.back(); return; }
     if (survivalSetup != null) { closeSurvivalSetup(); return; }
     if (rewardReceipt != null) { dismissRewardReceipt(); return; }
     if (challengeSetup != null) { closeChallengeSetup(); showFfaSetup(); return; }

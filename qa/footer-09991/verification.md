@@ -1,0 +1,13 @@
+# Footer0.99.91 — verification
+
+Audited the installed0.99.90 Campaign and approved mock before edits; retained source snapshots and existing full fallback APK/source. Only WarTableScene.java and the application version changed in production files. All game assets, native libraries and compiled artwork entries match0.99.90. The two generated Android dex-optimisation profile entries change with the new Java code.
+
+Actual2400×1080/density320 checks covered Campaign and saves; Towers/saves/Rewards including Defences; Survival and saves; Quick Game; FFA/saves/Maps and keyboard return; Challenge and saves; Maze/mission list; Guide/research family and history Back; Hub/rankings; About/catalogue/notices; optional Play Games; Multiplayer. Settings/update dialogs retain their current controls and were opened/closed. Footer taps returned through the existing parent/history routes to Home. Home's current navigation footer remains unchanged.
+
+Actual1280×720/density320 and2048×1536/density240 spot checks covered Campaign, Towers, Guide and Multiplayer. Footer bounds/centre alignment were checked in each capture and visually reviewed. The compact Campaign Back action also worked from the expanded touch area above its small visible face. A pixel comparison of Campaign before/after found no changes above the existing56-pixel rail at density320.
+
+The initial notices test expected a heading that is not rendered in that document reader; it stopped there. The expectation was corrected to the actual visible licence body, and the document/Back plus remaining utility/Multiplayer checks were completed without repeating earlier pages. A pre-existing cold-boot System UI stall was captured and recovered using the bounded install helper. Neither fixture event is counted as a passing app check. See JSON results and failure capture.
+
+The installed APK SHA256 matches the packaged APK. Release build/vital lint passed. All testing used owned headless emulator5562 with retained app data; no physical device or other emulator session was operated, and no save deletion, seeded fixtures, purchase, account sign-in or public-room join occurred. Display overrides were restored to1080×2400/density320/free rotation0. Gameplay/engines were unchanged and were not retested for this footer-only change.
+
+test-budget.json retains the900-second limit and includes a conservative60-second visual-review allowance, not a claimed precise timing breakdown. Physical devices, other OS/font-scale combinations and gameplay are outside these footer checks. No publication or feed changes were performed.

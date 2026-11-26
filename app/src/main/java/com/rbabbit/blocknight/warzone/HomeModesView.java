@@ -1,320 +1,165 @@
 package com.rbabbit.blocknight.warzone;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
-import android.os.Build;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.ImageButton;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** The compact mode chooser; each mode owns its detailed options. */
+/** Responsive native Home: full-bleed scenery and independently placed original art. */
 final class HomeModesView extends FrameLayout {
-    private final Typeface face;
-    private final ImageView logo, tank;
-    private final Button campaign, towers, quickTowers, ffa, multiplayer, guide, hub, about, supporterPack;
-    private final ImageButton playGames;
-    private final TextView version, status, tagline;
-    private HomeMenuLayout.Result menuLayout;
-    private HomeMenuLayout.Box taglineBox;
-    private int safeLeft, safeTop, safeRight, safeBottom;
+    private final ImageView background;
+    private final ScrollView scroll;
+    private final Composition body,footer;
+    private final View[] bodyViews=new View[11],footerViews=new View[6];
+    private final Button campaign,settings;
+    private final TextView status;
+    private final HomeArt087 art;
+    private int safeLeft,safeTop,safeRight,safeBottom;
+    private HomeLayout087 geometry;
+    private float density;
 
-    HomeModesView(Context context, Typeface typeface, GraphicsSetupView.Actions actions,
-            Runnable chooseMap, MapLevelCatalog.Level selectedMap) {
+    HomeModesView(Context context,Typeface ignored,GraphicsSetupView.Actions actions,
+            Runnable towers,MapLevelCatalog.Level map) {
         super(context);
-        face = typeface;
-        setBackgroundColor(0xFF000000);
-
-        tank = artwork(R.drawable.towers_home_grey_tank, null);
-        logo = artwork(R.drawable.warzone_official_logo, "Warzone 2100");
-        tagline = text("Quick Game · Protect your Command Centre. Survive the waves to advance.",
-                12, TowersTheme.SECONDARY);
-        tagline.setGravity(Gravity.CENTER);
-        tagline.setLetterSpacing(.02f);
-        tagline.setMaxLines(2);
-        addView(tagline);
-        campaign = button("CAMPAIGN", false);
-        campaign.setContentDescription("Campaign");
-        campaign.setOnClickListener(v -> actions.campaign());
-        addView(campaign);
-        towers = button("TOWERS", false);
-        towers.setContentDescription("Towers");
-        towers.setOnClickListener(v -> chooseMap.run());
-        addView(towers);
-        quickTowers = button("QUICK GAME", true);
-        quickTowers.setContentDescription("Quick Game");
-        quickTowers.setOnClickListener(v -> actions.quickTowers());
-        addView(quickTowers);
-        ffa = button("FFA", false);
-        ffa.setContentDescription("Free for all");
-        ffa.setOnClickListener(v -> actions.ffa());
-        addView(ffa);
-        multiplayer = button("MULTIPLAYER", false);
-        multiplayer.setContentDescription("Multiplayer");
-        multiplayer.setOnClickListener(v -> actions.multiplayer());
-        addView(multiplayer);
-        guide = button("GUIDE", false);
-        guide.setContentDescription("Guide: research paths and how to play");
-        guide.setOnClickListener(v -> actions.guide());
-        addView(guide);
-        hub = button("HUB", false);
-        hub.setContentDescription("Game Hub: public multiplayer results and rankings");
-        hub.setOnClickListener(v -> actions.hub());
-        addView(hub);
-        about = button("About", false);
-        about.setTypeface(Typeface.DEFAULT);
-        about.setTextSize(11);
-        about.setPadding(dp(8), 0, dp(8), 0);
-        about.setContentDescription("About & Licences");
-        about.setOnClickListener(v -> actions.about());
-        addView(about);
-        playGames = new ImageButton(context);
-        playGames.setImageResource(R.drawable.ic_play_games);
-        playGames.setImageTintList(ColorStateList.valueOf(TowersTheme.TEXT));
-        playGames.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        playGames.setContentDescription("Play Games");
-        playGames.setTooltipText("Play Games");
-        playGames.setBackgroundTintList(null);
-        playGames.setStateListAnimator(null);
-        playGames.setMinimumWidth(0);
-        playGames.setMinimumHeight(0);
-        playGames.setOnClickListener(v -> actions.playGames());
-        addView(playGames);
-        supporterPack = button("SUPPORTER PACK", false);
-        supporterPack.setContentDescription("Supporter Pack");
-        supporterPack.setTextSize(12);
-        supporterPack.setOnClickListener(v -> actions.supporterPack());
-        supporterPack.setVisibility(BuildConfig.MONETISATION_ENABLED ? VISIBLE : GONE);
-        addView(supporterPack);
-
-        String installedVersion = GraphicsSetupView.appVersion(context);
-        version = text("rbabbit v" + installedVersion + " - Check for updates", 12,
-                TowersTheme.SECONDARY);
-        version.setContentDescription("Check for updates. Installed version " + installedVersion);
-        version.setGravity(Gravity.CENTER);
-        version.setMinHeight(dp(48));
-        version.setPadding(dp(8), 0, dp(8), 0);
-        version.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE), null, null));
-        version.setOnClickListener(v -> actions.updates());
-        version.setSingleLine(false);
-        version.setMaxLines(2);
-        addView(version);
-        status = text("", 12, TowersTheme.TEXT);
-        status.setMaxLines(2);
-        status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
-        status.setVisibility(GONE);
-        addView(status);
-        setOnApplyWindowInsetsListener((view, insets) -> {
-            int left, top, right, bottom;
-            if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets safe = insets.getInsets(
-                        android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
-                left = safe.left; top = safe.top; right = safe.right; bottom = safe.bottom;
-            } else {
-                left = insets.getSystemWindowInsetLeft(); top = insets.getSystemWindowInsetTop();
-                right = insets.getSystemWindowInsetRight(); bottom = insets.getSystemWindowInsetBottom();
-                if (Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout() != null) {
-                    left = Math.max(left, insets.getDisplayCutout().getSafeInsetLeft());
-                    top = Math.max(top, insets.getDisplayCutout().getSafeInsetTop());
-                    right = Math.max(right, insets.getDisplayCutout().getSafeInsetRight());
-                    bottom = Math.max(bottom, insets.getDisplayCutout().getSafeInsetBottom());
+        density=getResources().getDisplayMetrics().density;
+        setClickable(true);setFocusable(false);
+        setContentDescription("Home, Warzone 2100 version "+GraphicsSetupView.appVersion(context));
+        art=new HomeArt087(context);
+        background=new ImageView(context);background.setImageBitmap(art.desk());
+        background.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        background.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        addView(background,new LayoutParams(-1,-1));
+        body=new Composition(context);footer=new Composition(context);
+        footer.setBackground(art.rail());
+        scroll=new ScrollView(context);scroll.setFillViewport(true);
+        scroll.setClipToPadding(true);scroll.setFocusable(false);
+        scroll.setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+        scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
+        addView(scroll,new LayoutParams(-1,-1));addView(footer,new LayoutParams(-1,-1));
+        bodyViews[HomeLayout087.BRAND]=image(HomeArt087.BRAND,"Warzone 2100");
+        bodyViews[HomeLayout087.TITLE]=image(HomeArt087.TITLE,"Home");
+        Button single=destination("Single Player",HomeArt087.SINGLE,()->{});single.setSelected(true);
+        bodyViews[HomeLayout087.SINGLE]=single;
+        bodyViews[HomeLayout087.MULTI]=destination("Multiplayer",HomeArt087.MULTI,actions::multiplayer);
+        campaign=destination("Campaign",HomeArt087.CAMPAIGN,actions::campaign);
+        bodyViews[HomeLayout087.CAMPAIGN]=campaign;
+        bodyViews[HomeLayout087.QUICK]=destination("Quick Game",HomeArt087.QUICK,actions::quickTowers);
+        bodyViews[HomeLayout087.FFA]=destination("FFA",HomeArt087.FFA,actions::ffa);
+        bodyViews[HomeLayout087.TOWERS]=destination("Towers",HomeArt087.TOWERS,towers);
+        bodyViews[HomeLayout087.MAZE]=destination("Maze Escort",HomeArt087.MAZE,actions::mazeEscort);
+        bodyViews[HomeLayout087.PROJECT]=image(HomeArt087.PROJECT,
+                "The Project. Recover pre-war technology. Rebuild civilisation.");
+        status=new TextView(context);status.setTextColor(0xff211c13);
+        status.setTypeface(Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf"));
+        status.setTextSize(16);status.setBackgroundColor(0xffefdab2);
+        status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);status.setVisibility(GONE);
+        bodyViews[HomeLayout087.STATUS]=status;
+        for(View view:bodyViews) body.addView(view,new ViewGroup.LayoutParams(0,0));
+        footerViews[0]=destination("Guide",HomeArt087.GUIDE,actions::guide);
+        footerViews[1]=destination("Hub",HomeArt087.HUB,actions::hub);
+        footerViews[2]=destination("About",HomeArt087.ABOUT,actions::about);
+        footerViews[3]=destination("Check for updates",HomeArt087.UPDATES,actions::updates);
+        settings=destination("Settings",HomeArt087.SETTINGS,actions::settings);footerViews[4]=settings;
+        footerViews[5]=destination("Exit",HomeArt087.EXIT,()->{
+            if(getContext() instanceof Activity)((Activity)getContext()).finish();
+        });
+        for(View view:footerViews) footer.addView(view,new ViewGroup.LayoutParams(0,0));
+        setOnApplyWindowInsetsListener((view,insets)->{
+            if(android.os.Build.VERSION.SDK_INT>=30){
+                android.graphics.Insets safe=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+                safeLeft=safe.left;safeTop=safe.top;safeRight=safe.right;safeBottom=safe.bottom;
+            }else{
+                safeLeft=insets.getSystemWindowInsetLeft();safeTop=insets.getSystemWindowInsetTop();
+                safeRight=insets.getSystemWindowInsetRight();safeBottom=insets.getSystemWindowInsetBottom();
+                if(android.os.Build.VERSION.SDK_INT>=28&&insets.getDisplayCutout()!=null){
+                    android.view.DisplayCutout cutout=insets.getDisplayCutout();
+                    safeLeft=Math.max(safeLeft,cutout.getSafeInsetLeft());safeTop=Math.max(safeTop,cutout.getSafeInsetTop());
+                    safeRight=Math.max(safeRight,cutout.getSafeInsetRight());safeBottom=Math.max(safeBottom,cutout.getSafeInsetBottom());
                 }
             }
-            if (safeLeft != left || safeTop != top || safeRight != right || safeBottom != bottom) {
-                safeLeft = left; safeTop = top; safeRight = right; safeBottom = bottom; requestLayout();
-            }
-            return insets;
+            requestLayout();return insets;
         });
     }
 
-    // Map selection and Rewards remain on the existing mode screens.
-    void setRewardBalance(int balance) { }
-    void setSelectedMap(MapLevelCatalog.Level level) { }
-
-    void setCampaignBusy(boolean busy) {
-        campaign.setEnabled(!busy);
-        campaign.setContentDescription(busy ? "Checking campaign files" : "Campaign");
-    }
-
-    void showStatus(String value, boolean error) {
-        boolean show = error && value != null && !value.trim().isEmpty();
-        status.setText(show ? value : "");
-        status.setVisibility(show ? VISIBLE : GONE);
-    }
-
-    void setArtworkVisible(boolean visible) {
-        logo.setVisibility(visible ? VISIBLE : INVISIBLE);
-        tank.setVisibility(visible ? VISIBLE : INVISIBLE);
-    }
-
-    void focusPlayGames() { playGames.requestFocus(); }
-
-    @Override protected void onMeasure(int widthSpec, int heightSpec) {
-        int width = MeasureSpec.getSize(widthSpec), height = MeasureSpec.getSize(heightSpec);
-        tagline.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        Button[] modes = {campaign, towers, quickTowers, ffa, multiplayer, guide, hub};
-        int[] labelWidths = new int[modes.length]; int fontHeight = 0;
-        for (int index = 0; index < modes.length; index++) {
-            Button button = modes[index];
-            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, index >= 5 ? 14 : 16);
-            labelWidths[index] = (int) Math.ceil(button.getPaint().measureText(button.getText().toString()));
-            fontHeight = Math.max(fontHeight, button.getPaint().getFontMetricsInt(null));
-        }
-        float density = getResources().getDisplayMetrics().density;
-        about.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        int aboutFontHeight = about.getPaint().getFontMetricsInt(null);
-        int aboutWidth = Math.max(dp(56), (int) Math.ceil(about.getPaint().measureText("About")) + dp(20));
-        int aboutHeight = Math.max(dp(48), aboutFontHeight + dp(12));
-        int aboutFaceHeight = Math.max(dp(22), aboutFontHeight + dp(4));
-        int aboutInset = Math.max(0, (aboutHeight - aboutFaceHeight) / 2);
-        about.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
-                new InsetDrawable(TowersTheme.control(getContext(), TowersTheme.CONTROL, 4),
-                        dp(4), aboutInset, dp(4), aboutInset), null));
-        exact(about, aboutWidth, aboutHeight);
-        playGames.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
-                new InsetDrawable(TowersTheme.control(getContext(), TowersTheme.CONTROL, 4),
-                        dp(4), aboutInset, dp(4), aboutInset), null));
-        playGames.setPadding(dp(17), aboutInset + dp(2), dp(17), aboutInset + dp(2));
-        exact(playGames, aboutWidth, aboutHeight);
-        int supporterWidth = 0;
-        if (supporterPack.getVisibility() == VISIBLE) {
-            supporterWidth = Math.max(dp(104), (int) Math.ceil(
-                    supporterPack.getPaint().measureText(supporterPack.getText().toString())) + dp(18));
-            exact(supporterPack, supporterWidth, aboutHeight);
-        }
-        int headerContentLeft = safeLeft + dp(24) + aboutWidth + supporterWidth;
-        // Preserve the existing tagline position while shrinking the ancillary action.
-        int aboutLeft = width - safeRight - dp(12) - Math.max(dp(72), aboutWidth);
-        HomeMenuLayout.Result safeLayout = HomeMenuLayout.measure(width, height, density,
-                safeLeft, safeTop, safeRight, safeBottom, labelWidths, fontHeight, 0);
-        int footerWidth = safeLayout.contentRight - safeLayout.contentLeft;
-        version.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        version.measure(MeasureSpec.makeMeasureSpec(footerWidth,
-                MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
-        if (status.getVisibility() == VISIBLE) {
-            status.measure(MeasureSpec.makeMeasureSpec(Math.max(0,
-                    footerWidth - version.getMeasuredWidth() - dp(16)), MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
-        }
-        menuLayout = HomeMenuLayout.measure(width, height, density,
-                safeLeft, safeTop, safeRight, safeBottom, labelWidths, fontHeight,
-                Math.max(version.getMeasuredHeight(), status.getVisibility() == VISIBLE ? status.getMeasuredHeight() : 0));
-        for (int index = 0; index < modes.length; index++)
-            exact(modes[index], menuLayout.buttons[index].width, menuLayout.buttons[index].height);
-        exact(logo, menuLayout.logo.width, menuLayout.logo.height);
-        exact(tank, menuLayout.tank.width, menuLayout.tank.height);
-        tagline.measure(MeasureSpec.makeMeasureSpec(footerWidth, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
-        taglineBox = taglineBounds(menuLayout, safeTop, density, tagline.getMeasuredHeight(),
-                headerContentLeft, aboutLeft - dp(12));
-        if (taglineBox.width != tagline.getMeasuredWidth()) {
-            tagline.measure(MeasureSpec.makeMeasureSpec(taglineBox.width, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
-            taglineBox = taglineBounds(menuLayout, safeTop, density, tagline.getMeasuredHeight(),
-                    headerContentLeft, aboutLeft - dp(12));
-        }
-        setMeasuredDimension(width, height);
-    }
-
-    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-        if (menuLayout == null) return;
-        place(tank, menuLayout.tank.left, menuLayout.tank.top);
-        place(logo, menuLayout.logo.left, menuLayout.logo.top);
-        if (taglineBox != null) place(tagline, taglineBox.left, taglineBox.top);
-        place(about, r - l - safeRight - dp(12) - about.getMeasuredWidth(), safeTop + dp(4));
-        place(playGames, safeLeft + dp(12), safeTop + dp(4));
-        if (supporterPack.getVisibility() == VISIBLE)
-            place(supporterPack, playGames.getRight() + dp(4), safeTop + dp(4));
-        Button[] modes = {campaign, towers, quickTowers, ffa, multiplayer, guide, hub};
-        for (int index = 0; index < modes.length; index++)
-            place(modes[index], menuLayout.buttons[index].left, menuLayout.buttons[index].top);
-        place(version, menuLayout.contentRight - version.getMeasuredWidth(),
-                menuLayout.footerBottom - version.getMeasuredHeight());
-        if (status.getVisibility() == VISIBLE) {
-            place(status, menuLayout.contentLeft, menuLayout.footerBottom - status.getMeasuredHeight());
-        }
-    }
-
-    @Override protected void onAttachedToWindow() {
-        super.onAttachedToWindow(); requestApplyInsets();
-    }
-
-    private ImageView artwork(int resource, String description) {
-        ImageView image = new ImageView(getContext());
-        image.setImageResource(resource);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        image.setContentDescription(description);
-        image.setImportantForAccessibility(description == null
-                ? IMPORTANT_FOR_ACCESSIBILITY_NO : IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        addView(image);
+    private ImageView image(int sprite,String description) {
+        ImageView image=new ImageView(getContext());image.setImageDrawable(art.sprite(sprite));
+        image.setScaleType(ImageView.ScaleType.FIT_XY);image.setContentDescription(description);
         return image;
     }
-
-    private TextView text(String value, int size, int colour) {
-        TextView view = new TextView(getContext());
-        view.setText(value);
-        view.setTextSize(size);
-        view.setTypeface(face);
-        view.setTextColor(colour);
-        view.setIncludeFontPadding(false);
-        return view;
+    private Button destination(String label,int sprite,Runnable action) {
+        Button button=new Button(getContext());button.setId(View.generateViewId());
+        button.setText(label);button.setAllCaps(false);button.setTextColor(Color.TRANSPARENT);
+        button.setContentDescription(label);button.setPadding(0,0,0,0);
+        button.setMinimumWidth(0);button.setMinWidth(0);button.setMinimumHeight(0);button.setMinHeight(0);
+        button.setStateListAnimator(null);button.setElevation(0);button.setBackgroundTintList(null);
+        int[][] states={{android.R.attr.state_focused},{android.R.attr.state_pressed},{}};
+        ColorStateList feedback=new ColorStateList(states,new int[]{0x66ffb443,0x66ffb443,0x44ffb443});
+        button.setBackground(new RippleDrawable(feedback,art.sprite(sprite),art.sprite(sprite)));
+        button.setOnClickListener(view->action.run());return button;
     }
 
-    private Button button(String label, boolean primary) {
-        Button button = new Button(getContext());
-        button.setText(label);
-        button.setTextSize(16);
-        button.setTypeface(face);
-        button.setAllCaps(false);
-        button.setSingleLine(true);
-        button.setIncludeFontPadding(false);
-        button.setTextColor(TowersTheme.buttonText(primary));
-        button.setGravity(Gravity.CENTER);
-        button.setMinWidth(0);
-        button.setMinimumWidth(0);
-        button.setMinHeight(0);
-        button.setMinimumHeight(0);
-        button.setPadding(dp(10), 0, dp(10), 0);
-        button.setBackgroundTintList(null);
-        button.setStateListAnimator(null);
-        // The visible 32dp face stays compact inside a full 48dp touch target.
-        InsetDrawable face = new InsetDrawable(TowersTheme.control(getContext(),
-                primary ? TowersTheme.PRIMARY : TowersTheme.CONTROL, 6), 0, dp(8), 0, dp(8));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(primary
-                ? TowersTheme.PRIMARY_RIPPLE : TowersTheme.RIPPLE), face, null));
-        return button;
+    @Override protected void onMeasure(int widthSpec,int heightSpec) {
+        // MainActivity handles density/window changes without recreation.
+        density=getResources().getDisplayMetrics().density;
+        int width=MeasureSpec.getSize(widthSpec),height=MeasureSpec.getSize(heightSpec);
+        int availableWidth=Math.max(1,width-safeLeft-safeRight);
+        int availableHeight=Math.max(1,height-safeTop-safeBottom);
+        geometry=HomeLayout087.calculate(availableWidth/density,availableHeight/density);
+        int footerHeight=Math.round(geometry.footerHeight*density);
+        body.configure(bodyViews,geometry.body,Math.round(geometry.bodyHeight*density));
+        footer.configure(footerViews,geometry.footer,footerHeight+safeBottom);
+        background.measure(exact(width),exact(height));
+        scroll.measure(exact(availableWidth),exact(Math.max(1,availableHeight-footerHeight)));
+        footer.measure(exact(width),exact(footerHeight+safeBottom));
+        // Footer scenery is full-bleed; controls keep the same cutout-safe origin as the body.
+        footer.originX=safeLeft;
+        setMeasuredDimension(width,height);
     }
+    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom) {
+        int width=right-left,height=bottom-top,footerHeight=footer.getMeasuredHeight();
+        background.layout(0,0,width,height);
+        scroll.layout(safeLeft,safeTop,width-safeRight,height-footerHeight);
+        footer.layout(0,height-footerHeight,width,height);
+    }
+    private static int exact(int value){return MeasureSpec.makeMeasureSpec(Math.max(0,value),MeasureSpec.EXACTLY);}
+    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();requestApplyInsets();}
 
-    private static HomeMenuLayout.Box taglineBounds(HomeMenuLayout.Result layout,
-            int safeTop, float density, int textHeight, int minimumLeft, int maximumRight) {
-        int left = Math.max(layout.contentLeft, minimumLeft);
-        int right = Math.max(left, Math.min(layout.contentRight, maximumRight));
-        int artTop = Math.min(layout.logo.top, layout.tank.top);
-        if (textHeight + Math.round(2 * density) > artTop - safeTop) {
-            right = Math.max(left, Math.min(right, layout.tank.left - Math.round(12 * density)));
-            artTop = layout.logo.top;
+    private final class Composition extends ViewGroup {
+        private View[] views;private HomeLayout087.Box[] boxes;private int desiredHeight,originX;
+        Composition(Context context){super(context);setFocusable(false);setClipChildren(true);}
+        void configure(View[] views,HomeLayout087.Box[] boxes,int desiredHeight){
+            this.views=views;this.boxes=boxes;this.desiredHeight=desiredHeight;
+            forceLayout();
         }
-        int top = Math.max(safeTop, Math.min(safeTop + Math.round(24 * density),
-                artTop - textHeight - Math.round(2 * density)));
-        return new HomeMenuLayout.Box(left, top, right - left, textHeight);
+        @Override protected void onMeasure(int ws,int hs){
+            if(views!=null)for(int i=0;i<views.length;i++) {
+                HomeLayout087.Box b=boxes[i];views[i].measure(exact(Math.round(b.w*density)),exact(Math.round(b.h*density)));
+            }
+            setMeasuredDimension(MeasureSpec.getSize(ws),resolveSize(desiredHeight,hs));
+        }
+        @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
+            if(views!=null)for(int i=0;i<views.length;i++){
+                HomeLayout087.Box box=boxes[i];View view=views[i];
+                int x=originX+Math.round(box.x*density),y=Math.round(box.y*density);
+                view.layout(x,y,x+view.getMeasuredWidth(),y+view.getMeasuredHeight());
+            }
+        }
     }
 
-    private static void exact(View view, int width, int height) {
-        view.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-    }
-
-    private static void place(View view, int x, int y) {
-        view.layout(x, y, x + view.getMeasuredWidth(), y + view.getMeasuredHeight());
-    }
-
-    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    void setRewardBalance(int amount){}void setSelectedMap(MapLevelCatalog.Level map){}
+    void setCampaignBusy(boolean busy){campaign.setEnabled(!busy);campaign.setAlpha(busy?.5f:1f);}
+    void showStatus(String message,boolean error){status.setText(message);status.setVisibility(error&&message!=null&&!message.trim().isEmpty()?VISIBLE:GONE);}
+    void setArtworkVisible(boolean visible){background.setVisibility(visible?VISIBLE:INVISIBLE);}
+    void focusPlayGames(){settings.requestFocus();}
 }

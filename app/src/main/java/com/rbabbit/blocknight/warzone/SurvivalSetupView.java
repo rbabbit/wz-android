@@ -30,13 +30,14 @@ final class SurvivalSetupView extends FrameLayout {
     private String selected;
     private int insetLeft, insetTop, insetRight, insetBottom;
     private TowersSetupLayout layout;
+    private WarTableScene scene;
     private FfaSetupLayout.Box timeBox;
 
     SurvivalSetupView(Context context, String selectedMap, Actions actions) {
         super(context); this.actions = actions;
         selected = SurvivalMapCatalog.normalizeId(selectedMap);
-        face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
-        setBackgroundColor(TowersTheme.BACKGROUND); setClickable(true);
+        face = WarTable.face(context);
+        WarTable.install(this); setClickable(true);
         maps = new MapPreviewPager(context, face, level -> acceptMap(level.id)); maps.setPreviewOnly(true);
         header = new LinearLayout(context); header.setGravity(Gravity.CENTER_VERTICAL);
         Button back = button("BACK", false); back.setOnClickListener(v -> actions.back());
@@ -77,6 +78,13 @@ final class SurvivalSetupView extends FrameLayout {
         play.setOnClickListener(v -> { maps.settleSelection(); actions.start(selected); }); addView(play);
         bestTime = MapMenu.timeLabel(context);
         addView(bestTime);
+        scene=new WarTableScene(context);scene.chrome("SURVIVAL",back);
+        back.setText("BACK TO TOWERS");
+        scene.text(name,22,true);scene.text(meta,13,false);scene.text(description,14,false);scene.text(error,13,false);scene.text(bestTime,12,false);
+        LinearLayout previewColumn=scene.column();scene.add(previewColumn,choices,48);scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
+        LinearLayout information=scene.column(scene.unscroll(facts),bestTime);
+        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(play))),rewards,saves);
+        removeAllViews();addView(scene,new LayoutParams(-1,-1));
         refresh();
         setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
@@ -114,6 +122,7 @@ final class SurvivalSetupView extends FrameLayout {
     }
     @Override protected void onMeasure(int width,int height) {
         int w=MeasureSpec.getSize(width),h=MeasureSpec.getSize(height);
+        if(scene!=null){scene.measure(width,height);setMeasuredDimension(w,h);return;}
         layout=TowersSetupLayout.calculate(w,h,getResources().getDisplayMetrics().density,insetLeft,insetTop,insetRight,insetBottom,dp(160));
         timeBox = MapMenu.timeBox(layout.facts, layout.start, dp(8));
         measureBox(bestTime, timeBox);
@@ -121,6 +130,6 @@ final class SurvivalSetupView extends FrameLayout {
     }
     private void measureBox(View view,FfaSetupLayout.Box box) {view.measure(MeasureSpec.makeMeasureSpec(box.width(),MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(box.height(),MeasureSpec.EXACTLY));}
     private void place(View view,FfaSetupLayout.Box box) {view.layout(box.left,box.top,box.right,box.bottom);}
-    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom) {place(header,layout.header);place(choices,layout.difficulty);place(maps,layout.preview);place(previous,layout.previous);place(position,layout.position);place(next,layout.next);place(facts,layout.facts);place(bestTime,timeBox);place(play,layout.start);}
+    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom) {if(scene!=null){scene.layout(0,0,getWidth(),getHeight());return;}place(header,layout.header);place(choices,layout.difficulty);place(maps,layout.preview);place(previous,layout.previous);place(position,layout.position);place(next,layout.next);place(facts,layout.facts);place(bestTime,timeBox);place(play,layout.start);}
     private int dp(int n) {return Math.round(n*getResources().getDisplayMetrics().density);}
 }

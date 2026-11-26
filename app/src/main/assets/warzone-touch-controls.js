@@ -2656,6 +2656,7 @@
 
   function beginPan(gesture) {
     if (gesture.panning) return;
+    window.QuickTowers?.takeCamera?.();
     window.__warzoneCommands?.hidePreview?.();
     clearLongPress();
     gesture.longPressArmed=false;
@@ -2694,6 +2695,7 @@
     state.primaryId = null;
     const points = [...state.pointers.values()];
     if (points.length < 2) return;
+    window.QuickTowers?.takeCamera?.();
     const center = {
       x: (points[0].x + points[1].x) / 2,
       y: (points[0].y + points[1].y) / 2

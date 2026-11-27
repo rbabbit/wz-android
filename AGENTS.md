@@ -1,3 +1,7 @@
+## Campaign video-download UI memory
+
+For Campaign progress or UI-default work, read [Campaign download header and default — 0.99.115](docs/qa/CAMPAIGN-DOWNLOAD-UI-0.99.115-2026-11-27.md). Progress was already updating below the long dossier scroll; it now appears at the top and the full header disappears on verified readiness. Command Wheel is the unset-preference default; explicit choices persist. UIAutomator can return stale changing button text: inspect actual screenshots and native view bounds. The real transfer ran once; compact progress is a disclosed diagnostic render. Restore prepared movies, preference and network speed, then stop focused checks. Documentation-only memory; no app/APK/feed/Play publication authorization.
+
 ## Required Campaign steering and HQ identity memory
 
 Before changing Army steering, relinking native engines or selecting HQ artwork, read [Campaign steering and HQ correction — 0.99.114](docs/qa/CAMPAIGN-STEERING-HQ-0.99.114-2026-11-27.md). A notification rebuild linked older 0.93 gameplay objects and omitted the native steering consumer while retaining the pad UI. Preserve the active isolated link recipe and newer presentation objects, explicitly enable steering, and verify physical input against native MOVE orders, actual positions and release. The 0.99.113 pyramid thumbnail is Command Relay Center, not HQ; use verified official `doc/images/hq.png` for `A0CommandCentre`. Loading alone does not prove identity. This is documentation-only memory; no app-code/APK/feed/Play publication is authorized.

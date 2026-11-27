@@ -42,3 +42,11 @@ The existing MainActivity bridge rejects Crystal Skirmish save archival, and its
 
 The initial Crystal fixture checker incorrectly required a nonempty constructor group and then attempted Save. Runtime native state had no trucks, and Save was intentionally absent. These failed assumptions are preserved in the candidate logs; they do not establish a failed native Build operation or authorize adding Save. The final check requires accepted Build opening with the available native truck state and a menu containing only supported actions. The tiny active Centerpede battle also ended during the first long inspection; subsequent checks use a brief fresh launch rather than building new units or changing game rules.
 
+## One-hour testing stop — 21:27:49 UTC
+
+Testing was force-stopped at the user ceiling, 21:27:49 UTC; no extension is assumed. The final installed APK passed Towers, TDN2 and Wave world/layout/visible-services checks; wide/compact Towers header checks; native Towers/TDN2 Save completion; Towers Build-close-Build; and normal Towers/TDN2/Wave returns. Earlier 0.99.118 candidates also exercised native countdown/Skip/incoming lists in all wave families, Wave Save and shared research/factory/Orders/Players/Music/Help. Their UI/native bytes were retained except for the final supported-Save filter. These are change-based observations, not 96-map or full-wave playthroughs.
+
+One header checker initially sampled the original countdown and its 250ms copy across a one-second boundary. The geometry was correct; a stable-observation retry passed. The transient observation and retry remain in raw logs.
+
+Remaining on the exact final APK: Crystal Skirmish's four visible menu services (Orders, Players, Music, Help), no Save/blank sector, and normal return. The final Crystal launch began before the ceiling but the budget guard stopped further reads. Source and APK bytes contain the filter; live verification is not claimed. The app/observer are stopped. An explicit request for up to five additional testing minutes is pending; silence is not approval. Final delivery packaging remains pending the required verification, preserving all prior APK/source fallbacks.
+

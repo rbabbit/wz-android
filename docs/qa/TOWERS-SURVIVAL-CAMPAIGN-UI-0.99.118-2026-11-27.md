@@ -1,5 +1,7 @@
 # Towers, Survival and Crystal Skirmish UI audit — 27 November 2026
 
+> **Completed after explicit extension approval:** Exact delivery APK verified. Logo retained; only header Save/Menu removed; wave status/Skip Wave occupy their former right slot. Towers and both Survival maps use the Campaign wheel. Crystal Skirmish has FOUR supported menu services and NO SAVE/blank sector. The original one-hour stop was honored; the user then allowed five extra minutes and explicitly added up to thirty minutes. Only the remaining Crystal check was resumed, and testing stopped immediately on completion. The historical pending sections below are superseded by the final result at the end.
+
 User scope: Campaign command-wheel layout for Towers/waves, Play Survival including Wave, and Crystal Skirmish. Final clarified header requirement: KEEP THE LOGO; REMOVE ONLY THE TOP SAVE/MENU BUTTONS; put live wave information on the right in their former position. Keep wave rules and Rewards. No Return-to-main-menu wheel entry.
 
 ## Evidence and issue/check list before implementation
@@ -50,3 +52,25 @@ One header checker initially sampled the original countdown and its 250ms copy a
 
 Remaining on the exact final APK: Crystal Skirmish's four visible menu services (Orders, Players, Music, Help), no Save/blank sector, and normal return. The final Crystal launch began before the ceiling but the budget guard stopped further reads. Source and APK bytes contain the filter; live verification is not claimed. The app/observer are stopped. An explicit request for up to five additional testing minutes is pending; silence is not approval. Final delivery packaging remains pending the required verification, preserving all prior APK/source fallbacks.
 
+## Completed exact-delivery verification after explicit approval
+
+The user first explicitly approved up to five additional minutes, then explicitly added thirty minutes to complete the task. Only Crystal Skirmish verification resumed. The final installed APK showed seven main actions and exactly four visible secondary services: Orders, Players, Music, Help. Save was absent, with no blank sector. The native config retained map crystal-skirmish / Centerpede / FFA-CENTERPEDE-T4, four players, three Cobra bots, Easy and disabled VTOL; no Towers wave HUD appeared. Android Back restored the main wheel, Orders opened through the supported native handler, its discreet close restored input, and normal Android Back/Return reached the Towers launcher. The actual final screenshot DELIVERY-crystal-supported-menu.png was inspected.
+
+Testing stopped at 2026-11-27T21:33:17.251419+00:00 immediately after those checks, well before either added allowance was consumed. App/observer stopped. All raw candidate failures, corrected fixture assumptions, stable-observation retries, final checks and explicit budgets are retained in work/towers-wheel-118. No further runtime tests were run for packaging.
+
+The exact final APK also passed Towers/TDN2 Save, Towers direct Build-close-Build/native constructor selection, both Survival native map identities and shared layouts, final visible-service menus, wide/compact Towers wave header, and normal return/input restoration in all four launched families. Earlier identical renderer/native/UI assets additionally passed native countdown/Skip/incoming lists and shared panel/service journeys before the final Save-sector filter. Native engines/maps/wave/reward rules were retained; five expected presentation/startup/save-wrapper asset changes match packaged source bytes.
+
+Limits: 96 Towers maps are covered by the shared implementation and catalog audit, not 96 playthroughs. No full 60-wave campaign, new production/movement/steering suite, crystal purchase/Satellite-effect recertification or save-load roundtrip for these new saves is claimed. Hardware graphics were not newly tested. Existing native rules, including NO SAVE in Crystal Skirmish, are preserved.
+
+
+## Frozen local delivery
+
+APK: `Warzone-2100-Android-0.99.118-Towers-Survival-Campaign-UI-Test.apk`
+
+SHA-256: `93c7028c10965d4e8c73a57ffe9b7b7b5104ed3dd562599077029cf6a0bacc36`
+
+Complete source: `Warzone-2100-Android-0.99.118-Towers-Survival-Campaign-UI-Source.zip`
+
+SHA-256: `88c4341f4fee6827b0578a075c8f6877b37e8a7ac9d4cfdf27ec0c24d5136855`
+
+These artifacts remain local user-test deliveries. This GitHub change publishes documentation only.

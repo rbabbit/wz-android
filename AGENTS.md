@@ -59,3 +59,8 @@ remain outside source, archives, logs and GitHub. No game or Google account setu
 
 2026-11-26: User explicitly authorizes making and testing the current accepted app as a release, delivering a publisher-signed Google Play AAB, uploading the matching normal APK and committing/pushing the changes to GitHub. The current test cap is 25 minutes. This authorizes the normal website APK/feed and GitHub release pipeline after its hash-bound checks, without another approval question. Keep the normal website signing identity and existing Google Play upload identity separate. Deliver the AAB for the user to submit; no Google Play Console submission is requested. Preserve previous releases, complete source, saved games and prepared states. Operate only owned headless emulator5562. Never commit signing credentials, keys, app data or temporary caches. Historical no-publication records describe their original stage.
 
+
+
+## Test time limits are ceilings, not targets
+
+User instruction recorded 2026-11-27: A request such as "test max 1 hour" allocates up to that amount of time. It does not require testing for the full hour. Run only the focused checks needed for the requested change and stop as soon as those checks are complete. Do not pad testing, repeat passing checks without a new reason, or keep working merely to consume the allowance. Count test setup and recovery against the limit. If essential verification remains blocked or incomplete at the cap, stop, report exactly what remains unverified, and obtain explicit permission before extending testing. Never treat an unanswered extension request as approval.

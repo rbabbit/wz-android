@@ -43,6 +43,9 @@ final class RewardsView extends FrameLayout {
     private static final String[] CATEGORIES = {"Fortresses", "Defences", "Artillery", "Support"};
     private final Actions actions;
     private final boolean inGame;
+    private boolean storeOnly;
+    private TextView storePolicy;
+    void storedPurchasesOnly(){storeOnly=true;if(storePolicy!=null)storePolicy.setText("Purchases are stored for Waves, Survival and Challenge.");render();}
     private final String profile, mapId;
     private final Typeface face;
     private final LinearLayout drawer, rows;
@@ -103,7 +106,8 @@ final class RewardsView extends FrameLayout {
         LinearLayout header = new LinearLayout(context);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setMinimumHeight(dp(36));
-        header.addView(copy("challenge".equals(profile) ? "" : "5 crystals per completed wave", 12, MUTED),
+        storePolicy=copy("challenge".equals(profile) ? "" : "5 crystals per completed wave", 12, MUTED);
+        header.addView(storePolicy,
                 new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams crystalParams = new LinearLayout.LayoutParams(dp(15), dp(17));
         crystalParams.leftMargin = dp(7);
@@ -239,7 +243,7 @@ final class RewardsView extends FrameLayout {
     }
 
     private void selectOwned(RewardCatalog.Item entry, int value) {
-        if (inGame || busy) return;
+        if (inGame || storeOnly || busy) return;
         dismissOwnedPopup();
         selectedId = entry.id;
         if (value < 0 || value > maxOwned(entry)) {
@@ -343,8 +347,7 @@ final class RewardsView extends FrameLayout {
                 requisitionCopy.setText("No rewards available in this category.");return;
             }
             selectedId=selected.id;
-            if("fortress".equals(selected.id))requisitionPreview.setImageDrawable(ReferenceArt088.sprite(getContext(),R.drawable.wt_reference_rewards_088,new android.graphics.Rect(1060,335,1590,645)));
-            else requisitionPreview.setImageBitmap(image(selected.id));
+            requisitionPreview.setImageBitmap(image(selected.id));
             requisitionName.setText(selected.name);requisitionCopy.setText(selected.description);
         }
     }
@@ -460,9 +463,9 @@ final class RewardsView extends FrameLayout {
             amount.setAlpha(entry.price <= balance && maxQuantity(entry) > 0 ? 1f : .5f);
             int stored = count(inventory, entry.id), selected = count(loadout, entry.id);
             owned.setVisibility(!inGame && stored > 0 ? VISIBLE : GONE);
-            String selection = "Selected " + selected;
+            String selection = storeOnly ? "Stored " + stored : "Selected " + selected;
             if (!selection.contentEquals(owned.getText())) owned.setText(selection);
-            owned.setEnabled(!busy);
+            owned.setEnabled(!busy&&!storeOnly);
             owned.setContentDescription("Choose stored " + entry.name + " quantity, " + selected
                     + " selected from " + stored + " stored");
             root.setContentDescription((inGame?"Buy 1 ":"Select ") + entry.name + " for " + entry.price + " crystals. " + entry.description + " " + text);
@@ -577,8 +580,10 @@ final class RewardsView extends FrameLayout {
     }
 
     private Bitmap image(String id) {
-        if(id.startsWith("mf_"))return moreFortressImage(id);
         if (artwork.containsKey(id)) return artwork.get(id);
+        Bitmap illustration=RewardArt.load(getContext(),id);
+        if(illustration!=null){artwork.put(id,illustration);return illustration;}
+        if(id.startsWith("mf_"))return moreFortressImage(id);
         String filename;
         switch (id) {
             case "fortress": filename = "Cannon Fortress.gif"; break;

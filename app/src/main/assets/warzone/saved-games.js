@@ -264,7 +264,9 @@
       return rejectSave('Wait until the battle is ready before saving.');
     }
     state.busy = true; state.error = '';
-    const token = ++state.serial, deadline = Date.now() + 15000;
+    // Include preparation, native persistence and the final durable flush.
+    // An observed healthy flush took 12.8s after preparation, exceeding 15s overall.
+    const token = ++state.serial, deadline = Date.now() + 30000;
     feedback('start', 'Preparing save…');
     try {
       await paintFeedback(deadline, token);

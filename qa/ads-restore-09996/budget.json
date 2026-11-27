@@ -1,0 +1,69 @@
+{
+  "limitSeconds": 780,
+  "stages": [
+    {
+      "stage": "-",
+      "seconds": 21.671472200017888
+    },
+    {
+      "stage": "install96",
+      "seconds": 29.771405300009064
+    },
+    {
+      "stage": "run-ad",
+      "seconds": 32.14627800002927
+    },
+    {
+      "stage": "cancel",
+      "seconds": 6.456001400016248
+    },
+    {
+      "stage": "cancel-second",
+      "seconds": 36.32353950000834
+    },
+    {
+      "stage": "cancel-immediate",
+      "seconds": 11.675948499992955
+    },
+    {
+      "stage": "modes",
+      "seconds": 52.36425650003366
+    },
+    {
+      "stage": "journey",
+      "seconds": 45.500861200038344
+    },
+    {
+      "stage": "state",
+      "seconds": 5.534748599980958
+    },
+    {
+      "stage": "finish-journey",
+      "seconds": 38.04416809999384
+    },
+    {
+      "stage": "final-checks",
+      "seconds": 89.8591648999718
+    },
+    {
+      "stage": "compact-finish",
+      "seconds": 17.569043099996634
+    },
+    {
+      "stage": "restore",
+      "seconds": 7.765996899979655
+    },
+    {
+      "stage": "final-apk-check",
+      "seconds": 119.73899969999911
+    },
+    {
+      "stage": "screenshot-review-and-static-check-allowance",
+      "seconds": 45
+    }
+  ],
+  "usedSeconds": 559.4218839000678,
+  "originalLimitSeconds": 600,
+  "approvedExtensionSeconds": 180,
+  "measurement": "Active bounded QA processes plus conservative review/static allowance; excludes build, packaging and pauses between tools. Not an elapsed wall-clock duration."
+}

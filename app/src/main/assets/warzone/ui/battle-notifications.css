@@ -1,0 +1,50 @@
+/* Shared app-owned notification palette. Gameplay selection and team colours are untouched. */
+@font-face{font-family:BattleNotice;src:url('/warzone/ui/Oswald.ttf') format('truetype');font-display:swap}
+#wt-game-notice,#bn-tech-queue-status,#cw-notice,#cw-target,#quick-towers-hint,#world-hint,#escort-radio,#escort-result,#escort-briefing,#escort-ambush-arrow,#escort-ambush-pin button{background:#111!important;background-image:none!important;color:#f4f4f4!important;border:1px solid #bcbcbc!important;border-radius:6px!important;box-sizing:border-box!important;box-shadow:0 2px 8px #0006!important}
+#wt-game-notice :is(strong,span),#escort-radio :is(strong,span),#escort-result :is(h2,p),#escort-ambush-arrow .direction,#escort-ambush-pin button{color:#f4f4f4!important}
+#wt-game-notice{left:50%!important;right:auto!important;top:calc(var(--cw-header,var(--wt-command-top,56px)) + 12px)!important;transform:translateX(-50%)!important;width:max-content;max-width:min(420px,calc(100vw - 28px))!important;padding:10px 14px!important;font:15px/1.35 BattleNotice,'Roboto Condensed',sans-serif!important}
+#wt-game-notice strong{font-weight:600!important}#wt-game-notice span{font:13px/1.35 BattleNotice,sans-serif!important;color:#eee!important}
+#wt-game-notice:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+#bn-tech-queue-status{height:auto!important;min-height:30px!important;max-width:calc(100vw - 24px)!important;white-space:normal!important;overflow:visible!important;top:calc(var(--cw-header,var(--wt-command-top,56px)) + 12px)!important;padding:7px 12px!important;font:13px/1.35 BattleNotice,sans-serif!important;letter-spacing:.15px!important}
+#wt-command-notice:not(:empty),#wt-sidebar-notice:not(:empty),#wt-build-status:not(:empty){background:#111!important;color:#f4f4f4!important;border:1px solid #888!important;border-radius:5px!important;padding:7px 10px!important;overflow-wrap:anywhere}
+#wt-command-notice:not(:empty) *,#wt-sidebar-notice:not(:empty) *,#wt-build-status:not(:empty) *{color:#f4f4f4!important}
+#quick-towers-hint,#world-hint{font:12px/1.35 BattleNotice,sans-serif!important;max-width:calc(100vw - 32px)!important}
+#escort-ambush-pin::after{background:#eee!important;box-shadow:0 0 0 2px #111!important}
+#escort-result button,#escort-briefing button{background:#f4f4f4!important;color:#111!important;border-color:#eee!important}
+#cw-notice,#cw-target{color:#f4f4f4!important}
+/* Mode notifications stay below their live status row. */
+body:has(#world-header) #wt-game-notice,body:has(#quick-towers-header) #wt-game-notice{top:102px!important}
+@media(max-width:700px){#wt-game-notice{font-size:14px!important;max-width:calc(100vw - 24px)!important}}
+
+#world-status{background:#111!important;color:#f4f4f4!important;border-color:#bcbcbc!important}
+
+/* Beat the wheel skin's existing !important notice rules without recolouring its controls. */
+html[data-command-ui=wheel] body #wt-game-notice{background:#111!important;color:#f4f4f4!important;border-color:#bcbcbc!important}
+html[data-command-ui=wheel] body #wt-game-notice strong{color:#f4f4f4!important}
+html[data-command-ui=wheel][data-cw-mode=quick] body #wt-game-notice,html[data-command-ui=wheel][data-cw-mode=maze] body #wt-game-notice{top:102px!important}
+
+html[data-command-ui=wheel][data-cw-mode=maze] #escort-radio{top:102px!important;max-width:min(480px,calc(100vw - 28px))!important}
+
+html body.wt-towers-polished #bn-tech-queue-status{background:#111!important;color:#f4f4f4!important;border:1px solid #bcbcbc!important}
+html body #wt-wave-incoming>button,html body #wt-wave-incoming .wt-incoming-panel{background:#111!important;color:#f4f4f4!important;border:1px solid #bcbcbc!important}
+html[data-command-ui=wheel] #cw-target button{background:#f4f4f4!important;color:#111!important;border-color:#bcbcbc!important}
+
+/* Mission radio must remain readable above the open defence picker. */
+html[data-command-ui=wheel][data-cw-mode=maze] #escort-radio{z-index:2147483600!important}
+
+/* Keep live mode feedback clear of the wheel launcher in its footer space. */
+html[data-command-ui=wheel] #world-status,html[data-command-ui=wheel] #quick-towers-hint{left:78px!important;bottom:12px!important;max-width:calc(100vw - 96px)!important;z-index:2147483600!important}
+
+/* Command-page failures and multiplayer feedback use the same notice surface. */
+html body :is(#wt-command-toast,#mp-toast,#mp-room-feedback:not(:empty),#profile-status:not(:empty),#notice:not(:empty)){background:#111!important;background-image:none!important;color:#f4f4f4!important;border:1px solid #bcbcbc!important;border-radius:6px!important;box-sizing:border-box!important;padding:7px 10px!important;overflow-wrap:anywhere}
+html body :is(#wt-command-toast,#mp-toast,#mp-room-feedback,#profile-status,#notice) :is(strong,span,p,a){color:#f4f4f4!important}
+html body :is(#wt-build-status,#cw-target,#escort-result,#escort-briefing) button{background:#252525!important;background-image:none!important;color:#f4f4f4!important;border-color:#bcbcbc!important}
+html body :is(#wt-build-status,#cw-target,#escort-result,#escort-briefing) button:disabled{color:#888!important}
+html body :is(#wt-build-status,#cw-target,#escort-result,#escort-briefing) button:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+
+/* Text set by a surrounding page skin must not recolour a notification's copy. */
+html body :is(#wt-command-toast,#mp-toast,#mp-room-feedback,#wt-game-notice,#bn-tech-queue-status,#wt-command-notice,#wt-sidebar-notice,#wt-build-status,#cw-notice,#cw-target,#quick-towers-hint,#world-hint,#world-status,#escort-radio,#escort-result,#escort-briefing) :is(h1,h2,h3,h4,p,span,strong,small,a,label,li,b){color:#f4f4f4!important}
+html body :is(#wt-build-status,#cw-target,#escort-result,#escort-briefing) button:disabled :is(span,strong){color:#888!important}
+
+/* Inline assignment/production/name errors share the notification copy palette. */
+html body #blocknight-research-shell .bn-tech-error:not(:empty),html body #wt-command-pages #wt-production-feedback:not(:empty),html body #wt-design-rename-error:not(:empty),html body #wt-intelligence-status:not(:empty),html body #mp-intel-status:not(:empty),html body .wt-players-message:not(:empty){color:#f4f4f4!important;background:#111!important;background-image:none!important;border:1px solid #bcbcbc!important;border-radius:5px!important;padding:7px 10px!important;overflow-wrap:anywhere}

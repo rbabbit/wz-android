@@ -1,0 +1,627 @@
+{
+  "version": "0.99.115",
+  "exactInstalledAPK_SHA256": "9f6787e3f1ef3354fd7ffd52069160b1254d15448a2d48a1e562e889d5a2dffe",
+  "checks": [
+    {
+      "name": "Exact installed APK",
+      "passed": true,
+      "detail": "9f6787e3f1ef3354fd7ffd52069160b1254d15448a2d48a1e562e889d5a2dffe",
+      "utc": "2026-11-27T18:56:21.546024+00:00"
+    },
+    {
+      "name": "Unconfigured preference defaults to Command Wheel",
+      "passed": true,
+      "detail": {
+        "style": null,
+        "wheel": true,
+        "media": {
+          "ready": false,
+          "downloading": false,
+          "phase": "idle",
+          "downloadedBytes": 0
+        },
+        "setup": false
+      },
+      "utc": "2026-11-27T18:56:21.697587+00:00"
+    },
+    {
+      "name": "Default Command Wheel selected in real dialog",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T18:56:26.047223+00:00"
+    },
+    {
+      "name": "Explicit Original UI choice retained",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T18:56:32.109030+00:00"
+    },
+    {
+      "name": "Original choice persists on reopen",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T18:56:38.681297+00:00"
+    },
+    {
+      "name": "Command Wheel remains selectable",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T18:56:41.314659+00:00"
+    },
+    {
+      "name": "Missing videos show header instruction and disabled play",
+      "passed": true,
+      "detail": {
+        "style": "command-wheel",
+        "wheel": true,
+        "media": {
+          "ready": false,
+          "downloading": false,
+          "phase": "idle",
+          "downloadedBytes": 0
+        },
+        "setup": true,
+        "status": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            544,
+            105,
+            2320,
+            177
+          ],
+          "text": "Please Download Video first to Play\nChecking campaign videos\u2026"
+        },
+        "progress": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            80,
+            187,
+            512,
+            199
+          ],
+          "progress": 0,
+          "max": 1000,
+          "indeterminate": true
+        },
+        "download": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": false,
+          "bounds": [
+            80,
+            83,
+            512,
+            179
+          ],
+          "text": "DOWNLOAD VIDEOS \u00b7 205 MB"
+        },
+        "start": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": false,
+          "bounds": [
+            2153,
+            1004,
+            2352,
+            1060
+          ],
+          "text": "NEW CAMPAIGN"
+        },
+        "saves": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": false,
+          "bounds": [
+            1996,
+            1004,
+            2141,
+            1060
+          ],
+          "text": "CONTINUE"
+        }
+      },
+      "utc": "2026-11-27T18:56:45.899048+00:00"
+    },
+    {
+      "name": "Real download shows visible percentage bytes and progress bar",
+      "passed": true,
+      "detail": {
+        "style": "command-wheel",
+        "wheel": true,
+        "media": {
+          "ready": false,
+          "downloading": true,
+          "phase": "downloading",
+          "downloadedBytes": 1908736
+        },
+        "setup": true,
+        "status": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            544,
+            105,
+            2320,
+            177
+          ],
+          "text": "Please Download Video first to Play\nDownloading \u00b7 0% (1.8 / 205.3 MB)"
+        },
+        "progress": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            80,
+            187,
+            512,
+            199
+          ],
+          "progress": 8,
+          "max": 1000,
+          "indeterminate": false
+        },
+        "download": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            80,
+            83,
+            512,
+            179
+          ],
+          "text": "CANCEL DOWNLOAD"
+        },
+        "start": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": false,
+          "bounds": [
+            2153,
+            1004,
+            2352,
+            1060
+          ],
+          "text": "NEW CAMPAIGN"
+        },
+        "saves": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": false,
+          "bounds": [
+            1996,
+            1004,
+            2141,
+            1060
+          ],
+          "text": "CONTINUE"
+        }
+      },
+      "utc": "2026-11-27T18:56:53.097479+00:00"
+    },
+    {
+      "name": "Actual verified installation removes download instruction and control",
+      "passed": true,
+      "detail": {
+        "style": "command-wheel",
+        "wheel": true,
+        "media": {
+          "ready": true,
+          "downloading": false,
+          "phase": "ready",
+          "downloadedBytes": 215283360
+        },
+        "setup": true,
+        "status": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            544,
+            105,
+            2320,
+            177
+          ],
+          "text": "Please Download Video first to Play"
+        },
+        "progress": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            80,
+            187,
+            512,
+            199
+          ],
+          "progress": 1000,
+          "max": 1000,
+          "indeterminate": false
+        },
+        "download": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            80,
+            83,
+            512,
+            179
+          ],
+          "text": "DOWNLOAD VIDEOS \u00b7 205 MB"
+        },
+        "start": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            2153,
+            1004,
+            2352,
+            1060
+          ],
+          "text": "NEW CAMPAIGN"
+        },
+        "saves": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            1996,
+            1004,
+            2141,
+            1060
+          ],
+          "text": "CONTINUE"
+        }
+      },
+      "utc": "2026-11-27T18:58:20.469905+00:00"
+    },
+    {
+      "name": "Compact progress header is visible in diagnostic render",
+      "passed": true,
+      "detail": {
+        "style": "command-wheel",
+        "wheel": true,
+        "media": {
+          "ready": true,
+          "downloading": false,
+          "phase": "ready",
+          "downloadedBytes": 215283360
+        },
+        "setup": true,
+        "status": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            496,
+            85,
+            1248,
+            157
+          ],
+          "text": "Please Download Video first to Play\nDownloading \u00b7 50% (102.7 / 205.3 MB)"
+        },
+        "progress": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            32,
+            167,
+            464,
+            179
+          ],
+          "progress": 500,
+          "max": 1000,
+          "indeterminate": false
+        },
+        "download": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            32,
+            63,
+            464,
+            159
+          ],
+          "text": "CANCEL DOWNLOAD"
+        },
+        "start": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": false,
+          "bounds": [
+            1049,
+            644,
+            1248,
+            700
+          ],
+          "text": "NEW CAMPAIGN"
+        },
+        "saves": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": false,
+          "bounds": [
+            892,
+            644,
+            1037,
+            700
+          ],
+          "text": "CONTINUE"
+        }
+      },
+      "utc": "2026-11-27T18:58:24.548552+00:00"
+    },
+    {
+      "name": "Compact ready return removes the full header",
+      "passed": true,
+      "detail": {
+        "style": "command-wheel",
+        "wheel": true,
+        "media": {
+          "ready": true,
+          "downloading": false,
+          "phase": "checking",
+          "downloadedBytes": 215283360
+        },
+        "setup": true,
+        "status": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "text": "Please Download Video first to Play\nChecking campaign videos\u2026"
+        },
+        "progress": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "progress": 0,
+          "max": 1000,
+          "indeterminate": true
+        },
+        "download": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": false,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "text": "DOWNLOAD VIDEOS \u00b7 205 MB"
+        },
+        "start": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            1049,
+            644,
+            1248,
+            700
+          ],
+          "text": "NEW CAMPAIGN"
+        },
+        "saves": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            892,
+            644,
+            1037,
+            700
+          ],
+          "text": "CONTINUE"
+        }
+      },
+      "utc": "2026-11-27T18:58:29.743107+00:00"
+    },
+    {
+      "name": "Wide ready return remains clean",
+      "passed": true,
+      "detail": {
+        "style": "command-wheel",
+        "wheel": true,
+        "media": {
+          "ready": true,
+          "downloading": false,
+          "phase": "checking",
+          "downloadedBytes": 215283360
+        },
+        "setup": true,
+        "status": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "text": "Please Download Video first to Play\nChecking campaign videos\u2026"
+        },
+        "progress": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "progress": 0,
+          "max": 1000,
+          "indeterminate": true
+        },
+        "download": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": false,
+          "bounds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "text": "DOWNLOAD VIDEOS \u00b7 205 MB"
+        },
+        "start": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            2153,
+            1004,
+            2352,
+            1060
+          ],
+          "text": "NEW CAMPAIGN"
+        },
+        "saves": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            1996,
+            1004,
+            2141,
+            1060
+          ],
+          "text": "CONTINUE"
+        }
+      },
+      "utc": "2026-11-27T18:58:35.291791+00:00"
+    },
+    {
+      "name": "Original prepared media restored and verified",
+      "passed": true,
+      "detail": {
+        "style": "command-wheel",
+        "wheel": true,
+        "media": {
+          "ready": true,
+          "downloading": false,
+          "phase": "ready",
+          "downloadedBytes": 0
+        },
+        "setup": true,
+        "status": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            544,
+            105,
+            2320,
+            177
+          ],
+          "text": "Please Download Video first to Play"
+        },
+        "progress": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            80,
+            187,
+            512,
+            199
+          ],
+          "progress": 0,
+          "max": 1000,
+          "indeterminate": false
+        },
+        "download": {
+          "visible": false,
+          "visibility": 8,
+          "enabled": true,
+          "bounds": [
+            80,
+            83,
+            512,
+            179
+          ],
+          "text": "DOWNLOAD VIDEOS \u00b7 205 MB"
+        },
+        "start": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            2153,
+            1004,
+            2352,
+            1060
+          ],
+          "text": "NEW CAMPAIGN"
+        },
+        "saves": {
+          "visible": true,
+          "visibility": 0,
+          "enabled": true,
+          "bounds": [
+            1996,
+            1004,
+            2141,
+            1060
+          ],
+          "text": "CONTINUE"
+        }
+      },
+      "utc": "2026-11-27T18:58:39.844099+00:00"
+    },
+    {
+      "name": "Actual screenshots inspected",
+      "passed": true,
+      "detail": "Default checked radio, real 27% download with MB/bar at top, compact diagnostic 50%, and ready wide/compact screens inspected. No clipping of header or controls; full header removed on readiness.",
+      "utc": "2026-11-27T18:59:17.552828+00:00"
+    }
+  ],
+  "testingStoppedUtc": "2026-11-27T18:59:17.552978+00:00",
+  "budget": {
+    "startedUtc": "2026-11-27T18:49:42+00:00",
+    "ceilingUtc": "2026-11-27T19:49:42+00:00",
+    "ceilingNotTarget": true
+  },
+  "stoppedWhenChecksComplete": true,
+  "fixture": "Owned emulator5562 temporary userdata; original movies atomically preserved and restored; normal pinned HTTPS archive downloaded and installed once. No seeded game progress. External native observer, physical ADB input. Network full speed restored.",
+  "viewports": [
+    "2400x1080",
+    "1280x720"
+  ],
+  "limits": [
+    "Compact progress is a disclosed diagnostic 50% view render; the real transfer was observed wide.",
+    "Pause/resume, failures and every transient verification/installing screen were not newly certified; backend retained.",
+    "No native gameplay or multiplayer journey re-run for this Java UI/default change."
+  ],
+  "integrity": {
+    "productAssetSizesAndCRCsIdenticalTo114": true,
+    "nativeEnginesAndMediaRetained": true,
+    "generatedDexoptProfileExcludedBecauseJavaDexChanged": true,
+    "normalSignatureVerifiedDuringBuild": true
+  }
+}

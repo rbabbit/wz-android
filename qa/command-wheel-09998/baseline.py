@@ -1,0 +1,2 @@
+import check98 as q,cwqa as c,json
+q.ui.wait('Home, Warzone');q.maps();c.tap('Open command wheel');c.tap('Units');q.shot('baseline-wheel');c.tap('Intelligence');q.shot('baseline-intelligence');print(q.evaluate("(()=>{const g=document.getElementById('warzone-game-frame').contentWindow,p=document.getElementById('wt-intelligence-panel');return JSON.stringify({panel:p.getBoundingClientRect().toJSON(),transform:getComputedStyle(p).transform,intel:g.__warzoneIntelligence.report(),nativeBounds:g.__kalaWarzoneTouch.nativeSelectionBounds?.()});})()"))

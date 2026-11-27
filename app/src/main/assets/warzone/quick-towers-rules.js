@@ -334,3 +334,12 @@ function quickTowersEmit(enemies = []) {
         debug(line);
     }
 }
+
+// A native QuickSave restores the actual world, timers and free-build quotas.
+function quickTowers_eventGameLoaded() {
+    quickTowersSession = includeJSON('quick-towers-session.json').session;
+    quickTowerState.lastEmitAt = 0;
+    hideInterface();
+    setMiniMap(Boolean(quickTowerState.mapView));
+    quickTowersEmit();
+}

@@ -90,7 +90,9 @@
     'Emplacement-ParticleGun':'Pulse Laser.gif'
   };
   let snapshot = null, hud, summary, preview, hint, start, mapButton, picker, structureList, radarPing;
-  let healthPercent, healthBar;
+  let healthPercent, healthBar, saving=false, restoreOffered=false, restoring=false;
+  const checkpointKey='warzone-quick-checkpoint-v108';
+  let gameSpeed = 1, speedBusy = false;
   let selectedTier = 0, selectedStructure, catalogueFailed = false, buildMenuOpen = true;
   let serial = 0, pending = '', sentAt = 0;
   const logs = new Map();
@@ -442,8 +444,8 @@
 
   function send(action, extra = {}) {
     const fs = (window.LaunchedModule || window.Module)?.FS;
-    if (!fs || !snapshot || !['build','active'].includes(snapshot.phase) || window.__warzoneIntelligence?.isOpen()) return;
-    if (pending && Date.now() - sentAt < 2500) return;
+    if (!fs || !snapshot || !['build','active'].includes(snapshot.phase) || window.__warzoneIntelligence?.isOpen()) return false;
+    if (pending && Date.now() - sentAt < 2500) return false;
     const nonce = String(++serial);
     try {
       fs.writeFile(commandPath + '.tmp', JSON.stringify({action, nonce, ...extra}));
@@ -452,7 +454,132 @@
       sentAt = Date.now();
       start.disabled = true;
       mapButton.disabled = true;
-    } catch (_) { hint.textContent = 'The engine could not receive the order. Tap again.'; }
+      return true;
+    } catch (_) { hint.textContent = 'The engine could not receive the order. Tap again.'; return false; }
+  }
+
+  // The optional Command Wheel opens the existing picker, rather than toggling
+  // the hidden original tier button. Original UI handlers remain unchanged.
+  function checkpoint() {
+    try { return JSON.parse(localStorage.getItem(checkpointKey)||'null'); } catch (_) { return null; }
+  }
+  function saveRoot() {
+    const m=window.LaunchedModule||window.Module;
+    return {fs:m?.FS,root:(m?.WZVAL_configDirPath||window.wz_js_get_config_dir_path?.()||'/warzone2100')+'/savegames/skirmish/QuickSave'};
+  }
+  function captureCheckpoint(fs,root){
+    const files={};let count=0,total=0;
+    function visit(path,prefix){for(const name of fs.readdir(path).filter(n=>n!=='.'&&n!=='..')){
+      const file=path+'/'+name,relative=prefix+name,stat=fs.lstat(file);
+      if(!relative||relative.startsWith('/')||relative.split('/').includes('..'))throw Error('Invalid save path.');
+      if(fs.isDir(stat.mode)){visit(file,relative+'/');continue;}
+      if(!fs.isFile(stat.mode)||++count>256||(total+=stat.size)>32*1024*1024)throw Error('The native save is too large.');
+      const bytes=fs.readFile(file),chunks=[];for(let i=0;i<bytes.length;i+=8192)chunks.push(String.fromCharCode(...bytes.subarray(i,i+8192)));
+      files[relative]=btoa(chunks.join(''));
+    }}visit(root,'');return files;
+  }
+  async function loadArchivedCheckpoint(payload){
+    const meta=payload?.metadata;if(!meta||meta.level!==scenario.level)return false;
+    restoring=true;const {fs,root}=saveRoot();
+    try{
+      const files=payload.files;if(!files||!files['gam.json']||!files['scriptstate.json'])throw Error('The saved game is incomplete.');
+      const decoded=Object.entries(files).map(([name,encoded])=>{
+        if(!name||name.startsWith('/')||name.split('/').some(p=>!p||p==='.'||p==='..')||name.includes('\\'))throw Error('Invalid saved game path.');
+        return [name,Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))];
+      });
+      const gam=JSON.parse(new TextDecoder().decode(decoded.find(([n])=>n==='gam.json')[1]));
+      if(gam.levelName!==meta.nativeLevel||gam.gameTime!==meta.gameTime)throw Error('The saved game identity changed.');
+      const remove=path=>{for(const name of fs.readdir(path).filter(n=>n!=='.'&&n!=='..')){const file=path+'/'+name;if(fs.isDir(fs.lstat(file).mode)){remove(file);fs.rmdir(file);}else fs.unlink(file);}};
+      try{fs.stat(root);remove(root);}catch(e){if(e.errno!==44&&e.code!=='ENOENT')throw e;}
+      fs.mkdirTree(root);for(const [name,bytes]of decoded){const file=root+'/'+name;fs.mkdirTree(file.slice(0,file.lastIndexOf('/')));fs.writeFile(file,bytes);}
+      fs.writeFile(commandPath,JSON.stringify({nonce:''}));
+      await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Save storage did not respond.')),5000);fs.syncfs(false,e=>{clearTimeout(timer);e?reject(e):resolve();});});
+      pending='';window.__kalaWarzoneTouch?.releaseAll?.(true);
+      if(window.__kalaWarzoneTouch?.nativePressKey?.('F8','F8',119)===false)throw Error('Load command is unavailable.');
+      window.BlockNightAndroid?.quickSaveLoaded?.(session);updateHud('Loading saved game…');
+      return true;
+    }catch(e){window.BlockNightAndroid?.showNotice?.('Load failed: '+String(e.message||e));updateHud('Load failed: '+String(e.message||e));return false;}
+    finally{restoring=false;}
+  }
+  async function saveCheckpoint() {
+    if(saving||!snapshot||!['build','active'].includes(snapshot.phase))return false;
+    saving=true;
+    try {
+      const {fs,root}=saveRoot(); if(!fs?.syncfs)throw Error('Save storage is unavailable.');
+      let old=0;try{old=Number(fs.stat(root+'/gam.json').mtime);}catch(_){}
+      updateHud('Saving…');
+      if(window.__kalaWarzoneTouch?.nativePressKey?.('F7','F7',118)===false)throw Error('Save command is unavailable.');
+      const deadline=Date.now()+9000;let gam;
+      while(Date.now()<deadline){
+        try{if(Number(fs.stat(root+'/gam.json').mtime)!==old){gam=JSON.parse(fs.readFile(root+'/gam.json',{encoding:'utf8'}));if(gam.gameTime>=snapshot.gameTime-2000)break;gam=null;}}catch(_){}
+        await new Promise(resolve=>setTimeout(resolve,100));
+      }
+      if(!gam)throw Error('The native game did not finish saving.');
+      const scripts=JSON.parse(fs.readFile(root+'/scriptstate.json',{encoding:'utf8'}));
+      const savedState=Object.values(scripts).find(v=>v?.quickTowerState&&v?.quickTowersSession===session);
+      if(!savedState)throw Error('The Quick Game checkpoint could not be verified.');
+      await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Save storage did not respond.')),4000);fs.syncfs(false,e=>{clearTimeout(timer);e?reject(e):resolve();});});
+      const metadata={session,mode:'quick',level:scenario.level,mapId:new URLSearchParams(location.search).get('map')||'beginner',nativeLevel:gam.levelName,gameTime:gam.gameTime,wave:savedState.quickTowerState.wave,totalWaves:scenario.rounds};
+      const archived=JSON.parse(window.BlockNightAndroid?.quickSave?.(session,JSON.stringify(metadata),JSON.stringify(captureCheckpoint(fs,root)))||'{}');
+      if(archived.ok!==true)throw Error(archived.error||'The saved game could not be added to Saved Games.');
+      localStorage.setItem(checkpointKey,JSON.stringify({session,level:scenario.level,nativeLevel:gam.levelName,gameTime:gam.gameTime,wave:savedState.quickTowerState.wave}));
+      updateHud('Game saved');window.BlockNightAndroid?.showNotice?.('Game saved');return true;
+    }catch(e){updateHud('Save failed: '+String(e.message||e));window.BlockNightAndroid?.showNotice?.('Save failed: '+String(e.message||e));return false;}
+    finally{saving=false;}
+  }
+  function offerCheckpoint(){
+    if(restoreOffered)return;restoreOffered=true;
+    try{const payload=JSON.parse(window.BlockNightAndroid?.quickSavePayload?.(session)||'{}');if(payload.metadata)loadArchivedCheckpoint(payload);}
+    catch(e){window.BlockNightAndroid?.showNotice?.('The saved game could not be read.');}
+  }
+  function commandWheelControls() {
+    const ready = Boolean(snapshot && hud && !startupFailed && !pending && !restoring &&
+      ['build','active'].includes(snapshot.phase) && !window.__towersHtml?.isEnded());
+    const controls = {
+      save:{enabled:ready&&!saving&&typeof window.__kalaWarzoneTouch?.nativePressKey==='function',label:saving?'Saving…':'Save'},
+      music:{enabled:ready&&typeof window.WarzoneMusic?.showMenu==='function'},
+      speed:{enabled:ready&&!speedBusy&&typeof window.__kalaWarzoneTouch?.nativeQuickSpeed==='function',active:gameSpeed===2,label:'Speed '+gameSpeed+'×',detail:'1× / 2×'},
+      build:{enabled:ready, active:buildMenuOpen && !snapshot?.mapView},
+      map:{enabled:ready && !mapButton?.disabled, active:Boolean(snapshot?.mapView), label:mapButton?.textContent || 'Map view'},
+      intelligence:{enabled:ready && catalogue.has(selectedStructure)}
+    };
+    (snapshot?.tiers || []).forEach((tier,index) => {
+      const locked = tier.wave > snapshot.wave;
+      controls['t' + (index + 1)] = {enabled:ready, locked,
+        active:buildMenuOpen && !snapshot.mapView && selectedTier === index,
+        detail:locked ? 'W' + tier.wave : '',
+        title:locked ? 'Tier ' + (index + 1) + ' unlocks at wave ' + tier.wave : 'Open tier ' + (index + 1)};
+    });
+    return controls;
+  }
+
+  function commandWheelAction(key) {
+    if (!commandWheelControls()[key]?.enabled) return false;
+    if(key==='save')return saveCheckpoint();
+    if(key==='music'){window.WarzoneMusic?.setBattleActive?.(true);return window.WarzoneMusic?.showMenu?.(null,hud.ownerDocument)||false;}
+    if(key==='speed'){
+      speedBusy=true;
+      const next=gameSpeed===1?2:1;
+      return window.__kalaWarzoneTouch.nativeQuickSpeed(next).then(ok=>{if(ok)gameSpeed=next;return ok;}).finally(()=>{speedBusy=false;});
+    }
+    if (key === 'build' || /^t[1-4]$/.test(key)) {
+      if (snapshot.mapView && !send('map')) return false;
+      const tier = key === 'build' ? selectedTier : Number(key[1]) - 1;
+      if (tier !== selectedTier) { selectedTier = tier; renderStructures(); }
+      buildMenuOpen = true;
+      updateHud();
+      return true;
+    }
+    if (key === 'map') return send('map');
+    if (key === 'intelligence') return window.__warzoneIntelligence?.open('R-QuickIntel-' + selectedStructure) || false;
+    return false;
+  }
+
+  function closeCommandWheelBuild() {
+    const wasOpen = buildMenuOpen;
+    buildMenuOpen = false;
+    if (snapshot && hud) updateHud();
+    return wasOpen;
   }
 
   function place(x, y) {
@@ -473,6 +600,7 @@
     const previousPhase = snapshot?.phase;
     snapshot = value;
     mount();
+    if(!restoreOffered)queueMicrotask(offerCheckpoint);
     let message;
     if (pending && value.nonce === pending) {
       pending = '';
@@ -496,5 +624,7 @@
     clearInterval(timer);
     updateRadarPing();
   }, {once:true});
-  window.QuickTowers = {accept, place, intelligenceDetails, radarZoom, radarBounds, report:() => ({snapshot, startup, startupFailed})};
+  window.QuickTowers = {accept, place, intelligenceDetails, radarZoom, radarBounds,
+    commandWheelControls, commandWheelAction, closeCommandWheelBuild, saveCheckpoint, loadArchivedCheckpoint,
+    report:() => ({snapshot, startup, startupFailed, selectedTier, selectedStructure, buildMenuOpen})};
 })();

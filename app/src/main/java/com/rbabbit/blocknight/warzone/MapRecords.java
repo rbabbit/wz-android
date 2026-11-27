@@ -75,7 +75,7 @@ final class MapRecords {
     }
 
     String wins(String mode, String map) {
-        return "Wins: " + data.getInt(key(mode, map) + "wins", 0);
+        return ""; // Counts are retained for progression/access, not displayed.
     }
 
     String winSummary(String mode, String map) {

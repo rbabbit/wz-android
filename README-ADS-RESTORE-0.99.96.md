@@ -1,0 +1,11 @@
+# Local ad restoration test 0.99.96
+
+Normal-channel APK, version95000196, same normal signing identity. Uses Google's demo rewarded app/unit IDs only. No live ads, AAB or publication. The approved Maps layout, artwork, audio, native engine and bundled game data are retained from0.99.95.
+
+The old build-helper flag `admobLiveAds` was ignored by Gradle. Both helpers now pass `warzoneMonetisationTest` and `warzoneMonetisationLive`. Normal builds can explicitly enable live ads without changing the normal updater or full game-data packaging. Explicit live builds require both publisher IDs rather than silently disabling ads. Demo mode always overrides publisher IDs with Google's sample IDs. Demo mode skips publisher UMP lookup because Google's sample application is not configurable in the publisher consent dashboard. Production consent checks remain enforced.
+
+Existing access rules remain unchanged: one completed rewarded ad grants the selected mode/map until midnight UTC; a win unlocks it permanently; first free maps and Supporter Pack access remain intact. Quick Game retains progression-based access and now displays its previously omitted lock explanation. No new ad restrictions were added to Campaign, Survival, Quick Game, Maze Escort or Multiplayer. The historical watch-ads-for-Krystals feature remains removed. Existing saved-game resume behavior remains unchanged.
+
+Build the local demo APK with `python tools/build-normal-apk.py --test-ads` and the helper's existing private keystore/JDK/SDK arguments. Live normal APKs use `--live-ads` plus `--admob-app-id` and `--admob-rewarded-unit` (or WZ_ADMOB_APP_ID/WZ_ADMOB_REWARDED_UNIT). Live Play builds use the same ID arguments with the Play helper; no Play bundle was built here. Signing passwords remain environment inputs or interactive prompts, outside source and archives.
+
+Evidence and test limitations are recorded in qa/ads-restore-09996/verification.md. The external rule probe uses a temporary isolated preference namespace, not user records, and is not part of the delivery APK. Live ad delivery, real publisher UMP and real Google Play purchases require separate validation; this demo APK does not establish those results.

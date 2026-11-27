@@ -1,0 +1,21 @@
+{
+  "fixture": "Mock filesystem and input; not a native-engine save/load test",
+  "results": [
+    {
+      "case": "Native checkpoint + storage completion required",
+      "passed": true
+    },
+    {
+      "case": "Storage failure does not claim saved",
+      "passed": true
+    },
+    {
+      "case": "Wrong native session rejected",
+      "passed": true
+    },
+    {
+      "case": "Load handler preserves quotas, wave and timer; refreshes session",
+      "passed": true
+    }
+  ]
+}

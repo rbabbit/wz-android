@@ -1,0 +1,29 @@
+PASS Exact installed APK
+PASS DELIVERY Exact delivery APK installed
+delivery-towers-final-ready
+PASS DELIVERY delivery-towers final native world
+PASS delivery towers live wave in header right with logo
+PASS delivery towers incoming below header and skip touch size
+PASS DELIVERY Towers main seven actions
+PASS DELIVERY Towers menu has only supported visible actions
+PASS DELIVERY delivery Towers final native Save completes
+delivery Towers-final-saved
+PASS DELIVERY delivery Towers final Build native selection
+PASS DELIVERY delivery Towers final direct Build-close-Build
+PASS delivery compact live wave in header right with logo
+PASS delivery compact incoming below header and skip touch size
+DELIVERY-towers-compact
+PASS delivery Towers normal Android Back return
+delivery-tdn2-final-ready
+PASS DELIVERY delivery-tdn2 final native world
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\confirm-delivery118.py", line 15, in <module>
+    f.route_tap('PLAY SURVIVAL');f.route_tap('TDN2');f.route_tap('PLAY SURVIVAL');f.loaded('delivery-tdn2','survival');f.header('delivery TDN2');wheel('TDN2');f.save_final('delivery TDN2');f.wave_checks('delivery TDN2');f.leave('delivery TDN2')
+                                                                                                                       ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\test118.py", line 17, in header
+    check(name+' live wave in header right with logo',x['wave'] and x['logo'] and x['actions']==['nextWave'] and x['wr']['top']>=x['hr']['top'] and x['wr']['bottom']<=x['hr']['bottom']+.5 and x['wr']['left']>x['br']['right'] and x['wr']['right']<=x['viewport'][0] and x['title']==x['originalTitle'] and x['detail']==x['originalDetail'],x)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\qa118.py", line 38, in check
+    assert condition,name+': '+str(detail)
+           ^^^^^^^^^
+AssertionError: delivery TDN2 live wave in header right with logo: {'wave': True, 'wr': {'x': 817.5, 'y': 0, 'width': 400, 'height': 44, 'top': 0, 'right': 1217.5, 'bottom': 44, 'left': 817.5}, 'hr': {'x': 0, 'y': 0, 'width': 1231.5, 'height': 44, 'top': 0, 'right': 1231.5, 'bottom': 44, 'left': 0}, 'br': {'x': 14, 'y': 10.5, 'width': 270, 'height': 22, 'top': 10.5, 'right': 284, 'bottom': 32.5, 'left': 14}, 'title': 'WAVE 1 IN 3:51', 'detail': 'Prepare your defences', 'originalTitle': 'WAVE 1 IN 3:50', 'originalDetail': 'Prepare your defences', 'logo': True, 'actions': ['nextWave'], 'incoming': {'x': 1088.453125, 'y': 52, 'width': 127.046875, 'height': 28, 'top': 52, 'right': 1215.5, 'bottom': 80, 'left': 1088.453125}, 'skip': {'x': 1122.2265625, 'y': 6, 'width': 95.2734375, 'height': 32, 'top': 6, 'right': 1217.5, 'bottom': 38, 'left': 1122.2265625}, 'viewport': [1231, 510]}

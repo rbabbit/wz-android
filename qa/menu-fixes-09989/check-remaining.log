@@ -1,0 +1,49 @@
+Captured delivery-campaign
+delivery-campaign content visible; repeated header/footer and Back controls absent
+Captured delivery-quick-game
+delivery-quick-game content visible; repeated header/footer and Back controls absent
+Captured delivery-maze
+delivery-maze content visible; repeated header/footer and Back controls absent
+Captured delivery-maze-missions
+Captured delivery-ffa
+delivery-ffa content visible; repeated header/footer and Back controls absent
+Captured delivery-empty-ffa-saves
+Captured delivery-challenge
+Captured delivery-maps
+Captured delivery-maps-keyboard
+Maps search keyboard dismissed, system Back restored FFA then Home
+Captured delivery-multiplayer
+delivery-multiplayer content visible; repeated header/footer and Back controls absent
+Captured delivery-guide
+delivery-guide content visible; repeated header/footer and Back controls absent
+Captured delivery-guide-chapter
+Captured delivery-hub
+delivery-hub content visible; repeated header/footer and Back controls absent
+Captured delivery-hub-rankings
+Captured delivery-about
+delivery-about content visible; repeated header/footer and Back controls absent
+Captured delivery-about-catalogue
+Captured delivery-settings
+Captured delivery-play-games
+Phone journey main/nested pages and Android Back returns observed
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-remaining.py", line 60, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-remaining.py", line 57, in main
+    profile('720x1280',320);home();ui.tap('Towers');ui.wait('PLAY SURVIVAL');capture('compact-towers');ui.back();home();ui.tap('Quick Game');ui.wait('PLAY LEVEL 1');capture('compact-quick-game');ui.back();home();ui.tap('Maze Escort');ui.wait('THE RECOVERED KEY');capture('compact-maze');ui.back();home()
+                                                    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: PLAY SURVIVAL
+Total test seconds 592.6447913000593
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-remaining.py", line 60, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-remaining.py", line 57, in main
+    profile('720x1280',320);home();ui.tap('Towers');ui.wait('PLAY SURVIVAL');capture('compact-towers');ui.back();home();ui.tap('Quick Game');ui.wait('PLAY LEVEL 1');capture('compact-quick-game');ui.back();home();ui.tap('Maze Escort');ui.wait('THE RECOVERED KEY');capture('compact-maze');ui.back();home()
+                                                    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: PLAY SURVIVAL

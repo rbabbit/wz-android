@@ -1,0 +1,877 @@
+{
+  "lastResult": {
+    "key": "build",
+    "accepted": false
+  },
+  "panels": {
+    "page": "",
+    "buildOpen": false,
+    "placement": "",
+    "nativeMenu": ""
+  },
+  "notice": "The control did not open. Please try again.",
+  "trace": [
+    {
+      "at": 46053.98000000045,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": false
+      }
+    },
+    {
+      "at": 46054.24500000104,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": false
+      }
+    },
+    {
+      "at": 49412.81000000052,
+      "call": "afterBuildExit",
+      "args": [
+        "callback"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 49420.90500000119,
+      "done": "afterBuildExit",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 53585.87000000104,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 53585.97000000067,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 56963.925000000745,
+      "call": "toggle",
+      "args": [
+        "build"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 56989.734999999404,
+      "done": "toggle",
+      "after": {
+        "page": "",
+        "build": true,
+        "selecting": true,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 131993.02500000037,
+      "call": "selectMode",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": true,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 132030.01999999955,
+      "done": "selectMode",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 132030.45000000112,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 132030.52500000037,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 134007.7650000006,
+      "call": "afterBuildExit",
+      "args": [
+        "callback"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 134014.5150000006,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 134015.03500000015,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 134015.09999999963,
+      "done": "afterBuildExit",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 140663.22499999963,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 140663.91999999993,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 143099.93500000052,
+      "call": "toggle",
+      "args": [
+        "factory"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 143118.5549999997,
+      "done": "toggle",
+      "after": {
+        "page": "factory",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 148940.4450000003,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "factory",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 148960.3200000003,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 151555.30000000075,
+      "call": "toggle",
+      "args": [
+        "build"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 151580.59500000067,
+      "done": "toggle",
+      "after": {
+        "page": "",
+        "build": true,
+        "selecting": true,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 186794.0549999997,
+      "call": "selectMode",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": true,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 186813.875,
+      "done": "selectMode",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 186814.22000000067,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 186814.25999999978,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 191987.96499999985,
+      "call": "selectMode",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 192005.7100000009,
+      "done": "selectMode",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 295684.47000000067,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 295684.5600000005,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 297517.7400000002,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 297517.8100000005,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 299667.76999999955,
+      "call": "toggle",
+      "args": [
+        "queue"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 299674.0150000006,
+      "done": "toggle",
+      "after": {
+        "page": "queue",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 305936.9050000012,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "queue",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 305972.24500000104,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 310257.5999999996,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 310257.66500000097,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 312325.16500000097,
+      "call": "toggle",
+      "args": [
+        "players"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 312350.8200000003,
+      "done": "toggle",
+      "after": {
+        "page": "players",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 455576.0549999997,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "players",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 455601.76999999955,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 457951,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 457951.0649999995,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 459977.74500000104,
+      "call": "toggle",
+      "args": [
+        "build"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 459993.7050000001,
+      "done": "toggle",
+      "after": {
+        "page": "",
+        "build": true,
+        "selecting": true,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 461797.9199999999,
+      "call": "selectMode",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": true,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 461802.84500000067,
+      "done": "selectMode",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 464482.8350000009,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 464482.89499999955,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 466624.7400000002,
+      "call": "toggle",
+      "args": [
+        "build"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 466628.1500000004,
+      "done": "toggle",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    }
+  ]
+}

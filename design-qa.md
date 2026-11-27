@@ -1,43 +1,33 @@
-# 0.99.89 reported menu/crash/dialog fixes
+# Menu cleanup 0.99.104
 
-Result: reported fixes verified on candidate-3.apk. This is a local test delivery, not a claim that the entire game is fully tested.
+final result: blocked
 
-Reference: the user supplied 2400x1080 .88 screenshots and requested removing repeated subpage chrome while preserving the accepted Home and shared war-table skin. Current evidence: qa/menu-fixes-09989/delivery-review-1.jpg through delivery-review-3.jpg, the individual sweep screenshots, candidate3 compact captures, software tablet captures, native Maze captures and RUNTIME.json. These actual images were inspected.
+Runtime/visual verification intentionally not performed: the user explicitly instructed "No testing, just do it" and will test the delivered APK. This instruction supersedes the previous exact-APK emulator/visual-QA handoff gate for this delivery. The APK and complete source are delivered as untested, not as a QA-passed release.
 
-## Verified findings
+Approved references: work/menu-cleanup-104/approved/maps-footer.png, ffa-footer.png and challenge-footer.png. Typography direction was subsequently changed by the user to Oswald consistently, matching the existing Cliff Maze labels, superseding the exploratory stencil body font.
 
-- Repeated Warzone banner, page-title plate, decorative header photos, large Back and four-button footer are absent from active subpages. Their layout reservation is removed. No replacement header Back was added. Home retains its approved source, bitmaps and four destinations. All APK resource records match .88.
-- Main/nested delivery sweep: Campaign, Quick Game, Maze and mission selector, Multiplayer, Guide, Hub, About, Towers, Survival, all four Rewards categories, Saves, FFA, Challenge, Maps/search/keyboard, empty FFA Saves, Settings, Play Games, updates/recheck/Close and Home. Android Back returns passed. Individual screenshots and active-scene assertions back these observations.
-- Defences crash was reproduced before edits and traced to RewardCatalog.get with a cleared ID. Valid preview selection and empty eligibility handling replace that path. Repeated category switches and actual row selection passed without purchases.
-- Update message and actions are readable on paper; result, recheck, Close and reopen passed.
-- Guide research image fills its natural responsive width without the old height cap. Empty Saves no longer reserves its detail panel. Maps Saves/Refresh remain visible in the body.
-- Compact 1280x720 screenshots show complete Towers/Quick Play controls; Maze lower reader actions are reachable. Actual 2048x1536 tablet Towers/Guide and 2400x1080 phone captures passed after fixture recovery.
-- Exact installed APK SHA256 matches the delivery candidate. Real Maze briefing, Begin Escort, live Convoy 2x and Return/Home passed.
+Implementation scope and preservation are described in README-MENU-CLEANUP-0.99.104.md and work/menu-cleanup-104/SCOPE.md. The source was inspected before edits; compilation is the only execution required to create the APK. No tests, lint, emulator/device operations or screenshots were run for 0.99.104. Source/archive checksums are packaging integrity only, not product verification.
 
-## Fixture recovery and limits
+# Shared Command Wheel repairs 0.99.105
 
-The original host renderer stalled with Android renderer/WebView display-callback input-focus ANRs during repeated display overrides. No app code fix for that platform behaviour is claimed. The failing fixture was stopped, only owned emulator 5562 was gracefully shut down, userdata/encryption were backed up offline and the same AVD/data were cold-booted with SwiftShader without snapshot load/save. The final responsive/native/menu checks then passed on the same APK. Original display overrides/density/free rotation/font scale and persistent AVD configuration are preserved; diagnostic runtime GPU is SwiftShader. Other emulator sessions and existing releases/saves were not changed.
+Runtime/visual result: unverified by user instruction.
 
-The known dark emulator terrain remains. Full matches/all maps/all 15 Maze missions, replay playback, external account/billing/purchases and physical devices are outside this focused check. Existing minor typography remains: the compact Medium choice can ellipsize and the Maps attribution line is at the lower edge. These do not obscure the primary Play/setup actions.
+The user's six phone screenshots and the delivered 0.99.104 wheel/source assets were audited before edits. Scope and findings are recorded in work/wheel-repairs-105/SCOPE.md and README-WHEEL-REPAIRS-0.99.105.md. Current authorization permits fixes first, with no testing unless essential and later mode-by-mode control pruning.
 
-Timed emulator stages, including install failures and fixture recovery, total 1592.13 seconds of the user-approved1800-second extended budget. Earlier failed fixtures are retained and distinguished from the final passing sweep. No seeded gameplay state or new instrumentation was used.
+Only source review, JavaScript syntax checking, Android compilation/signing and archive/package integrity were used. No emulator/device, lint, automated gameplay, live gameplay or screenshot checks were run. This is a local APK for the user to check, not a visually/gameplay-verified release. Source inspection does not establish runtime success of every mode or wave. Preserve all older deliveries and prepared data; no publication or feed changes.
 
+# Quick Game footer correction 0.99.106
 
-## 0.99.90 responsive menu repair
+Runtime/visual result: unverified by explicit NO TESTING instruction.
 
-Audit-first native layout refactor, approved Home/artwork retained. See `qa/responsive-layout-09990/audit.md` and `verification.md` for profiles, observed checks, fixture failures and scope limits. Exact installed APK hash verified after the final Guide contrast and Maze launch/toggle/return check. Known dark emulator terrain remains. Local test delivery only; no publication.
+Reference: qa/quick-previous-apk/quick-game-0.99.103.png, captured from the actual previous APK at the user's request before implementation. Restore that Quick Game page layout; move only Play/Replay Level to the bottom-right footer. Current Oswald font and shared wheel fixes remain. Scope is README-QUICK-FOOTER-0.99.106.md.
 
+No emulator/device, lint, visual QA or gameplay/automated tests were run for this build. Only compilation/signing and package/source integrity were performed; those do not establish runtime success. Preserve previous deliveries and saved/prepared states; no publication or feed work.
 
-## 0.99.91 compact footer
+# Quick Game Command Wheel cleanup 0.99.107
 
-Approved Back plus centred Strategy by Design added to shared subpage rail without changing its height or content bounds. All menu/nested footer routes and compact/tablet spot checks recorded in `qa/footer-09991/verification.md`. Exact installed APK hash verified, local test delivery only.
+Runtime/visual result: BLOCKED, not passed.
 
+User supplied the real phone screenshots and selected work/quick-wheel-107/approved-compact-header.png. Implemented the Quick Game-only header, wheel navigation, selected-defence and close-state corrections. Source/syntax/compilation/signature checks succeeded.
 
-## 0.99.92 loading and in-game chrome
-
-final result: passed (observed visual presentation scope). Approved mock and exact APK compared in qa/loading-09992/delivery-proof.jpg. War-table loading artwork retained, live status/activity; uniform scaling across wide/compact/tablet. Monochrome in-game Return and Rewards drawer inspected. Five mode journeys reached gameplay; coverage limits and fixture corrections explicitly recorded in qa/loading-09992/verification.md. No claim of exhaustive Campaign/Challenge/Duel/live-multiplayer or terminal-result testing.
-
-
-## 0.99.93 Maze narration and punctuation
-
-final result: passed (observed briefing/subtitle layout scope). Exact installed screenshots in qa/maze-voice-09993/delivery-proof.jpg retain monochrome in-game presentation. Full-stop copy and Begin fit wide/compact/tablet viewports. Narration functional checks and explicit later-gameplay/audio-listening limits are in qa/maze-voice-09993/verification.md.
+The exact APK never reached a playable installed state in owned5562. Storage checks rejected the normal install; manual transfer/session and incremental approaches failed. No screenshots of this build, live interaction pass, compact layout pass or gameplay/wave pass exists. Initial20-minute testing cap and user-approved10- and5-minute extensions were respected as testing limits, with a pause awaiting the latter approval. Runtime checking stopped; findings remain unverified. See README-QUICK-WHEEL-0.99.107.md for the precise fixture/data-preservation limits. No publication or feed changes.

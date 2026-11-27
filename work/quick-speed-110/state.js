@@ -1,0 +1,1 @@
+(()=>{let g=document.getElementById('warzone-game-frame')?.contentWindow;return JSON.stringify({s:g?.QuickTowers?.report()?.snapshot&&(({gameTime,prepSeconds,phase,wave,enemiesLeft,health})=>({gameTime,prepSeconds,phase,wave,enemiesLeft,health}))(g.QuickTowers.report().snapshot),controls:g?.QuickTowers?.commandWheelControls?.(),wheel:window.WarzoneCommandWheel?.report()});})()

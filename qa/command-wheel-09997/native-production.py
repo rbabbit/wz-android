@@ -1,0 +1,7 @@
+import check97 as q,json,time
+q.ui.tap('Open command wheel');q.ui.tap('Manufacture');q.ui.wait('Close MANUFACTURING');before=q.evaluate("JSON.stringify(document.getElementById('warzone-game-frame').contentWindow.__warzoneCommands.report().snapshot)");(q.O/'native-before-production.json').write_text(json.dumps(before,indent=2));q.ui.tap('Manufacture Heavy Gunner Cyborg');q.shot('manufacturing-native-order');end=time.monotonic()+35
+while time.monotonic()<end:
+ r=q.evaluate("(()=>{const g=document.getElementById('warzone-game-frame').contentWindow,s=g.__warzoneCommands.report().snapshot;return JSON.stringify({power:s.power,finishedUnits:s.finishedUnits,factories:s.factories.map(f=>({id:f.id,kind:f.kind,active:f.active,queue:f.queue,progress:f.progress,current:f.currentProduction})),gameTime:s.gameTime});})()")
+ if r['finishedUnits']:break
+ time.sleep(.5)
+(q.O/'native-production-result.json').write_text(json.dumps(r,indent=2));print(str(r)[:2200]);q.ui.tap('Close MANUFACTURING');q.ui.tap('Open command wheel');q.ui.tap('All Combat');q.ui.tap('Open command wheel');q.ui.tap('Units');q.ui.tap('Repair OFF');q.shot('combat-repair-native');print(q.evaluate("(()=>{const g=document.getElementById('warzone-game-frame').contentWindow,t=g.__kalaWarzoneTouch.report(),s=g.__warzoneCommands.report().snapshot;return JSON.stringify({selected:s.selectedUnits,touch:Object.fromEntries(Object.entries(t).filter(([k])=>/combat|repair|patrol|stop/i.test(k)))});})()"))

@@ -1,3 +1,66 @@
+## Authorized 0.99.119 publication — 2026-11-27
+
+After delivery of the exact 0.99.119 APK and source, the user explicitly requested all changes and latest APK on GitHub, VPS version/APK publication, and SourceForge. This supersedes earlier local-only/documentation-only restrictions for that exact delivered build and accumulated source. Preserve older releases and backups; no Google Play/AAB publication was requested. Existing per-change test limits remain factual; publication adds no gameplay testing.
+
+## Rewards art and shared footer feedback memory
+
+For Rewards images or footer responsiveness, read [the 0.99.119 record](docs/qa/REWARDS-ART-FOOTER-FEEDBACK-0.99.119-2026-11-27.md). Standard tiny GIF previews are replaced by transparent high-resolution item regions; retained More Fortress renders already have sufficient resolution. Shared footers acknowledge accepted actions with immediate press/tint, one quiet click, transient status text and duplicate suppression while preserving original callbacks and gating. Respect Android mute/touch-sound settings. Focused real Towers and Quick launches passed; Quick return confirmation remains unverified after its first Back consumed the bounded wait. Do not rerun long gameplay suites for artwork-only work. Preserve Crystal Skirmish NO SAVE. This is local test delivery; no app/APK/feed publication approval.
+
+# Authorized local Maps header test 0.99.95
+
+2026-11-26: User selected the revised single Maps mock, then authorized a local APK only with at most10 minutes testing. Compact Search/All players on the left header; FFA/difficulty on the right; no Refresh. Scrolling map list, real thumbnails and a larger preview use the freed body. Preserve bot/team configuration, download/play, existing footer, saves and previous releases. No AAB, website/feed upload, GitHub commit/push or GooglePlay work is authorized for this task. Use owned5562 only.
+
+# Authorized local ad restoration test 0.99.96
+
+2026-11-26: User authorized implementing the ad audit while retaining the approved design, initially with 10 minutes testing, then explicitly allowed up to 3 extra testing minutes. Deliver a local normal-channel APK using Google demo rewarded units. Restore existing map-access gates through correct build flags and the missing Quick Game progression explanation; preserve existing free maps, wins, daily grants, purchases, artwork, saved games and releases. Live serving, Play purchase/consent verification and publication are separate work. No AAB, upload, feed change or GitHub operations in this task. Use owned5562 only.
+
+# Authorized optional Command Wheel 0.99.97
+
+2026-11-26: User approved implementing selected mock 5 and its open-state mocks as an optional Command Wheel. Keep Original UI selectable, with Original UI the default, and add Home > In-game UI. Reuse existing game handlers, permission checks, queues and native rules. Testing initially capped at one hour; user explicitly allowed up to 15 extra minutes for final phone/tablet and Quick Game/Maze checks. Deliver local normal APK and matching complete source only. No AAB, publication, feed change or GitHub operation. Preserve all previous releases, saves and prepared states; owned5562 only. Demo ads remain configured.
+
+# Authorized Command Wheel polish 0.99.98
+
+2026-11-26: User approved the original amber design with a much smaller cover-lettering header reading Strategy by Design - Warzone 2100, without ornamental orange rules/connector. They authorize implementing it across Command Wheel modes, correcting the right-side minimap presentation and the clipped Intelligence display. The exploratory monochrome redesign was explicitly rejected. Maximum testing 30 minutes; local APK and matching source only. Preserve Original UI, prior releases, saved games and native minimap/input/report functionality. Owned5562 only; no publication/AAB/GitHub/feed changes.
+
+
+# Authorized local notification styling 0.99.99
+
+2026-11-26: User authorizes auditing existing notification paths first, then making app-owned in-game notifications black/white. Preserve the accepted amber Command Wheel and Original UI. Initial30-minute testing cap, explicitly extended by up to15 minutes to finish exact-APK compact/tablet and Maze notification checks. User subsequently explicitly allowed up to5 extra testing minutes to verify a compact Maze radio layering fix. Local normal APK and matching complete source only; demo ads retained. No AAB, publication, update feed or GitHub action. Preserve prior releases and saved/prepared states; owned headless5562 only.
+
+# Authorized source-led notification audit 0.99.101
+2026-11-26: User explicitly replaces exhaustive individual-event runs with an inventory of bundled notification definitions and shared renderers, then fixes inconsistencies at those renderers. Latest instruction permits verification for up to20 minutes; ask before extending. Use source, compiler/integration and focused shared-renderer checks. Preserve existing gameplay, menus, Original UI, Command Wheel, preferences/saves and earlier releases. No publication, AAB, GitHub or feed change. Do not represent source/component checks as live coverage of each event.
+
+# Authorized compact FFA mock1 — 0.99.102
+2026-11-26: User selected the FIRST displayed FFA cleanup mock (exec-ade907d2-7d8f-4d75-b525-1c78fe989c4e.png): compact MAPS/CHALLENGE/FFA SAVES, map-group and difficulty header, two paper panels with43% preview area, larger real map and restrained right-aligned Start. Preserve map browsing/swipe, real metadata, ad access, difficulty, saves/navigation and footer. Latest testing cap10 minutes; ask before extending. Local normal demo-ad APK and complete source; no publication/AAB/GitHub/feed actions. Owned5562 only, preserve saved states and older releases.
+
+# Authorized menu cleanup 0.99.104 — no testing
+2026-11-27: User approves the refined FFA/Maps/Challenge footer mocks and consistent Oswald font (as Cliff Maze), extending compact headings/header selectors/footer actions to Campaign, Quick Game, Towers, Survival and Maze. Remove displayed Wins and best-time/no-time fields everywhere and ad/unlock filler, preserving progress/access tracking and gameplay. Explicit latest instruction: NO TESTING; no emulator/device, test/lint/QA runs. Build a normal local demo-ad APK and matching complete source for the user to test. No publication/AAB/GitHub/feed actions. Earlier exact-APK test gates are superseded for this delivery only. Preserve earlier releases and saved/prepared states.
+
+# Authorized shared Command Wheel repairs 0.99.105
+2026-11-27: Following the screenshot/source audit, user authorizes fixing shared wheel faults first; mode-by-mode removal of unnecessary controls comes later. Latest instruction: no testing unless essential. Use source review, syntax/compilation and package integrity; no emulator/gameplay runs unless needed for a specific unresolved essential issue. Fix full-wedge hit areas, deterministic Quick Game/Maze picker opening, contextual Intelligence, live action states and wave countdown/Skip integration. Restore access to supported original controls without mode pruning. Preserve Original UI, gameplay/native rules/timers, ads, progress/saves and earlier deliveries. Deliver local normal demo-ad APK and complete matching source only; no publication, AAB, GitHub or feed changes.
+
+# Authorized Quick Game footer correction 0.99.106 — no testing
+2026-11-27: User selected the actual 0.99.103 Quick Game screenshot (qa/quick-previous-apk/quick-game-0.99.103.png). Restore that page's main-body map preview and two-row numbered level grid; move only Play/Replay Level to the bottom-right footer. Retain current consistent Oswald font, other menus and 0.99.105 wheel fixes. Explicit NO TESTING: no emulator/device, lint or gameplay checks. Compile/package a local normal demo-ad APK and matching complete source for the user. Preserve prior deliveries/saved states; no publication, AAB, GitHub or update-feed work.
+
+# Authorized Quick Game wheel cleanup 0.99.107
+2026-11-27: User approves the compact single-row in-game header mock and Quick Game wheel changes: Menu replaces Build in the wheel, no header Menu/Back, no duplicate picker T1-T4 strip, visible selected-defence highlight, working X close. Scope is Quick Game with Command Wheel only; preserve Original UI, Maze and other modes. Small tests capped at20 minutes, explicitly extended by10 then5 minutes. Exact-APK runtime checks were blocked by owned5562 installation/storage and Windows ADB transfer failures; do not claim gameplay or visual verification. Preserve saved/prepared data and prior APK/source. Local normal demo-ad APK/source only; no publication, AAB, GitHub or feed changes.
+
+
+# Authorized Campaign menu/introduction/narration 0.99.111
+
+2026-11-27: User approved Campaign wheel mocks with Return to main menu removed from the secondary wheel. Campaign Command Wheel only: seven main wedges including Menu; five secondary actions Save, Orders, Players, Music and Help; exact same wheel footprint; X/Android Back restores main; remove top-right Save/Menu. User added full supplied THE PROJECT narrative to Campaign setup's right scroll panel, NASDA expansion and supplied The_Project_Introduction.ogg. Auto-play once each opening; stop at the first touch/click anywhere or navigation/focus loss; no loop. Local normal demo-ad test APK plus complete matching source, preserving earlier releases and original userdata. No publication/AAB/feed/GitHub app-code changes. Same maximum one-hour allowance, including setup/recovery, starts15:51:42UTC and ends16:51:42UTC; finish sooner when relevant checks pass. Reuse the documented SwiftShader diagnosis; Campaign-only renderer fallback applies before startup recreates config. Owned5562 temporary fixture only; no seeded progression/units. Audio playback lifecycle is observed natively; emulator host output is muted. See README-CAMPAIGN-MENU-0.99.111.md and curated work/campaign-wheel-111 evidence.
+
+
+# Authorized shared panel header cleanup 0.99.112
+
+2026-11-27: User approved removal of the injected Menu/Manufacturing parent shortcut throughout Command Wheel panels, and a small discreet borderless downward chevron replacing their boxed X. Keep the main wheel Menu action, shared titles, native close handlers and the existing Manufacturing navigation tabs. Preserve Original UI, native gameplay, saves and prior deliveries. Local normal demo-ad APK and complete matching source only; no publication/AAB/feed/GitHub. Reuse owned5562 temporary fixture for focused header/close/navigation/compact checks; no unrelated long gameplay runs.
+
+Shared menu and Quick Game build-picker boxed X controls also use the same discreet chevron; wheel centre remains unchanged.
+
+
+# Authorized Campaign controls/build repair 0.99.113
+
+2026-11-27: User authorizes all three audited fixes: diagnose/fix Build wheel false error, selected-build-row contrast, and Project Command Center native thumbnail. User confirmed Build triggered the screenshots. Maximum one hour including setup/recovery, starts17:35:18UTC and ends18:35:18UTC; stop when focused checks complete. Preserve prior deliveries/saves/Original UI/native gameplay; owned5562 temporary fixture only. Local normal demo-ad APK and complete source; no publication, AAB, feed or GitHub. Stale completed Build headerRequest was reproduced on112; record cause and direct re-open regression in README and curated113 QA.
 ## Towers/Survival shared Campaign UI memory
 
 For Towers, Survival or Crystal Skirmish presentation work, read [the 0.99.118 audit and delivery record](docs/qa/TOWERS-SURVIVAL-CAMPAIGN-UI-0.99.118-2026-11-27.md). Keep the logo; remove only header Save/Menu and place native wave status/Skip Wave at the right in their former slot. Towers has 96 maps (33/32/31); Survival contains TDN2 and Wave. Keep Rewards/conditional Satellite access on the same-position menu. Crystal Skirmish routes through stable FFA config and keeps its own rules, including NO SAVE: omit its unsupported Save sector before calculating menu geometry. The bounded Towers/Survival save allowance includes preparation plus both persistence stages; a healthy traced final flush took 12.8s and narrowly exceeded the old 15s aggregate limit. Native cancellation, identity and archive checks remain required. Test menu/save services before starting waves, so an unprepared Survival base does not expire during UI checks. Reuse owned5562 and stop focused checks when complete. Documentation-only GitHub memory, no app/APK/feed publication approval.

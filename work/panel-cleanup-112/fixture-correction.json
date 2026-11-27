@@ -1,0 +1,18 @@
+{
+  "cause": "After resizing, UIAutomator exposed Close RESEARCH with [0,0][0,0]; old helper tapped 0,0 instead of visible icon.",
+  "correction": "Read real DOM button and frame geometry; map to the current physical viewport and issue adb input tap.",
+  "verified": true,
+  "tap": {
+    "x": 789.629053239652,
+    "y": 83,
+    "w": 1063,
+    "h": 598
+  },
+  "productCodeChange": false,
+  "navigationReadiness": [
+    "Campaign archive Return goes directly to Home.",
+    "Maze Return prompt says Return to Maze Escort? and returns to its setup; Back then reaches Home.",
+    "Maze wheel mode appears before native startup is ready. Wait for visible Begin Escort briefing action before interacting.",
+    "The zero-size accessibility entry was also seen after mode changes. Use current DOM/frame geometry for real physical close-button taps."
+  ]
+}

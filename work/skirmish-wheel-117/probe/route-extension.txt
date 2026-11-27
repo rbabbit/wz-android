@@ -1,0 +1,18 @@
+   if(i.hasExtra("route")){
+    String action=i.getStringExtra("route");
+    if(action.equals("grant-maps")||action.equals("restore-maps")){
+     android.content.SharedPreferences prefs=a.getSharedPreferences("warzone_map_records",0);File backup=new File(directory,"map-access-before117.json");
+     if(action.equals("grant-maps")){
+      Object setup=fieldValue(a,"mapsSetup"),entry=fieldValue(setup,"selected");String mapId=(String)fieldValue(entry,"id"),key="maps."+mapId+".adDay";
+      if(!backup.exists()){JSONObject before=new JSONObject().put("key",key).put("stored",prefs.contains(key)).put("value",prefs.getString(key,""));try(FileOutputStream stream=new FileOutputStream(backup)){stream.write(before.toString().getBytes("UTF-8"));}}
+      else if(!new JSONObject(new String(java.nio.file.Files.readAllBytes(backup.toPath()),"UTF-8")).getString("key").equals(key))throw new Exception("Only one prepared Maps access fixture permitted");
+      Object records=fieldValue(a,"mapRecords");Method grant=records.getClass().getDeclaredMethod("grantToday",String.class,String.class);grant.setAccessible(true);if(!Boolean.TRUE.equals(grant.invoke(records,"maps",mapId)))throw new Exception("Fixture access was not saved");
+     }else{JSONObject before=new JSONObject(new String(java.nio.file.Files.readAllBytes(backup.toPath()),"UTF-8"));android.content.SharedPreferences.Editor edit=prefs.edit();if(before.getBoolean("stored"))edit.putString(before.getString("key"),before.getString("value"));else edit.remove(before.getString("key"));if(!edit.commit())throw new Exception("Fixture access restore failed");}
+     Method refresh=a.getClass().getDeclaredMethod("refreshMapAccess");refresh.setAccessible(true);refresh.invoke(a);
+    }
+    if("home".equals(action)){Method m=a.getClass().getDeclaredMethod("returnToMainMenu");m.setAccessible(true);m.invoke(a);}
+    JSONObject data=new JSONObject();for(String name:new String[]{"matchMode","ffaMapId","ffaDifficulty","ffaBotType","ffaSetup","mapsSetup","challengeSetup","loadingOverlay","savedGamesView"}){Object value=fieldValue(a,name);data.put(name,value==null?JSONObject.NULL:value instanceof String?value:true);}
+    Object store=fieldValue(a,"mapsStore");Method maps=store.getClass().getDeclaredMethod("installedMaps");maps.setAccessible(true);data.put("installedMaps",JSONObject.wrap(maps.invoke(store)));
+    Object setup=fieldValue(a,"mapsSetup");if(setup!=null){Object entry=fieldValue(setup,"selected");if(entry!=null)data.put("selectedMapId",fieldValue(entry,"id")).put("selectedMapName",fieldValue(entry,"name"));}
+    JSONArray controls=new JSONArray();collectViews((android.view.View)fieldValue(a,"root"),controls);data.put("controls",controls);write(id,data.toString());return;
+   }

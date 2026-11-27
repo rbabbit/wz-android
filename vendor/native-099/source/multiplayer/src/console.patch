@@ -1,0 +1,103 @@
+--- a/src/console.cpp
++++ b/src/console.cpp
+@@ -39,11 +39,40 @@
+ #include "hci.h"
+ #include "mission.h" //for TIMER_Y
+ #include "challenge.h" //for challengeActive
++#include <cstdio>
+ #include <string>
+ #include <sstream>
+ #include <deque>
+ #include <chrono>
+ #include <set>
++
++
++// App-only presentation marker. Message storage, events, lifetimes and sounds stay native.
++static bool mobileNotificationTheme()
++{
++#ifdef __EMSCRIPTEN__
++ FILE *f = fopen("/tmp/warzone-notification-theme-v99", "rb");
++ if (!f) return false;
++ const bool enabled = fgetc(f) == '1'; fclose(f); return enabled;
++#else
++ return false;
++#endif
++}
++static PIELIGHT mobileNoticeColour(uint8_t r, uint8_t g, uint8_t b)
++{
++ PIELIGHT c; c.fromRGBA(r,g,b,255); return c;
++}
++static void mobileNotificationBox(int x1,int y1,int x2,int y2)
++{
++ pie_UniTransBoxFill(x1,y1,x2,y2,mobileNoticeColour(210,210,210));
++ if (x2-x1>2 && y2-y1>2) pie_UniTransBoxFill(x1+1,y1+1,x2-1,y2-1,mobileNoticeColour(17,17,17));
++}
++
++static void mobileConsoleBoxFill(int x1,int y1,int x2,int y2)
++{
++ if (mobileNotificationTheme()) mobileNotificationBox(x1,y1,x2,y2);
++ else iV_TransBoxFill(x1,y1,x2,y2);
++}
+ 
+ // FIXME: When we switch over to full JS, use class version of this file
+ 
+@@ -342,6 +371,7 @@
+ /** Sets console text color depending on message type */
+ PIELIGHT getConsoleTextColor(int player)
+ {
++	if (mobileNotificationTheme()) return mobileNoticeColour(244,244,244);
+ 	// System messages
+ 	if (player == SYSTEM_MESSAGE)
+ 	{
+@@ -452,12 +482,12 @@
+ 		// if user wants to add a bit more contrast to the text
+ 		if (showBackgroundColor)
+ 		{
+-			iV_TransBoxFill(historyConsole.topX + nudgeright - CON_BORDER_WIDTH, historyConsole.topY - historyConsole.textDepth - CON_BORDER_HEIGHT,
++			mobileConsoleBoxFill(historyConsole.topX + nudgeright - CON_BORDER_WIDTH, historyConsole.topY - historyConsole.textDepth - CON_BORDER_HEIGHT,
+ 			                historyConsole.topX + historyConsole.width, historyConsole.topY + (NumDisplayLines * linePitch) + CON_BORDER_HEIGHT);
+ 		}
+ 		for (int i = startpos; i < count; ++i)
+ 		{
+-			PIELIGHT colour = mode ? WZCOL_CONS_TEXT_USER_ALLY : getConsoleTextColor((*WhichMessages)[i].player);
++			PIELIGHT colour = mobileNotificationTheme() ? mobileNoticeColour(244,244,244) : mode ? WZCOL_CONS_TEXT_USER_ALLY : getConsoleTextColor((*WhichMessages)[i].player);
+ 			console_drawtext((*WhichMessages)[i].display, colour, historyConsole.topX + nudgeright, TextYpos, (*WhichMessages)[i].JustifyType, historyConsole.width);
+ 			TextYpos += (*WhichMessages)[i].display.lineSize();
+ 		}
+@@ -490,7 +520,8 @@
+ 	{
+ 		auto i = InfoMessages.end() - 1;		// we can only show the last one...
+ 		int tmp = pie_GetVideoBufferWidth();
+-		drawBlueBox(0, 0,tmp, 18);
++		if (mobileNotificationTheme()) mobileNotificationBox(tmp-int(i->display.width())-12,0,tmp-2,18);
++		else drawBlueBox(0, 0,tmp, 18);
+ 		tmp -= i->display.width();
+ 		console_drawtext(i->display, getConsoleTextColor(i->player), tmp - 6, linePitch - 2, i->JustifyType, i->display.width());
+ 	}
+@@ -501,10 +532,24 @@
+ 		// Draw the blue background for the text (only in game, not lobby)
+ 		if (bTextBoxActive && GetGameMode() == GS_NORMAL)
+ 		{
+-			iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH,
++			if (mobileNotificationTheme())
++            {
++                int left = int(mainConsole.topX + mainConsole.width), right = int(mainConsole.topX);
++                for (auto &message : ActiveMessages)
++                {
++                    const int width = int(message.display.width());
++                    int x = int(mainConsole.topX);
++                    if (message.JustifyType == RIGHT_JUSTIFY) x += int(mainConsole.width) - width;
++                    else if (message.JustifyType == CENTRE_JUSTIFY) x += (int(mainConsole.width) - width) / 2;
++                    left = std::min(left,x); right = std::max(right,x+width);
++                }
++                mobileNotificationBox(left-8,mainConsole.topY-mainConsole.textDepth-6,right+8,
++                    mainConsole.topY+(getNumberConsoleMessages()*linePitch)+6-linePitch);
++            }
++            else { mobileConsoleBoxFill(mainConsole.topX - CON_BORDER_WIDTH,
+ 							mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT,
+ 							mainConsole.topX + mainConsole.width,
+-							mainConsole.topY + (getNumberConsoleMessages() * linePitch) + CON_BORDER_HEIGHT - linePitch);
++							mainConsole.topY + (getNumberConsoleMessages() * linePitch) + CON_BORDER_HEIGHT - linePitch); }
+ 		}
+ 		for (auto &ActiveMessage : ActiveMessages)
+ 		{

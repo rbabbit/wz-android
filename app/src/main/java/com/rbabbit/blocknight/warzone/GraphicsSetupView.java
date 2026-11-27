@@ -44,6 +44,7 @@ final class GraphicsSetupView extends FrameLayout {
         default void homePage(boolean modesVisible) {}
         default void updates() {}
         default void settings() {}
+        default void inGameUi() {}
     }
 
     private static final int INK = TowersTheme.TEXT, MUTED = TowersTheme.SECONDARY;
@@ -229,10 +230,12 @@ final class GraphicsSetupView extends FrameLayout {
         addView(homeModes, new LayoutParams(-1, -1));
         WarTableScene scene=new WarTableScene(context);
         scene.chrome("TOWERS",homeBack);
-        scene.text(mapTitle,22,true);scene.text(mapMeta,13,false);scene.text(mapDescription,14,false);scene.text(mapCompletion,12,false);scene.text(bestTime,12,false);
+        scene.text(mapTitle,10,true);scene.text(mapMeta,12,false);scene.text(mapDescription,12,false);scene.text(mapCompletion,12,false);
         LinearLayout previewColumn=scene.column();scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,mapPosition,next),48);
-        LinearLayout information=scene.column(mapTitle);scene.add(information,difficultyChoices,48);scene.add(information,mapMeta,-2);scene.add(information,scene.unscroll(mapFacts),-2);scene.add(information,bestTime,-2);
-        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(start))),survival,rewards,savedGames);
+        LinearLayout information=scene.column(scene.unscroll(mapFacts));
+        scene.pageWithToolbar(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),null)),
+                scene.toolbar(scene.controls(easy,medium,hard),scene.controls(survival,rewards,savedGames)));
+        scene.footerActions(start);
         removeView(homeActions);mapScroll.removeAllViews();mapScroll.addView(scene,new FrameLayout.LayoutParams(-1,-1));
         refresh();
         showHomeModes();
@@ -400,8 +403,7 @@ final class GraphicsSetupView extends FrameLayout {
         mapTitle.setText(level.name.toUpperCase(Locale.ROOT));
         mapMeta.setText(level.rounds+" waves · "+level.preparationSeconds+"s prep\n"
                 + MapMenu.waves(getContext(), "towers", level.id, level.rounds));
-        mapDescription.setText(level.description + "\n\nBlue: your base · Gold: uplink"
-                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
+        mapDescription.setText(level.description + "\n\nBlue: your base · Gold: uplink");
         MapMenu.showTime(bestTime, "towers", level.id, level.difficulty);
         start.setText(locked ? "WATCH AD TO PLAY TODAY" : "PLAY");
         start.setContentDescription(locked ? "Watch ad to play " + level.name + " today" : "Start game, " + level.name);

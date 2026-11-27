@@ -1,0 +1,2 @@
+import check97 as q,json
+print(q.evaluate("JSON.stringify({wheel:window.WarzoneCommandWheel?.report(),frame:!!document.getElementById('warzone-game-frame')})"));q.ui.tap('Build');q.ui.wait('Close BUILD');q.shot('build-1');print(q.ui.labels()[-15:]);print(q.evaluate("JSON.stringify({page:document.getElementById('warzone-game-frame').contentWindow.__warzoneCommands.report().page,build:document.getElementById('warzone-game-frame').contentWindow.__warzoneCommands.report().buildOpen})"))

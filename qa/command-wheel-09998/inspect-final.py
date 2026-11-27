@@ -1,0 +1,2 @@
+import check98 as q
+print(q.evaluate("(()=>{const g=document.getElementById('warzone-game-frame').contentWindow;return JSON.stringify({ui:window.WarzoneCommandWheel.report(),intel:{open:g.__warzoneIntelligence.report().open,closing:g.__warzoneIntelligence.report().closing},research:g.__blockNightResearch.report().open,cards:[...document.querySelectorAll('.bn-tech-card')].slice(0,3).map(e=>e.outerHTML.slice(0,250))});})()"))

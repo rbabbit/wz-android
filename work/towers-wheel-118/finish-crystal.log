@@ -1,0 +1,13 @@
+crystal-save-first-final-ready
+PASS FINAL crystal-save-first final native world
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\finish-crystal118.py", line 4, in <module>
+    f.route_tap('OK');r=f.routes.native();f.route_tap(next(b['text'] for b in r['controls'] if b['text'].startswith('REWARDS ')));f.routes.wait(lambda n:any(b['text']=='CRYSTAL SKIRMISH' for b in n['controls']));f.route_tap('CRYSTAL SKIRMISH');f.loaded('crystal-save-first','skirmish');f.save_final('crystal');n=f.bo();f.check('Crystal Build opens with native available-truck state',n['last']['accepted'] and f.state()['panels']['buildOpen'],dict(group=n['group'],selected=n['selected']));f.bc();n=f.bo();f.check('Crystal direct Build-close-Build',n['last']['accepted'] and n['pending'] is None,n['group']);f.bc();f.leave('crystal final');print('Crystal final save, Build and return complete',flush=True)
+                                                                                                                                                                                                                                                                                              ~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\final-checks118.py", line 19, in save_final
+    menu();tap('#cw-sectors [data-cw=save]');sv=saved();check(name+' final native Save completes',sv['phase']=='saved' and not sv['error'],sv);shot(name+'-final-saved');return sv
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\qa118.py", line 23, in tap
+    if not box:raise RuntimeError('No enabled visible target '+selector)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: No enabled visible target #cw-sectors [data-cw=save]

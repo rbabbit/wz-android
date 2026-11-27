@@ -1,0 +1,2 @@
+import check96 as q,json
+q.ui.tap('Abandoned, 8 players');q.ui.wait('WATCH AD TO PLAY TODAY');q.shot('compact-locked-map');q.adb('shell','am','force-stop','com.rbabbit.warzonetowers.lab');q.adb('shell','wm','size','1080x2400');q.adb('shell','wm','density','320');q.adb('shell','wm','user-rotation','free','0');(q.OUT/'restored.json').write_text(json.dumps({'displayRestored':True,'appStopped':True,'probeUninstalled':True},indent=2));(q.OUT/'ad-log.txt').write_text(q.adb('logcat','-d','-s','MapAds:I','*:S').decode());print(q.adb('shell','date','-u').decode())

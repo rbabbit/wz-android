@@ -229,7 +229,7 @@ final class PlayGamesView extends FrameLayout {
             card.addView(icon,iconParams);
             LinearLayout copy=column();
             TextView name=text(hidden?"Hidden achievement":item.optString("name","Achievement"),14,INK);
-            name.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));copy.addView(name,new LinearLayout.LayoutParams(-1,-2));
+            name.setTypeface(WarTable.regular(getContext()));copy.addView(name,new LinearLayout.LayoutParams(-1,-2));
             TextView description=text(hidden?"Keep playing to discover this achievement.":item.optString("description"),12,MUTED);
             description.setMaxLines(2);description.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams descriptionParams=new LinearLayout.LayoutParams(-1,-2);descriptionParams.topMargin=dp(2);
@@ -266,7 +266,7 @@ final class PlayGamesView extends FrameLayout {
             LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(25),dp(25));iconParams.rightMargin=dp(12);
             card.addView(icon,iconParams);
             LinearLayout copy=column();TextView heading=text(name,14,INK);
-            heading.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));heading.setMaxLines(2);
+            heading.setTypeface(WarTable.regular(getContext()));heading.setMaxLines(2);
             heading.setEllipsize(TextUtils.TruncateAt.END);copy.addView(heading,new LinearLayout.LayoutParams(-1,-2));
             String score=item.optString("score","");
             TextView caption=text(score.isEmpty()?"View rankings and your best time":"Your best · "+score,12,MUTED);
@@ -327,7 +327,7 @@ final class PlayGamesView extends FrameLayout {
     }
     private void addCloudCard(LinearLayout list,String title,String detail,String action,Runnable run) {
         LinearLayout card=row();card.setPadding(dp(12),dp(12),dp(12),dp(12));card.setBackground(panel());
-        LinearLayout copy=column();TextView name=text(title,14,INK);name.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        LinearLayout copy=column();TextView name=text(title,14,INK);name.setTypeface(WarTable.regular(getContext()));
         copy.addView(name,new LinearLayout.LayoutParams(-1,-2));
         TextView description=text(detail,12,MUTED);
         LinearLayout.LayoutParams descriptionParams=new LinearLayout.LayoutParams(-1,-2);descriptionParams.topMargin=dp(4);copy.addView(description,descriptionParams);
@@ -339,7 +339,7 @@ final class PlayGamesView extends FrameLayout {
     }
     private void sectionHeader(String title) {
         LinearLayout header=row();TextView text=text(title,14,INK);
-        text.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));text.setMaxLines(2);text.setEllipsize(TextUtils.TruncateAt.END);
+        text.setTypeface(WarTable.regular(getContext()));text.setMaxLines(2);text.setEllipsize(TextUtils.TruncateAt.END);
         header.addView(text,new LinearLayout.LayoutParams(0,-2,1));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(2);p.bottomMargin=dp(10);contents.addView(header,p);
     }

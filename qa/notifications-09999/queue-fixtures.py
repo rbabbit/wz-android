@@ -1,0 +1,12 @@
+import check99 as q,json,fastqa as f
+snippet='  function hideQueueStatus() {\n    clearTimeout(state.statusTimer);\n    state.statusTimer = null;\n    document.getElementById("bn-tech-queue-status")?.remove();\n  }\n\n  function showQueueStatus(message, tone = "working", duration = 0) {\n    if (state.open) return;\n    hideQueueStatus();\n    const status = document.createElement("div");\n    status.id = "bn-tech-queue-status";\n    status.textContent = message;\n    Object.assign(status.style, {\n      position: "fixed", left: "7px", top: "44px", width: "320px", height: "25px",\n      zIndex: "2147483646", display: "grid", placeItems: "center", overflow: "hidden",\n      padding: "0 10px", border: `1px solid ${tone === "error" ? "#b84b50" : tone === "done" ? "#2f9b5c" : "#2b7f91"}`,\n      borderRadius: "6px", color: tone === "error" ? "#ffd0d2" : tone === "done" ? "#a9f5bf" : "#a9eaf4",\n      background: "rgba(3,13,17,.96)", font: "900 9px system-ui", letterSpacing: ".45px",\n      textOverflow: "ellipsis", whiteSpace: "nowrap", pointerEvents: "none"\n    });\n    document.body.appendChild(status);\n    if (duration > 0) state.statusTimer = setTimeout(hideQueueStatus, duration);\n  }\n\n'
+reports=[]
+for tone in ['working','done','error']:
+ code="(()=>{const g=document.getElementById('warzone-game-frame').contentWindow;g.eval("+json.dumps("(()=>{const state={open:false};"+snippet+"showQueueStatus('Diagnostic queue "+tone+". Existing status presentation. Long text remains readable on small screens.','"+tone+"',0);})()")+");return true;})()"
+ q.evaluate(code)
+ r=q.evaluate("(()=>{let g=document.getElementById('warzone-game-frame').contentWindow,e=g.document.getElementById('bn-tech-queue-status'),s=g.getComputedStyle(e);return JSON.stringify({tone:"+json.dumps(tone)+",background:s.backgroundColor,color:s.color,border:s.borderColor,rect:e.getBoundingClientRect().toJSON(),text:e.innerText});})()")
+ assert r['background']=='rgb(17, 17, 17)' and r['color']=='rgb(244, 244, 244)' and r['border']=='rgb(188, 188, 188)',r
+ reports.append(r);q.shot('final-queue-'+tone)
+ q.evaluate("document.getElementById('warzone-game-frame').contentWindow.document.getElementById('bn-tech-queue-status').remove();true")
+q.evaluate("document.getElementById('warzone-game-frame').contentWindow.BlockNightAndroid.showNotice('Notification presentation check. Existing app feedback.');true");q.shot('final-android-notice')
+(q.O/'queue-fixtures.json').write_text(json.dumps(reports,indent=2));print('Queue presentation fixtures passed',flush=True)

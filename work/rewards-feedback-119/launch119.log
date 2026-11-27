@@ -1,0 +1,13 @@
+real-towers-footer-launched
+PASS Real Towers footer invokes once
+PASS Towers native return preserves input
+PASS Quick Game real footers decorated
+real-quick-footer-launched
+PASS Real Quick footer invokes once
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\work\rewards-feedback-119\launch119.py", line 4, in <module>
+    tap_native('‹ BACK');routes.wait(lambda s:any(b['text']=='Quick Game' for b in s['controls']));tap_native('Quick Game');routes.wait(lambda s:any('PLAY LEVEL' in b['text'] for b in s['controls']),12);s=n();buttons=s['buttons'];check('Quick Game real footers decorated',any('PLAY LEVEL' in b['text'] for b in buttons) and any('SAVED GAMES' in b['text'] for b in buttons),buttons);r=routes.native();before=s;tap_native(next(b['text'] for b in r['controls'] if 'PLAY LEVEL' in b['text']));qa.wait(lambda s:s.get('hudReady') and s.get('wheel',{}).get('mode')=='quick',70);routes.wait(lambda s:s['loadingOverlay'] is None,15);ui.shot('real-quick-footer-launched');after=n();check('Real Quick footer invokes once',after['accepted']==before['accepted']+1 and after['dispatched']==before['dispatched']+1,after);ui.back();ui.wait('Return to main menu?',10);ui.tap('Return');routes.wait(lambda s:any('PLAY LEVEL' in b['text'] for b in s['controls']),20);check('Quick native return preserves input',True);tap_native('‹ BACK');routes.wait(lambda s:any(b['text']=='Quick Game' for b in s['controls']));check('Home restored',True)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: Return to main menu?

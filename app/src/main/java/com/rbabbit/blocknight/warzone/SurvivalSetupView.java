@@ -80,10 +80,12 @@ final class SurvivalSetupView extends FrameLayout {
         addView(bestTime);
         scene=new WarTableScene(context);scene.chrome("SURVIVAL",back);
         back.setText("BACK TO TOWERS");
-        scene.text(name,22,true);scene.text(meta,13,false);scene.text(description,14,false);scene.text(error,13,false);scene.text(bestTime,12,false);
-        LinearLayout previewColumn=scene.column();scene.add(previewColumn,choices,48);scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
-        LinearLayout information=scene.column(scene.unscroll(facts),bestTime);
-        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(play))),rewards,saves);
+        scene.text(name,10,true);scene.text(meta,12,false);scene.text(description,12,false);scene.text(error,12,false);
+        LinearLayout previewColumn=scene.column();scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
+        LinearLayout information=scene.column(scene.unscroll(facts));
+        scene.pageWithToolbar(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),null)),
+                scene.toolbar(scene.controls(first,second),scene.controls(rewards,saves)));
+        scene.footerActions(play);
         removeAllViews();addView(scene,new LayoutParams(-1,-1));
         refresh();
         setOnApplyWindowInsetsListener((view, insets) -> {

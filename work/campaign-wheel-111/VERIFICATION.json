@@ -1,0 +1,112 @@
+{
+  "scope": "Campaign Command Wheel, setup narrative, narration lifecycle, Campaign-only SwiftShader fallback and focused native input/save/load regressions",
+  "requiredChecksPassed": [
+    "Final narration APK installed exactly",
+    "Supplied audio bytes unchanged",
+    "Final wheel and renderer match verified build",
+    "Native Campaign archive load restored",
+    "Final APK wheel swap same footprint",
+    "Final APK X and Back restore normal wheel",
+    "Final APK Campaign save from new wheel",
+    "Final APK queue menu action",
+    "Final APK players menu action",
+    "Final APK music menu action",
+    "Final APK help menu action and close",
+    "Narration starts and advances",
+    "First text touch stops narration",
+    "Reopening restarts narration",
+    "Scrolling touch stops narration",
+    "Leaving app stops narration",
+    "Footer click stops narration",
+    "Narration completes and releases without looping",
+    "Compact narrative scrolls to final line",
+    "Compact full-wedge hit regions",
+    "Native movement completed at target",
+    "Main build opens existing control",
+    "Main factory opens existing control",
+    "Main research opens existing control",
+    "Units drawer opens",
+    "All Combat reaches native combat IDs",
+    "Patrol handler arms targeting for combat units"
+  ],
+  "otherPassingChecks": [
+    "All Combat toggle OFF",
+    "Back restores main 0",
+    "Back restores main 1",
+    "Back restores main 2",
+    "Campaign Save succeeds before final audio build",
+    "Campaign copy ALPHA",
+    "Campaign copy BETA",
+    "Campaign copy GAMMA",
+    "Campaign copy Good luck, Commander.",
+    "Campaign copy North American Strategic Defense Agency",
+    "Campaign copy THE CAMPAIGN",
+    "Campaign copy THE PROJECT",
+    "Campaign copy THE YEAR IS 2100.",
+    "Campaign copy YOU ARE IN COMMAND",
+    "Campaign copy YOUR MISSION",
+    "Compact labels stay inside viewport",
+    "Compact wheel replacement same bounds",
+    "Exact installed APK hash",
+    "Final Campaign mode and fallback",
+    "Five menu actions without Return",
+    "Help opens existing guide",
+    "Move target projects to intended reachable tile",
+    "Music panel opens",
+    "Narration auto-starts after Campaign navigation",
+    "Native Music OFF effective",
+    "Native Music ON effective",
+    "Native Music preference restored ON",
+    "Native move order and position change",
+    "New Campaign footer retained",
+    "No duplicate header/side menu",
+    "Normal truck selection after menu returns",
+    "Orders opens existing queue",
+    "Orders parent restores menu",
+    "Players opens existing panel",
+    "Resume does not restart dismissed narration",
+    "Same wheel footprint",
+    "Seven Campaign main actions",
+    "Wheel return clears held input",
+    "X restores main 0",
+    "X restores main 1",
+    "X restores main 2"
+  ],
+  "installedAPK_SHA256": "e6305bde9892df245cdf4a1339e4afe06a09cea37d1dfea860756217e6662346",
+  "testStartedUtc": "2026-11-27T15:51:42Z",
+  "testCompletedUtc": "2026-11-27T16:34:11.320557+00:00",
+  "deadlineUtc": "2026-11-27T16:51:42+00:00",
+  "withinOneHourCeiling": true,
+  "seededGameplay": false,
+  "fixture": "Owned5562, retained temporary clean userdata; normal Campaign media download and first-mission units; normal archived checkpoint reused",
+  "viewports": [
+    "2400x1080",
+    "1280x720"
+  ],
+  "audioDurationMs": 33397,
+  "audioDecodedPlaybackAndLifecycleVerified": true,
+  "physicalSpeakerOutputListenedTo": false,
+  "resolvedFixtureAssertions": [
+    {
+      "name": "Music preference toggles",
+      "detail": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "Native Music ON control",
+      "detail": null
+    },
+    {
+      "name": "Normal truck selection after menu returns",
+      "detail": []
+    }
+  ],
+  "fixtureCorrections": "Music used stale child enabled state; effective Android musicState ON/OFF passed. Constructor point used tile corner; exact native centre verified and movement/arrival passed. Earlier viewport/selector/resource-name assumptions corrected; see README.",
+  "limits": [
+    "No long production or complete-mission run requested or performed.",
+    "Untouched Help search keyboard was attempted but not verified; no keyboard-pass claim.",
+    "Other modes did not receive the Campaign renderer fallback; Original UI has no new wheel styling."
+  ]
+}

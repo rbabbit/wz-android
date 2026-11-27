@@ -47,10 +47,11 @@ final class BattleBriefingView extends FrameLayout {
         } catch (IOException error) { throw new IllegalStateException("Briefing artwork unavailable", error); }
         addView(image, new LayoutParams(-1, -1));
         caption = new TextView(context);
+        if (destroyed) caption.setTag("wt-notice");
         caption.setText(destroyed ? "Your Command Centre was Destroyed" : "Protect Your Command Centre");
-        caption.setTextColor(TowersTheme.TEXT);
-        caption.setBackgroundColor(TowersTheme.PANEL);
-        caption.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL));
+        caption.setTextColor(destroyed ? InGameTheme.TEXT : TowersTheme.TEXT);
+        caption.setBackgroundColor(destroyed ? InGameTheme.PANEL : TowersTheme.PANEL);
+        caption.setTypeface(WarTable.regular(getContext()));
         caption.setGravity(Gravity.CENTER);
         caption.setIncludeFontPadding(false);
         caption.setMaxLines(2);

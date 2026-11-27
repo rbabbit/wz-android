@@ -85,6 +85,7 @@ final class BattleControls extends FrameLayout {
   private final ViewConfiguration touchConfig;
   private final OverScroller fling;
   private final String script;
+  private final String wheelScript;
   private JSONObject snapshot;
   private String accepted = "[]";
   private String viewport = "";
@@ -127,6 +128,16 @@ final class BattleControls extends FrameLayout {
     this.web = web;
     this.evaluateHost = evaluateHost;
     this.script = script;
+    String optional = "";
+    {
+      try (InputStream input = context.getAssets().open("warzone/ui/command-wheel.js")) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] chunk = new byte[4096];
+        for (int count; (count = input.read(chunk)) != -1;) out.write(chunk, 0, count);
+        optional = new String(out.toByteArray(), StandardCharsets.UTF_8);
+      } catch (IOException error) { Log.w("BattleControls", "Command Wheel could not load", error); }
+    }
+    wheelScript = optional;
     controlPreferences = context.getSharedPreferences("battle_controls", Context.MODE_PRIVATE);
     steeringPad = new ArmySteeringPad(context, this::evaluate, this::revealSteeringSize);
     steeringPad.setVisibility(GONE);
@@ -147,7 +158,7 @@ final class BattleControls extends FrameLayout {
     String path = page.getPath();
     if (path != null && (path.equals("/multiplayer/index.html")
         || path.matches("/warzone/mobile(?:-duel|-ffa|-challenge|-survival|-campaign)?\\.html"))) {
-      evaluateHost.accept("window.androidBattleGeneration=" + generation + ";\n" + script);
+      evaluateHost.accept("window.androidBattleGeneration=" + generation + ";\n" + script + (InGameUiSettings.commandWheel(getContext()) ? "\n" + wheelScript : ""));
     }
   }
 
@@ -722,8 +733,7 @@ final class BattleControls extends FrameLayout {
     String key = (towers ? "towers" : "system") + weight;
     Typeface found = fonts.get(key);
     if (found != null) return found;
-    Typeface base = towers ? Typeface.createFromAsset(getContext().getAssets(), "warzone/ui/Oswald.ttf")
-        : Typeface.create("sans-serif", Typeface.NORMAL);
+    Typeface base = WarTable.regular(getContext());
     Typeface face = Build.VERSION.SDK_INT >= 28
         ? Typeface.create(base, Math.max(1, Math.min(1000, weight)), false)
         : Typeface.create(base, weight >= 600 ? Typeface.BOLD : Typeface.NORMAL);

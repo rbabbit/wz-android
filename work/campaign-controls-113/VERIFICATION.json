@@ -1,0 +1,64 @@
+{
+  "scope": "Reproduced and repaired Build reopen failure, selected-row contrast and Project HQ native artwork",
+  "startedUtc": "2026-11-27T17:35:18Z",
+  "completedUtc": "2026-11-27T17:51:47.057031+00:00",
+  "withinOneHourCeiling": true,
+  "stoppedWhenChecksComplete": true,
+  "exactInstalledAPK_SHA256": "ed9dc0b05ee5ad9df9f2f6cd5827b3adcae271ac1b22a02fd70ec5e06271b242",
+  "passedChecks": [
+    "All Combat ON before regression",
+    "All Combat native selection restored after Build",
+    "Compact Build opening",
+    "Compact Build reopening",
+    "Compact screenshots visually inspected",
+    "Exact installed APK",
+    "Main wheel input restored",
+    "Manufacturing after Build succeeds",
+    "Research after Build succeeds",
+    "Wide Build reopening 1",
+    "Wide Build reopening 2",
+    "Wide Build reopening 3",
+    "Wide screenshots visually inspected",
+    "compact native HQ thumbnail",
+    "compact native constructors retained",
+    "compact selected generator readable",
+    "wide native HQ thumbnail",
+    "wide native constructors retained",
+    "wide selected generator readable"
+  ],
+  "reproduction": {
+    "reproducedOn": "0.99.112 exact retained APK",
+    "steps": [
+      "All Combat ON",
+      "Open Build",
+      "Close Build using panel control",
+      "Open wheel, choose Build again without visiting another command page"
+    ],
+    "actual": "lastResult accepted=false; buildOpen=false; exact user error toast",
+    "cause": "toggle stores headerRequest for Build; open(build) discards openSidebar Promise; completed request is never cleared. Closing Build via selectMode calls close with page empty, which returns before clearing headerRequest. Next toggle sees samePending and runs selectMode instead of openSidebar.",
+    "fix": "Return the existing openSidebar Promise and clear only the same completed Build request on resolve/reject. Retain in-flight cancellation and visible-panel toggle behaviour.",
+    "evidence": "REPRODUCED-build-reopen.json"
+  },
+  "fixture": "Owned emulator5562 temporary userdata; retained normal Campaign checkpoint; no seeded units, buildings or progress",
+  "viewports": [
+    "2400x1080",
+    "1280x720"
+  ],
+  "nativeEvidence": "Three constructor IDs retained during Build; All Combat native selectedIds restored to commandableIds after close",
+  "limits": [
+    "No full mission or long production suite required or run.",
+    "Original UI visual journey and other mode gameplay were not newly tested; original shared toggle semantics retained."
+  ],
+  "artProvenance": {
+    "source": "qa/v5.5/stock-build-menu.png",
+    "nativeBuildCardIndex": 1,
+    "sourceBox": [
+      137,
+      279,
+      246,
+      360
+    ],
+    "output": "app/src/main/assets/warzone/build-icons/A0CommandCentre.png",
+    "method": "Original engine-rendered Command Centre tile; same extraction formula as existing build thumbnails. No generated replacement."
+  }
+}

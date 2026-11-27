@@ -1,0 +1,264 @@
+----- pid 22924 at 2026-11-25 19:04:24.916739322+0000 -----
+
+Cmd line: com.rbabbit.warzonetowers.lab
+
+Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/1457
+"main" prio=5 tid=1 Native
+
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x735e0ca8 self=0x79fa59211380
+
+  | sysTid=22924 nice=-10 cgrp=top-app sched=0/0 handle=0x79fbd39c2050
+
+  | state=S schedstat=( 479377846 4826010299 446 ) utm=34 stm=13 core=2 HZ=100
+
+  | stack=0x7fff9cb61000-0x7fff9cb63000 stackSize=8188KB
+
+  | held mutexes=
+
+  native: #00 pc 00096476  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #01 pc 0007227b  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex+155) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #02 pc 0007ffd8  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+56) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #03 pc 000a7aca  /system/lib64/libc++.so (std::__1::__assoc_sub_state::copy+58) (BuildId: c12cf3b742247f2e6b5aad0ac3fd30b54f62a2aa)
+
+  native: #04 pc 000a7e18  /system/lib64/libc++.so (std::__1::future<void>::get+24) (BuildId: c12cf3b742247f2e6b5aad0ac3fd30b54f62a2aa)
+
+  native: #05 pc 00369811  /system/lib64/libhwui.so (android::uirenderer::renderthread::RenderProxy::setStopped+417) (BuildId: 3f4944b886c7833ad02a2df6f48c6fde)
+
+  at android.graphics.HardwareRenderer.nSetStopped(Native method)
+
+  at android.graphics.HardwareRenderer.setStopped(HardwareRenderer.java:596)
+
+  at android.view.ViewRootImpl.performDraw(ViewRootImpl.java:5618)
+
+  at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:4557)
+
+  at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:3127)
+
+  at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:10807)
+
+  at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1630)
+
+  at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1639)
+
+  at android.view.Choreographer.doCallbacks(Choreographer.java:1235)
+
+  at android.view.Choreographer.doFrame(Choreographer.java:1164)
+
+  at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1613)
+
+  at android.os.Handler.handleCallback(Handler.java:1070)
+
+  at android.os.Handler.dispatchMessage(Handler.java:125)
+
+  at android.os.Looper.dispatchMessage(Looper.java:333)
+
+  at android.os.Looper.loopOnce(Looper.java:263)
+
+  at android.os.Looper.loop(Looper.java:367)
+
+  at android.app.ActivityThread.main(ActivityThread.java:9287)
+
+  at java.lang.reflect.Method.invoke(Native method)
+
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+
+
+
+----- pid 24744 at 2026-11-25 19:11:05.205615467+0000 -----
+
+Cmd line: com.rbabbit.warzonetowers.lab
+
+Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/1457
+"main" prio=5 tid=1 Native
+
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x735e0ca8 self=0x79fa59211380
+
+  | sysTid=24744 nice=-10 cgrp=top-app sched=0/0 handle=0x79fbd39c2050
+
+  | state=S schedstat=( 617887943 952504060 570 ) utm=30 stm=30 core=3 HZ=100
+
+  | stack=0x7fff9cb61000-0x7fff9cb63000 stackSize=8188KB
+
+  | held mutexes=
+
+  native: #00 pc 00096478  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #01 pc 0007227b  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex+155) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #02 pc 0007ffd8  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+56) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #03 pc 000a7aca  /system/lib64/libc++.so (std::__1::__assoc_sub_state::copy+58) (BuildId: c12cf3b742247f2e6b5aad0ac3fd30b54f62a2aa)
+
+  native: #04 pc 000a7e18  /system/lib64/libc++.so (std::__1::future<void>::get+24) (BuildId: c12cf3b742247f2e6b5aad0ac3fd30b54f62a2aa)
+
+  native: #05 pc 00369811  /system/lib64/libhwui.so (android::uirenderer::renderthread::RenderProxy::setStopped+417) (BuildId: 3f4944b886c7833ad02a2df6f48c6fde)
+
+  at android.graphics.HardwareRenderer.nSetStopped(Native method)
+
+  at android.graphics.HardwareRenderer.setStopped(HardwareRenderer.java:596)
+
+  at android.view.ViewRootImpl.performDraw(ViewRootImpl.java:5618)
+
+  at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:4557)
+
+  at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:3127)
+
+  at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:10807)
+
+  at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1630)
+
+  at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1639)
+
+  at android.view.Choreographer.doCallbacks(Choreographer.java:1235)
+
+  at android.view.Choreographer.doFrame(Choreographer.java:1164)
+
+  at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1613)
+
+  at android.os.Handler.handleCallback(Handler.java:1070)
+
+  at android.os.Handler.dispatchMessage(Handler.java:125)
+
+  at android.os.Looper.dispatchMessage(Looper.java:333)
+
+  at android.os.Looper.loopOnce(Looper.java:263)
+
+  at android.os.Looper.loop(Looper.java:367)
+
+  at android.app.ActivityThread.main(ActivityThread.java:9287)
+
+  at java.lang.reflect.Method.invoke(Native method)
+
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+
+
+
+----- pid 25241 at 2026-11-25 19:13:34.878885261+0000 -----
+
+Cmd line: com.rbabbit.warzonetowers.lab
+
+Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/1457
+"main" prio=5 tid=1 Native
+
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x735e0ca8 self=0x79fa59211380
+
+  | sysTid=25241 nice=-10 cgrp=top-app sched=0/0 handle=0x79fbd39c2050
+
+  | state=S schedstat=( 579335663 1751743735 555 ) utm=31 stm=26 core=0 HZ=100
+
+  | stack=0x7fff9cb61000-0x7fff9cb63000 stackSize=8188KB
+
+  | held mutexes=
+
+  native: #00 pc 000df6b7  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+7) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #01 pc 0007bf85  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+181) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+  native: #02 pc 0006ed81  /system/lib64/libbinder.so (android::IPCThreadState::transact+1825) (BuildId: cfb3564ab133432f0b6bb93624892b78)
+
+  native: #03 pc 000871ac  /system/lib64/libbinder.so (android::BpBinder::transact+268) (BuildId: cfb3564ab133432f0b6bb93624892b78)
+
+  native: #04 pc 001cde8e  /system/lib64/libandroid_runtime.so (android_os_BinderProxy_transact+222) (BuildId: 14e015f8c02f7488e89f9924409b56fb)
+
+  at android.os.BinderProxy.transactNative(Native method)
+
+  at android.os.BinderProxy.transact(BinderProxy.java:599)
+
+  at android.view.IWindowManager$Stub$Proxy.getWindowInsets(IWindowManager.java:5895)
+
+  at android.window.WindowMetricsController.getWindowInsetsFromServerForDisplay(WindowMetricsController.java:117)
+
+  at android.window.WindowMetricsController.lambda$getWindowMetricsInternal$0(WindowMetricsController.java:98)
+
+  at android.window.WindowMetricsController.$r8$lambda$pFTaIba9cW7oBONGFT2xxYPhXLc(unavailable:0)
+
+  at android.window.WindowMetricsController$$ExternalSyntheticLambda0.get(D8$$SyntheticClass:0)
+
+  at android.view.WindowMetrics.getWindowInsets(WindowMetrics.java:147)
+
+  at WV.c1.j(chromium-SystemWebViewGoogle6432.aab-beta-815400418:1)
+
+  at WV.bv1.h(chromium-SystemWebViewGoogle6432.aab-beta-815400418:102)
+
+  at WV.bv1.i(chromium-SystemWebViewGoogle6432.aab-beta-815400418:5)
+
+  at WV.p80.onDisplayChanged(chromium-SystemWebViewGoogle6432.aab-beta-815400418:23)
+
+  at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate.handleDisplayEventInner(DisplayManagerGlobal.java:1642)
+
+  at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate.lambda$sendDisplayEvent$0(DisplayManagerGlobal.java:1581)
+
+  at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate.$r8$lambda$U7s70EKugVQNzFVIVvJsNmT_WdQ(unavailable:0)
+
+  at android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+
+  at android.os.Handler.handleCallback(Handler.java:1070)
+
+  at android.os.Handler.dispatchMessage(Handler.java:125)
+
+  at android.os.Looper.dispatchMessage(Looper.java:333)
+
+  at android.os.Looper.loopOnce(Looper.java:263)
+
+  at android.os.Looper.loop(Looper.java:367)
+
+  at android.app.ActivityThread.main(ActivityThread.java:9287)
+
+  at java.lang.reflect.Method.invoke(Native method)
+
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+
+
+
+----- pid 26676 at 2026-11-25 19:18:03.106124882+0000 -----
+
+Cmd line: com.rbabbit.warzonetowers.lab
+
+Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/1457
+"main" prio=5 tid=1 Runnable
+
+  | group="main" sCount=0 ucsCount=0 flags=0 obj=0x735e0ca8 self=0x79fa59211380
+
+  | sysTid=26676 nice=-10 cgrp=top-app sched=0/0 handle=0x79fbd39c2050
+
+  | state=R schedstat=( 557445226 838281476 433 ) utm=25 stm=30 core=2 HZ=100
+
+  | stack=0x7fff9cb61000-0x7fff9cb63000 stackSize=8188KB
+
+  | held mutexes= "mutator lock"(shared held)
+
+  at android.os.Handler.removeCallbacksAndMessages(Handler.java:904)
+
+  at WV.un2.a(chromium-SystemWebViewGoogle6432.aab-beta-815400418:8)
+
+  at WV.qn1.run(chromium-SystemWebViewGoogle6432.aab-beta-815400418:14)
+
+  - locked <@addr=0x2262d30> (a java.lang.Object)
+
+  at android.os.Handler.handleCallback(Handler.java:1070)
+
+  at android.os.Handler.dispatchMessage(Handler.java:125)
+
+  at android.os.Looper.dispatchMessage(Looper.java:333)
+
+  at android.os.Looper.loopOnce(Looper.java:263)
+
+  at android.os.Looper.loop(Looper.java:367)
+
+  at android.app.ActivityThread.main(ActivityThread.java:9287)
+
+  at java.lang.reflect.Method.invoke(Native method)
+
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+

@@ -103,6 +103,9 @@ final class MultiplayerLobbyView extends LinearLayout {
         scene.page(scene.split(photo,scene.panel(roomsPanel,null),.18f,.18f),profile,hide,refresh);
         grid.setVerticalSpacing(dp(6));grid.setPadding(0,dp(4),0,dp(4));
         removeAllViews();setPadding(0,0,0,0);addView(scene,new LayoutParams(-1,-1));
+        status.setTag("wt-notice");status.setTextColor(InGameTheme.TEXT);status.setTypeface(WarTable.regular(getContext()));
+        status.setPadding(dp(10),dp(7),dp(10),dp(7));
+        GradientDrawable noticeBackground=new GradientDrawable();noticeBackground.setColor(InGameTheme.PANEL);noticeBackground.setCornerRadius(dp(6));noticeBackground.setStroke(dp(1),InGameTheme.SECONDARY);status.setBackground(noticeBackground);
         updateControls();requestFocus();
     }
     void state(boolean ready,boolean loading,boolean hideEmpty,List<MultiplayerLobbyModel.Room> rooms,String error,String notice) {

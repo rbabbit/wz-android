@@ -1,0 +1,26 @@
+   if(i.hasExtra("native")){
+    String action=i.getStringExtra("native");
+    android.content.SharedPreferences prefs=a.getSharedPreferences("in_game_ui",0);
+    if(action.equals("style")){String value=i.getStringExtra("value");if("unset".equals(value))prefs.edit().remove("style").commit();else prefs.edit().putString("style",value).commit();}
+    Object setup=fieldValue(a,"campaignSetup");
+    if(action.equals("render")){if(setup==null)throw new Exception("Open Campaign first");Method m=setup.getClass().getDeclaredMethod("update",boolean.class,boolean.class,long.class,String.class,String.class);m.setAccessible(true);m.invoke(setup,false,true,107641680L,"downloading",null);}
+    if(action.equals("missing")||action.equals("restore")){
+     if(setup!=null)throw new Exception("Close Campaign before changing fixture media");
+     Object store=fieldValue(a,"campaignVideos");Method close=store.getClass().getDeclaredMethod("close");close.setAccessible(true);close.invoke(store);
+     File root=new File(a.getFilesDir(),"campaign-videos").getCanonicalFile(),installed=new File(root,"sequences-v1"),kept=new File(root,"sequences-v1.qa115-preserved"),fresh=new File(root,"sequences-v1.qa115-downloaded");
+     if(!root.getPath().startsWith(a.getFilesDir().getCanonicalPath()+File.separator))throw new Exception("Outside owned fixture");
+     if(action.equals("missing")){if(kept.exists()||!installed.isDirectory())throw new Exception("Unexpected prepared fixture");java.nio.file.Files.move(installed.toPath(),kept.toPath());}
+     else {if(!kept.isDirectory()||fresh.exists())throw new Exception("Missing preserved fixture or existing destination");if(installed.exists())java.nio.file.Files.move(installed.toPath(),fresh.toPath());java.nio.file.Files.move(kept.toPath(),installed.toPath());}
+     java.lang.reflect.Constructor<?> ctor=store.getClass().getDeclaredConstructor(Context.class);ctor.setAccessible(true);Field sf=a.getClass().getDeclaredField("campaignVideos");sf.setAccessible(true);sf.set(a,ctor.newInstance(a));
+    }
+    JSONObject state=new JSONObject().put("style",prefs.contains("style")?prefs.getString("style",null):JSONObject.NULL);
+    Class<?> settings=context.getClassLoader().loadClass("com.rbabbit.blocknight.warzone.InGameUiSettings");Method wheel=settings.getDeclaredMethod("commandWheel",Context.class);wheel.setAccessible(true);state.put("wheel",wheel.invoke(null,a));
+    Object store=fieldValue(a,"campaignVideos");JSONObject media=new JSONObject();for(String name:new String[]{"ready","downloading","phase","downloadedBytes"}){Method m=store.getClass().getDeclaredMethod(name);m.setAccessible(true);media.put(name,m.invoke(store));}state.put("media",media);
+    setup=fieldValue(a,"campaignSetup");state.put("setup",setup!=null);
+    if(setup!=null)for(String name:new String[]{"status","progress","download","start","saves"}){
+     android.view.View v=(android.view.View)fieldValue(setup,name);android.graphics.Rect bounds=new android.graphics.Rect();boolean visible=v.getGlobalVisibleRect(bounds)&&v.isShown();JSONObject b=new JSONObject().put("visible",visible).put("visibility",v.getVisibility()).put("enabled",v.isEnabled()).put("bounds",new JSONArray(new int[]{bounds.left,bounds.top,bounds.right,bounds.bottom}));
+     if(v instanceof android.widget.TextView)b.put("text",((android.widget.TextView)v).getText().toString());
+     if(v instanceof android.widget.ProgressBar){android.widget.ProgressBar p=(android.widget.ProgressBar)v;b.put("progress",p.getProgress()).put("max",p.getMax()).put("indeterminate",p.isIndeterminate());}state.put(name,b);
+    }
+    write(id,state.toString());return;
+   }

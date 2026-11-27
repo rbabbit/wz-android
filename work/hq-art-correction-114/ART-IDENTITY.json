@@ -1,0 +1,27 @@
+{
+  "correctAssetURL": "https://raw.githubusercontent.com/Warzone2100/warzone2100/4.7.0/doc/images/hq.png",
+  "correctAssetSHA256": "7f5fc56bf8a713828825a3c60d33b19b3f7764341197c7ffeb587efe7419f4ba",
+  "officialGuide": "https://github.com/Warzone2100/warzone2100/blob/4.7.0/doc/quickstartguide.asciidoc",
+  "guideIdentity": "image:images/hq.png and adjacent text identify the Command Center (HQ).",
+  "structures": {
+    "A0CommandCentre": {
+      "id": "A0CommandCentre",
+      "name": "Command Center",
+      "type": "HQ",
+      "structureModel": [
+        "blhq.pie"
+      ],
+      "baseModel": "blbhq.pie"
+    },
+    "A0ComDroidControl": {
+      "id": "A0ComDroidControl",
+      "name": "Command Relay Center",
+      "type": "COMMAND RELAY",
+      "structureModel": [
+        "bldrdcm0.pie"
+      ],
+      "baseModel": "BLBDRDCM.pie"
+    }
+  },
+  "previousError": "0.99.113 used native stock Build menu card1, which is the Command Relay Center. A successful image-load check did not verify building identity."
+}

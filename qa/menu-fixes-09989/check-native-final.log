@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-native-final.py", line 38, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-native-final.py", line 36, in main
+    home();ui.tap('Maze Escort');ui.wait('THE RECOVERED KEY');ui.tap('CONTINUE');ui.wait('Begin Escort',seconds=55);shot('c3-maze-briefing');ui.tap('Begin Escort');ui.wait('Convoy 1×',seconds=15);ui.tap('Convoy 1×');ui.wait('Convoy 2×');shot('c3-maze-live');ui.back();ui.wait('Return');ui.tap('Return');ui.wait('THE RECOVERED KEY');ui.back();home();shot('c3-return-home');record('Final Maze gameplay','Continue -> briefing -> Begin Escort -> Convoy 2x -> Return -> Home')
+                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: Begin Escort
+Total test seconds 1127.267758699949
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-native-final.py", line 38, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-native-final.py", line 36, in main
+    home();ui.tap('Maze Escort');ui.wait('THE RECOVERED KEY');ui.tap('CONTINUE');ui.wait('Begin Escort',seconds=55);shot('c3-maze-briefing');ui.tap('Begin Escort');ui.wait('Convoy 1×',seconds=15);ui.tap('Convoy 1×');ui.wait('Convoy 2×');shot('c3-maze-live');ui.back();ui.wait('Return');ui.tap('Return');ui.wait('THE RECOVERED KEY');ui.back();home();shot('c3-return-home');record('Final Maze gameplay','Continue -> briefing -> Begin Escort -> Convoy 2x -> Return -> Home')
+                                                                                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: Begin Escort

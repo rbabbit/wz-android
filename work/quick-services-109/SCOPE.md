@@ -1,0 +1,1 @@
+Quick Game footer Saved Games backed by native archives; music QuickGame mode mapping; existing Rewards shop with purchases stored for Waves/Survival/Challenge, as explicitly selected by user. Preserve older deliveries and app data. No publication. Tests capped25min; extension requested but not assumed.

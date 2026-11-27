@@ -1,0 +1,2 @@
+import check97 as q,json
+r=q.evaluate("(()=>{const g=document.getElementById('warzone-game-frame').contentWindow;return JSON.stringify({ui:window.WarzoneCommandWheel.report(),cmd:{page:g.__warzoneCommands.report().page,build:g.__warzoneCommands.report().buildOpen,native:g.__warzoneCommands.report().nativeMenu},tech:g.__blockNightResearch.report().open});})()");print(r);q.ui.tap('Open command wheel');q.ui.wait('Units',10);q.ui.tap('Units');q.shot('delivery-wheel-units');print(q.evaluate('JSON.stringify(window.WarzoneCommandWheel.report())'))

@@ -1352,7 +1352,19 @@ function prepareSurvivalModule(module, config) {
               + 'groupmenu=0\n'
               + 'optionsButtonVisibility=0\n'
               + 'cameraAccel=0\n';
-            const graphicsConfig = 'terrainMode=1\nterrainShadingQuality=512\ntextureSize=2048\n';
+            let graphicsConfig = 'terrainMode=1\nterrainShadingQuality=512\ntextureSize=2048\n';
+            // SwiftShader advertises compressed arrays but renders this terrain black.
+            // Apply the narrow fallback here because startup recreates native config.
+            let graphicsProbe;
+            try {
+              graphicsProbe = document.createElement('canvas').getContext('webgl2');
+              const info = graphicsProbe?.getExtension('WEBGL_debug_renderer_info');
+              const renderer = info ? String(graphicsProbe.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+              const softwareFallback = /swiftshader/i.test(renderer);
+              if (softwareFallback) graphicsConfig += 'textureCompression=0\n';
+              Module.blockNightGraphicsCompatibility = {renderer, uncompressedTerrain:softwareFallback};
+            } catch (_) { /* Retain the native compression choice if detection is unavailable. */ }
+            finally { graphicsProbe?.getExtension('WEBGL_lose_context')?.loseContext(); }
             let previousConfig = '';
             try { previousConfig = Module.FS.readFile(configPath, { encoding: 'utf8' }); } catch (_) {}
             const audioLevels = ['cdvol', 'fxvol', 'voicevol'].map(key => {

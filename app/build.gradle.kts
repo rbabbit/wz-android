@@ -6,7 +6,11 @@ val playStoreBuild = providers.gradleProperty("playStoreBuild").map(String::toBo
 val testAds = providers.gradleProperty("warzoneMonetisationTest").map(String::toBoolean).orElse(false).get()
 val liveAdApp = providers.gradleProperty("warzoneAdMobAppId").orNull.orEmpty()
 val liveAdUnit = providers.gradleProperty("warzoneAdMobRewardedUnit").orNull.orEmpty()
-val monetisation = testAds || (playStoreBuild && liveAdApp.isNotEmpty() && liveAdUnit.isNotEmpty())
+val liveAds = providers.gradleProperty("warzoneMonetisationLive").map(String::toBoolean).orElse(playStoreBuild).get()
+require(testAds || !liveAds || (liveAdApp.isNotEmpty() && liveAdUnit.isNotEmpty())) {
+    "Live ads require warzoneAdMobAppId and warzoneAdMobRewardedUnit. Use warzoneMonetisationTest=true for demo ads."
+}
+val monetisation = testAds || liveAds
 val publisherKeystore = providers.environmentVariable("WZ_RELEASE_KEYSTORE").orNull
 val playGamesConfig = groovy.json.JsonSlurper().parse(file("src/main/assets/warzone/play-games.json")) as Map<*, *>
 val playGamesApplicationId = playGamesConfig["gamesApplicationId"]?.toString().orEmpty()
@@ -19,10 +23,11 @@ android {
         applicationId = "com.rbabbit.warzonetowers.lab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 95_000_194
-        versionName = "0.99.94"
+        versionCode = 95_000_219
+        versionName = "0.99.119"
         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())
+        buildConfigField("boolean", "MONETISATION_TEST", testAds.toString())
         buildConfigField("String", "REWARDED_AD_UNIT", "\""+(if (testAds) "ca-app-pub-3940256099942544/5224354917" else liveAdUnit)+"\"")
         resValue("string", "warzone_admob_app_id", if (testAds || !monetisation) "ca-app-pub-3940256099942544~3347511713" else liveAdApp)
         resValue("string", "play_games_application_id", playGamesApplicationId)

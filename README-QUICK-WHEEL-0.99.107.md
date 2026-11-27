@@ -1,0 +1,11 @@
+# Warzone 2100 Android 0.99.107 — Quick Game wheel cleanup
+
+Implements the approved compact header/wheel mock for Quick Game with Command Wheel enabled. The original live level/wave status, health bar, enemy preview, Map view and Next Wave controls are reparented beside the small brand into one header row. Their existing handlers remain attached. Header Menu/Back and the duplicate picker tier strip are hidden only in this mode. Menu replaces Build in the wheel; T1–T4 continue opening the original defence list.
+
+The actual selected defence receives an amber fill/border and inset marker. The picker gains a close button. Opening the wheel closes the original picker's logical state; wheel/menu X and Back no longer reveal that still-open picker. The Java viewport reservation is reduced only for Quick Game's wheel header. Original UI, Maze, other game modes, native rules, wave timers, ads, saves and the restored Quick Game setup page remain otherwise unchanged.
+
+Verification: source review, JavaScript syntax, Android compilation and matching signing identity succeeded. Runtime/visual/gameplay verification is BLOCKED. The exact APK could not be installed in owned emulator5562: automatic installation reported insufficient space; explicit install sessions encountered truncated/incomplete Windows ADB input; incremental installation failed with a host file-descriptor error. No live header, highlight, close, placement, wave or compact-phone pass is claimed. The user approved an initial20-minute cap and extensions of10 and5 minutes; further runtime work stopped without requesting another extension.
+
+Fixture recovery used temporary same-signature manifest-only storage helpers on owned5562, never the physical phone or5558/5560. Main app data was preserved with uninstall-keep-data and a private host backup; the inactive worldtest APK was backed up and restored. Main app data remains retained but its normal APK is not installed because of the blocker. Private app data/helper APKs are excluded from the complete source archive. Prior releases and source archives are preserved.
+
+This is a local normal-channel demo-ad APK for user review, not a runtime-verified release. No publication, AAB, GitHub or update-feed changes.

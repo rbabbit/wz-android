@@ -448,7 +448,14 @@
       state.headerRequest=null;++state.navigationSerial;
       return target==='build'?selectMode():close();
     }
-    const result=open(page);state.headerRequest={page:target,navigation:state.navigationSerial};return result;
+    const result=open(page),request={page:target,navigation:state.navigationSerial};state.headerRequest=request;
+    if(target==='build'){
+      // A completed catalogue open is no longer a pending toggle. Otherwise
+      // closing Build leaves this latch behind and the next open closes again.
+      const finished=()=>{if(state.headerRequest===request)state.headerRequest=null;};
+      Promise.resolve(result).then(finished,finished);
+    }
+    return result;
   }
   function toggleBuild(){return toggle('build');}
   function open(page='build'){
@@ -464,7 +471,7 @@
       const navigation=++state.navigationSerial;return selectMode().then(()=>{if(navigation===state.navigationSerial)return open('players');});
     }
     if(polishedTowers)host.TowersStatus?.close?.();
-    if(page==='build'){openSidebar();return;}
+    if(page==='build')return openSidebar();
     if(page!=='players'){cancelPlayersNavigation();if(playersState.nativeMenu){notify('Close player controls first.');return false;}}
     const previousContent=element('wt-page-content');rememberPanelScroll(previousContent);if(previousContent)delete previousContent.dataset.labScrollKey;
     state.buildOpen=false;if(element('wt-build-sidebar'))element('wt-build-sidebar').hidden=true;
@@ -2055,7 +2062,7 @@
     hidePreview:()=>{cancelLinePlacement();window.WarzoneBuildDisplay?.clearPreview();window.WarzoneBuildDisplay?.highlightDemolition?.(0);if(state.demolition){state.demolition.hoverId=0;updateDemolitionUI();}state.previewPoint=null;const ghost=document.getElementById('wt-build-ghost');if(ghost)ghost.setAttribute('hidden','');},
     toggleDemolish,cancelDemolish,cancelDemolishForControl,isDemolishing:()=>demolitionActive(),previewDemolish,demolishAt,
     endBattle,isOpen:()=>Boolean(state.page),isPlacement:()=>Boolean(state.placement),nativeMenuOpen:()=>Boolean(state.nativeMenu&&state.nativeMenu!=='build'),nativeClosing:()=>Boolean(state.nativeClosePromise),nativeBuildOpen:()=>Boolean(state.placement)||state.nativeMenu==='build',nativeBuildMenuOpen:()=>state.nativeMenu==='build'&&!state.nativeToolReady,nativeHudHidden:()=>state.nativeHudHidden,nativeBuildTap,nativeBuildMenuTap,queueNativeSite,selectMode,afterBuildExit,selectNearbyTrucks,deselectUnits,openBuild,
-    report:()=>({version:77,moduleTargets:moduleTargets(),modulePending:Array.from(state.modulePending.values()),truckSelection:state.truckSelection,selectingTrucks:Boolean(state.selectionPromise),page:state.page,buildOpen:state.buildOpen,nativeHudHidden:state.nativeHudHidden,pendingItem:state.pendingItem,siteChecks:state.siteChecks,pending:state.pending.size,writes:state.writes,acks:state.acks,timeouts:state.timeouts,
+    report:()=>({version:77,moduleTargets:moduleTargets(),modulePending:Array.from(state.modulePending.values()),truckSelection:state.truckSelection,selectingTrucks:Boolean(state.selectionPromise),headerRequest:state.headerRequest?{...state.headerRequest}:null,sidebarOpening:state.sidebarOpening===true,page:state.page,buildOpen:state.buildOpen,nativeHudHidden:state.nativeHudHidden,pendingItem:state.pendingItem,siteChecks:state.siteChecks,pending:state.pending.size,writes:state.writes,acks:state.acks,timeouts:state.timeouts,
       placements:state.placements,rejects:state.rejects,opens:state.opens,closes:state.closes,placement:state.placement?.id,linePlacement:state.lineDrafts.has(state.linePreviewToken)?lineSummary(state.lineDrafts.get(state.linePreviewToken)):null,lineValidations:state.lineValidationCount,lastLine:state.lastLine,
       ...(polishedTowers?{factory:state.factory,factoryRecipeKey:state.factoryRecipeKey,factoryQueueOpen:state.factoryQueueOpen,factoryMenuOpen:state.factoryMenuOpen,productionPending:Array.from(state.productionRequests.values()),productionFeedback:productionFeedbackValue()}:{}),
       demolition:state.demolition?{workerIds:state.demolition.workers.slice(),targetId:state.demolition.hoverId,busy:state.demolition.busy,targetCount:state.demolition.targets.length}:null,demolitionOpening:state.demolitionOpening,

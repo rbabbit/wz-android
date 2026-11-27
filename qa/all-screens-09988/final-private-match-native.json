@@ -1,0 +1,481 @@
+{
+  "readyResult": "READY transitioned directly from actual room into the owned match; fixture expected room-ready state and was corrected to accept this real transition.",
+  "report": {
+    "active": true,
+    "controls": {
+      "activeJob": null,
+      "baseJumps": 0,
+      "battleActive": true,
+      "boxes": 0,
+      "cameraSafe": true,
+      "canIssueOrders": true,
+      "cancels": 9,
+      "combatContext": "native-combat90:56878:1:0",
+      "combatLock": false,
+      "combatLockRequested": false,
+      "combatLockState": {
+        "activation": "",
+        "combatIds": [],
+        "commandableIds": [],
+        "context": "native-combat90:56878:1:0",
+        "deselectAppliedNonce": "",
+        "deselectNonce": "",
+        "enabled": false,
+        "pendingDeselect": false,
+        "player": 0,
+        "protectedIds": [],
+        "reason": "off",
+        "requestNonce": "mp-combat-1795627527716-2",
+        "requestedSuspended": false,
+        "revision": 2,
+        "selectedIds": [],
+        "suspended": false
+      },
+      "combatLockSuspended": false,
+      "combatOverride": "",
+      "commandCalls": 0,
+      "commands": [
+        "combat",
+        "all-combat",
+        "all-units",
+        "trucks",
+        "stop",
+        "base",
+        "manufacturing",
+        "research",
+        "build"
+      ],
+      "dropped": 0,
+      "enabled": true,
+      "gesture": null,
+      "gestureActive": false,
+      "guardedStopError": "",
+      "guardedStopIntent": null,
+      "guardedStopPending": false,
+      "guardedStopRoute": "",
+      "guardedStopState": null,
+      "heldKeys": [],
+      "heldMouse": null,
+      "hudVisible": true,
+      "lastAction": "phase:game",
+      "lastError": "",
+      "manualSelectionRevision": 0,
+      "panMoves": 0,
+      "panelOpen": false,
+      "pans": 0,
+      "pendingClicks": 0,
+      "phase": "game",
+      "pinchSteps": 0,
+      "pinches": 0,
+      "pointers": 0,
+      "queued": 0,
+      "queuedPointerEvents": 0,
+      "repairPolicyCanToggle": true,
+      "repairPolicyConfirmedNonce": "",
+      "repairPolicyEnabled": false,
+      "repairPolicyError": "",
+      "repairPolicyIntent": null,
+      "repairPolicyPending": false,
+      "repairPolicyRequested": null,
+      "repairPolicyState": {
+        "applied": false,
+        "appliedIds": [],
+        "canIssueOrders": true,
+        "combatIds": [],
+        "context": "native-combat90:56878:1:0",
+        "diagnosticUnitsTruncated": false,
+        "enabled": false,
+        "failedIds": [],
+        "managed": false,
+        "pending": false,
+        "pendingIds": [],
+        "protectedIds": [],
+        "reason": "unmanaged",
+        "requestNonce": "",
+        "revision": 1,
+        "schemaVersion": 93,
+        "scope": "owned-combat-map",
+        "thresholdHealthPercent": 75,
+        "units": [],
+        "worldSafe": true
+      },
+      "rightClicks": 0,
+      "rotationMoves": 0,
+      "rotations": 0,
+      "stopAcks": 0,
+      "stopOrders": 0,
+      "stopPending": false,
+      "stoppedUnitIds": [],
+      "taps": 0,
+      "tiltMoves": 0,
+      "tilts": 0,
+      "version": 2
+    },
+    "errors": [
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (6912,9472), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (6144,9728), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (7936,9216), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (8448,8960), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (8320,9216), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (10496,7808), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (3712,4480), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (3072,4992), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (1280,3712), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (1280,3456), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (1152,2944), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (5504,10240), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (4864,9984), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (5376,7936), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (1024,7808), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (5632,512), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (11776,2432), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (11392,3328), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (6784,10112), size (1,1) (**Further warnings of this type are suppressed.)",
+      "warning |17:25:19: [buildFeature:255] Feature not aligned. position (10752,8704), size (1,1) (**Further warnings of this type are suppressed.)"
+    ],
+    "events": [
+      {
+        "at": 1795627525228.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (7). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525229.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (7) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525229.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (8). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525229.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (8) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525229.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (9). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (9) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (10). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (10) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (11). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (11) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (12). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (12) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (14). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525230.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (14) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525231.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (15). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525231.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (15) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525231.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (16). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525231.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (16) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525231.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (17). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525231.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (17) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525231.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (18). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525232.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (18) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525232.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (19). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525232.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (19) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525233.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (20). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525233.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (20) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525233.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (21). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525234.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (21) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525234.0,
+        "detail": "net     |17:25:25: [clearPlayer:100] R.I.P. Commander (22). quietly is true",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525234.0,
+        "detail": "net     |17:25:25: [gameInit:577] removing disabled AI (22) from map.",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525234.0,
+        "detail": "net     |17:25:25: [gameInit:599] Player count: 2",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525717.0,
+        "detail": false,
+        "type": "loading"
+      },
+      {
+        "at": 1795627525717.0,
+        "detail": "connecting",
+        "type": "phase"
+      },
+      {
+        "at": 1795627525740.0,
+        "detail": "info    |17:25:25: [NETreplaySaveStart:199] Started writing replay file \"replay/multiplay/20261125_172525_multiplay_p0.wzrp\".",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627525741.0,
+        "detail": false,
+        "type": "loading"
+      },
+      {
+        "at": 1795627525771.0,
+        "detail": "net     |17:25:25: [NETprocessSystemMessage:2651] Receiving MSG_PLAYER_INFO for player 0 (human)",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627527174.0,
+        "detail": "game",
+        "type": "phase"
+      },
+      {
+        "at": 1795627527944.0,
+        "detail": "net     |17:25:27: [multiPlayerLoop:556] I have entered the game @ 2",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627527944.0,
+        "detail": "net     |17:25:27: [multiPlayerLoop:559] === Sending hash to host ===",
+        "type": "native-message"
+      },
+      {
+        "at": 1795627527945.0,
+        "detail": "net     |17:25:27: [sendDataCheck:636] sent hash to host",
+        "type": "native-message"
+      }
+    ],
+    "everReceived": true,
+    "loading": false,
+    "loadingCoverVisible": false,
+    "nativeUi": {
+      "cameraSafe": true,
+      "canIssueOrders": true,
+      "combatLock": {
+        "activation": "",
+        "combatIds": [],
+        "commandableIds": [],
+        "context": "native-combat90:56878:1:0",
+        "deselectAppliedNonce": "",
+        "deselectNonce": "",
+        "enabled": false,
+        "pendingDeselect": false,
+        "player": 0,
+        "protectedIds": [],
+        "reason": "off",
+        "requestNonce": "mp-combat-1795627527716-2",
+        "requestedSuspended": false,
+        "revision": 2,
+        "selectedIds": [],
+        "suspended": false
+      },
+      "gameTime": 38602,
+      "lobbyReady": false,
+      "nativeMenuOpen": false,
+      "networkName": "Player(m)",
+      "patrol": {},
+      "phase": "game",
+      "player": 0,
+      "playerName": "Player(m)",
+      "power": 2649,
+      "protocolMajor": 16384,
+      "protocolMinor": 104,
+      "queuedPower": 0,
+      "radar": {
+        "bottom": 506,
+        "left": 908,
+        "right": 1181,
+        "top": 233,
+        "visible": true
+      },
+      "realPlayer": 0,
+      "rendered": true,
+      "repairPolicy": {
+        "applied": false,
+        "appliedIds": [],
+        "canIssueOrders": true,
+        "combatIds": [],
+        "context": "native-combat90:56878:1:0",
+        "diagnosticUnitsTruncated": false,
+        "enabled": false,
+        "failedIds": [],
+        "managed": false,
+        "pending": false,
+        "pendingIds": [],
+        "protectedIds": [],
+        "reason": "unmanaged",
+        "requestNonce": "",
+        "revision": 1,
+        "schemaVersion": 93,
+        "scope": "owned-combat-map",
+        "thresholdHealthPercent": 75,
+        "units": [],
+        "worldSafe": true
+      },
+      "roomGeneration": "",
+      "spectator": false,
+      "uiStatus": {
+        "connectionText": "",
+        "connections": [],
+        "kind": "normal",
+        "timerText": ""
+      },
+      "view": {
+        "camera": {
+          "distance": 2600,
+          "limits": {
+            "distanceMax": 5000,
+            "distanceMin": 0,
+            "pitchMax": 65353,
+            "pitchMin": 49516,
+            "yawPeriod": 65536
+          },
+          "pitch": 58254,
+          "requestNonce": "",
+          "x": 10624,
+          "y": 11392,
+          "yaw": 0
+        },
+        "capturedAt": 99409,
+        "frame": 986,
+        "height": 489,
+        "left": 0,
+        "matrix": [
+          1.7180413007736206,
+          0,
+          0,
+          0,
+          0,
+          2.9933276176452637,
+          -0.6588253974914551,
+          -0.6492329835891724,
+          0,
+          2.794926166534424,
+          0.785121500492096,
+          0.7736902236938477,
+          -18252.470703125,
+          30602.08203125,
+          11312.9384765625,
+          11803.4189453125
+        ],
+        "top": 0,
+        "width": 1164
+      },
+      "worldReady": true,
+      "worldSafe": true
+    },
+    "phase": "game",
+    "playerName": "Player(m)",
+    "room": {
+      "chatScroll": 0,
+      "feedback": "",
+      "mapOpen": false,
+      "messages": 0,
+      "pending": null,
+      "sound": {
+        "cancellations": 0,
+        "presses": 1,
+        "sounds": 1
+      },
+      "visible": false
+    },
+    "roomEstablished": true,
+    "sockets": [
+      {
+        "id": 293705818,
+        "received": 8115
+      }
+    ],
+    "status": ""
+  }
+}

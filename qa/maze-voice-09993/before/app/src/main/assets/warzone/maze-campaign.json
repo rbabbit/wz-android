@@ -1,0 +1,255 @@
+[
+  {
+    "title": "Cliff Maze",
+    "summary": "Get the recovered technology out of the maze.",
+    "briefing": "Your convoy is carrying recovered technology the Project needs to fight NEXUS. Escort it through the maze to the safe zone.",
+    "debrief": "The cargo is safe. The enemy transmissions lead to a relay across Splitwater Ford.",
+    "rivers": [["y", 25, 6, 4, 0]],
+    "radio": [
+      ["Lead tank", "Contacts at both ends of the pass. They're coming for the cargo."],
+      ["Carrier Two", "They knew which junction we'd stop at. Someone's tracking us."],
+      ["Project Control", "New Paradigm markings. Their orders are signed by NEXUS."],
+      ["Carrier Three", "They've offered us safe passage if we hand over the key."],
+      ["Project Control", "We traced their signal to a relay across the river. Get there."]
+    ]
+  },
+  {
+    "title": "Splitwater Ford",
+    "summary": "Cross the river and intercept the relay's orders.",
+    "briefing": "The relay is still transmitting. Cross Splitwater Ford so the sensor tank can pick up the New Paradigm's orders. The key stays with the convoy.",
+    "debrief": "The intercepted orders demand the cargo intact. The New Paradigm knows what the key can do.",
+    "route": [[64,314],[64,273],[235,273],[235,218],[119,218],[119,175],[284,175],[284,119]],
+    "stops": [1,2,3,5,6], "rivers": [["x", 178, 10, 12, 3]], "shoulder": 9,
+    "radio": [
+      ["Lead tank", "First patrol spotted. The ford is just beyond them."],
+      ["Carrier Two", "Second bank is moving. Cover both approaches."],
+      ["Project Control", "We're picking up a transmission. Hold them off."],
+      ["Relay intercept", "All units, bring the cargo back intact."],
+      ["Lead tank", "They want the key, not the road. Keep moving."]
+    ]
+  },
+  {
+    "title": "Broken Bridge",
+    "summary": "Take the maintenance road around the ruined crossing.",
+    "briefing": "The main bridge is gone. A maintenance crew left a service road upstream. Use it to get the key across and look for a place to decode it.",
+    "debrief": "The maintenance road is clear. An old mill on the far bank still has a working terminal.",
+    "route": [[56,344],[56,299],[148,299],[148,240],[294,240],[294,176],[237,176],[237,110],[321,110],[321,61]],
+    "stops": [1,3,4,5,7], "rivers": [["x", 186, 13, 8, 15]], "spurs": [[[148,299],[165,299]]],
+    "radio": [
+      ["Carrier Three", "The old span is gone. Take the service road."],
+      ["Lead tank", "They're waiting at the detour. Set up by the turn."],
+      ["Project Control", "Their rocket crews are guarding the far bank."],
+      ["Carrier Two", "More tracks on the maintenance road. They're closing in."],
+      ["Lead tank", "I can see the mill. Clear the last junction."]
+    ]
+  },
+  {
+    "title": "Mill Bend",
+    "summary": "Take the key to the mill's surviving terminal.",
+    "briefing": "The mill once served the river authority. Its terminal might identify the command key. Follow the paved bends and keep the sensor tank within reach of the terminal.",
+    "debrief": "The mill records point to Lockworks. It held the authority keys for the whole river network.",
+    "route": [[106,340],[106,290],[230,290],[230,250],[156,250],[156,211],[281,211],[281,171],[225,171],[225,132],[307,132],[307,82]],
+    "stops": [1,2,4,6,9], "rivers": [["x", 194, 11, 11, 32]], "shoulder": 7,
+    "radio": [
+      ["Carrier Two", "Tight shoulders here. Build before the convoy rounds the bend."],
+      ["Project Control", "That old mill terminal is still drawing power."],
+      ["Lead tank", "They've put rocket tanks on the mill road."],
+      ["Carrier Three", "Terminal found a match. The key belongs to the river authority."],
+      ["Project Control", "Get to Lockworks. Its records can tell us the rest."]
+    ]
+  },
+  {
+    "title": "Lockworks",
+    "summary": "Decode what the key can do.",
+    "briefing": "Reach the two lock gates and get the sensor tank close enough to read the control records. The New Paradigm is sending heavier tanks to close the crossings.",
+    "debrief": "The key can revoke the central relay's authority. The enemy knows we decoded it and is opening the floodgates.",
+    "route": [[62,336],[62,295],[243,295],[243,246],[111,246],[111,188],[280,188],[280,135],[326,135],[326,75]],
+    "stops": [1,2,3,4,6,8], "rivers": [["x", 181, 15, 7, 44]], "shoulder": 8,
+    "radio": [
+      ["Lead tank", "The first lock is ahead. Heavy armour on its approach."],
+      ["Carrier Two", "The gate controls are still linked. That shouldn't be possible."],
+      ["Project Control", "We found the command record. Keep the convoy close."],
+      ["Lead tank", "More tanks at the second lock. They're buying time."],
+      ["Project Control", "The key can revoke the relay's authority over the sector."],
+      ["Carrier Three", "They're opening the floodgates. Get onto the raised road."]
+    ],
+    "reinforcements": [["Lead tank", "Second group at the gates. The first is still fighting."]]
+  },
+  {
+    "title": "Floodplain",
+    "summary": "Reach high ground before the flood closes the valley.",
+    "briefing": "The low roads are underwater. Follow the raised causeway through the floodplain and prepare defences at the dry pull-offs.",
+    "debrief": "The convoy clears the floodplain. A familiar signal is coming from the deep cut ahead.",
+    "route": [[87,344],[87,291],[205,291],[205,256],[301,256],[301,207],[155,207],[155,157],[270,157],[270,111],[318,111],[318,63]],
+    "stops": [1,3,4,6,8,9], "rivers": [["x", 219, 23, 11, 61]], "shoulder": 6, "crossing": 6,
+    "radio": [
+      ["Lead tank", "The low road is gone. Stay on the causeway."],
+      ["Carrier Three", "Dry pull-off ahead. That's our place to build."],
+      ["Project Control", "Heavy units are coming down the service ramp."],
+      ["Carrier Two", "They've cut off the road behind us. Keep going."],
+      ["Lead tank", "Water's rising at the next bend. Cover the dry side."],
+      ["Project Control", "High ground is close. Clear the last attack."]
+    ]
+  },
+  {
+    "title": "Blackwater Cut",
+    "summary": "Find the source of the signal across the gorge.",
+    "briefing": "NEXUS traffic is coming from across the cut. Move the convoy along the paved ledges while defending it from armour on the road and artillery across the water.",
+    "debrief": "The same NEXUS signal precedes every attack. A New Paradigm crew has asked to speak at Twin Bridges.",
+    "route": [[68,347],[68,297],[158,297],[158,246],[281,246],[281,200],[205,200],[205,151],[314,151],[314,111],[258,111],[258,61]],
+    "stops": [1,3,4,6,7,9], "rivers": [["x", 217, 17, 13, 81]], "shoulder": 7,
+    "radio": [
+      ["Carrier Two", "Tracks on our bank. Guns across the river."],
+      ["Lead tank", "Their shells reach the road. Build on the ledges."],
+      ["Project Control", "There's the NEXUS signal again. It came just before contact."],
+      ["Carrier Three", "They're talking to both sides of the gorge."],
+      ["Relay intercept", "Prior instructions cancelled. All units engage."],
+      ["Project Control", "One crew broke radio silence. Meet them at Twin Bridges."]
+    ]
+  },
+  {
+    "title": "Twin Bridges",
+    "summary": "Hear the warning from a New Paradigm crew.",
+    "briefing": "A New Paradigm crew wants to warn us about the relay. Cross both bridges to reach their signal and keep the convoy ready to move if it is a trap.",
+    "debrief": "The crew's orders were overridden from the relay. They sent a copy of their command traffic before going silent.",
+    "route": [[70,347],[70,301],[268,301],[268,258],[133,258],[133,211],[284,211],[284,164],[327,164],[327,116],[277,116],[277,64]],
+    "stops": [1,2,4,5,6,9], "rivers": [["x", 190, 16, 6, 99]], "shoulder": 7,
+    "radio": [
+      ["Unknown crew", "Project convoy, our last set of orders wasn't ours."],
+      ["Lead tank", "First bridge clear enough to cross. Watch the ramp."],
+      ["Carrier Two", "They're trying to trap us between the crossings."],
+      ["Unknown crew", "The command link took over our tanks. We can't switch it off."],
+      ["Project Control", "Copy their traffic. We need proof of the override."],
+      ["Lead tank", "We've got the recording. Drive for the reservoir."]
+    ],
+    "reinforcements": [["Carrier Three", "Another column behind the bridge. Keep the approaches covered."]]
+  },
+  {
+    "title": "Reservoir Rim",
+    "summary": "Carry the intercepted orders around the reservoir.",
+    "briefing": "The intercepted orders show NEXUS can take control of entire units. Follow the reservoir rim to the dam, where the Project can trace the orders back to their source.",
+    "debrief": "The orders lead to the relay under the dam's command district. Reach the spillway to get closer.",
+    "route": [[64,345],[64,294],[151,294],[151,252],[309,252],[309,213],[273,213],[273,162],[119,162],[119,113],[227,113],[227,59]],
+    "stops": [1,3,4,5,7,8,10], "rivers": [["x", 211, 34, 19, 116]], "shoulder": 7,
+    "radio": [
+      ["Lead tank", "The reservoir road is exposed. Long-range fire ahead."],
+      ["Carrier Two", "Fast tanks are cutting around the rim."],
+      ["Project Control", "Those intercepted orders match the tanks we're seeing."],
+      ["Carrier Three", "They're moving in groups now. Defend both bends."],
+      ["Lead tank", "Incoming across the water. Keep the convoy in cover."],
+      ["Project Control", "Signal traced to the dam command district."],
+      ["Carrier Two", "Spillway access ahead. One more group to clear."]
+    ]
+  },
+  {
+    "title": "Spillway",
+    "summary": "Find the relay's service entrance below the dam.",
+    "briefing": "The relay accepts the key only at a local terminal. Take the narrow spillway road to the service entrance and look for a way into the inner district.",
+    "debrief": "Remote access is sealed. The abandoned quarry road leads to a service tunnel behind the dam.",
+    "route": [[86,349],[86,307],[220,307],[220,265],[141,265],[141,216],[290,216],[290,174],[216,174],[216,132],[312,132],[312,76]],
+    "stops": [1,2,3,5,6,8,10], "rivers": [["x", 197, 14, 10, 129],["y", 239, 7, 4, 12]], "shoulder": 6,
+    "radio": [
+      ["Lead tank", "We're below the dam. Watch the upper service road."],
+      ["Project Control", "The remote connection is sealed. The key needs a local terminal."],
+      ["Carrier Two", "Armour at the next bend. Space is tight."],
+      ["Carrier Three", "Another attack from across the spillway."],
+      ["Lead tank", "The dam road is closed. Take the old service ramp."],
+      ["Project Control", "The quarry tunnel runs beneath the inner wall."],
+      ["Carrier Two", "We've got the tunnel entrance. Clear the approach."]
+    ],
+    "reinforcements": [["Lead tank", "More armour on the spillway. Keep the road covered."]]
+  },
+  {
+    "title": "Quarry Run",
+    "summary": "Reach the service tunnel through the quarry terraces.",
+    "briefing": "Take the quarry road and cross the terraces to reach the tunnel. The New Paradigm has moved its advanced armour onto the upper ramps.",
+    "debrief": "The tunnel is open. The convoy has reached the inside of the New Paradigm's territory.",
+    "route": [[79,347],[79,309],[171,309],[171,271],[287,271],[287,232],[180,232],[180,186],[309,186],[309,142],[233,142],[233,95],[318,95],[318,54]],
+    "stops": [1,2,4,6,8,10,12], "rivers": [["x", 146, 12, 8, 147]], "shoulder": 7, "relief": 11,
+    "radio": [
+      ["Carrier Three", "The terraces give them two ways down to us."],
+      ["Lead tank", "Rail fire on the upper ramp. Get defences up."],
+      ["Project Control", "You're on the right road. Keep the tunnel approach clear."],
+      ["Carrier Two", "Heavy tanks coming down from the far ledge."],
+      ["Lead tank", "We've reached the quarry floor. There's another ramp ahead."],
+      ["Carrier Three", "The service lights are still on. Tunnel's close."],
+      ["Project Control", "Clear the portal and take the convoy through."]
+    ]
+  },
+  {
+    "title": "Three Channels",
+    "summary": "Cross three waterways before enemy columns converge.",
+    "briefing": "The service tunnel leads to a district split by three waterways. Outposts on both sides are reinforcing each other. Protect the convoy at each crossing.",
+    "debrief": "The outposts are cut off. The last road to the relay runs along the dam.",
+    "route": [[48,344],[48,300],[151,300],[151,258],[244,258],[244,215],[146,215],[146,174],[320,174],[320,131],[240,131],[240,84],[327,84],[327,52]],
+    "stops": [1,2,4,5,7,9,11], "rivers": [["x", 110, 8, 5, 13],["x", 203, 11, 7, 178],["x", 278, 9, 5, 76]], "shoulder": 7,
+    "radio": [
+      ["Lead tank", "First channel ahead. Outpost traffic on both banks."],
+      ["Carrier Two", "Reinforcements heading for the crossing."],
+      ["Project Control", "Second channel is open. The next column is already moving."],
+      ["Carrier Three", "They've got mixed armour at the inland bend."],
+      ["Lead tank", "The channels split here. Cover the route across."],
+      ["Carrier Two", "Last group from the outposts. They're closing fast."],
+      ["Project Control", "The dam road is beyond that final crossing."]
+    ],
+    "reinforcements": [["Carrier Three", "More tanks across the channel. They found a second approach."]]
+  },
+  {
+    "title": "Dam Road",
+    "summary": "Break through the New Paradigm's reserves.",
+    "briefing": "The New Paradigm is moving its remaining reserves onto the dam. The crossing is exposed. Prepare the next positions before the convoy reaches them.",
+    "debrief": "Their reserves are spent. A New Paradigm operator in Relay Gorge is still trying to reach us.",
+    "route": [[59,349],[59,307],[140,307],[140,262],[326,262],[326,217],[253,217],[253,166],[127,166],[127,126],[268,126],[268,87],[324,87],[324,46]],
+    "stops": [1,2,3,4,5,7,9,11], "rivers": [["x", 210, 30, 8, 38]], "shoulder": 6, "crossing": 6,
+    "radio": [
+      ["Lead tank", "The dam is ahead. The whole crossing is exposed."],
+      ["Project Control", "Their reserve units are moving up both banks."],
+      ["Carrier Two", "Rail and armour together. Cover the causeway entrance."],
+      ["Carrier Three", "We're halfway across. Keep the far ramp clear."],
+      ["Lead tank", "Another group behind the dam wall."],
+      ["Project Control", "Their reserve channel has gone quiet. Keep pushing."],
+      ["Unknown operator", "Project convoy, I can show you where the key goes."],
+      ["Lead tank", "Clear the last ramp. We're heading for the gorge."]
+    ],
+    "reinforcements": [["Carrier Two", "Second reserve column incoming. Hold the crossing."],["Lead tank", "More armour on the dam approach. Keep both banks covered."]]
+  },
+  {
+    "title": "Relay Gorge",
+    "summary": "Follow the operator's directions to the relay.",
+    "briefing": "The operator has one last channel open. Follow the gorge switchbacks and listen for the connection point before NEXUS cuts the signal.",
+    "debrief": "The operator's directions are saved. The relay is at the meeting point of both rivers.",
+    "route": [[91,349],[91,313],[169,313],[169,274],[265,274],[265,235],[163,235],[163,195],[271,195],[271,155],[186,155],[186,116],[303,116],[303,72],[337,72],[337,40]],
+    "stops": [1,3,4,6,8,10,12,14], "rivers": [["x", 224, 10, 9, 192]], "shoulder": 6, "relief": 14,
+    "radio": [
+      ["Unknown operator", "Take the gorge. The river road leads to the relay's rear gate."],
+      ["Lead tank", "Heavy units above the switchback. Build in the pull-off."],
+      ["Project Control", "We're recording the directions. Keep the signal in range."],
+      ["Carrier Three", "They're closing on the upper road again."],
+      ["Unknown operator", "Follow the paved road past the last wall. The socket is inside."],
+      ["Relay intercept", "Unauthorised transmission. Channel closing."],
+      ["Lead tank", "We have the directions. Nobody needs to answer them now."],
+      ["Project Control", "Two rivers ahead. The relay is where they meet."]
+    ],
+    "reinforcements": [["Lead tank", "New group at the switchback. Use the upper shoulder."],["Carrier Two", "They're coming down the gorge behind us."]]
+  },
+  {
+    "title": "Confluence",
+    "summary": "Deliver the key and shut down New Paradigm command.",
+    "briefing": "This is the New Paradigm's command relay. Escort one carrier through the confluence and close enough to connect the key. When the network goes down, drive into the safe zone.",
+    "debrief": "The key revoked the relay's authority. New Paradigm command is offline and its remaining forces have surrendered. The convoy is safe.",
+    "route": [[63,350],[63,313],[140,313],[140,271],[303,271],[303,233],[236,233],[236,195],[128,195],[128,152],[298,152],[298,112],[234,112],[234,75],[326,75],[326,42]],
+    "stops": [1,2,3,4,6,8,10,12,14], "rivers": [["x", 193, 15, 12, 208],["y", 217, 11, 8, 125]], "shoulder": 6, "crossing": 6,
+    "radio": [
+      ["Lead tank", "Both rivers meet ahead. They're holding the approaches."],
+      ["Carrier Two", "High-tech armour at the crossing. Build before we move off."],
+      ["Project Control", "The relay can see us now. Stay with the convoy."],
+      ["Carrier Three", "They've sent another column around the water."],
+      ["Relay intercept", "All New Paradigm units, protect central command."],
+      ["Lead tank", "The outer gate is open. Follow the operator's directions."],
+      ["Carrier Two", "More tanks at the river bend. This is their last line."],
+      ["Project Control", "Socket identified. Bring any carrier through."],
+      ["Lead tank", "There's the relay. Get the key inside."]
+    ],
+    "reinforcements": [["Carrier Three", "Third approach is active. Cover the convoy from both banks."],["Project Control", "One final reserve group. Hold until we reach the relay."]]
+  }
+]

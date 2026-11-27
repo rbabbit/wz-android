@@ -1,0 +1,1 @@
+The initial candidate checked __warzoneFfa===true. At runtime warzone-ffa-hud.js and warzone-challenge-hud.js replace that startup boolean with their controller object. The exact candidate stayed in standard mode; no new-layout checks passed. Use the stable __warzoneFfaConfig.mode (ffa or challenge), shared by downloaded Maps games. Retain the failed candidate/checks separately.

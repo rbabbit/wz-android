@@ -1,0 +1,1 @@
+User authorizes Quick Game menu with Save, Music, Rewards only, unlocked-tier highlight, selected in-place menu/X-back behavior; focused tests max25min from 2026-11-27 13:44:32 UTC. No publication. Existing broad menu removed from Quick Game only. Runtime installation blocked; see README.

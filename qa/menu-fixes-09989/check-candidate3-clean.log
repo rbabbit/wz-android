@@ -1,0 +1,37 @@
+c3-phone-towers
+c3-defences
+Final Defences category opened without crash; Android Back restored Home
+c3-updates
+Final updates readable installed-version result and Close
+c3-maps
+Final Maps body controls including Saves and Refresh visible
+Viewport pending TimeoutExpired
+Validated viewport (1280, 720)
+c3-compact-towers
+c3-compact-quick
+c3-compact-maze-top
+c3-compact-maze-actions
+Final compact 1280x720 actual viewport; structural Play controls fit; Maze reader actions reachable
+Viewport pending ParseError
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3-clean.py", line 44, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3-clean.py", line 40, in main
+    profile('2048x1536',240,(2048,1536),'0');ui.tap('Towers');ui.wait('PLAY SURVIVAL');shot('c3-tablet-towers');ui.back();home();ui.tap('Guide');ui.wait('Research families');shot('c3-tablet-guide');ui.back();home();record('Final tablet','2048x1536 actual landscape viewport; Towers and Guide opened and returned')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3-clean.py", line 33, in profile
+    raise RuntimeError('Display fixture failed to stabilise')
+RuntimeError: Display fixture failed to stabilise
+candidate3-check-failure
+Total test seconds 1052.4378069000086
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3-clean.py", line 44, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3-clean.py", line 40, in main
+    profile('2048x1536',240,(2048,1536),'0');ui.tap('Towers');ui.wait('PLAY SURVIVAL');shot('c3-tablet-towers');ui.back();home();ui.tap('Guide');ui.wait('Research families');shot('c3-tablet-guide');ui.back();home();record('Final tablet','2048x1536 actual landscape viewport; Towers and Guide opened and returned')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3-clean.py", line 33, in profile
+    raise RuntimeError('Display fixture failed to stabilise')
+RuntimeError: Display fixture failed to stabilise

@@ -46,12 +46,13 @@ final class FfaSetupView extends FrameLayout {
     private final FfaMapCatalog catalog;
     private final FfaMapBrowserState browser;
     private final Button easy, medium, hard, back, saves, start, challenge, mapBrowser;
-    private final Button[] groupButtons = new Button[4];
-    private final int[] groupKeys = {FfaMapBrowserState.ORIGINALS, 2, 3, 4};
+    private final Button[] groupButtons = new Button[0];
+    private final int[] groupKeys = {};
     private final CompactRow groups, choices;
     private final LinearLayout heading, compactHeading;
     private final TextView title, meta, compactTitle, compactMeta, bots, description, position, screenTitle;
     private final TextView bestTime;
+    private TextView previewTitle;
     private final ScrollView facts;
     private final BrowseArrow previous, next;
     private final FfaPager maps;
@@ -69,7 +70,7 @@ final class FfaSetupView extends FrameLayout {
         String[] ids = new String[catalog.maps().size()];
         int[] players = new int[ids.length];
         for (int i = 0; i < ids.length; i++) { ids[i]=catalog.maps().get(i).id;players[i]=catalog.maps().get(i).players; }
-        browser = new FfaMapBrowserState(ids, players, mapId);
+        browser = new FfaMapBrowserState(ids, players, mapId, true);
         face = WarTable.face(context);
         WarTable.install(this);
         setClickable(true);
@@ -123,11 +124,16 @@ final class FfaSetupView extends FrameLayout {
         start.setOnClickListener(v -> { maps.settleSelection(); actions.start(mapId, difficulty); });
         WarTableScene scene=new WarTableScene(context);
         scene.chrome("FFA",back);
-        scene.text(title,22,true);scene.text(meta,13,false);scene.text(bots,14,false);scene.text(description,14,false);scene.text(bestTime,12,false);
+        scene.text(title,10,true);scene.text(meta,12,false);scene.text(bots,12,false);scene.text(description,12,false);
+        title.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+        meta.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
         compactHeading.setVisibility(GONE);
-        LinearLayout previewColumn=scene.column();scene.add(previewColumn,scene.groupChoices(groupButtons),-2);scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
-        LinearLayout information=scene.column(heading);scene.add(information,choices,48);scene.add(information,scene.unscroll(facts),-2);scene.add(information,bestTime,-2);
-        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(start))),mapBrowser,challenge,saves);
+        LinearLayout previewColumn=scene.column();scene.fill(previewColumn,maps);
+        scene.add(previewColumn,scene.pager(previous,position,next),48);
+        LinearLayout information=scene.column(heading,scene.unscroll(facts));
+        scene.pageWithToolbar(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),null),.43f,.43f),
+                scene.toolbar(scene.controls(mapBrowser,challenge,saves),scene.difficulty(easy,medium,hard)));
+        scene.footerActions(start);
         removeAllViews();addView(scene,new LayoutParams(-1,-1));
         setOnApplyWindowInsetsListener((view,insets) -> {
             int left=0,top=0,right=0,bottom=0;
@@ -164,6 +170,7 @@ final class FfaSetupView extends FrameLayout {
         maps.showGroup();chooseMap(catalog.map(browser.selectedId()));updateDetails();decorateGroups();
     }
     private void decorateGroups() {
+        if(previewTitle!=null)previewTitle.setText(browser.group()==FfaMapBrowserState.ORIGINALS?"ORIGINAL MAPS":browser.group()+" PLAYER MAPS");
         for(int i=0;i<groupKeys.length;i++) {
             boolean selected=browser.group()==groupKeys[i];groupButtons[i].setSelected(selected);
             groupButtons[i].setContentDescription((groupKeys[i]==FfaMapBrowserState.ORIGINALS ? "Original FFA maps" : groupKeys[i]+" player FFA maps")
@@ -179,9 +186,7 @@ final class FfaSetupView extends FrameLayout {
         String text=map.description,prefix=map.width+" × "+map.height+". ";
         boolean locked = MapMenu.locked(getContext(), "ffa", map.id);
         MapMenu.showTime(bestTime, "ffa", map.id, difficulty);
-        description.setText((text.startsWith(prefix)?text.substring(prefix.length()):text)
-                + "\n" + MapMenu.wins(getContext(), "ffa", map.id)
-                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
+        description.setText(text.startsWith(prefix)?text.substring(prefix.length()):text);
         position.setText((browser.selectedIndex()+1)+" / "+browser.size());
         previous.setEnabled(browser.selectedIndex()>0);next.setEnabled(browser.selectedIndex()<browser.size()-1);
         start.setText(locked ? "WATCH AD TO PLAY TODAY" : "START FFA");
@@ -237,10 +242,50 @@ final class FfaSetupView extends FrameLayout {
             int w=MeasureSpec.getSize(width),h=MeasureSpec.getSize(height),count=getChildCount();
             int[] desired=new int[count];for(int i=0;i<count;i++)desired[i]=contentWidth((Button)getChildAt(i),48);
             widths=new int[count];java.util.Arrays.fill(widths,Math.max(0,(w-dp(4)*(count-1))/Math.max(1,count)));
-            for(int i=0;i<count;i++){Button chip=(Button)getChildAt(i);chip.setTextSize(Math.min(20,Math.max(14,h/getResources().getDisplayMetrics().density*.47f)));exact(chip,widths[i],h);}setMeasuredDimension(w,h);
+            for(int i=0;i<count;i++){Button chip=(Button)getChildAt(i);exact(chip,widths[i],h);}setMeasuredDimension(w,h);
         }
         @Override protected void onLayout(boolean changed,int l,int t,int r,int b) {
             int x=0;for(int i=0;i<getChildCount();i++) { View child=getChildAt(i);child.layout(x,0,x+widths[i],getHeight());x+=widths[i]+dp(4); }
+        }
+    }
+
+    /** Compact control groups wrap as groups; their 48dp targets never shrink. */
+    private final class Header extends android.view.ViewGroup {
+        final LinearLayout navigation=new LinearLayout(getContext()),levels=new LinearLayout(getContext());
+        int navWidth,groupsWidth,levelsWidth,rows,gap,rowHeight;
+        Header(Context context,WarTableScene scene){
+            super(context);
+            for(Button button:new Button[]{mapBrowser,challenge,saves,groupButtons[0],groupButtons[1],groupButtons[2],groupButtons[3],easy,medium,hard}){
+                scene.control(button,17);button.setSingleLine(true);button.setPadding(dp(4),0,dp(4),0);
+                button.setAutoSizeTextTypeUniformWithConfiguration(11,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+                button.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),new InsetDrawable(TowersTheme.control(context,TowersTheme.CONTROL,5),0,dp(6),0,dp(6)),null));
+            }
+            navigation.addView(mapBrowser,new LinearLayout.LayoutParams(dp(70),-1));
+            LinearLayout.LayoutParams challengeParams=new LinearLayout.LayoutParams(dp(88),-1);challengeParams.leftMargin=dp(6);navigation.addView(challenge,challengeParams);
+            LinearLayout.LayoutParams savesParams=new LinearLayout.LayoutParams(dp(88),-1);savesParams.leftMargin=dp(6);navigation.addView(saves,savesParams);
+            TextView label=scene.label("Difficulty",17,true);label.setTag("wt-notice");label.setTextColor(0xffeee2bf);label.setGravity(android.view.Gravity.CENTER_VERTICAL);label.setMaxLines(1);label.setHorizontallyScrolling(false);label.setAutoSizeTextTypeUniformWithConfiguration(11,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);levels.addView(label,new LinearLayout.LayoutParams(dp(58),-1));
+            levels.addView(choices,new LinearLayout.LayoutParams(0,-1,1));addView(navigation);addView(groups);addView(levels);
+        }
+        @Override protected void onMeasure(int ws,int hs){
+            int w=MeasureSpec.getSize(ws);gap=dp(8);rowHeight=dp(48);
+            navWidth=dp(258);groupsWidth=dp(328);levelsWidth=dp(244);
+            rows=w>=navWidth+groupsWidth+levelsWidth+gap*2?1:2;
+            if(rows==1){navWidth=Math.round(w*.278f);groupsWidth=Math.round(w*.370f);levelsWidth=Math.round(w*.260f);gap=(w-navWidth-groupsWidth-levelsWidth)/2;}
+            else if(w<dp(530)){rows=3;navWidth=groupsWidth=levelsWidth=w;}
+            else{navWidth=Math.min(navWidth,w-levelsWidth-gap);groupsWidth=Math.min(groupsWidth,w);}
+            for(int i=0;i<navigation.getChildCount();i++){
+                LinearLayout.LayoutParams p=(LinearLayout.LayoutParams)navigation.getChildAt(i).getLayoutParams();
+                p.width=Math.round((navWidth-dp(12))*(i==0?.30f:.35f));p.height=rowHeight;p.leftMargin=i==0?0:dp(6);
+            }
+            levels.getChildAt(0).getLayoutParams().width=dp(rows==1?78:58);
+            exact(navigation,navWidth,rowHeight);exact(groups,groupsWidth,rowHeight);exact(levels,levelsWidth,rowHeight);
+            setMeasuredDimension(w,rows*rowHeight+(rows-1)*dp(2));
+        }
+        @Override protected void onLayout(boolean c,int l,int t,int r,int b){
+            navigation.layout(0,0,navWidth,rowHeight);
+            if(rows==1){groups.layout(navWidth+gap,0,navWidth+gap+groupsWidth,rowHeight);levels.layout(getWidth()-levelsWidth,0,getWidth(),rowHeight);}
+            else if(rows==2){levels.layout(getWidth()-levelsWidth,0,getWidth(),rowHeight);groups.layout(0,rowHeight+dp(2),groupsWidth,rowHeight*2+dp(2));}
+            else{groups.layout(0,rowHeight+dp(2),groupsWidth,rowHeight*2+dp(2));levels.layout(0,rowHeight*2+dp(4),levelsWidth,getHeight());}
         }
     }
 

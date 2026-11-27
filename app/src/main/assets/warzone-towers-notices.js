@@ -4,6 +4,12 @@
   if (window.WarzoneNotices) return;
   const host = window.parent?.WarzoneHost ? window.parent : window;
   const doc = host.document;
+  for (const target of new Set([doc,document])) {
+    if (!target.querySelector('link[data-battle-notifications]')) {
+      const link=target.createElement('link');link.rel='stylesheet';link.href='/warzone/ui/battle-notifications.css';
+      link.dataset.battleNotifications='true';target.head.appendChild(link);
+    }
+  }
   const multiplayer = window.__warzoneMultiplayerMode === true;
   const unitLossOnly = multiplayer || window.__warzoneFfaMode === true
     || window.__warzoneCampaignMode === true || window.__warzoneDuelConfig?.mode === 'duel';
@@ -17,7 +23,7 @@
     #wt-game-notice[hidden]{display:none}#wt-game-notice strong{display:block;color:#fff;font-weight:500}#wt-game-notice span{display:block;margin-top:3px;color:#fff;font:12px/1.3 system-ui,sans-serif}
     #wt-game-notice[data-unit-loss]{left:auto;right:max(10px,env(safe-area-inset-right))}
     #wt-game-notice[data-unit-loss] strong{font-weight:700}
-    #wt-game-notice[data-research-topic]{pointer-events:auto;cursor:pointer}#wt-game-notice:focus-visible{outline:2px solid #8bd3cc;outline-offset:2px}
+    #wt-game-notice[data-research-topic]{pointer-events:auto;cursor:pointer}#wt-game-notice:focus-visible{outline:2px solid #fff;outline-offset:2px}
     @media(max-height:400px){#wt-game-notice{padding:6px 10px;font-size:12px}#wt-game-notice span{font-size:11px}}
   `;
   doc.head.appendChild(style);
@@ -144,6 +150,7 @@
   function prepare(module) {
     module.FS.mkdirTree('/tmp');
     module.FS.writeFile('/tmp/warzone-mobile-unit-loss', '1');
+    module.FS.writeFile('/tmp/warzone-notification-theme-v99', '1');
   }
   window.WarzoneNotices = {show, clear, prepare, report:()=>({shown,nativeEvents,lastNotice,lastNative,ended})};
 })();

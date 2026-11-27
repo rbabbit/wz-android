@@ -1,0 +1,4107 @@
+{
+  "version": "0.99.117",
+  "exactInstalledAPK_SHA256": "ffe5d4537024eb65e7c23f3f33ecaa69b52a14d7c176f4b21dfe04672a6c2317",
+  "checks": [
+    {
+      "name": "Exact installed APK",
+      "passed": true,
+      "detail": "ffe5d4537024eb65e7c23f3f33ecaa69b52a14d7c176f4b21dfe04672a6c2317",
+      "utc": "2026-11-27T19:41:49.139425+00:00"
+    },
+    {
+      "name": "ffa native frame and map ready",
+      "passed": true,
+      "detail": {
+        "ffa": {
+          "mode": "ffa",
+          "map": "emag",
+          "mapName": "EMAG FFA",
+          "level": "FFA-EMAG-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": false,
+          "scavengers": false
+        },
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0"
+      },
+      "utc": "2026-11-27T19:42:29.700412+00:00"
+    },
+    {
+      "name": "ffa Campaign main wheel and clean header",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": true,
+          "units": false,
+          "menu": false,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795808550879
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 1012.4110479285134,
+            "top": 335,
+            "width": 198.0804224207961,
+            "height": 198
+          },
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "ffa",
+          "map": "emag",
+          "mapName": "EMAG FFA",
+          "level": "FFA-EMAG-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": false,
+          "scavengers": false
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "menu",
+            "enabled": true,
+            "visible": true,
+            "label": "Menu",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "build",
+            "enabled": true,
+            "visible": true,
+            "label": "Build",
+            "rect": {
+              "x": 188.3046875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 279.3046875,
+              "bottom": 305.390625,
+              "left": 188.3046875
+            }
+          },
+          {
+            "key": "factory",
+            "enabled": true,
+            "visible": true,
+            "label": "Manufacture",
+            "rect": {
+              "x": 207.578125,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 298.578125,
+              "bottom": 389.828125,
+              "left": 207.578125
+            }
+          },
+          {
+            "key": "patrol",
+            "enabled": true,
+            "visible": true,
+            "label": "Patrol",
+            "rect": {
+              "x": 153.578125,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 244.578125,
+              "bottom": 457.5390625,
+              "left": 153.578125
+            }
+          },
+          {
+            "key": "units",
+            "enabled": true,
+            "visible": true,
+            "label": "Units",
+            "rect": {
+              "x": 66.96875,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 157.96875,
+              "bottom": 457.5390625,
+              "left": 66.96875
+            }
+          },
+          {
+            "key": "combat",
+            "enabled": true,
+            "visible": true,
+            "label": "All Combat",
+            "rect": {
+              "x": 12.96875,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 103.96875,
+              "bottom": 389.828125,
+              "left": 12.96875
+            }
+          },
+          {
+            "key": "research",
+            "enabled": true,
+            "visible": true,
+            "label": "Research",
+            "rect": {
+              "x": 32.2421875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 123.2421875,
+              "bottom": 305.390625,
+              "left": 32.2421875
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:42:33.041318+00:00"
+    },
+    {
+      "name": "ffa same-position menu wheel",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": false,
+          "units": false,
+          "menu": true,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795808550879
+            },
+            {
+              "key": "menu",
+              "at": 1795808560690
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 1012.4110479285134,
+            "top": 335,
+            "width": 198.0804224207961,
+            "height": 198
+          },
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "ffa",
+          "map": "emag",
+          "mapName": "EMAG FFA",
+          "level": "FFA-EMAG-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": false,
+          "scavengers": false
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "save",
+            "enabled": true,
+            "visible": true,
+            "label": "Save game",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "queue",
+            "enabled": true,
+            "visible": true,
+            "label": "Orders",
+            "rect": {
+              "x": 205.1953125,
+              "y": 289.9765625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 289.9765625,
+              "right": 296.1953125,
+              "bottom": 336.7734375,
+              "left": 205.1953125
+            }
+          },
+          {
+            "key": "players",
+            "enabled": true,
+            "visible": true,
+            "label": "Players",
+            "rect": {
+              "x": 168.9375,
+              "y": 401.5703125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 401.5703125,
+              "right": 259.9375,
+              "bottom": 448.3671875,
+              "left": 168.9375
+            }
+          },
+          {
+            "key": "music",
+            "enabled": true,
+            "visible": true,
+            "label": "Music",
+            "rect": {
+              "x": 51.609375,
+              "y": 401.5703125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 401.5703125,
+              "right": 142.609375,
+              "bottom": 448.3671875,
+              "left": 51.609375
+            }
+          },
+          {
+            "key": "help",
+            "enabled": true,
+            "visible": true,
+            "label": "Help & controls",
+            "rect": {
+              "x": 15.3515625,
+              "y": 289.9765625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 289.9765625,
+              "right": 106.3515625,
+              "bottom": 336.7734375,
+              "left": 15.3515625
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:42:41.768846+00:00"
+    },
+    {
+      "name": "ffa supported mode services retained",
+      "passed": true,
+      "detail": [
+        "save",
+        "queue",
+        "players",
+        "music",
+        "help"
+      ],
+      "utc": "2026-11-27T19:42:42.276404+00:00"
+    },
+    {
+      "name": "ffa menu close restores normal wheel",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:42:48.637786+00:00"
+    },
+    {
+      "name": "ffa Android Back restores normal wheel",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:42:52.050327+00:00"
+    },
+    {
+      "name": "ffa Build opens",
+      "passed": true,
+      "detail": {
+        "pending": null,
+        "opening": false,
+        "exiting": false,
+        "closing": false,
+        "selecting": false,
+        "group": [
+          160017,
+          160027,
+          160029,
+          160031
+        ],
+        "selected": [
+          {
+            "id": 160031,
+            "x": 13,
+            "y": 16,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160029,
+            "x": 13,
+            "y": 15,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160027,
+            "x": 16,
+            "y": 16,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160017,
+            "x": 16,
+            "y": 15,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "frames": 316,
+        "music": false,
+        "notice": true,
+        "last": {
+          "key": "build",
+          "accepted": true
+        }
+      },
+      "utc": "2026-11-27T19:42:56.137516+00:00"
+    },
+    {
+      "name": "ffa-build header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-build-sidebar",
+          "title": "BUILD",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close BUILD",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:42:56.457440+00:00"
+    },
+    {
+      "name": "ffa-build discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-build-sidebar",
+        "title": "BUILD",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close BUILD",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:42:56.458040+00:00"
+    },
+    {
+      "name": "ffa direct Build-close-Build",
+      "passed": true,
+      "detail": {
+        "pending": null,
+        "opening": false,
+        "exiting": false,
+        "closing": false,
+        "selecting": false,
+        "group": [
+          160017,
+          160027,
+          160029,
+          160031
+        ],
+        "selected": [
+          {
+            "id": 160031,
+            "x": 13,
+            "y": 16,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160029,
+            "x": 13,
+            "y": 15,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160027,
+            "x": 16,
+            "y": 16,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160017,
+            "x": 16,
+            "y": 15,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "frames": 377,
+        "music": false,
+        "notice": true,
+        "last": {
+          "key": "build",
+          "accepted": true
+        }
+      },
+      "utc": "2026-11-27T19:43:06.472040+00:00"
+    },
+    {
+      "name": "ffa research opens through native controls",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:43:12.539541+00:00"
+    },
+    {
+      "name": "ffa-research header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "blocknight-research-shell",
+          "title": "RESEARCH",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close RESEARCH",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:43:13.485495+00:00"
+    },
+    {
+      "name": "ffa-research discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "blocknight-research-shell",
+        "title": "RESEARCH",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close RESEARCH",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:43:13.486205+00:00"
+    },
+    {
+      "name": "ffa factory opens through native controls",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:43:36.786464+00:00"
+    },
+    {
+      "name": "ffa-factory header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "MANUFACTURING",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close MANUFACTURING",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:43:37.634778+00:00"
+    },
+    {
+      "name": "ffa-factory discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "MANUFACTURING",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close MANUFACTURING",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:43:37.635305+00:00"
+    },
+    {
+      "name": "ffa queue opens through menu",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:43:52.066134+00:00"
+    },
+    {
+      "name": "ffa-queue header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "ORDERS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close ORDERS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:43:52.944706+00:00"
+    },
+    {
+      "name": "ffa-queue discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "ORDERS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close ORDERS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:43:52.945465+00:00"
+    },
+    {
+      "name": "ffa players opens through menu",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:44:07.052524+00:00"
+    },
+    {
+      "name": "ffa-players header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "PLAYERS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close PLAYERS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:44:08.083453+00:00"
+    },
+    {
+      "name": "ffa-players discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "PLAYERS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close PLAYERS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:44:08.084040+00:00"
+    },
+    {
+      "name": "ffa Music menu opens",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:44:24.535102+00:00"
+    },
+    {
+      "name": "ffa-help header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "warzone-towers-help",
+          "title": "HELP & CONTROLS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close HELP & CONTROLS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:44:30.909635+00:00"
+    },
+    {
+      "name": "ffa-help discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "warzone-towers-help",
+        "title": "HELP & CONTROLS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close HELP & CONTROLS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:44:30.910431+00:00"
+    },
+    {
+      "name": "ffa native Save finishes and resumes",
+      "passed": true,
+      "detail": {
+        "busy": false,
+        "docSession": "b7f1f3c5-2527-49fb-8bac-79e091dcc5e0",
+        "ended": false,
+        "error": "",
+        "hydrated": false,
+        "loading": false,
+        "mode": "ffa",
+        "persistenceCompleted": 1,
+        "persistenceStarted": 1,
+        "phase": "saved",
+        "ready": true,
+        "savedId": "wt_090ccd70218e48c19d0751ccded7667b",
+        "slotId": "",
+        "status": "Game saved",
+        "statusAt": 1795808695193.0
+      },
+      "utc": "2026-11-27T19:46:15.429782+00:00"
+    },
+    {
+      "name": "ffa input restored after menu services",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:46:17.624897+00:00"
+    },
+    {
+      "name": "ffa compact menu shares footprint",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": false,
+          "units": false,
+          "menu": true,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795808550879
+            },
+            {
+              "key": "menu",
+              "at": 1795808560690
+            },
+            {
+              "key": "menu",
+              "at": 1795808571022
+            },
+            {
+              "key": "build",
+              "at": 1795808573790
+            },
+            {
+              "key": "wheel",
+              "at": 1795808583680
+            },
+            {
+              "key": "build",
+              "at": 1795808584970
+            },
+            {
+              "key": "wheel",
+              "at": 1795808588844
+            },
+            {
+              "key": "research",
+              "at": 1795808589908
+            },
+            {
+              "key": "wheel",
+              "at": 1795808614071
+            },
+            {
+              "key": "factory",
+              "at": 1795808615341
+            },
+            {
+              "key": "wheel",
+              "at": 1795808627944
+            },
+            {
+              "key": "menu",
+              "at": 1795808629248
+            },
+            {
+              "key": "queue",
+              "at": 1795808630580
+            },
+            {
+              "key": "wheel",
+              "at": 1795808642944
+            },
+            {
+              "key": "menu",
+              "at": 1795808644214
+            },
+            {
+              "key": "players",
+              "at": 1795808645581
+            },
+            {
+              "key": "wheel",
+              "at": 1795808661229
+            },
+            {
+              "key": "menu",
+              "at": 1795808662620
+            },
+            {
+              "key": "music",
+              "at": 1795808664043
+            },
+            {
+              "key": "wheel",
+              "at": 1795808666781
+            },
+            {
+              "key": "menu",
+              "at": 1795808668032
+            },
+            {
+              "key": "help",
+              "at": 1795808669282
+            },
+            {
+              "key": "wheel",
+              "at": 1795808683188
+            },
+            {
+              "key": "menu",
+              "at": 1795808684333
+            },
+            {
+              "key": "save",
+              "at": 1795808685467
+            },
+            {
+              "key": "wheel",
+              "at": 1795808776727
+            },
+            {
+              "key": "menu",
+              "at": 1795808860492
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 844.3969896519285,
+            "top": 379,
+            "width": 198.0931326434619,
+            "height": 198
+          },
+          "lastResult": {
+            "key": "save",
+            "accepted": true
+          },
+          "viewport": [
+            1063,
+            598
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "ffa",
+          "map": "emag",
+          "mapName": "EMAG FFA",
+          "level": "FFA-EMAG-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": false,
+          "scavengers": false
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "save",
+            "enabled": true,
+            "visible": true,
+            "label": "Save game",
+            "rect": {
+              "x": 96.3671875,
+              "y": 299.9453125,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 299.9453125,
+              "right": 174.8671875,
+              "bottom": 344.6171875,
+              "left": 96.3671875
+            }
+          },
+          {
+            "key": "queue",
+            "enabled": true,
+            "visible": true,
+            "label": "Orders",
+            "rect": {
+              "x": 178.25,
+              "y": 359.4375,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 359.4375,
+              "right": 256.75,
+              "bottom": 404.109375,
+              "left": 178.25
+            }
+          },
+          {
+            "key": "players",
+            "enabled": true,
+            "visible": true,
+            "label": "Players",
+            "rect": {
+              "x": 146.96875,
+              "y": 455.6953125,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 455.6953125,
+              "right": 225.46875,
+              "bottom": 500.3671875,
+              "left": 146.96875
+            }
+          },
+          {
+            "key": "music",
+            "enabled": true,
+            "visible": true,
+            "label": "Music",
+            "rect": {
+              "x": 45.7578125,
+              "y": 455.6953125,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 455.6953125,
+              "right": 124.2578125,
+              "bottom": 500.3671875,
+              "left": 45.7578125
+            }
+          },
+          {
+            "key": "help",
+            "enabled": true,
+            "visible": true,
+            "label": "Help & controls",
+            "rect": {
+              "x": 14.4765625,
+              "y": 359.4375,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 359.4375,
+              "right": 92.9765625,
+              "bottom": 404.109375,
+              "left": 14.4765625
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 280.765625,
+          "width": 255.234375,
+          "height": 255.234375,
+          "top": 280.765625,
+          "right": 263.234375,
+          "bottom": 536,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:47:41.370242+00:00"
+    },
+    {
+      "name": "ffaSetup restored through Android Back return",
+      "passed": true,
+      "detail": {
+        "matchMode": "ffa",
+        "ffaMapId": "emag",
+        "ffaDifficulty": "easy",
+        "ffaBotType": "cobra",
+        "ffaSetup": true,
+        "mapsSetup": null,
+        "challengeSetup": null,
+        "loadingOverlay": null,
+        "savedGamesView": null
+      },
+      "utc": "2026-11-27T19:47:56.470248+00:00"
+    },
+    {
+      "name": "Maps daily access fixture prepared",
+      "passed": true,
+      "detail": {
+        "id": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+        "name": "a_maze"
+      },
+      "utc": "2026-11-27T19:48:54.197246+00:00"
+    },
+    {
+      "name": "Downloaded Maps launch uses selected map",
+      "passed": true,
+      "detail": {
+        "mode": "ffa",
+        "map": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+        "mapName": "a_maze",
+        "level": "FFA-cb651b59e909-T1",
+        "players": 4,
+        "bots": 3,
+        "gameType": "ffa",
+        "teams": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "structureLimits": {},
+        "difficulty": "easy",
+        "player": 0,
+        "botType": "cobra",
+        "vtol": true,
+        "scavengers": true
+      },
+      "utc": "2026-11-27T19:49:27.675987+00:00"
+    },
+    {
+      "name": "maps native frame and map ready",
+      "passed": true,
+      "detail": {
+        "ffa": {
+          "mode": "ffa",
+          "map": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+          "mapName": "a_maze",
+          "level": "FFA-cb651b59e909-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": true,
+          "scavengers": true
+        },
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0"
+      },
+      "utc": "2026-11-27T19:49:28.343697+00:00"
+    },
+    {
+      "name": "maps Campaign main wheel and clean header",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": true,
+          "units": false,
+          "menu": false,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795808969570
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 1059.2780763606825,
+            "top": 335,
+            "width": 104.34636555645825,
+            "height": 198
+          },
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "ffa",
+          "map": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+          "mapName": "a_maze",
+          "level": "FFA-cb651b59e909-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": true,
+          "scavengers": true
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "menu",
+            "enabled": true,
+            "visible": true,
+            "label": "Menu",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "build",
+            "enabled": true,
+            "visible": true,
+            "label": "Build",
+            "rect": {
+              "x": 188.3046875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 279.3046875,
+              "bottom": 305.390625,
+              "left": 188.3046875
+            }
+          },
+          {
+            "key": "factory",
+            "enabled": true,
+            "visible": true,
+            "label": "Manufacture",
+            "rect": {
+              "x": 207.578125,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 298.578125,
+              "bottom": 389.828125,
+              "left": 207.578125
+            }
+          },
+          {
+            "key": "patrol",
+            "enabled": true,
+            "visible": true,
+            "label": "Patrol",
+            "rect": {
+              "x": 153.578125,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 244.578125,
+              "bottom": 457.5390625,
+              "left": 153.578125
+            }
+          },
+          {
+            "key": "units",
+            "enabled": true,
+            "visible": true,
+            "label": "Units",
+            "rect": {
+              "x": 66.96875,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 157.96875,
+              "bottom": 457.5390625,
+              "left": 66.96875
+            }
+          },
+          {
+            "key": "combat",
+            "enabled": true,
+            "visible": true,
+            "label": "All Combat",
+            "rect": {
+              "x": 12.96875,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 103.96875,
+              "bottom": 389.828125,
+              "left": 12.96875
+            }
+          },
+          {
+            "key": "research",
+            "enabled": true,
+            "visible": true,
+            "label": "Research",
+            "rect": {
+              "x": 32.2421875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 123.2421875,
+              "bottom": 305.390625,
+              "left": 32.2421875
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:49:32.107167+00:00"
+    },
+    {
+      "name": "maps same-position menu wheel",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": false,
+          "units": false,
+          "menu": true,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795808969570
+            },
+            {
+              "key": "menu",
+              "at": 1795808979292
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 1059.2780763606825,
+            "top": 335,
+            "width": 104.34636555645825,
+            "height": 198
+          },
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "ffa",
+          "map": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+          "mapName": "a_maze",
+          "level": "FFA-cb651b59e909-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": true,
+          "scavengers": true
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "save",
+            "enabled": true,
+            "visible": true,
+            "label": "Save game",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "queue",
+            "enabled": true,
+            "visible": true,
+            "label": "Orders",
+            "rect": {
+              "x": 205.1953125,
+              "y": 289.9765625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 289.9765625,
+              "right": 296.1953125,
+              "bottom": 336.7734375,
+              "left": 205.1953125
+            }
+          },
+          {
+            "key": "players",
+            "enabled": true,
+            "visible": true,
+            "label": "Players",
+            "rect": {
+              "x": 168.9375,
+              "y": 401.5703125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 401.5703125,
+              "right": 259.9375,
+              "bottom": 448.3671875,
+              "left": 168.9375
+            }
+          },
+          {
+            "key": "music",
+            "enabled": true,
+            "visible": true,
+            "label": "Music",
+            "rect": {
+              "x": 51.609375,
+              "y": 401.5703125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 401.5703125,
+              "right": 142.609375,
+              "bottom": 448.3671875,
+              "left": 51.609375
+            }
+          },
+          {
+            "key": "help",
+            "enabled": true,
+            "visible": true,
+            "label": "Help & controls",
+            "rect": {
+              "x": 15.3515625,
+              "y": 289.9765625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 289.9765625,
+              "right": 106.3515625,
+              "bottom": 336.7734375,
+              "left": 15.3515625
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:49:40.558673+00:00"
+    },
+    {
+      "name": "maps supported mode services retained",
+      "passed": true,
+      "detail": [
+        "save",
+        "queue",
+        "players",
+        "music",
+        "help"
+      ],
+      "utc": "2026-11-27T19:49:41.084627+00:00"
+    },
+    {
+      "name": "maps menu close restores normal wheel",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:49:48.102502+00:00"
+    },
+    {
+      "name": "maps Android Back restores normal wheel",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:49:52.181335+00:00"
+    },
+    {
+      "name": "maps Build opens",
+      "passed": true,
+      "detail": {
+        "pending": null,
+        "opening": false,
+        "exiting": false,
+        "closing": false,
+        "selecting": false,
+        "group": [
+          160021,
+          160023,
+          160025,
+          160027
+        ],
+        "selected": [
+          {
+            "id": 160027,
+            "x": 14,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160025,
+            "x": 13,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160023,
+            "x": 12,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160021,
+            "x": 11,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "frames": 209,
+        "music": false,
+        "notice": true,
+        "last": {
+          "key": "build",
+          "accepted": true
+        }
+      },
+      "utc": "2026-11-27T19:49:56.035864+00:00"
+    },
+    {
+      "name": "maps-build header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-build-sidebar",
+          "title": "BUILD",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close BUILD",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:49:56.615734+00:00"
+    },
+    {
+      "name": "maps-build discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-build-sidebar",
+        "title": "BUILD",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close BUILD",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:49:56.616267+00:00"
+    },
+    {
+      "name": "maps direct Build-close-Build",
+      "passed": true,
+      "detail": {
+        "pending": null,
+        "opening": false,
+        "exiting": false,
+        "closing": false,
+        "selecting": false,
+        "group": [
+          160021,
+          160023,
+          160025,
+          160027
+        ],
+        "selected": [
+          {
+            "id": 160027,
+            "x": 14,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160025,
+            "x": 13,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160023,
+            "x": 12,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160021,
+            "x": 11,
+            "y": 9,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "frames": 278,
+        "music": false,
+        "notice": true,
+        "last": {
+          "key": "build",
+          "accepted": true
+        }
+      },
+      "utc": "2026-11-27T19:50:07.381038+00:00"
+    },
+    {
+      "name": "maps research opens through native controls",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:50:13.627649+00:00"
+    },
+    {
+      "name": "maps-research header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "blocknight-research-shell",
+          "title": "RESEARCH",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close RESEARCH",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:50:14.327128+00:00"
+    },
+    {
+      "name": "maps-research discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "blocknight-research-shell",
+        "title": "RESEARCH",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close RESEARCH",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:50:14.327889+00:00"
+    },
+    {
+      "name": "maps factory opens through native controls",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:50:39.048820+00:00"
+    },
+    {
+      "name": "maps-factory header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "MANUFACTURING",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close MANUFACTURING",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:50:39.911371+00:00"
+    },
+    {
+      "name": "maps-factory discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "MANUFACTURING",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close MANUFACTURING",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:50:39.912091+00:00"
+    },
+    {
+      "name": "maps queue opens through menu",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:50:56.563018+00:00"
+    },
+    {
+      "name": "maps-queue header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "ORDERS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close ORDERS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:50:57.360284+00:00"
+    },
+    {
+      "name": "maps-queue discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "ORDERS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close ORDERS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:50:57.360958+00:00"
+    },
+    {
+      "name": "maps players opens through menu",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:51:12.188824+00:00"
+    },
+    {
+      "name": "maps-players header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "PLAYERS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close PLAYERS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:51:12.989138+00:00"
+    },
+    {
+      "name": "maps-players discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "PLAYERS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close PLAYERS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:51:12.989998+00:00"
+    },
+    {
+      "name": "maps Music menu opens",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:51:28.379250+00:00"
+    },
+    {
+      "name": "maps-help header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "warzone-towers-help",
+          "title": "HELP & CONTROLS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close HELP & CONTROLS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:51:34.347454+00:00"
+    },
+    {
+      "name": "maps-help discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "warzone-towers-help",
+        "title": "HELP & CONTROLS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close HELP & CONTROLS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:51:34.348097+00:00"
+    },
+    {
+      "name": "maps native Save finishes and resumes",
+      "passed": true,
+      "detail": {
+        "busy": false,
+        "docSession": "cb94f5ba-3b0f-4f3d-aedf-439adc056a34",
+        "ended": false,
+        "error": "",
+        "hydrated": false,
+        "loading": false,
+        "mode": "ffa",
+        "persistenceCompleted": 1,
+        "persistenceStarted": 1,
+        "phase": "saved",
+        "ready": true,
+        "savedId": "wt_0e19c318ea444467aec88fc643a760b1",
+        "slotId": "",
+        "status": "Game saved",
+        "statusAt": 1795809119772.0
+      },
+      "utc": "2026-11-27T19:52:00.104871+00:00"
+    },
+    {
+      "name": "maps input restored after menu services",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:52:07.831370+00:00"
+    },
+    {
+      "name": "maps compact menu shares footprint",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": false,
+          "units": false,
+          "menu": true,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795808969570
+            },
+            {
+              "key": "menu",
+              "at": 1795808979292
+            },
+            {
+              "key": "menu",
+              "at": 1795808990836
+            },
+            {
+              "key": "build",
+              "at": 1795808993878
+            },
+            {
+              "key": "wheel",
+              "at": 1795809004721
+            },
+            {
+              "key": "build",
+              "at": 1795809006334
+            },
+            {
+              "key": "wheel",
+              "at": 1795809010295
+            },
+            {
+              "key": "research",
+              "at": 1795809011863
+            },
+            {
+              "key": "wheel",
+              "at": 1795809034986
+            },
+            {
+              "key": "factory",
+              "at": 1795809036478
+            },
+            {
+              "key": "wheel",
+              "at": 1795809053221
+            },
+            {
+              "key": "menu",
+              "at": 1795809054319
+            },
+            {
+              "key": "queue",
+              "at": 1795809055292
+            },
+            {
+              "key": "wheel",
+              "at": 1795809068669
+            },
+            {
+              "key": "menu",
+              "at": 1795809069795
+            },
+            {
+              "key": "players",
+              "at": 1795809070868
+            },
+            {
+              "key": "wheel",
+              "at": 1795809085714
+            },
+            {
+              "key": "menu",
+              "at": 1795809086975
+            },
+            {
+              "key": "music",
+              "at": 1795809087981
+            },
+            {
+              "key": "wheel",
+              "at": 1795809090663
+            },
+            {
+              "key": "menu",
+              "at": 1795809092123
+            },
+            {
+              "key": "help",
+              "at": 1795809093189
+            },
+            {
+              "key": "wheel",
+              "at": 1795809105269
+            },
+            {
+              "key": "menu",
+              "at": 1795809106641
+            },
+            {
+              "key": "save",
+              "at": 1795809107654
+            },
+            {
+              "key": "wheel",
+              "at": 1795809126993
+            },
+            {
+              "key": "menu",
+              "at": 1795809134598
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 891.2670253998118,
+            "top": 379,
+            "width": 104.35306114769529,
+            "height": 198
+          },
+          "lastResult": {
+            "key": "save",
+            "accepted": true
+          },
+          "viewport": [
+            1063,
+            598
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "ffa",
+          "map": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+          "mapName": "a_maze",
+          "level": "FFA-cb651b59e909-T1",
+          "players": 4,
+          "bots": 3,
+          "gameType": "ffa",
+          "teams": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "cobra",
+          "vtol": true,
+          "scavengers": true
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "save",
+            "enabled": true,
+            "visible": true,
+            "label": "Save game",
+            "rect": {
+              "x": 96.3671875,
+              "y": 299.9453125,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 299.9453125,
+              "right": 174.8671875,
+              "bottom": 344.6171875,
+              "left": 96.3671875
+            }
+          },
+          {
+            "key": "queue",
+            "enabled": true,
+            "visible": true,
+            "label": "Orders",
+            "rect": {
+              "x": 178.25,
+              "y": 359.4375,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 359.4375,
+              "right": 256.75,
+              "bottom": 404.109375,
+              "left": 178.25
+            }
+          },
+          {
+            "key": "players",
+            "enabled": true,
+            "visible": true,
+            "label": "Players",
+            "rect": {
+              "x": 146.96875,
+              "y": 455.6953125,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 455.6953125,
+              "right": 225.46875,
+              "bottom": 500.3671875,
+              "left": 146.96875
+            }
+          },
+          {
+            "key": "music",
+            "enabled": true,
+            "visible": true,
+            "label": "Music",
+            "rect": {
+              "x": 45.7578125,
+              "y": 455.6953125,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 455.6953125,
+              "right": 124.2578125,
+              "bottom": 500.3671875,
+              "left": 45.7578125
+            }
+          },
+          {
+            "key": "help",
+            "enabled": true,
+            "visible": true,
+            "label": "Help & controls",
+            "rect": {
+              "x": 14.4765625,
+              "y": 359.4375,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 359.4375,
+              "right": 92.9765625,
+              "bottom": 404.109375,
+              "left": 14.4765625
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 280.765625,
+          "width": 255.234375,
+          "height": 255.234375,
+          "top": 280.765625,
+          "right": 263.234375,
+          "bottom": 536,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:52:15.525336+00:00"
+    },
+    {
+      "name": "mapsSetup restored through Android Back return",
+      "passed": true,
+      "detail": {
+        "matchMode": "ffa",
+        "ffaMapId": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+        "ffaDifficulty": "easy",
+        "ffaBotType": "cobra",
+        "ffaSetup": null,
+        "mapsSetup": true,
+        "challengeSetup": null,
+        "loadingOverlay": null,
+        "savedGamesView": null,
+        "selectedMapId": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+        "selectedMapName": "a_maze"
+      },
+      "utc": "2026-11-27T19:52:29.522693+00:00"
+    },
+    {
+      "name": "Maps temporary daily access restored",
+      "passed": true,
+      "detail": {
+        "selectedMapId": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4"
+      },
+      "utc": "2026-11-27T19:52:29.863016+00:00"
+    },
+    {
+      "name": "Challenge retains its own bot and mode rules",
+      "passed": true,
+      "detail": {
+        "mode": "challenge",
+        "map": "firefight",
+        "mapName": "DA-firefight1x1b",
+        "level": "FFA-CHFFIGHT-T1",
+        "players": 2,
+        "bots": 1,
+        "structureLimits": {},
+        "difficulty": "easy",
+        "player": 0,
+        "botType": "dumbot25a",
+        "weapon": "cannon",
+        "vtol": true,
+        "scavengers": true
+      },
+      "utc": "2026-11-27T19:54:23.028886+00:00"
+    },
+    {
+      "name": "challenge native frame and map ready",
+      "passed": true,
+      "detail": {
+        "ffa": {
+          "mode": "challenge",
+          "map": "firefight",
+          "mapName": "DA-firefight1x1b",
+          "level": "FFA-CHFFIGHT-T1",
+          "players": 2,
+          "bots": 1,
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "dumbot25a",
+          "weapon": "cannon",
+          "vtol": true,
+          "scavengers": true
+        },
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0"
+      },
+      "utc": "2026-11-27T19:54:23.778166+00:00"
+    },
+    {
+      "name": "challenge Campaign main wheel and clean header",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": true,
+          "units": false,
+          "menu": false,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795809264768
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 1057.5300377823453,
+            "top": 335,
+            "width": 107.84244271313234,
+            "height": 198
+          },
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "challenge",
+          "map": "firefight",
+          "mapName": "DA-firefight1x1b",
+          "level": "FFA-CHFFIGHT-T1",
+          "players": 2,
+          "bots": 1,
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "dumbot25a",
+          "weapon": "cannon",
+          "vtol": true,
+          "scavengers": true
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "menu",
+            "enabled": true,
+            "visible": true,
+            "label": "Menu",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "build",
+            "enabled": true,
+            "visible": true,
+            "label": "Build",
+            "rect": {
+              "x": 188.3046875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 279.3046875,
+              "bottom": 305.390625,
+              "left": 188.3046875
+            }
+          },
+          {
+            "key": "factory",
+            "enabled": true,
+            "visible": true,
+            "label": "Manufacture",
+            "rect": {
+              "x": 207.578125,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 298.578125,
+              "bottom": 389.828125,
+              "left": 207.578125
+            }
+          },
+          {
+            "key": "patrol",
+            "enabled": true,
+            "visible": true,
+            "label": "Patrol",
+            "rect": {
+              "x": 153.578125,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 244.578125,
+              "bottom": 457.5390625,
+              "left": 153.578125
+            }
+          },
+          {
+            "key": "units",
+            "enabled": true,
+            "visible": true,
+            "label": "Units",
+            "rect": {
+              "x": 66.96875,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 157.96875,
+              "bottom": 457.5390625,
+              "left": 66.96875
+            }
+          },
+          {
+            "key": "combat",
+            "enabled": true,
+            "visible": true,
+            "label": "All Combat",
+            "rect": {
+              "x": 12.96875,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 103.96875,
+              "bottom": 389.828125,
+              "left": 12.96875
+            }
+          },
+          {
+            "key": "research",
+            "enabled": true,
+            "visible": true,
+            "label": "Research",
+            "rect": {
+              "x": 32.2421875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 123.2421875,
+              "bottom": 305.390625,
+              "left": 32.2421875
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:54:25.666157+00:00"
+    },
+    {
+      "name": "challenge same-position menu wheel",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": false,
+          "units": false,
+          "menu": true,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795809264768
+            },
+            {
+              "key": "menu",
+              "at": 1795809272940
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 1057.5300377823453,
+            "top": 335,
+            "width": 107.84244271313234,
+            "height": 198
+          },
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "challenge",
+          "map": "firefight",
+          "mapName": "DA-firefight1x1b",
+          "level": "FFA-CHFFIGHT-T1",
+          "players": 2,
+          "bots": 1,
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "dumbot25a",
+          "weapon": "cannon",
+          "vtol": true,
+          "scavengers": true
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "save",
+            "enabled": true,
+            "visible": true,
+            "label": "Save game",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "queue",
+            "enabled": true,
+            "visible": true,
+            "label": "Orders",
+            "rect": {
+              "x": 196.7109375,
+              "y": 270.9140625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 270.9140625,
+              "right": 287.7109375,
+              "bottom": 317.7109375,
+              "left": 196.7109375
+            }
+          },
+          {
+            "key": "players",
+            "enabled": true,
+            "visible": true,
+            "label": "Players",
+            "rect": {
+              "x": 196.7109375,
+              "y": 370.7265625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 370.7265625,
+              "right": 287.7109375,
+              "bottom": 417.5234375,
+              "left": 196.7109375
+            }
+          },
+          {
+            "key": "music",
+            "enabled": true,
+            "visible": true,
+            "label": "Music",
+            "rect": {
+              "x": 110.2734375,
+              "y": 420.6328125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 420.6328125,
+              "right": 201.2734375,
+              "bottom": 467.4296875,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "help",
+            "enabled": true,
+            "visible": true,
+            "label": "Help & controls",
+            "rect": {
+              "x": 23.8359375,
+              "y": 370.7265625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 370.7265625,
+              "right": 114.8359375,
+              "bottom": 417.5234375,
+              "left": 23.8359375
+            }
+          },
+          {
+            "key": "rewards",
+            "enabled": true,
+            "visible": true,
+            "label": "Rewards",
+            "rect": {
+              "x": 23.8359375,
+              "y": 270.9140625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 270.9140625,
+              "right": 114.8359375,
+              "bottom": 317.7109375,
+              "left": 23.8359375
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:54:33.903529+00:00"
+    },
+    {
+      "name": "challenge supported mode services retained",
+      "passed": true,
+      "detail": [
+        "save",
+        "queue",
+        "players",
+        "music",
+        "help",
+        "rewards"
+      ],
+      "utc": "2026-11-27T19:54:34.183784+00:00"
+    },
+    {
+      "name": "challenge menu close restores normal wheel",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:54:40.611318+00:00"
+    },
+    {
+      "name": "challenge Android Back restores normal wheel",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:54:43.925514+00:00"
+    },
+    {
+      "name": "challenge Build opens",
+      "passed": true,
+      "detail": {
+        "pending": null,
+        "opening": false,
+        "exiting": false,
+        "closing": false,
+        "selecting": false,
+        "group": [
+          160005,
+          160007,
+          160013,
+          160015
+        ],
+        "selected": [
+          {
+            "id": 160015,
+            "x": 35,
+            "y": 143,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160013,
+            "x": 38,
+            "y": 143,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160007,
+            "x": 38,
+            "y": 142,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160005,
+            "x": 35,
+            "y": 142,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "frames": 187,
+        "music": false,
+        "notice": true,
+        "last": {
+          "key": "build",
+          "accepted": true
+        }
+      },
+      "utc": "2026-11-27T19:54:46.937249+00:00"
+    },
+    {
+      "name": "challenge-build header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-build-sidebar",
+          "title": "BUILD",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close BUILD",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:54:47.285198+00:00"
+    },
+    {
+      "name": "challenge-build discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-build-sidebar",
+        "title": "BUILD",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close BUILD",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:54:47.285789+00:00"
+    },
+    {
+      "name": "challenge direct Build-close-Build",
+      "passed": true,
+      "detail": {
+        "pending": null,
+        "opening": false,
+        "exiting": false,
+        "closing": false,
+        "selecting": false,
+        "group": [
+          160005,
+          160007,
+          160013,
+          160015
+        ],
+        "selected": [
+          {
+            "id": 160015,
+            "x": 35,
+            "y": 143,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160013,
+            "x": 38,
+            "y": 143,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160007,
+            "x": 38,
+            "y": 142,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160005,
+            "x": 35,
+            "y": 142,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "frames": 246,
+        "music": false,
+        "notice": true,
+        "last": {
+          "key": "build",
+          "accepted": true
+        }
+      },
+      "utc": "2026-11-27T19:54:57.400768+00:00"
+    },
+    {
+      "name": "challenge research opens through native controls",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:55:02.910988+00:00"
+    },
+    {
+      "name": "challenge-research header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "blocknight-research-shell",
+          "title": "RESEARCH",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close RESEARCH",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:55:03.812987+00:00"
+    },
+    {
+      "name": "challenge-research discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "blocknight-research-shell",
+        "title": "RESEARCH",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close RESEARCH",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:55:03.813693+00:00"
+    },
+    {
+      "name": "challenge factory opens through native controls",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:55:23.237329+00:00"
+    },
+    {
+      "name": "challenge-factory header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "MANUFACTURING",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close MANUFACTURING",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:55:24.150027+00:00"
+    },
+    {
+      "name": "challenge-factory discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "MANUFACTURING",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close MANUFACTURING",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:55:24.150686+00:00"
+    },
+    {
+      "name": "challenge queue opens through menu",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:55:42.404258+00:00"
+    },
+    {
+      "name": "challenge-queue header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "ORDERS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close ORDERS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:55:43.373138+00:00"
+    },
+    {
+      "name": "challenge-queue discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "ORDERS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close ORDERS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:55:43.373717+00:00"
+    },
+    {
+      "name": "challenge players opens through menu",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:55:58.219490+00:00"
+    },
+    {
+      "name": "challenge-players header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-command-pages",
+          "title": "PLAYERS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close PLAYERS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:55:59.190941+00:00"
+    },
+    {
+      "name": "challenge-players discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-command-pages",
+        "title": "PLAYERS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close PLAYERS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:55:59.191737+00:00"
+    },
+    {
+      "name": "challenge Music menu opens",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:56:13.798036+00:00"
+    },
+    {
+      "name": "challenge-help header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "warzone-towers-help",
+          "title": "HELP & CONTROLS",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close HELP & CONTROLS",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:56:20.170003+00:00"
+    },
+    {
+      "name": "challenge-help discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "warzone-towers-help",
+        "title": "HELP & CONTROLS",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close HELP & CONTROLS",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:56:20.170674+00:00"
+    },
+    {
+      "name": "challenge native Save finishes and resumes",
+      "passed": true,
+      "detail": {
+        "busy": false,
+        "docSession": "b99bf1f2-3dbf-4f8a-bfc1-eeafea35d83a",
+        "ended": false,
+        "error": "",
+        "hydrated": false,
+        "loading": false,
+        "mode": "challenge",
+        "persistenceCompleted": 1,
+        "persistenceStarted": 1,
+        "phase": "saved",
+        "ready": true,
+        "savedId": "wt_eb05306dbf524d5bb0e2fc2ad7038055",
+        "slotId": "",
+        "status": "Game saved",
+        "statusAt": 1795809411702.0
+      },
+      "utc": "2026-11-27T19:56:52.054780+00:00"
+    },
+    {
+      "name": "challenge input restored after menu services",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:56:59.758077+00:00"
+    },
+    {
+      "name": "challenge compact menu shares footprint",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": false,
+          "units": false,
+          "menu": true,
+          "mode": "skirmish",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795809264768
+            },
+            {
+              "key": "menu",
+              "at": 1795809272940
+            },
+            {
+              "key": "menu",
+              "at": 1795809282837
+            },
+            {
+              "key": "build",
+              "at": 1795809285601
+            },
+            {
+              "key": "wheel",
+              "at": 1795809294923
+            },
+            {
+              "key": "build",
+              "at": 1795809296435
+            },
+            {
+              "key": "wheel",
+              "at": 1795809299584
+            },
+            {
+              "key": "research",
+              "at": 1795809300713
+            },
+            {
+              "key": "wheel",
+              "at": 1795809320437
+            },
+            {
+              "key": "factory",
+              "at": 1795809321692
+            },
+            {
+              "key": "wheel",
+              "at": 1795809337957
+            },
+            {
+              "key": "menu",
+              "at": 1795809339318
+            },
+            {
+              "key": "queue",
+              "at": 1795809340645
+            },
+            {
+              "key": "wheel",
+              "at": 1795809353706
+            },
+            {
+              "key": "menu",
+              "at": 1795809355154
+            },
+            {
+              "key": "players",
+              "at": 1795809356649
+            },
+            {
+              "key": "wheel",
+              "at": 1795809370353
+            },
+            {
+              "key": "menu",
+              "at": 1795809371805
+            },
+            {
+              "key": "music",
+              "at": 1795809373171
+            },
+            {
+              "key": "wheel",
+              "at": 1795809375964
+            },
+            {
+              "key": "menu",
+              "at": 1795809377339
+            },
+            {
+              "key": "help",
+              "at": 1795809378658
+            },
+            {
+              "key": "wheel",
+              "at": 1795809389610
+            },
+            {
+              "key": "menu",
+              "at": 1795809390852
+            },
+            {
+              "key": "save",
+              "at": 1795809392064
+            },
+            {
+              "key": "wheel",
+              "at": 1795809418755
+            },
+            {
+              "key": "menu",
+              "at": 1795809426698
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": {
+            "left": 889.5188746551169,
+            "top": 379,
+            "width": 107.84936263708522,
+            "height": 198
+          },
+          "lastResult": {
+            "key": "save",
+            "accepted": true
+          },
+          "viewport": [
+            1063,
+            598
+          ],
+          "game": true
+        },
+        "campaign": null,
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "ffa": {
+          "mode": "challenge",
+          "map": "firefight",
+          "mapName": "DA-firefight1x1b",
+          "level": "FFA-CHFFIGHT-T1",
+          "players": 2,
+          "bots": 1,
+          "structureLimits": {},
+          "difficulty": "easy",
+          "player": 0,
+          "botType": "dumbot25a",
+          "weapon": "cannon",
+          "vtol": true,
+          "scavengers": true
+        },
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "save",
+            "enabled": true,
+            "visible": true,
+            "label": "Save game",
+            "rect": {
+              "x": 96.3671875,
+              "y": 299.9453125,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 299.9453125,
+              "right": 174.8671875,
+              "bottom": 344.6171875,
+              "left": 96.3671875
+            }
+          },
+          {
+            "key": "queue",
+            "enabled": true,
+            "visible": true,
+            "label": "Orders",
+            "rect": {
+              "x": 170.9296875,
+              "y": 342.9921875,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 342.9921875,
+              "right": 249.4296875,
+              "bottom": 387.6640625,
+              "left": 170.9296875
+            }
+          },
+          {
+            "key": "players",
+            "enabled": true,
+            "visible": true,
+            "label": "Players",
+            "rect": {
+              "x": 170.9296875,
+              "y": 429.09375,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 429.09375,
+              "right": 249.4296875,
+              "bottom": 473.765625,
+              "left": 170.9296875
+            }
+          },
+          {
+            "key": "music",
+            "enabled": true,
+            "visible": true,
+            "label": "Music",
+            "rect": {
+              "x": 96.3671875,
+              "y": 472.140625,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 472.140625,
+              "right": 174.8671875,
+              "bottom": 516.8125,
+              "left": 96.3671875
+            }
+          },
+          {
+            "key": "help",
+            "enabled": true,
+            "visible": true,
+            "label": "Help & controls",
+            "rect": {
+              "x": 21.796875,
+              "y": 429.09375,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 429.09375,
+              "right": 100.296875,
+              "bottom": 473.765625,
+              "left": 21.796875
+            }
+          },
+          {
+            "key": "rewards",
+            "enabled": true,
+            "visible": true,
+            "label": "Rewards",
+            "rect": {
+              "x": 21.796875,
+              "y": 342.9921875,
+              "width": 78.5,
+              "height": 44.671875,
+              "top": 342.9921875,
+              "right": 100.296875,
+              "bottom": 387.6640625,
+              "left": 21.796875
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 280.765625,
+          "width": 255.234375,
+          "height": 255.234375,
+          "top": 280.765625,
+          "right": 263.234375,
+          "bottom": 536,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:57:07.489696+00:00"
+    },
+    {
+      "name": "challengeSetup restored through Android Back return",
+      "passed": true,
+      "detail": {
+        "matchMode": "challenge",
+        "ffaMapId": "emag",
+        "ffaDifficulty": "easy",
+        "ffaBotType": "cobra",
+        "ffaSetup": null,
+        "mapsSetup": null,
+        "challengeSetup": true,
+        "loadingOverlay": null,
+        "savedGamesView": null
+      },
+      "utc": "2026-11-27T19:57:21.947600+00:00"
+    },
+    {
+      "name": "Campaign shared main wheel preserved",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": true,
+          "units": false,
+          "menu": false,
+          "mode": "campaign",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795809508196
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": null,
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": {
+          "worldSafe": true,
+          "video": false,
+          "paused": false,
+          "playing": true,
+          "time": 443202,
+          "nativeLevel": "CAM_1A",
+          "selectedCount": 0
+        },
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "menu",
+            "enabled": true,
+            "visible": true,
+            "label": "Menu",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "build",
+            "enabled": true,
+            "visible": true,
+            "label": "Build",
+            "rect": {
+              "x": 188.3046875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 279.3046875,
+              "bottom": 305.390625,
+              "left": 188.3046875
+            }
+          },
+          {
+            "key": "factory",
+            "enabled": true,
+            "visible": true,
+            "label": "Manufacture",
+            "rect": {
+              "x": 207.578125,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 298.578125,
+              "bottom": 389.828125,
+              "left": 207.578125
+            }
+          },
+          {
+            "key": "patrol",
+            "enabled": true,
+            "visible": true,
+            "label": "Patrol",
+            "rect": {
+              "x": 153.578125,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 244.578125,
+              "bottom": 457.5390625,
+              "left": 153.578125
+            }
+          },
+          {
+            "key": "units",
+            "enabled": true,
+            "visible": true,
+            "label": "Units",
+            "rect": {
+              "x": 66.96875,
+              "y": 410.7421875,
+              "width": 91,
+              "height": 46.796875,
+              "top": 410.7421875,
+              "right": 157.96875,
+              "bottom": 457.5390625,
+              "left": 66.96875
+            }
+          },
+          {
+            "key": "combat",
+            "enabled": true,
+            "visible": true,
+            "label": "All Combat",
+            "rect": {
+              "x": 12.96875,
+              "y": 343.03125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 343.03125,
+              "right": 103.96875,
+              "bottom": 389.828125,
+              "left": 12.96875
+            }
+          },
+          {
+            "key": "research",
+            "enabled": true,
+            "visible": true,
+            "label": "Research",
+            "rect": {
+              "x": 32.2421875,
+              "y": 258.59375,
+              "width": 91,
+              "height": 46.796875,
+              "top": 258.59375,
+              "right": 123.2421875,
+              "bottom": 305.390625,
+              "left": 32.2421875
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:58:29.486186+00:00"
+    },
+    {
+      "name": "Campaign five-item menu and footprint preserved",
+      "passed": true,
+      "detail": {
+        "wheel": {
+          "open": false,
+          "units": false,
+          "menu": true,
+          "mode": "campaign",
+          "busy": false,
+          "active": "",
+          "actions": [
+            {
+              "key": "wheel",
+              "at": 1795809508196
+            },
+            {
+              "key": "menu",
+              "at": 1795809513285
+            }
+          ],
+          "error": "",
+          "mounted": true,
+          "radar": null,
+          "viewport": [
+            1231,
+            554
+          ],
+          "game": true
+        },
+        "campaign": {
+          "worldSafe": true,
+          "video": false,
+          "paused": false,
+          "playing": true,
+          "time": 446802,
+          "nativeLevel": "CAM_1A",
+          "selectedCount": 0
+        },
+        "compatibility": {
+          "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+          "uncompressedTerrain": true
+        },
+        "compression": "textureCompression=0",
+        "worldReady": true,
+        "headerActions": [],
+        "sectors": [
+          {
+            "key": "save",
+            "enabled": true,
+            "visible": true,
+            "label": "Save game",
+            "rect": {
+              "x": 110.2734375,
+              "y": 221.015625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 221.015625,
+              "right": 201.2734375,
+              "bottom": 267.8125,
+              "left": 110.2734375
+            }
+          },
+          {
+            "key": "queue",
+            "enabled": true,
+            "visible": true,
+            "label": "Orders",
+            "rect": {
+              "x": 205.1953125,
+              "y": 289.9765625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 289.9765625,
+              "right": 296.1953125,
+              "bottom": 336.7734375,
+              "left": 205.1953125
+            }
+          },
+          {
+            "key": "players",
+            "enabled": true,
+            "visible": true,
+            "label": "Players",
+            "rect": {
+              "x": 168.9375,
+              "y": 401.5703125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 401.5703125,
+              "right": 259.9375,
+              "bottom": 448.3671875,
+              "left": 168.9375
+            }
+          },
+          {
+            "key": "music",
+            "enabled": true,
+            "visible": true,
+            "label": "Music",
+            "rect": {
+              "x": 51.609375,
+              "y": 401.5703125,
+              "width": 91,
+              "height": 46.796875,
+              "top": 401.5703125,
+              "right": 142.609375,
+              "bottom": 448.3671875,
+              "left": 51.609375
+            }
+          },
+          {
+            "key": "help",
+            "enabled": true,
+            "visible": true,
+            "label": "Help & controls",
+            "rect": {
+              "x": 15.3515625,
+              "y": 289.9765625,
+              "width": 91,
+              "height": 46.796875,
+              "top": 289.9765625,
+              "right": 106.3515625,
+              "bottom": 336.7734375,
+              "left": 15.3515625
+            }
+          }
+        ],
+        "wheelRect": {
+          "x": 8,
+          "y": 196.4453125,
+          "width": 295.5546875,
+          "height": 295.5546875,
+          "top": 196.4453125,
+          "right": 303.5546875,
+          "bottom": 492,
+          "left": 8
+        },
+        "sideMenu": false,
+        "panels": {
+          "page": "",
+          "buildOpen": false,
+          "placement": "",
+          "nativeMenu": ""
+        },
+        "research": false,
+        "help": false,
+        "input": false
+      },
+      "utc": "2026-11-27T19:58:34.725638+00:00"
+    },
+    {
+      "name": "Campaign menu return preserved",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:58:42.974374+00:00"
+    },
+    {
+      "name": "Campaign Build still opens",
+      "passed": true,
+      "detail": {
+        "pending": null,
+        "opening": false,
+        "exiting": false,
+        "closing": false,
+        "selecting": false,
+        "group": [
+          160001,
+          160003,
+          160005
+        ],
+        "selected": [
+          {
+            "id": 160001,
+            "x": 9,
+            "y": 52,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160003,
+            "x": 9,
+            "y": 53,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160005,
+            "x": 9,
+            "y": 50,
+            "z": 0,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "frames": 0,
+        "music": false,
+        "notice": true,
+        "last": {
+          "key": "build",
+          "accepted": true
+        }
+      },
+      "utc": "2026-11-27T19:58:47.691829+00:00"
+    },
+    {
+      "name": "campaign-shared-build-regression header visible",
+      "passed": true,
+      "detail": [
+        {
+          "panel": "wt-build-sidebar",
+          "title": "BUILD",
+          "parentCount": 0,
+          "buttons": 1,
+          "icon": "/warzone/ui/icons/caret-down.svg",
+          "width": 40,
+          "height": 40,
+          "iconWidth": 14,
+          "iconHeight": 14,
+          "border": "0px",
+          "background": "rgba(0, 0, 0, 0)",
+          "shadow": "none",
+          "aria": "Close BUILD",
+          "withinViewport": true
+        }
+      ],
+      "utc": "2026-11-27T19:58:48.440236+00:00"
+    },
+    {
+      "name": "campaign-shared-build-regression discreet borderless chevron",
+      "passed": true,
+      "detail": {
+        "panel": "wt-build-sidebar",
+        "title": "BUILD",
+        "parentCount": 0,
+        "buttons": 1,
+        "icon": "/warzone/ui/icons/caret-down.svg",
+        "width": 40,
+        "height": 40,
+        "iconWidth": 14,
+        "iconHeight": 14,
+        "border": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "shadow": "none",
+        "aria": "Close BUILD",
+        "withinViewport": true
+      },
+      "utc": "2026-11-27T19:58:48.441035+00:00"
+    },
+    {
+      "name": "Campaign normal return preserves Home input",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-27T19:59:09.741864+00:00"
+    },
+    {
+      "name": "All three software-renderer configs verified",
+      "passed": true,
+      "detail": [
+        {
+          "name": "ffa native frame and map ready",
+          "passed": true,
+          "detail": {
+            "ffa": {
+              "mode": "ffa",
+              "map": "emag",
+              "mapName": "EMAG FFA",
+              "level": "FFA-EMAG-T1",
+              "players": 4,
+              "bots": 3,
+              "gameType": "ffa",
+              "teams": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "structureLimits": {},
+              "difficulty": "easy",
+              "player": 0,
+              "botType": "cobra",
+              "vtol": false,
+              "scavengers": false
+            },
+            "compatibility": {
+              "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+              "uncompressedTerrain": true
+            },
+            "compression": "textureCompression=0"
+          },
+          "utc": "2026-11-27T19:42:29.700412+00:00"
+        },
+        {
+          "name": "maps native frame and map ready",
+          "passed": true,
+          "detail": {
+            "ffa": {
+              "mode": "ffa",
+              "map": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+              "mapName": "a_maze",
+              "level": "FFA-cb651b59e909-T1",
+              "players": 4,
+              "bots": 3,
+              "gameType": "ffa",
+              "teams": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "structureLimits": {},
+              "difficulty": "easy",
+              "player": 0,
+              "botType": "cobra",
+              "vtol": true,
+              "scavengers": true
+            },
+            "compatibility": {
+              "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+              "uncompressedTerrain": true
+            },
+            "compression": "textureCompression=0"
+          },
+          "utc": "2026-11-27T19:49:28.343697+00:00"
+        },
+        {
+          "name": "challenge native frame and map ready",
+          "passed": true,
+          "detail": {
+            "ffa": {
+              "mode": "challenge",
+              "map": "firefight",
+              "mapName": "DA-firefight1x1b",
+              "level": "FFA-CHFFIGHT-T1",
+              "players": 2,
+              "bots": 1,
+              "structureLimits": {},
+              "difficulty": "easy",
+              "player": 0,
+              "botType": "dumbot25a",
+              "weapon": "cannon",
+              "vtol": true,
+              "scavengers": true
+            },
+            "compatibility": {
+              "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+              "uncompressedTerrain": true
+            },
+            "compression": "textureCompression=0"
+          },
+          "utc": "2026-11-27T19:54:23.778166+00:00"
+        }
+      ],
+      "utc": "2026-11-27T20:02:23.484887+00:00"
+    },
+    {
+      "name": "Actual screenshots inspected",
+      "passed": true,
+      "detail": "FFA main, downloaded Maps menu/terrain and compact menu, Challenge wide/compact menu with Rewards, Campaign shared Build and native panel/header screenshots inspected. No top Save/Menu, no redundant panel Menu, small chevrons and same-position wheels; terrain visible in all three requested modes.",
+      "utc": "2026-11-27T20:02:23.485356+00:00"
+    }
+  ],
+  "testingStoppedUtc": "2026-11-27T20:02:23.485535+00:00",
+  "budget": {
+    "startedUtc": "2026-11-27T19:28:48+00:00",
+    "ceilingUtc": "2026-11-27T20:28:48+00:00",
+    "ceilingNotTarget": true
+  },
+  "stoppedWhenChecksComplete": true,
+  "fixture": "Owned emulator5562 temporary userdata. Normal FFA EMAG, actual downloaded a_maze and Challenge firefight. No units/buildings/research seeded. One isolated Maps daily-access grant preserved/restored, no currency/purchase changes. Three native saves retained. Campaign original Alpha checkpoint used for regression.",
+  "viewports": [
+    "2400x1080",
+    "1280x720"
+  ],
+  "limits": [
+    "No full missions, all-map/bot suite, production/movement/steering or purchase-flow re-certification.",
+    "No full save-load roundtrip claimed for the new three skirmish saves.",
+    "SwiftShader fallback verified in emulator; physical hardware graphics not newly tested."
+  ],
+  "integrity": {
+    "onlyFourExpectedUIAndLauncherAssetsChanged": true,
+    "nativeEnginesAndMediaRetained": true,
+    "generatedDexoptProfileExcludedBecauseJavaDexChanged": true,
+    "normalSignatureVerifiedDuringBuild": true
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "version": "0.99.88",
+  "deliveryCandidate": "candidate-8.apk",
+  "apkSHA256": "b59d9c13159cca0e6aa3f52069db7e20ef3cee00ab866099acf8c379d285f2fa",
+  "device": "emulator-5562",
+  "normalReleaseBuild": true,
+  "debuggable": false,
+  "published": false,
+  "exactDeliveryChecks": [
+    "Installed APK SHA256 matches candidate8",
+    "Accepted Home screenshot is pixel-identical to .87 baseline",
+    "Original Greenhaven save dated25Nov12:54, test save dated16:51, Campaign checkpoint and downloaded videos retained after same-signer keep-data reinstall; UID10229 retained",
+    "Compact Maze nested dossier lower actions visible after scroll ownership fix; Select Mission activated",
+    "Mission selector starts first mission; native Maze briefing, Begin Escort, live Convoy2x and Back to Home observed without instrumentation",
+    "Final original display overrides, density320, free rotation0 and fontScale1.0 restored",
+    "Retained worldtest APK reinstalled with existing data; new external helper removed; private desktop host stopped"
+  ],
+  "stableEarlierCandidateChecks": [
+    "Candidate6 complete phone journey through Home, Campaign, Towers, Survival, Quick Game, Maze and mission list, FFA, Challenge, Maps, Multiplayer, Guide, Hub, About, Rewards, Saves, Settings and Play Games",
+    "Candidate7 normal Towers launch/save/load, native units/positions; Survival/FFA/Challenge reach advancing game time and return",
+    "Quick Game reaches active Wave1",
+    "Maze first briefing,2x native pace and same four convoy IDs moving; all15 mission rows and locks read from actual native views",
+    "a_maze downloaded during iteration; candidate7 cached native team match confirms2v2 alliance data",
+    "Campaign videos downloaded/verified, actual intro played, native CAM_1A world started, saved, and restored through Continue",
+    "Actual public Multiplayer directory refresh/filter/name-keyboard return; controlled unlisted private host, real room, Ready-to-game, worldSafe/order access and return through lobby",
+    "Guide Getting Started, Unit Designer, Weapons and search/Back; About catalogue and actual bundled notices; Hub rankings and replay/error/Back paths",
+    "Compact,4:3 tablet and16:10 tablet layout captures during iteration"
+  ],
+  "notVerified": [
+    "Full matches, every map/level variant and completion of all15 Maze missions",
+    "Replay playback: latest Sharp-Blade match reported replay view unavailable; retained raw fixture could not download; retained processed fixture was unsupported. No rendered3D replay playback is claimed",
+    "Google Play Games account authentication, billing, ads or purchases",
+    "A complete final-candidate8 all-screen/tablet regression was not finished before the3-hour ceiling. Its late change is native nested-scroll gesture ownership; targeted compact and Maze gameplay checks passed. The final fast menu sweep stopped on a transient Campaign readiness assertion; Campaign subsequently showed its real ready controls. Earlier complete sweep and native checks are retained separately"
+  ],
+  "knownVisualDifferences": [
+    "Actual map layouts use sepia previews rather than the illustrative battlefield scenes in the mocks",
+    "Unusually dark emulator terrain persists; cause unverified; no rendering fix claimed",
+    "Game HUDs remain the existing gameplay interface; the approved mocks cover menus/setup/readers"
+  ],
+  "testFixtures": {
+    "seededUnits": false,
+    "walletEdits": false,
+    "importedSaves": false,
+    "purchasesMade": false,
+    "publicRoomsJoined": false,
+    "chatSent": false,
+    "externalHelper": "Existing same-signer helper095 read actual release WebView/native reports; never bundled in delivery",
+    "privateHost": "Isolated unlisted local desktop4.7 host on22188; initial stdin-EOF fixture exit corrected using persistent PTY; Ready transitioned into actual game",
+    "createdLocalSaves": [
+      "Greenhaven25Nov16:51",
+      "CAM_1A checkpoint during this task"
+    ],
+    "preExistingStatesDeleted": false
+  },
+  "recoveryNotes": [
+    "Low storage initially resolved by temporary -k removal of separate worldtest APK; exact retained APK restored at end",
+    "Later candidate8 required Android keep-data reinstall of the same-signer main package. Package UID and visible old/new saves, checkpoint and videos were retained. No application-data clear was used. A cache-only clear request stalled and was interrupted",
+    "Temporary storage-reserve settings restored to original unset values",
+    "Fixture expectations corrected from START CHALLENGE to PLAY CHALLENGE, current Convoy1x before toggling, actual notices body instead of detached title, descriptive replay aria-labels, physical Back already returning Home, and settled viewport coordinates",
+    "External helper12s callback timeout during WASM compile diagnosed separately; actual native Survival was running; bounded retry fixed the fixture"
+  ],
+  "engineAssetsIdentical": true,
+  "unchangedEngineAssetCount": 13,
+  "testClock": {
+    "firstBaselineUTC": "2026-11-25T15:21:24Z",
+    "endedUTC": "2026-11-25T18:21:14.553768+00:00",
+    "elapsedWallSeconds": 10790.553768,
+    "absoluteLimitSeconds": 10800,
+    "withinLimit": true,
+    "noFurtherEmulatorTesting": true
+  },
+  "environment": {
+    "recordedUTC": "2026-11-25T18:21:14.553768+00:00",
+    "profile": {
+      "size": "Physical size: 1280x2856\r\nOverride size: 1080x2400",
+      "density": "Physical density: 480\r\nOverride density: 320",
+      "rotation": "free",
+      "fontScale": "1.0",
+      "worldtestAPK": "package:/data/app/~~nKAU-1WPOkeF7-9I0BM53Q==/com.rbabbit.warzonetowers.lab.worldtest-Ga-jM7uhDR-Ojh72w-PJKQ==/base.apk",
+      "storageThresholdPercentage": "null",
+      "storageThresholdMax": "null"
+    },
+    "installedAPKMatchesCandidate8": "b59d9c13159cca0e6aa3f52069db7e20ef3cee00ab866099acf8c379d285f2fa",
+    "newExternalHelperRemoved": true,
+    "privateHostStopped": true,
+    "otherEmulatorsTouched": false
+  }
+}

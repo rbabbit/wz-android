@@ -185,6 +185,9 @@ final class MapMonetisation {
     void watch(Runnable earned) {
         if (!BuildConfig.MONETISATION_ENABLED || supporter || adBusy || closed) return;
         adBusy = true;
+        android.util.Log.i("MapAds", "Request " + (BuildConfig.MONETISATION_TEST ? "Google demo" : "live"));
+        // Demo units have no publisher UMP dashboard. Never bypass live consent.
+        if (BuildConfig.MONETISATION_TEST) { loadAd(earned); return; }
         if (consentChecked && consent.canRequestAds()) { loadAd(earned); return; }
         consent.requestConsentInfoUpdate(activity, new ConsentRequestParameters.Builder().build(),
                 () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity,
@@ -222,6 +225,7 @@ final class MapMonetisation {
         RewardedAd.load(activity, BuildConfig.REWARDED_AD_UNIT, new AdRequest.Builder().build(),
                 new RewardedAdLoadCallback() {
                     @Override public void onAdFailedToLoad(LoadAdError error) {
+                        android.util.Log.i("MapAds", "Load failed " + error.getCode() + " " + error.getDomain());
                         onUi(() -> {
                             adBusy = false;
                             message.accept("No ad available right now. Try again later.");
@@ -229,19 +233,25 @@ final class MapMonetisation {
                     }
                     @Override public void onAdLoaded(RewardedAd ad) {
                         onUi(() -> {
-                            if (supporter || !consent.canRequestAds()) { adBusy = false; return; }
+                            if (supporter || (!BuildConfig.MONETISATION_TEST && !consent.canRequestAds())) { adBusy = false; return; }
+                            android.util.Log.i("MapAds", "Loaded");
                             ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                                 @Override public void onAdDismissedFullScreenContent() {
+                                    android.util.Log.i("MapAds", "Dismissed");
                                     onUi(() -> adBusy = false);
                                 }
                                 @Override public void onAdFailedToShowFullScreenContent(AdError error) {
+                                    android.util.Log.i("MapAds", "Show failed " + error.getCode());
                                     onUi(() -> {
                                         adBusy = false;
                                         message.accept("The ad couldn’t open. Try again later.");
                                     });
                                 }
                             });
-                            ad.show(activity, reward -> onUi(earned));
+                            ad.show(activity, reward -> onUi(() -> {
+                                android.util.Log.i("MapAds", "Reward earned");
+                                earned.run();
+                            }));
                         });
                     }
                 });

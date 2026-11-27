@@ -1,0 +1,2 @@
+import check98 as q,json
+q.shot('status1');print(q.ui.labels()[-12:]);print(q.evaluate("(()=>{const g=document.getElementById('warzone-game-frame').contentWindow;const c=g.__warzoneCommands?.report?.();return JSON.stringify({url:g.location.href,phase:g.__towersHtml?.report?.(),touch:g.__kalaWarzoneTouch?.report?.().hudVisible,snapshot:c?.snapshot&&Object.keys(c.snapshot),power:c?.snapshot?.power});})()"))

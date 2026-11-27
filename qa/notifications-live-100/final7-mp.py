@@ -1,0 +1,2 @@
+import check100 as q,fastqa as f,time,json
+q.ui.wait('Home, Warzone');q.ui.tap('Multiplayer');q.ui.wait('REFRESH',20);q.evaluate((q.O/'private-directory7.js').read_text());q.evaluate('refreshPcLobby();true');q.ui.wait('PRIVATE',20);q.ui.tap('Join PRIVATE NOTIFICATIONS100 · player');f.wait('PcMultiplayerSession.phase==="room"',50);q.shot('63-exact7-native-room');q.ui.tap('READY');f.wait('PcMultiplayerSession.phase==="game"',65);time.sleep(.8);q.shot('64-exact7-native-game');print('Exact candidate7 native room/game journey observed',flush=True)

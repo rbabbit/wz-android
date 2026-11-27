@@ -438,6 +438,7 @@ public final class MultiplayerActivity extends Activity {
       runOnUiThread(() -> {
         if(destroyed.get()||!sessionActive||generation==null||!generation.equals(landingGeneration))return;
         nativeLobby.setVisibility(View.GONE);webView.setVisibility(View.VISIBLE);webView.requestFocus();
+
       });
     }
     @JavascriptInterface public void setRoomBackState(String generation, boolean active,
@@ -857,7 +858,10 @@ public final class MultiplayerActivity extends Activity {
     return true;
   }
 
+  private boolean commandWheelBackDispatching;
+
   @Override
+
   public void onBackPressed() {
     if (webView == null) { super.onBackPressed(); return; }
     if (leaveDialog != null && !leaveDialog.isShowing()) leaveDialog = null;
@@ -867,6 +871,14 @@ public final class MultiplayerActivity extends Activity {
       if (keyboard != null) keyboard.hideSoftInputFromWindow(webView.getWindowToken(), 0);
       return;
     }
+      if (InGameUiSettings.commandWheel(this) && sessionActive && !roomBackState.active && !commandWheelBackDispatching) {
+        webView.evaluateJavascript("Boolean(window.WarzoneCommandWheel?.handleBack?.())", value -> {
+          if (isFinishing() || isDestroyed() || "true".equals(value)) return;
+          commandWheelBackDispatching = true;
+          try { onBackPressed(); } finally { commandWheelBackDispatching = false; }
+        });
+        return;
+      }
       if (handleRoomBack()) return;
       if (!sessionActive) { if(nativeLobby!=null&&nativeLobby.getVisibility()==View.VISIBLE)saveLandingName(nativeLobby.draft());finish(); return; }
       Typeface face = Typeface.createFromAsset(getAssets(), "warzone/ui/Oswald.ttf");

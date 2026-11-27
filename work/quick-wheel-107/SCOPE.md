@@ -1,0 +1,4 @@
+# Quick Game Command Wheel cleanup 0.99.107
+Approved compact single-row header mock. Quick Game + Command Wheel only: move live original level/HQ/enemy/map/wave controls beside small brand; no header Menu or Back; replace Build wedge with Menu; remove duplicate T1-T4 picker strip; show actual selected defence clearly; X closes picker/wheel without reopening hidden picker.
+Preserve Original UI, Maze/all other modes, native rules/timers, ads and saves. User permits focused small exact-APK checks for at most 20 minutes; ask before extending. Use owned5562 only. No publication/AAB/GitHub/feed. Preserve earlier APK/source and data.
+Audit: supplied current phone screenshots reproduce two header rows, duplicate tier row and missing selected-row contrast. Source confirms generic important background overrides selected style, and collapsing wheel reveals the still-open original picker.

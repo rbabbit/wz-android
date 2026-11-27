@@ -1,0 +1,2 @@
+import check100 as q,time,json
+q.ui.wait('Home, Warzone');q.ui.tap('Towers');q.ui.tap('Open saved games on this phone');q.ui.tap('Load QA100 victory boundary, EASY · Wave 15 / 15');q.ui.wait('CONTINUE',75);q.shot('41-final-victory-black-white');print('Actual victory receipt visible',flush=True);q.ui.tap('CONTINUE');q.ui.tap('Open saved games on this phone');q.ui.tap('Load QA100 defeat boundary, EASY · Wave 0 / 15');q.ui.wait('BATTLE ENDED',70);q.shot('42-final-defeat-black-white');print('Actual defeat receipt visible',flush=True)

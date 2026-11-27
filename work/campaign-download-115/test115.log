@@ -1,0 +1,18 @@
+PASS Exact installed APK
+PASS Unconfigured preference defaults to Command Wheel
+PASS Default Command Wheel selected in real dialog
+default-command-wheel
+PASS Explicit Original UI choice retained
+PASS Original choice persists on reopen
+PASS Command Wheel remains selectable
+PASS Missing videos show header instruction and disabled play
+missing-videos-wide
+PASS Real download shows visible percentage bytes and progress bar
+downloading-wide
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\work\campaign-download-115\test115.py", line 26, in <module>
+    ui.tap('CANCEL DOWNLOAD');s=wait(lambda s:not s['media']['downloading'])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 20, in tap
+    raise RuntimeError('Missing '+label+' '+str(labels(root)))
+RuntimeError: Missing CANCEL DOWNLOAD [('', 'Home, Warzone 2100 version 0.99.115', '[0,0][2400,1080]'), ('', 'Warzone 2100', '[32,91][692,421]'), ('', 'Home', '[720,115][1066,271]'), ('Single Player', 'Single Player', '[32,449][692,658]'), ('Campaign', 'Campaign', '[720,354][1251,540]'), ('Quick Game', 'Quick Game', '[1279,354][1810,540]'), ('FFA', 'FFA', '[1837,354][2368,540]'), ('Multiplayer', 'Multiplayer', '[32,687][692,896]'), ('Towers', 'Towers', '[720,580][1251,766]'), ('Maze Escort', 'Maze Escort', '[1279,580][1810,766]'), ('', 'The Project. Recover pre-war technology. Rebuild civilisation.', '[1837,636][2368,928]'), ('Guide', 'Guide', '[30,948][335,1060]'), ('Hub', 'Hub', '[366,948][649,1060]'), ('About', 'About', '[680,948][975,1060]'), ('Check for updates', 'Check for updates', '[1005,948][1469,1060]'), ('Settings', 'Settings', '[1499,948][1765,1060]'), ('Exit', 'Exit', '[1795,948][2048,1060]'), ('In-game UI', 'In-game UI', '[2078,948][2369,1060]'), ('', 'CAMPAIGN', '[0,0][2400,1080]'), ('DOWNLOAD VIDEOS · 205 MB', 'DOWNLOAD VIDEOS · 205 MB', '[80,83][512,179]'), ('Please Download Video first to Play', '', '[544,113][2320,149]'), ('THE PROJECT', '', '[1332,223][2292,270]'), ('THE YEAR IS 2100.', '', '[1332,286][2292,327]'), ('In 2085, a catastrophic failure of the NASDA (North American Strategic Defense Agency) satellite defence system triggered a global nuclear war. Cities were destroyed, civilisation collapsed and the survivors were left to fight for what remained.', '', '[1332,343][2292,451]'), ('A small group of survivors discovered an abandoned underground military base and formed an organisation known as The Project.', '', '[1332,467][2292,539]'), ('Their objective is to recover lost technology, restore civilisation and rebuild the world.', '', '[1332,555][2292,591]'), ('You are a Commander of The Project.', '', '[1332,607][2292,643]'), ('YOUR MISSION', '', '[1332,659][2292,700]'), ('• Establish and expand military bases.\n• Secure oil resources to generate power.\n• Construct factories, research facilities and defensive structures.\n• Explore enemy territory and recover technological artefacts.\n• Research new weapons, armour and advanced equipment.\n• Design and manufacture your own combat vehicles.\n• Command your forces in real-time battles.\n• Defend your bases and complete strategic military operations.', '', '[1332,716][2292,972]'), ('‹ BACK', 'Back to previous page', '[48,1004][216,1060]'), ('STRATEGY BY DESIGN', 'Strategy by Design', '[900,1004][1500,1060]'), ('CONTINUE', 'CONTINUE', '[1996,1004][2141,1060]'), ('NEW CAMPAIGN', 'NEW CAMPAIGN', '[2153,1004][2352,1060]')]

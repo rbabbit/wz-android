@@ -1,0 +1,9 @@
+# Follow-up notification event checklist before fixes
+
+Verify real engine/app event routes: native startup/console history/info/card; actual unit and truck losses; research queue sync/failure; unavailable/invalid command/build feedback; Quick round transition; Maze real radio/ambush/loss/result; Campaign objective/mission events; own multiplayer feedback/session; real save/load/download/map-access/reward/error flows. Retain source/display-only limits explicitly for anything blocked. Use current exact0.99.99 first; do not modify product until a failure is observed. Prepared/seeded fixtures must be disclosed separately from UI-only diagnostic messages. Preserve existing data.
+
+Observed before edits: real Maze first ambush radio displays correctly, but persistent world-status feedback starts behind the Command Wheel launcher at bottom-left (02-real-maze-radio). The affected feedback element is left9/bottom9; the launcher overlaps its first words. Fix will place mode status beside the launcher, keeping it below the defence picker and preserving Original UI.
+
+Real private MP connection/data check succeeded. On host termination, native lobby recovered and displayed Host connection was lost! in its sepia plain status text (13-mp-current). Notification status now gets the same native black/white panel treatment without changing the lobby's main artwork/layout. Early in-game screenshots10/11 were all-black and rejected as visual evidence; native readiness alone is not counted as a display pass. Retry at compact viewport after the build.
+
+Delivery100 candidate1 actual host-disconnect screenshot33 caught a contrast failure: WarTable.style reapplied INK to the explicitly dark notification status after layout. Added a scoped wt-notice tag, consistent with existing wt-footer/wt-sprite exclusions, so the shared scene style preserves this explicitly themed message. This screenshot is a failure, not a pass.

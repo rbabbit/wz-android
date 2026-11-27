@@ -152,6 +152,8 @@ public final class MainActivity extends Activity {
   private volatile String rewardRunId = "";
   private SaveGameStore saveGames;
   private SavedGamesView savedGamesView;
+  private SaveGameStore quickSaves;
+  private volatile JSONObject quickLoadingSave;
   private volatile JSONObject loadingSave;
   private volatile String loadingSaveId = "";
   private boolean restoringGame;
@@ -184,6 +186,7 @@ public final class MainActivity extends Activity {
     setContentView(root);
     mapRecords = new MapRecords(this);
     quickGameProgress = new QuickTowersProgress(this);
+    quickSaves = new SaveGameStore(this,"quick");
     if (BuildConfig.MONETISATION_ENABLED)
       monetisation = new MapMonetisation(this, message -> showAppNotice(message, true), this::refreshMapAccess);
 
@@ -342,6 +345,8 @@ public final class MainActivity extends Activity {
                 if(shown.getWindow()!=null){shown.getWindow().setBackgroundDrawable(WarTable.paper(MainActivity.this));WarTable.style(shown.getWindow().getDecorView());shown.getListView().post(()->WarTable.style(shown.getWindow().getDecorView()));}
               }
               @Override
+              public void inGameUi() { InGameUiSettings.show(MainActivity.this); }
+              @Override
               public void updates() {
                 if (appUpdates != null && isUpdateHomeVisible()) appUpdates.show();
               }
@@ -367,11 +372,21 @@ public final class MainActivity extends Activity {
         if (quickGameSetup == null || loadingOverlay != null || !quickGameProgress.canPlayLevel(level)) return;
         launchGame(BattleLaunchSpec.quickTowers(level, musicEnabled && musicCached));
       }
+      @Override public void savedGames() { showQuickSavedGames(); }
       @Override public void back() { closeQuickGame(); }
     });
     graphicsSetup.setVisibility(View.GONE);
     root.addView(quickGameSetup, new FrameLayout.LayoutParams(-1, -1));
     quickGameSetup.requestFocus();
+  }
+
+  private void showQuickSavedGames() {
+    if(quickGameSetup==null||savedGamesView!=null||loadingOverlay!=null)return;
+    savedGamesView=new SavedGamesView(this,quickSaves.list(),new SavedGamesView.Actions(){
+      public void load(String id){try{JSONObject payload=quickSaves.load(id);int level=payload.getJSONObject("metadata").getInt("level");if(!quickGameProgress.canPlayLevel(level))throw new IOException("This level is locked.");quickLoadingSave=payload;closeSavedGames();launchGame(BattleLaunchSpec.quickTowers(level,musicEnabled&&musicCached));}catch(Exception e){if(savedGamesView!=null)savedGamesView.showError(e.getMessage());}}
+      public void delete(String id){try{quickSaves.delete(id);savedGamesView.refresh(quickSaves.list());}catch(Exception e){savedGamesView.showError(e.getMessage());}}
+      public void close(){closeSavedGames();}
+    },"quick");root.addView(savedGamesView,new FrameLayout.LayoutParams(-1,-1));
   }
 
   private void closeQuickGame() {
@@ -708,7 +723,7 @@ public final class MainActivity extends Activity {
     if (monetisation != null) monetisation.watch(() -> {
       boolean granted = mapRecords.grantToday(mode, map);
       refreshMapAccess();
-      showAppNotice(granted ? "Map available until midnight UTC. Win to unlock it forever."
+      showAppNotice(granted ? "Map ready."
           : "The ad reward couldn’t be saved.", true);
     });
     return false;
@@ -1007,10 +1022,11 @@ public final class MainActivity extends Activity {
     if (rewardsView != null || rewardReceipt != null || rewards == null) return;
     if (inGame && (!isRewardBattle() || battleSession.isEmpty() || !battleOutcome.isEmpty()
         || loadingOverlay != null || graphicsSetup != null)) return;
-    if (!inGame && graphicsSetup == null) return;
+    final boolean quickStore = !inGame && graphicsSetup == null && isQuickTowersBattle();
+    if (!inGame && graphicsSetup == null && !quickStore) return;
     if (!inGame) cancelCampaignHomeCheck();
     final String selectedMap = currentRewardMap(), profile = currentRewardProfile();
-    final boolean crystalSkirmishAvailable = !inGame && "towers".equals(profile);
+    final boolean crystalSkirmishAvailable = !inGame && !quickStore && "towers".equals(profile);
     final String crystalSkirmishOffer = !crystalSkirmishAvailable ? null
         : (rewards.wonCrystalSkirmishToday() ? "25 Krystals per completed match today"
             : "35 Krystals for your first win today") + "\n"
@@ -1033,9 +1049,9 @@ public final class MainActivity extends Activity {
                 webView.evaluateJavascript("window.WarzoneRewards?.purchase(" + request + ")", null);
                 return;
               }
-              if (graphicsSetup == null) return;
+              if (graphicsSetup == null && !quickStore) return;
               rewards.buy(id, quantity, profile, selectedMap);
-              graphicsSetup.setRewardBalance(rewards.balance());
+              if(graphicsSetup!=null)graphicsSetup.setRewardBalance(rewards.balance());
               if (survivalSetup != null) survivalSetup.setRewardBalance(rewards.balance());
     if (challengeSetup != null) challengeSetup.setRewardBalance(rewards.balance());
               rewardsView.completeMutation(rewards.balance(), rewards.inventory(), rewards.loadout(profile));
@@ -1050,6 +1066,7 @@ public final class MainActivity extends Activity {
           }
           @Override public void close() { closeRewards(); }
         });
+    if(quickStore)rewardsView.storedPurchasesOnly();
     FrameLayout.LayoutParams rewardLayout = new FrameLayout.LayoutParams(-1, -1);
     if (inGame) {
       int width = webView == null ? 0 : webView.getWidth();
@@ -1470,6 +1487,9 @@ public final class MainActivity extends Activity {
     int height = root.getHeight();
     if (width <= 0 || height <= 0) return;
     float density = getResources().getDisplayMetrics().density;
+    boolean quickWheel = InGameUiSettings.commandWheel(this) && isQuickTowersBattle();
+    float commandHeight = quickWheel ? 44f
+        : InGameUiSettings.commandWheel(this) && isMazeEscortBattle() ? 96f : COMMAND_STRIP_CSS_HEIGHT;
     // Warzone's blocker uses inclusive max-width/max-height media queries.
     // Give the unmodified engine a small margin above its documented minimum.
     float scale =
@@ -1477,10 +1497,10 @@ public final class MainActivity extends Activity {
             1f,
             Math.min(
                 width / (MIN_ENGINE_CSS_WIDTH * density),
-                height / ((MIN_ENGINE_CSS_HEIGHT + COMMAND_STRIP_CSS_HEIGHT) * density)));
+                height / ((MIN_ENGINE_CSS_HEIGHT + commandHeight) * density)));
     // Compact layouts keep all commands visible on a second row, with
     // wave status at the top-right. Preserve the engine minimum below both.
-    if (width / (scale * density) <= 1100f) {
+    if (!quickWheel && width / (scale * density) <= 1100f) {
       // Leave room for Extra large wrapper controls as well as the
       // second-row wave status, without taking SDL below its minimum.
       scale = Math.min(scale, height / ((MIN_ENGINE_CSS_HEIGHT + 116f) * density));
@@ -1621,7 +1641,7 @@ public final class MainActivity extends Activity {
     Log.e(TAG, "Warzone engine unavailable: " + detail);
     if (loading == null) return;
     if (loadingSpinner != null) loadingSpinner.setVisibility(View.GONE);
-    loading.setTextColor(isDuelBattle() ? 0xFFFF8B7B : InGameTheme.TEXT);
+    loading.setTextColor(InGameTheme.TEXT);
     loading.setText(
         "WARZONE ENGINE CANNOT START\n\n"
             + detail);
@@ -1637,7 +1657,12 @@ public final class MainActivity extends Activity {
         "(() => {if(window.__towersLifecycleLogging)return;window.__towersLifecycleLogging=true;"
             + "const original=constructWZModuleConfig;constructWZModuleConfig=(args)=>{"
             + "const m=original(args);if(!m.arguments.includes('--debug=main'))m.arguments.push('--debug=main');"
-            + "if(window.WarzoneNotices)m.preRun.push(window.WarzoneNotices.prepare);return m;};})()",
+            + "m.preRun.push(x=>{x.FS.mkdirTree('/tmp');x.FS.writeFile('/tmp/warzone-notification-theme-v99','1');});"
+            + "if(window.WarzoneNotices)m.preRun.push(window.WarzoneNotices.prepare);"
+            + "for(const d of [document,window.parent?.WarzoneHost?window.parent.document:null].filter(Boolean)){"
+            + "if(!d.querySelector('link[data-battle-notifications]')){const l=d.createElement('link');l.rel='stylesheet';"
+            + "l.href='/warzone/ui/battle-notifications.css';l.dataset.battleNotifications='true';d.head.appendChild(l);}}"
+            + "return m;};})()",
         null);
     // Explicit ADB diagnostic mode gets an isolated save directory and
     // verbose engine logs. Normal launches retain the player's data.
@@ -1929,6 +1954,25 @@ public final class MainActivity extends Activity {
         });
         return true;
       } catch (Exception error) { Log.w(TAG, "Reward inventory could not save", error); return false; }
+    }
+
+    @JavascriptInterface
+    public String quickSave(String session,String metadataJSON,String filesJSON){
+      try {
+        if(!isQuickTowersBattle()||session==null||!session.equals(battleSession)||!battleOutcome.isEmpty()||metadataJSON==null||metadataJSON.length()>65536||filesJSON==null||filesJSON.length()>48*1024*1024)throw new IOException("This Quick Game save is no longer active.");
+        JSONObject meta=new JSONObject(metadataJSON);int level=battleLaunch.quickTowersLevel;
+        if(meta.optInt("level")!=level||!session.equals(meta.optString("session"))||!battleLaunch.mapId.equals(meta.optString("mapId")))throw new IOException("The saved level did not match.");
+        meta.put("mode","quick").put("mapName",MapLevelCatalog.get(MainActivity.this).level(battleLaunch.mapId).name+" · Level "+level);
+        String id=quickSaves.save(meta,new JSONObject(filesJSON));return new JSONObject().put("ok",true).put("id",id).toString();
+      }catch(Exception e){try{return new JSONObject().put("ok",false).put("error",String.valueOf(e.getMessage())).toString();}catch(Exception ignored){return "{}";}}
+    }
+    @JavascriptInterface
+    public String quickSavePayload(String session){return isQuickTowersBattle()&&session!=null&&session.equals(battleSession)&&quickLoadingSave!=null?quickLoadingSave.toString():"{}";}
+    @JavascriptInterface
+    public void quickSaveLoaded(String session){if(session!=null&&session.equals(battleSession))quickLoadingSave=null;}
+    @JavascriptInterface
+    public void showQuickRewards(String session) {
+      runOnUiThread(() -> {if(isQuickTowersBattle()&&session!=null&&session.equals(battleSession)&&graphicsSetup==null&&loadingOverlay==null)MainActivity.this.showRewards(false);});
     }
 
     @JavascriptInterface
@@ -2436,6 +2480,7 @@ public final class MainActivity extends Activity {
     if (mazeNarration != null) mazeNarration.endSession();
     gameTotals.finish(false);
     final boolean returnToQuickGame = graphicsSetup == null && isQuickTowersBattle();
+    quickLoadingSave=null;
     final boolean returnToMazeEscort = graphicsSetup == null && isMazeEscortBattle();
     final boolean returnToCrystalSkirmish = graphicsSetup == null && isCrystalSkirmish();
     final boolean returnToSurvival = graphicsSetup == null && isSurvivalBattle();
@@ -2589,10 +2634,10 @@ public final class MainActivity extends Activity {
     TextView replay = new TextView(this);
     replayPanel = replay;
     replay.setText(replayText(won));
-    replay.setTextColor(isDuelBattle() ? 0xFFF0B43C : InGameTheme.TEXT);
+    replay.setTextColor(InGameTheme.TEXT);
     replay.setTextSize(22);
     replay.setGravity(Gravity.CENTER);
-    replay.setBackgroundColor(isDuelBattle() ? 0xF7030705 : InGameTheme.BACKGROUND);
+    replay.setBackgroundColor(InGameTheme.BACKGROUND);
     replay.setClickable(true);
     replay.setOnClickListener(view -> {
       root.removeView(view);
@@ -3123,16 +3168,17 @@ public final class MainActivity extends Activity {
   /** App-owned feedback shares the Towers palette and never captures game input. */
   private void showAppNotice(String message, boolean longer) {
     if (message == null || message.isEmpty() || isFinishing() || isDestroyed()) return;
-    if (isDuelBattle() || root == null) {
+    if (root == null) {
       Toast.makeText(this, message, longer ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show();
       return;
     }
     clearAppNotice();
     TextView notice = new TextView(this);
+    notice.setTag("wt-notice");
     appNotice = notice;
     notice.setTextColor(InGameTheme.TEXT);
     notice.setTextSize(14);
-    notice.setTypeface(Typeface.create("sans-serif-condensed", Typeface.NORMAL));
+    notice.setTypeface(WarTable.regular(this));
     notice.setIncludeFontPadding(false);
     notice.setPadding(dp(12), dp(8), dp(12), dp(8));
     notice.setMaxWidth(Math.max(dp(80), getResources().getDisplayMetrics().widthPixels - dp(24)));
@@ -3142,10 +3188,11 @@ public final class MainActivity extends Activity {
     GradientDrawable background = new GradientDrawable();
     background.setColor(InGameTheme.PANEL);
     background.setCornerRadius(dp(6));
+    background.setStroke(dp(1), InGameTheme.SECONDARY);
     notice.setBackground(background);
     FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(-2, -2,
         Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-    params.topMargin = dp(64);
+    params.topMargin = dp(isQuickTowersBattle() || isMazeEscortBattle() ? 105 : 64);
     params.leftMargin = dp(12);
     params.rightMargin = dp(12);
     root.addView(notice, params);
@@ -3370,7 +3417,7 @@ public final class MainActivity extends Activity {
       return;
     }
     if (webView != null && graphicsSetup == null && loadingOverlay == null && replayPanel == null) {
-      webView.evaluateJavascript("if(!window.WarzoneMusic?.closeMenu?.()) window.__towersHtml?.back();true", null);
+      webView.evaluateJavascript("if(!window.WarzoneCommandWheel?.handleBack?.()&&!window.WarzoneMusic?.closeMenu?.()) window.__towersHtml?.back();true", null);
       return;
     }
     super.onBackPressed();

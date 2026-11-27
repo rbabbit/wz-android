@@ -1,0 +1,4 @@
+import check97 as q,cwqa as c,json
+c.tap('Open command wheel');q.ui.wait('Close command wheel');c.layout('maze-wheel6');c.tap('Convoy speed');q.ui.wait('2×');c.tap('Open command wheel');q.ui.wait('Close command wheel');c.tap('Follow convoy');c.tap('Open command wheel');q.ui.wait('Close command wheel');c.tap('Build');c.layout('maze-build6')
+q.adb('shell','wm','size','1280x720');q.adb('shell','wm','density','320');q.ui.wait('Open command wheel');c.tap('Open command wheel');q.ui.wait('Close command wheel');c.layout('compact-maze-wheel6');c.tap('Build');c.layout('compact-maze-build6')
+q.adb('shell','wm','size','2048x1536');q.adb('shell','wm','density','240');q.ui.wait('Open command wheel');c.tap('Open command wheel');q.ui.wait('Close command wheel');c.layout('tablet-maze-wheel6');c.tap('Build');c.layout('tablet-maze-build6');print('mode layouts captured',flush=True)

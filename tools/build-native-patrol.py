@@ -3,6 +3,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import argparse
+import json
+import hashlib
 import re
 import runpy
 
@@ -10,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PATROL_SOURCE = ROOT / "vendor/native-patrol/source"
 OUT = PATROL_SOURCE.parent
 STEERING = False
+BASELINE_BUILD = None
 BASE = ROOT / "vendor/native-093"
 ASSETS = ROOT / "app/src/main/assets"
 CACHES = {
@@ -123,12 +126,29 @@ def link(variant, objects):
     target = OUT / "raw" / variant
     target.mkdir(parents=True, exist_ok=True)
     cache = CACHES[family]
-    _, command, _ = BUILD["link_command"](cache, replacements, target)
+    if BASELINE_BUILD:
+        row = next(row for row in json.loads(BASELINE_BUILD.read_text())["links"] if row["variant"] == variant)
+        command = []
+        for token in row["isolatedCommand"]:
+            if "/vendor/" in token:
+                token = str(ROOT / "vendor" / token.split("/vendor/", 1)[1])
+            if token.endswith(".o"):
+                token = str(replacements.get(BUILD["target"](Path(token).name.removesuffix(".o")), token))
+            command.append(token)
+        command[command.index("-o") + 1] = str(target / "warzone2100.html")
+    else:
+        _, command, _ = BUILD["link_command"](cache, replacements, target)
     BUILD["execute"](command, cache, BUILD["environment"](cache), OUT / "logs" / f"link-{variant}.log")
+    (target / "steering-build.json").write_text(json.dumps({
+        "variant": variant, "steering": STEERING,
+        "baselineBuild": str(BASELINE_BUILD) if BASELINE_BUILD else None,
+        "isolatedCommand": command,
+        "wasmSHA256": hashlib.sha256((target / "warzone2100.wasm").read_bytes()).hexdigest(),
+    }, indent=2))
     print(f"Linked {variant}", flush=True)
 
 
-def integrate(compact_loss):
+def integrate(compact_loss, variants=("shared", "towers", "multiplayer")):
     # Retain the active APK's asset indexes (including the 50 newer Towers
     # maps) and output hooks, using code only from the newly linked JS/WASM pair.
     aliases = {
@@ -144,6 +164,8 @@ def integrate(compact_loss):
     mp_prefix = "globalThis.assert=(v,m)=>{if(!v)throw Error(m||'Emscripten assertion failed');};if(typeof importScripts==='function')importScripts('socket-bridge.js','lobby-http.js');\n"
     outputs = {}
     for variant, names in aliases.items():
+        if variant not in variants:
+            continue
         raw = (OUT / "raw" / variant / "warzone2100.js").read_text()
         begin, end, _, _ = PACKAGE(raw)
         for name in names:
@@ -185,21 +207,31 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--steering-output", type=Path, help="Build with army steering into a fresh output folder")
     parser.add_argument("--compact-loss", action="store_true", help="Enable compact unit-loss notices in shared and multiplayer engines")
+    parser.add_argument("--variants", nargs="+", choices=("shared", "towers", "multiplayer"),
+                        default=["shared", "towers", "multiplayer"],
+                        help="Rebuild only the requested engine families; retain all other active engines")
+    parser.add_argument("--baseline-build", type=Path,
+                        help="Retain the active build's complete isolated link recipe, including later presentation objects")
     arguments = parser.parse_args()
+    if arguments.baseline_build:
+        BASELINE_BUILD = arguments.baseline_build.resolve()
     if arguments.compact_loss and not arguments.steering_output:
         parser.error("--compact-loss needs a fresh --steering-output folder")
     if arguments.steering_output:
         OUT = arguments.steering_output.resolve()
         OUT.mkdir(parents=True, exist_ok=False)
         STEERING = True
-    jobs = [(variant, "offline", "hci.cpp") for variant in ("shared", "towers")]
-    jobs.append(("multiplayer", "multiplayer", "quickjs_backend.cpp"))
-    jobs.extend((family, family, name) for family in CACHES for name in ("order.cpp", "keybind.cpp"))
+    variants = tuple(dict.fromkeys(arguments.variants))
+    jobs = [(variant, "offline", "hci.cpp") for variant in ("shared", "towers") if variant in variants]
+    if "multiplayer" in variants:
+        jobs.append(("multiplayer", "multiplayer", "quickjs_backend.cpp"))
+    families = {"multiplayer" if variant == "multiplayer" else "offline" for variant in variants}
+    jobs.extend((family, family, name) for family in families for name in ("order.cpp", "keybind.cpp"))
     if arguments.compact_loss:
         jobs.extend((variant, family, "droid.cpp") for variant, family in
-                    (("shared", "offline"), ("multiplayer", "multiplayer")))
+                    (("shared", "offline"), ("multiplayer", "multiplayer")) if variant in variants)
     with ThreadPoolExecutor(max_workers=3) as pool:
         objects = dict(pool.map(compile_object, jobs))
     with ThreadPoolExecutor(max_workers=2) as pool:
-        list(pool.map(lambda variant: link(variant, objects), ("shared", "towers", "multiplayer")))
-    integrate(arguments.compact_loss)
+        list(pool.map(lambda variant: link(variant, objects), variants))
+    integrate(arguments.compact_loss, variants)

@@ -1,0 +1,13 @@
+{
+  "reproducedOn": "0.99.112 exact retained APK",
+  "steps": [
+    "All Combat ON",
+    "Open Build",
+    "Close Build using panel control",
+    "Open wheel, choose Build again without visiting another command page"
+  ],
+  "actual": "lastResult accepted=false; buildOpen=false; exact user error toast",
+  "cause": "toggle stores headerRequest for Build; open(build) discards openSidebar Promise; completed request is never cleared. Closing Build via selectMode calls close with page empty, which returns before clearing headerRequest. Next toggle sees samePending and runs selectMode instead of openSidebar.",
+  "fix": "Return the existing openSidebar Promise and clear only the same completed Build request on resolve/reject. Retain in-flight cancellation and visible-panel toggle behaviour.",
+  "evidence": "REPRODUCED-build-reopen.json"
+}

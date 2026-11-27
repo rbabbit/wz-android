@@ -1,0 +1,58 @@
+{
+  "version": "0.99.85",
+  "device": "emulator-5562",
+  "viewport": "2400x1080 landscape; 320 dpi",
+  "seededFixtures": false,
+  "tested": [
+    "All fifteen requested main/nested menu routes",
+    "Visible native Back paths and shared footer navigation",
+    "Live Multiplayer directory rendering, refresh, inline name keyboard and return",
+    "Maps search keyboard and return",
+    "Both TDN2 and Wave Survival selectors",
+    "Reward selection updates without a purchase",
+    "Normal Towers native launch and save; saved match appears in new list",
+    "Quick Game reaches Wave 1 and returns to its menu",
+    "Maze Escort first briefing, Begin Escort and moving-convoy game UI"
+  ],
+  "notVerified": [
+    "Full matches or mission completion",
+    "All maps/levels and the full 15-mission campaign",
+    "Public Multiplayer join/match",
+    "Campaign video download and campaign gameplay",
+    "Crystal Skirmish, FFA, Challenge and Survival gameplay launches on the final candidate",
+    "Artificial compact viewport/full font-scale matrix",
+    "Native unit IDs, production/order/position assertions"
+  ],
+  "knownIssue": "Previously reported dark emulator terrain persists. Visual layout/materials were substantially rebuilt, but the result still differs from the approved mockups in typography, proportions and actual map artwork.",
+  "fixtureRecovery": "Installer storage was resolved by backing up the separate worldtest APK, temporarily removing its installation with Android -k (data retained), installing the main APK, and restoring the exact worldtest APK. Both operations succeeded. No main app data was cleared. Temporary storage threshold changes were restored to their original unset state.",
+  "assetIntegrity": {
+    "unchangedBaselineAssets": 2266,
+    "changedBaselineAssets": [
+      {
+        "name": "assets/dexopt/baseline.prof",
+        "reason": "changed"
+      },
+      {
+        "name": "assets/dexopt/baseline.profm",
+        "reason": "changed"
+      },
+      {
+        "name": "assets/guide/index.html",
+        "reason": "changed"
+      },
+      {
+        "name": "assets/hub/index.html",
+        "reason": "changed"
+      },
+      {
+        "name": "assets/legal/catalog.json",
+        "reason": "changed"
+      }
+    ],
+    "engineBinariesUnchanged": true
+  },
+  "latestNativeCrash": "A room-row null-parent crash in an earlier candidate was corrected and the live room list/refresh/keyboard was subsequently retested successfully.",
+  "apkSHA256": "7dc1dc5d761a442b9d2b8e183733373c0c532300b485913084fc10b277a56836",
+  "hubFix": "Hub skin inlined into its allowed local stylesheet; final resource-only APK rebuilt and installed.",
+  "endedUTC": "2026-11-25T13:14:32Z"
+}

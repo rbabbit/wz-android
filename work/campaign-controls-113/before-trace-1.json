@@ -1,0 +1,322 @@
+{
+  "state": {
+    "wheel": {
+      "open": false,
+      "units": false,
+      "menu": false,
+      "mode": "campaign",
+      "busy": false,
+      "active": "build",
+      "actions": [
+        {
+          "key": "wheel",
+          "at": 1795801027092
+        },
+        {
+          "key": "combat",
+          "at": 1795801030444
+        },
+        {
+          "key": "wheel",
+          "at": 1795801034624
+        },
+        {
+          "key": "build",
+          "at": 1795801038002
+        }
+      ],
+      "error": "",
+      "mounted": true,
+      "radar": null,
+      "lastResult": {
+        "key": "build",
+        "accepted": true
+      },
+      "viewport": [
+        1231,
+        554
+      ],
+      "game": true
+    },
+    "campaign": {
+      "worldSafe": true,
+      "video": false,
+      "paused": false,
+      "playing": true,
+      "time": 465902,
+      "nativeLevel": "CAM_1A",
+      "selectedCount": 0
+    },
+    "compatibility": {
+      "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+      "uncompressedTerrain": true
+    },
+    "compression": "textureCompression=0",
+    "headerActions": [],
+    "sectors": [
+      {
+        "key": "menu",
+        "enabled": true,
+        "visible": false,
+        "label": "Menu",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "key": "build",
+        "enabled": true,
+        "visible": false,
+        "label": "Build",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "key": "factory",
+        "enabled": true,
+        "visible": false,
+        "label": "Manufacture",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "key": "patrol",
+        "enabled": true,
+        "visible": false,
+        "label": "Patrol",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "key": "units",
+        "enabled": true,
+        "visible": false,
+        "label": "Units",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "key": "combat",
+        "enabled": true,
+        "visible": false,
+        "label": "All Combat",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "key": "research",
+        "enabled": true,
+        "visible": false,
+        "label": "Research",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      }
+    ],
+    "wheelRect": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "sideMenu": false,
+    "panels": {
+      "page": "",
+      "buildOpen": true,
+      "placement": "",
+      "nativeMenu": ""
+    },
+    "research": false,
+    "help": false,
+    "input": false
+  },
+  "trace": [
+    {
+      "at": 46053.98000000045,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": false
+      }
+    },
+    {
+      "at": 46054.24500000104,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": false
+      }
+    },
+    {
+      "at": 49412.81000000052,
+      "call": "afterBuildExit",
+      "args": [
+        "callback"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 49420.90500000119,
+      "done": "afterBuildExit",
+      "result": true,
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 53585.87000000104,
+      "call": "close",
+      "args": [],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 53585.97000000067,
+      "done": "close",
+      "after": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 56963.925000000745,
+      "call": "toggle",
+      "args": [
+        "build"
+      ],
+      "before": {
+        "page": "",
+        "build": false,
+        "selecting": false,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    },
+    {
+      "at": 56989.734999999404,
+      "done": "toggle",
+      "after": {
+        "page": "",
+        "build": true,
+        "selecting": true,
+        "exiting": false,
+        "native": "",
+        "closing": false,
+        "opening": false,
+        "notice": "",
+        "combat": true
+      }
+    }
+  ]
+}

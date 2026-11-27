@@ -1,0 +1,30 @@
+{
+  "apk": "C:\\Users\\punke\\Downloads\\Warzone-2100-Android-0.99.86-Home-Only-Test.apk",
+  "apkSHA256": "c695935328e597f85b370517da11c4560b511eafc621e4edb155431530013363",
+  "apkBytes": 927152988,
+  "versionName": "0.99.86",
+  "versionCode": 95000186,
+  "signerSHA256": "4499efe00477c7c724c06a1dd96f935864548665c13ab5e2bd0a9c0f83f7cb15",
+  "unchangedGameContentAssetCount": 2286,
+  "gameContentAssetComparison": "ZIP CRC32 and uncompressed size metadata against preserved .85 APK; profiles excluded",
+  "sourceArtworkSHA256": "92346cbd241b9e995c758010a9043930d8e2ab7043e5aa1f1e261c1a2784506b",
+  "emulator": "emulator-5562",
+  "testing": {
+    "limitSeconds": 600,
+    "usedSeconds": 550.240790605545,
+    "finishedUtc": "2026-11-25T14:02:38Z"
+  },
+  "scope": "Home artwork/native touch layer and Settings/Exit wiring only. Existing destination pages retained. No games launched or saved fixtures seeded/deleted. No publication.",
+  "fixtures": [
+    "Settings uppercase action label: assertion corrected; no product change",
+    "Single-Tab assertion: parent/background traversal diagnosed; eventual native button focus observed"
+  ],
+  "qaResult": "passed for Home-only default artwork and listed navigation checks; other screens not approved",
+  "unverified": [
+    "gameplay",
+    "music toggle and playback",
+    "downloads",
+    "purchases",
+    "independent text enlargement/localisation"
+  ]
+}

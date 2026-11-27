@@ -1,8 +1,7 @@
 @font-face{font-family:ProjectCondensed;src:url('Oswald.ttf') format('truetype');font-weight:200 700;font-display:swap}
-@font-face{font-family:ProjectTypewriter;src:url('CourierPrime-Regular.ttf') format('truetype');font-display:swap}
 :root{color-scheme:light;--bg:transparent;--surface:#efdbb9;--panel:#efdbb9;--control:#efdbb9;--muted:#62513b;--face:#241f16;--ink:#241f16;--text:#241f16;--line:#af8b56;--accent:#e48a15}
 html{font-size:calc(15px * var(--scale,1))!important}
-html,body{color:#241f16!important;background:transparent!important;font-family:ProjectTypewriter,monospace!important}
+html,body{color:#241f16!important;background:transparent!important;font-family:ProjectCondensed,sans-serif!important}
 button,input,select{box-sizing:border-box;color:#241f16!important;font-family:ProjectCondensed,sans-serif!important;min-height:48px;border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
 button{font-size:1.1rem;font-weight:700;border:10px solid transparent!important;border-image:url('skin-cream-088.png') 105 170 105 170 fill stretch!important;padding:0 8px!important;background:transparent!important}
 button[aria-pressed=true],button.selected,button.active,.watch-replay{border-image-source:url('skin-orange-088.png')!important;background:transparent!important}
@@ -14,7 +13,7 @@ input::placeholder{color:#6a5c46!important}
 h1,h2,h3,h4,strong,b,.hub-header h1{font-family:ProjectCondensed,sans-serif!important;font-weight:700!important;color:#241f16!important;letter-spacing:0!important}
 h1{font-size:2.1rem!important;text-transform:uppercase;border-bottom:3px solid #d77c12;padding-bottom:5px}
 h2{font-size:1.65rem}h3{font-size:1.3rem}
-p,li,dt,dd,small,.muted,.note,.row-subtitle,.row-fact small,.rank-number,.detail-note,.research-stat,.detail-meta,.hub-statusline,#hub-page-count{color:#57472e!important;font-family:ProjectTypewriter,monospace!important;line-height:1.42}
+p,li,dt,dd,small,.muted,.note,.row-subtitle,.row-fact small,.rank-number,.detail-note,.research-stat,.detail-meta,.hub-statusline,#hub-page-count{color:#57472e!important;font-family:ProjectCondensed,sans-serif!important;line-height:1.42}
 a{color:#71420d!important}
 .tools,.tool-row,.search-row,.hub-header,.hub-tools,.hub-statusline{background:transparent!important;color:#241f16!important;box-shadow:none!important}
 .tools{border:0!important;padding:5px 8px!important}

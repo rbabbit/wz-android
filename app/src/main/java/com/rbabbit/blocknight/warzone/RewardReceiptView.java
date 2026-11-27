@@ -14,7 +14,7 @@ import java.util.Locale;
 
 /** An already-credited reward receipt; it never performs a wallet transaction. */
 final class RewardReceiptView extends FrameLayout {
-    private static final int INK = TowersTheme.TEXT, MUTED = TowersTheme.SECONDARY;
+    private static final int INK = InGameTheme.TEXT, MUTED = InGameTheme.SECONDARY;
     private final ScrollView sheet;
     private final boolean won;
     private final int bottomClearance;
@@ -41,7 +41,7 @@ final class RewardReceiptView extends FrameLayout {
         sheet.setOverScrollMode(OVER_SCROLL_NEVER);
         sheet.setVerticalScrollBarEnabled(true);
         sheet.setScrollbarFadingEnabled(true);
-        sheet.setBackground(RewardsView.surface(context, TowersTheme.PANEL, 8));
+        sheet.setBackground(InGameTheme.control(context, InGameTheme.PANEL, 8));
         sheet.setClickable(true);
         sheet.setOnClickListener(v -> { });
         LinearLayout body = new LinearLayout(context);
@@ -72,6 +72,7 @@ final class RewardReceiptView extends FrameLayout {
         reward.setGravity(won ? Gravity.CENTER : Gravity.START | Gravity.CENTER_VERTICAL);
         ImageView crystal = new ImageView(context);
         crystal.setImageResource(R.drawable.reward_crystal);
+        crystal.setColorFilter(InGameTheme.TEXT);
         crystal.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         reward.addView(crystal, new LinearLayout.LayoutParams(dp(won ? 30 : 23), dp(won ? 30 : 23)));
         TextView amount = copy("+" + Math.max(0, earned) + " crystals", won ? 25 : 20, INK);
@@ -100,7 +101,13 @@ final class RewardReceiptView extends FrameLayout {
         saved.setPadding(0, dp(3), 0, 0);
         wallet.addView(saved, new LinearLayout.LayoutParams(-1, -2));
         footer.addView(wallet, new LinearLayout.LayoutParams(won ? -1 : 0, -2, won ? 0 : 1));
-        Button button = RewardsView.action(context, face, won ? "CONTINUE" : "OK", true);
+        Button button = new Button(context);
+        button.setTag("wt-notice");
+        button.setText(won ? "CONTINUE" : "OK");
+        button.setTypeface(face);
+        button.setTextColor(InGameTheme.buttonText(true));
+        button.setBackgroundTintList(null);
+        button.setBackground(InGameTheme.control(context, InGameTheme.PRIMARY, 6));
         button.setOnClickListener(v -> close.run());
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(dp(won ? 148 : 72), dp(48));
         buttonParams.gravity = Gravity.CENTER_HORIZONTAL;
@@ -137,6 +144,7 @@ final class RewardReceiptView extends FrameLayout {
 
     private TextView copy(String value, int size, int colour) {
         TextView text = new TextView(getContext());
+        text.setTag("wt-notice");
         text.setText(value);
         text.setTextSize(size);
         text.setTextColor(colour);

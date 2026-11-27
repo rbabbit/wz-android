@@ -1,0 +1,17 @@
+   if(i.hasExtra("quick")){
+    String action=i.getStringExtra("quick"),arg=i.getStringExtra("value");
+    Object progress=fieldValue(a,"quickGameProgress"),setup=fieldValue(a,"quickGameSetup");
+    android.content.SharedPreferences prefs=a.getSharedPreferences("quick_towers_progress",0);
+    JSONObject result=new JSONObject();
+    if(action.equals("seed")||action.equals("complete")){int n=Integer.parseInt(arg);if(n<0||n>100)throw new Exception("Invalid fixture boundary");Method m=progress.getClass().getDeclaredMethod(action.equals("seed")?"setCompletedLevel":"complete",int.class);m.setAccessible(true);result.put("changed",m.invoke(progress,n));}
+    if(action.equals("restore")){if("unset".equals(arg))prefs.edit().remove("completed_level").commit();else prefs.edit().putInt("completed_level",Integer.parseInt(arg)).commit();}
+    if(setup!=null){
+     if(action.equals("browse")){Object maps=fieldValue(setup,"maps");Method browse=maps.getClass().getDeclaredMethod("browseBy",int.class);browse.setAccessible(true);browse.invoke(maps,Integer.parseInt(arg));}
+     if(!action.equals("state")){Method refresh=setup.getClass().getDeclaredMethod("refresh");refresh.setAccessible(true);refresh.invoke(setup);}
+     android.widget.TextView[] cells=(android.widget.TextView[])fieldValue(setup,"levels");JSONArray levels=new JSONArray();
+     for(android.widget.TextView cell:cells){CharSequence text=cell.getText();int locks=text instanceof android.text.Spanned?((android.text.Spanned)text).getSpans(0,text.length(),android.text.style.ImageSpan.class).length:0;android.graphics.Rect b=new android.graphics.Rect();boolean visible=cell.getGlobalVisibleRect(b)&&cell.isShown();levels.put(new JSONObject().put("text",text.toString()).put("description",cell.getContentDescription()).put("enabled",cell.isEnabled()).put("selected",cell.isSelected()).put("locks",locks).put("visible",visible).put("bounds",new JSONArray(new int[]{b.left,b.top,b.right,b.bottom})));}
+     result.put("levels",levels).put("map",fieldValue(setup,"selectedMap"));
+     for(String name:new String[]{"previous","next","start","overall","mapProgress","position"}){android.widget.TextView v=(android.widget.TextView)fieldValue(setup,name);android.graphics.Rect b=new android.graphics.Rect();v.getGlobalVisibleRect(b);result.put(name,new JSONObject().put("text",v.getText()).put("enabled",v.isEnabled()).put("bounds",new JSONArray(new int[]{b.left,b.top,b.right,b.bottom})));}
+    }
+    result.put("setup",setup!=null).put("stored",prefs.contains("completed_level")).put("completed",prefs.getInt("completed_level",0));write(id,result.toString());return;
+   }

@@ -15,7 +15,7 @@ final class WarTable {
  private static Typeface headingFace,regularFace,bodyFace;
  static Typeface regular(Context c){if(regularFace==null)regularFace=Typeface.createFromAsset(c.getAssets(),"warzone/ui/Oswald.ttf");return regularFace;}
  static Typeface face(Context c){if(headingFace==null)headingFace=Typeface.create(regular(c),Typeface.BOLD);return headingFace;}
- static Typeface body(Context c){if(bodyFace==null)bodyFace=Typeface.createFromAsset(c.getAssets(),"warzone/ui/CourierPrime-Regular.ttf");return bodyFace;}
+ static Typeface body(Context c){if(bodyFace==null)bodyFace=regular(c);return bodyFace;}
  static synchronized Bitmap bitmap(Context c,int id){Bitmap b=images.get(id);if(b==null){b=BitmapFactory.decodeResource(c.getResources(),id);images.put(id,b);}return b;}
  static Bitmap mapPreview(Bitmap original){
   if(original==null)return null;Bitmap cached=printedMaps.get(original);if(cached!=null)return cached;
@@ -50,7 +50,7 @@ final class WarTable {
  private static void style(View v,Set<View> seen){
   if(v instanceof WebView||v instanceof HomeModesView)return;
   if(seen.add(v)){
-   if(v instanceof TextView&&!"wt-sprite".equals(v.getTag())&&!"wt-footer".equals(v.getTag())){TextView t=(TextView)v;if(t instanceof Button){t.setTextColor(TowersTheme.buttonText(false));t.setBackgroundTintList(null);t.setTypeface(face(t.getContext()));}else{t.setTextColor(INK);t.setTypeface(("wt-heading".equals(t.getTag())||!"wt-body".equals(t.getTag())&&t.getTextSize()/t.getResources().getDisplayMetrics().scaledDensity>=18)?face(t.getContext()):body(t.getContext()));}if(t instanceof EditText)((EditText)t).setHintTextColor(MUTED);
+   if(v instanceof TextView&&!"wt-sprite".equals(v.getTag())&&!"wt-footer".equals(v.getTag())&&!"wt-notice".equals(v.getTag())){TextView t=(TextView)v;if(t instanceof Button){t.setTextColor(TowersTheme.buttonText(false));t.setBackgroundTintList(null);t.setTypeface(face(t.getContext()));}else{t.setTextColor(INK);t.setTypeface(("wt-heading".equals(t.getTag())||!"wt-body".equals(t.getTag())&&t.getTextSize()/t.getResources().getDisplayMetrics().scaledDensity>=18)?face(t.getContext()):body(t.getContext()));}if(t instanceof EditText)((EditText)t).setHintTextColor(MUTED);
    }
    if(v instanceof CheckBox)((CheckBox)v).setButtonTintList(ColorStateList.valueOf(INK));
    if(v instanceof CheckedTextView)((CheckedTextView)v).setCheckMarkTintList(ColorStateList.valueOf(INK));
@@ -65,7 +65,7 @@ final class WarTable {
    Rect b=getBounds();paint.setAlpha(alpha);paint.setColorFilter(orange?new PorterDuffColorFilter(ORANGE,PorterDuff.Mode.MULTIPLY):null);
    if(desk){
     int[] xx={0,64,image.getWidth()-64,image.getWidth()},yy={0,28,image.getHeight()-120,image.getHeight()};
-    float edge=Math.min(16*density,b.width()/4f),top=Math.min(8*density,b.height()/4f),bottom=Math.min(28*density,b.height()/3f);
+    float edge=Math.min(16*density,b.width()/4f),top=Math.min(8*density,b.height()/4f),bottom=Math.min(40*density,b.height()/3f);
     float[] x={b.left,b.left+edge,b.right-edge,b.right},y={b.top,b.top+top,b.bottom-bottom,b.bottom};
     for(int r=0;r<3;r++)for(int c=0;c<3;c++){src.set(xx[c],yy[r],xx[c+1],yy[r+1]);dst.set(x[c],y[r],x[c+1],y[r+1]);canvas.drawBitmap(image,src,dst,paint);}return;
    }

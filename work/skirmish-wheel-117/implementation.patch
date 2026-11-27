@@ -1,0 +1,133 @@
+--- before/app/src/main/assets/warzone/ui/command-wheel.js
++++ after/app/src/main/assets/warzone/ui/command-wheel.js
+@@ -53,7 +53,8 @@
+     root.addEventListener('pointerdown',e=>e.stopPropagation());root.addEventListener('pointerup',e=>e.stopPropagation());
+     root.addEventListener('click',e=>{const b=e.target.closest('button[data-cw]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();invoke(b.dataset.cw);});
+   }
+-  const inPlaceMenu=()=>state.mode==='quick'||state.mode==='campaign';
++  const fullCommands=()=>state.mode==='campaign'||state.mode==='skirmish';
++  const inPlaceMenu=()=>state.mode==='quick'||fullCommands();
+   function show(){
+     D.documentElement.dataset.cwOpen=String(state.open||state.menu);
+     root.querySelector('#cw-wheel').hidden=!(state.open||inPlaceMenu()&&state.menu);root.querySelector('#cw-units').hidden=!state.units;
+@@ -184,11 +185,12 @@
+   function update(){
+     const g=game();if(!g)return;gameWindow=g;g.WarzoneCommandWheel=window.WarzoneCommandWheel;
+     const quick=find('#quick-towers-header'), maze=find('#world-header');
+-    state.mode=g.__warzoneCampaign?'campaign':g.QuickTowers?.escort?'maze':quick?'quick':find('#game-controls')?'multiplayer':'standard';
++    state.mode=g.__warzoneCampaign?'campaign':['ffa','challenge'].includes(g.__warzoneFfaConfig?.mode)?'skirmish':g.QuickTowers?.escort?'maze':quick?'quick':find('#game-controls')?'multiplayer':'standard';
+     const live=Boolean(g.__kalaWarzoneTouch?.report?.().hudVisible||quick||maze||!find('#warzone-command-strip')?.hidden&&g.Module?.calledRun);
+     const ended=g.__towersHtml?.isEnded?.()||D.body.dataset.battleEnded==='true';
+     const nativeCampaign=g.__warzoneCampaign?.nativeUiActive?.()===true;
+     root.hidden=!live||ended||nativeCampaign;D.documentElement.dataset.cwMode=state.mode;
++    D.documentElement.dataset.cwLayout=fullCommands()?'full':state.mode;
+     if(root.hidden)D.documentElement.dataset.cwWave='false';
+     if(root.hidden){if(state.open||state.menu)collapse();return;}
+     style(g.document,true);chrome();radarChrome(g);
+@@ -207,12 +209,17 @@
+       const file={'Heavy Gunner Cyborg':'Cyborg Heavy-Gunner.gif','Machinegunner Cyborg':'Machinegun.gif','Flamer Cyborg':'Flamer.gif'}[label];
+       const art=row.querySelector('.wt-recipe-art');if(file&&art&&!art.dataset.cwArt){art.innerHTML='<img alt="" src="/warzone/research-icons/'+encodeURIComponent(file)+'">';art.dataset.cwArt='true';}
+     }
+-    const wheelLayout=state.mode+(inPlaceMenu()&&state.menu?'-menu':'');
++    // Share Campaign's full command layout. Retain supported skirmish services.
++    const menuKeys=['save','queue','players','music','help'];
++    if(state.mode==='skirmish')for(const key of ['rewards','satellite']){
++      const original=target(key);if(original&&original.style.display!=='none')menuKeys.push(key);
++    }
++    const keys=fullCommands()?(state.menu?menuKeys:['menu','build','factory','patrol','units','combat','research']):state.mode==='quick'&&state.menu?['save','music','speed']:state.mode==='maze'?['build','follow','speed','intelligence','start','menu']:state.mode==='quick'?['menu','t1','t2','t3','t4','map']:['build','factory','patrol','units','combat','research'];
++    const wheelLayout=state.mode+(inPlaceMenu()&&state.menu?'-menu':'')+':'+keys.join(',');
+     if(lastMode!==wheelLayout){
+-      const keys=state.mode==='campaign'?(state.menu?['save','queue','players','music','help']:['menu','build','factory','patrol','units','combat','research']):state.mode==='quick'&&state.menu?['save','music','speed']:state.mode==='maze'?['build','follow','speed','intelligence','start','menu']:state.mode==='quick'?['menu','t1','t2','t3','t4','map']:['build','factory','patrol','units','combat','research'];
+       root.querySelector('#cw-sectors').innerHTML=keys.map(sector).join('');
+-      const wheel=root.querySelector('#cw-wheel');wheel.classList.toggle('cw-campaign',state.mode==='campaign');
+-      if(state.mode==='campaign'){
++      const wheel=root.querySelector('#cw-wheel');wheel.classList.toggle('cw-full-commands',fullCommands());
++      if(fullCommands()){
+         const step=360/keys.length;wheel.style.setProperty('--cw-step',step+'deg');wheel.style.setProperty('--cw-start',(-step/2)+'deg');
+         for(const [index,b] of [...root.querySelectorAll('#cw-sectors button')].entries()){
+           const angle=index*step-90,points=['50% 50%'];
+--- before/app/src/main/assets/warzone/ui/command-wheel.css
++++ after/app/src/main/assets/warzone/ui/command-wheel.css
+@@ -221,13 +221,13 @@
+ html[data-command-ui=wheel][data-cw-mode=quick] #wt-map-music-menu button{background:#171a1d!important;border:1px solid #888!important}
+ html[data-command-ui=wheel][data-cw-mode=quick] #wt-map-music-menu button[aria-pressed=true]{background:#ffad28!important;color:#111!important}
+ 
+-/* Campaign: approved main/menu discs swap in exactly the same footprint. */
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-header>div{display:none!important}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-match{position:absolute;left:55%;transform:translateX(-50%);margin-left:0;max-width:40vw}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-wheel.cw-campaign{box-sizing:border-box;border:1px solid #aaa;background:repeating-conic-gradient(from var(--cw-start),#888 0deg .3deg,transparent .3deg var(--cw-step)),radial-gradient(circle,#252729,#111315)}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-wheel :is(#cw-disc,#cw-active){display:none!important}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-wheel #cw-sectors button{font-size:clamp(11px,1.15vw,14px)}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-wheel .cw-sector-label{width:31%;gap:3px;line-height:1.2}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-wheel #cw-sectors button.cw-selected{background:#47300e99!important}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-wheel [data-cw=menu] .cw-sector-label{color:#ffad28}
+-html[data-command-ui=wheel][data-cw-mode=campaign] #cw-wheel [data-cw=menu] .cw-sector-label>img{filter:invert(73%) sepia(84%) saturate(1119%) hue-rotate(339deg) brightness(103%)}
++/* Shared Campaign/skirmish main and menu discs use the same footprint. */
++html[data-command-ui=wheel][data-cw-layout=full] #cw-header>div{display:none!important}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-match{position:absolute;left:55%;transform:translateX(-50%);margin-left:0;max-width:40vw}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel.cw-full-commands{box-sizing:border-box;border:1px solid #aaa;background:repeating-conic-gradient(from var(--cw-start),#888 0deg .3deg,transparent .3deg var(--cw-step)),radial-gradient(circle,#252729,#111315)}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel :is(#cw-disc,#cw-active){display:none!important}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel #cw-sectors button{font-size:clamp(11px,1.15vw,14px)}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel .cw-sector-label{width:31%;gap:3px;line-height:1.2}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel #cw-sectors button.cw-selected{background:#47300e99!important}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel [data-cw=menu] .cw-sector-label{color:#ffad28}
++html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel [data-cw=menu] .cw-sector-label>img{filter:invert(73%) sepia(84%) saturate(1119%) hue-rotate(339deg) brightness(103%)}
+--- before/app/src/main/assets/warzone/index-ffa.html
++++ after/app/src/main/assets/warzone/index-ffa.html
+@@ -1388,7 +1388,19 @@
+               + 'groupmenu=0\n'
+               + 'optionsButtonVisibility=0\n'
+               + 'cameraAccel=0\n';
+-            const graphicsConfig = 'terrainMode=1\nterrainShadingQuality=512\ntextureSize=2048\n';
++            let graphicsConfig = 'terrainMode=1\nterrainShadingQuality=512\ntextureSize=2048\n';
++            // SwiftShader advertises compressed arrays but renders this terrain black.
++            // Apply the narrow fallback here because startup recreates native config.
++            let graphicsProbe;
++            try {
++              graphicsProbe = document.createElement('canvas').getContext('webgl2');
++              const info = graphicsProbe?.getExtension('WEBGL_debug_renderer_info');
++              const renderer = info ? String(graphicsProbe.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
++              const softwareFallback = /swiftshader/i.test(renderer);
++              if (softwareFallback) graphicsConfig += 'textureCompression=0\n';
++              Module.blockNightGraphicsCompatibility = {renderer, uncompressedTerrain:softwareFallback};
++            } catch (_) { /* Retain the native compression choice if detection is unavailable. */ }
++            finally { graphicsProbe?.getExtension('WEBGL_lose_context')?.loseContext(); }
+             let previousConfig = '';
+             try { previousConfig = Module.FS.readFile(configPath, { encoding: 'utf8' }); } catch (_) {}
+             const audioLevels = ['cdvol', 'fxvol', 'voicevol'].map(key => {
+--- before/app/src/main/assets/warzone/index-challenge.html
++++ after/app/src/main/assets/warzone/index-challenge.html
+@@ -1380,7 +1380,19 @@
+               + 'groupmenu=0\n'
+               + 'optionsButtonVisibility=0\n'
+               + 'cameraAccel=0\n';
+-            const graphicsConfig = 'terrainMode=1\nterrainShadingQuality=512\ntextureSize=2048\n';
++            let graphicsConfig = 'terrainMode=1\nterrainShadingQuality=512\ntextureSize=2048\n';
++            // SwiftShader advertises compressed arrays but renders this terrain black.
++            // Apply the narrow fallback here because startup recreates native config.
++            let graphicsProbe;
++            try {
++              graphicsProbe = document.createElement('canvas').getContext('webgl2');
++              const info = graphicsProbe?.getExtension('WEBGL_debug_renderer_info');
++              const renderer = info ? String(graphicsProbe.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
++              const softwareFallback = /swiftshader/i.test(renderer);
++              if (softwareFallback) graphicsConfig += 'textureCompression=0\n';
++              Module.blockNightGraphicsCompatibility = {renderer, uncompressedTerrain:softwareFallback};
++            } catch (_) { /* Retain the native compression choice if detection is unavailable. */ }
++            finally { graphicsProbe?.getExtension('WEBGL_lose_context')?.loseContext(); }
+             let previousConfig = '';
+             try { previousConfig = Module.FS.readFile(configPath, { encoding: 'utf8' }); } catch (_) {}
+             const audioLevels = ['cdvol', 'fxvol', 'voicevol'].map(key => {
+--- before/app/build.gradle.kts
++++ after/app/build.gradle.kts
+@@ -23,8 +23,8 @@
+         applicationId = "com.rbabbit.warzonetowers.lab"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 95_000_216
+-        versionName = "0.99.116"
++        versionCode = 95_000_217
++        versionName = "0.99.117"
+         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
+         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())
+         buildConfigField("boolean", "MONETISATION_TEST", testAds.toString())

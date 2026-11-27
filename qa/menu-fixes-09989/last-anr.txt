@@ -1,0 +1,77 @@
+ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)
+  ANR time: Nov 25, 2026 7:04:24 PM
+  Reason: Input dispatching timed out (eac1937 com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity is not responding. Waited 5002ms for FocusEvent(hasFocus=true)).
+
+  * Task{dd27798 #49 type=standard A=10229:com.rbabbit.warzonetowers.lab U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    isSleeping=false
+    topResumedActivity=ActivityRecord{122974474 u0 com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity t49}
+
+  mLastHomeActivityStartResult=2
+  mLastStarter:
+    mCurrentUser=0
+    mLastStartReason=startActivityAsUser
+    mLastStartActivityTimeMs=Nov 25, 2026 7:04:13 PM
+    mLastStartActivityResult=0
+    mStartActivity:
+      packageName=com.rbabbit.warzonetowers.lab processName=com.rbabbit.warzonetowers.lab
+      launchedFromUid=2000 launchedFromPackage=com.android.shell launchedFromFeature=null userId=0
+      app=ProcessRecord{b0647ae 22924:com.rbabbit.warzonetowers.lab/u0a229}
+      Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity }
+      rootOfTask=true task=Task{dd27798 #49 type=standard A=10229:com.rbabbit.warzonetowers.lab}
+      taskAffinity=10229:com.rbabbit.warzonetowers.lab
+      mActivityComponent=com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity
+      baseDir=/data/app/~~4Fq3VWbYJOFbOaAnQNSHrw==/com.rbabbit.warzonetowers.lab-_dsygd_ce_8AJUt9nbGGPg==/base.apk
+      dataDir=/data/user/0/com.rbabbit.warzonetowers.lab
+      stateNotNeeded=false componentSpecified=true mActivityType=standard
+      compat={320dpi always-compat} theme=0x7f0c0000
+      mLastReportedConfigurations:
+        mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw540dp w1200dp h540dp 320dpi lrg long compactNeeded land finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.4181 fontWeightAdjustment=0}
+        mOverrideConfig={1.0 310mcc260mnc [en_US] ldltr sw540dp w1200dp h540dp 320dpi lrg long compactNeeded land finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.5 fontWeightAdjustment=0}
+      mLastReportedActivityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 2400, 1080), taskFragmentBounds=Rect(0, 0 - 2400, 1080)}
+      CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw540dp w1200dp h540dp 320dpi lrg long compactNeeded land finger qwerty/v/v dpad/v winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.5 fontWeightAdjustment=0}
+      RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?round ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mActivityType=standard mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+      taskDescription: label="null" icon=null iconResource=/0 iconFilename=null primaryColor=ff212121
+        backgroundColor=ff0c0c0c statusBarColor=ff0c0c0c navigationBarColor=ff0c0c0c
+       backgroundColorFloating=ff424242
+      launchFailed=false launchCount=1 lastLaunchTime=-10s586ms
+      mHaveState=false mIcicle=null
+      state=RESUMED delayedResume=false finishing=false
+      keysPaused=false inHistory=true idle=true
+      occludesParent=true mNoDisplay=false immersive=false launchMode=0
+      mActivityType=standard
+      windows=[Window{eac1937 u0 com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity}, Window{a7ca829 u0 Splash Screen com.rbabbit.warzonetowers.lab}]
+      windowType=2
+      mOccludesParent=true
+      overrideOrientation=SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+      requestedOrientation=SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=true reportedVisible=false
+      mNumInterestingWindows=1 mNumDrawnWindows=1 allDrawn=true)
+      startingData=null firstWindowDrawn=true
+      resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+      mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      supportsSizeChanges=SIZE_CHANGES_UNSUPPORTED_METADATA
+      configChanges=0x40001ff3
+      neverSandboxDisplayApis=false
+      alwaysSandboxDisplayApis=false
+      isTransparentPolicyRunning=false
+      areBoundsLetterboxed=false
+      isLetterboxRunning=false
+      isEligibleForDisplayCompatMode=true
+    mIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity }
+    mLaunchMode=LAUNCH_MULTIPLE    mLaunchFlags=0x10200000 mDoResume=true mAddingToTask=true mInTaskFragment=null
+
+  ResumedActivity: ActivityRecord{122974474 u0 com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity t49}
+  LockTaskController:
+    mLockTaskModeState=NONE
+    mLockTaskModeTasks=
+    mLockTaskPackages (userId:packages)=
+
+  KeyguardController:
+    mKeyguardShowing=false
+    mAodShowing=false
+    mKeyguardGoingAway=false
+   KeyguardShowing=false AodShowing=false KeyguardGoingAway=false DismissalRequested=false  Occluded=false DismissingKeyguardActivity=null TurnScreenOnActivity=null at display=0
+    mDismissalRequested=false
+
+-------------------------------------------------------------------------------
+

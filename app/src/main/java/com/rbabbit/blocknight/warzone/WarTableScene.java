@@ -22,6 +22,7 @@ final class WarTableScene extends ViewGroup {
     private final PageBody page;
     private final Button footerBack;
     private final TextView footerTagline;
+    private FooterRow footerActions;
     private View backAction;
     private PanePair pair;
     private int insetLeft,insetTop,insetRight,insetBottom;
@@ -39,7 +40,7 @@ final class WarTableScene extends ViewGroup {
         footerBack.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33eee2bf),WarTable.footerPlate(context),null));
         footerBack.setPadding(dp(6),0,dp(6),0);footerBack.setSingleLine(true);
         footerBack.setContentDescription("Back to previous page");footerBack.setOnClickListener(v->{if(backAction!=null)backAction.performClick();});
-        addView(footerBack);
+        FooterActionFeedback.install(footerBack);addView(footerBack);
         footerTagline=new TextView(context);footerTagline.setText("STRATEGY BY DESIGN");footerTagline.setTag("wt-footer");
         footerTagline.setContentDescription("Strategy by Design");footerTagline.setTextColor(0xffeee2bf);footerTagline.setTypeface(WarTable.face(context));
         footerTagline.setGravity(Gravity.CENTER);footerTagline.setIncludeFontPadding(false);footerTagline.setSingleLine(true);footerTagline.setLetterSpacing(.035f);
@@ -55,7 +56,7 @@ final class WarTableScene extends ViewGroup {
     }
     private int dp(int value){return WarTable.dp(getContext(),value);}
     private static void detach(View v){if(v!=null&&v.getParent() instanceof ViewGroup)((ViewGroup)v.getParent()).removeView(v);}
-    void chrome(String title,View back){setContentDescription(title);detach(back);backAction=back;footerBack.setVisibility(back==null?GONE:VISIBLE);}
+    void chrome(String title,View back){setContentDescription(title);detach(back);backAction=back;if(back!=null)back.setSoundEffectsEnabled(false);footerBack.setVisibility(back==null?GONE:VISIBLE);}
     void parentHandlesInsets(){parentInsets=true;insetLeft=insetTop=insetRight=insetBottom=0;}
     void heightLimit(int value){if(heightLimit!=value){heightLimit=value;requestLayout();}}
     void reader(View value){heightLimit=0;widthLimit=1280;page(panel(value,null));}
@@ -64,6 +65,20 @@ final class WarTableScene extends ViewGroup {
         if(page.toolbar!=null)page.addView(page.toolbar);page.addView(value);requestLayout();
         post(()->WarTable.style(page));
     }
+    void pageWithToolbar(View value,View toolbar){
+        page(value);detach(toolbar);page.toolbar=toolbar;page.addView(toolbar,0);requestLayout();
+    }
+    /** Reparent the real actions so state, access checks and callbacks stay intact. */
+    void footerActions(View...values){
+        if(footerActions!=null)removeView(footerActions);
+        footerActions=new FooterRow(values);addView(footerActions);requestLayout();
+    }
+    View controls(View...values){return new ControlStrip(values);}
+    View difficulty(Button...values){
+        TextView label=label("Difficulty",10,true);label.setTag("wt-notice");label.setTextColor(0xffeee2bf);
+        View[] items=new View[values.length+1];items[0]=label;System.arraycopy(values,0,items,1,values.length);return controls(items);
+    }
+    View toolbar(View left,View right){return new Toolbar(left,right);}
     View split(View left,View right){return split(left,right,.54f,.42f);}
     View split(View left,View right,float wide,float compact){pair=new PanePair(left,right,wide,compact);return pair;}
     void detailVisible(boolean visible){if(pair!=null){pair.right.setVisibility(visible?VISIBLE:GONE);pair.requestLayout();}}
@@ -85,7 +100,7 @@ final class WarTableScene extends ViewGroup {
         scroll.addView(value,new ScrollView.LayoutParams(-1,-2));return scroll;
     }
     View unscroll(ScrollView scroll){View value=scroll.getChildAt(0);scroll.removeView(value);return value;}
-    LinearLayout footer(View...items){LinearLayout result=column();for(View value:items){if(value==null)continue;if(value instanceof Button)control((Button)value,16);add(result,value,48);}return result;}
+    LinearLayout footer(View...items){LinearLayout result=column();for(View value:items){if(value==null)continue;if(value instanceof Button)control((Button)value,16);FooterActionFeedback.install(value);add(result,value,48);}return result;}
     View actions(View...items){return new FlowRow(getContext(),items);}
     View groupChoices(Button...items){return new ViewGroup(getContext()){
         int columns,cellWidth;
@@ -113,7 +128,7 @@ final class WarTableScene extends ViewGroup {
         };LinearLayout row=new LinearLayout(getContext());row.setGravity(Gravity.CENTER_VERTICAL);
         detach(previous);detach(position);detach(next);
         if(previous instanceof Button)control((Button)previous,22);if(next instanceof Button)control((Button)next,22);text(position,14,true);position.setGravity(Gravity.CENTER);
-        row.addView(previous,new LinearLayout.LayoutParams(dp(48),dp(48)));row.addView(position,new LinearLayout.LayoutParams(0,dp(48),1));row.addView(next,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        row.addView(new PagerSlot(previous),new LinearLayout.LayoutParams(dp(48),dp(48)));row.addView(position,new LinearLayout.LayoutParams(0,dp(48),1));row.addView(new PagerSlot(next),new LinearLayout.LayoutParams(dp(48),dp(48)));
         center.addView(row,new FrameLayout.LayoutParams(dp(232),dp(48),Gravity.CENTER));return center;
     }
     View field(String label,View editor,View extra){
@@ -145,31 +160,84 @@ final class WarTableScene extends ViewGroup {
         int available=Math.max(1,safeH-dp(12)-dp(40));contentHeight=heightLimit>0?Math.min(available,dp(heightLimit)):available;
         contentLeft=insetLeft+(safeW-contentWidth)/2;contentTop=insetTop+dp(12)+(available-contentHeight)/2;
         viewport.measure(exact(contentWidth),exact(contentHeight));
-        int backWidth=dp(84),faceHeight=dp(22),left=insetLeft+margin;
+        int backWidth=dp(84),faceHeight=dp(28),left=insetLeft+margin;
         footerBack.measure(exact(backWidth),exact(faceHeight));
-        int symmetric=Math.max(left+backWidth+dp(16),insetRight+margin);
-        footerTagline.measure(exact(Math.min(dp(300),Math.max(0,w-2*symmetric))),exact(faceHeight));
+        int actionWidth=0;
+        if(footerActions!=null){
+            int limit=Math.max(0,Math.min(Math.round(safeW*.48f),safeW-margin*2-backWidth-dp(16)));
+            footerActions.measure(MeasureSpec.makeMeasureSpec(limit,MeasureSpec.AT_MOST),exact(dp(48)));actionWidth=footerActions.getMeasuredWidth();
+        }
+        int rightLimit=w-insetRight-margin-actionWidth-(actionWidth>0?dp(12):0);
+        int labelWidth=Math.max(0,Math.min(dp(300),2*Math.min(w/2-left-backWidth-dp(12),rightLimit-w/2)));
+        footerTagline.setVisibility(labelWidth>=dp(96)?VISIBLE:INVISIBLE);
+        footerTagline.measure(exact(labelWidth),exact(faceHeight));
         setMeasuredDimension(w,h);
     }
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
         viewport.layout(contentLeft,contentTop,contentLeft+contentWidth,contentTop+contentHeight);
         int safeWidth=getWidth()-insetLeft-insetRight,margin=dp(safeWidth/getResources().getDisplayMetrics().density>=1000?24:16);
-        int left=insetLeft+margin,bottom=getHeight()-insetBottom,top=bottom-dp(25);
+        int left=insetLeft+margin,bottom=getHeight()-insetBottom,top=bottom-dp(38);
         footerBack.layout(left,top,left+footerBack.getMeasuredWidth(),top+footerBack.getMeasuredHeight());
         int labelLeft=(getWidth()-footerTagline.getMeasuredWidth())/2;
         footerTagline.layout(labelLeft,top,labelLeft+footerTagline.getMeasuredWidth(),top+footerTagline.getMeasuredHeight());
+        if(footerActions!=null){int right=getWidth()-insetRight-margin;footerActions.layout(right-footerActions.getMeasuredWidth(),bottom-dp(48),right,bottom);}
         // Expand into the existing empty gutter without enlarging the visible rail.
         setTouchDelegate(new TouchDelegate(new Rect(left,Math.max(0,bottom-dp(48)),left+footerBack.getMeasuredWidth(),bottom),footerBack));
     }
     private static int exact(int value){return MeasureSpec.makeMeasureSpec(Math.max(0,value),MeasureSpec.EXACTLY);}
     @Override protected void onAttachedToWindow(){super.onAttachedToWindow();requestApplyInsets();}
 
+    private final class PagerSlot extends FrameLayout {
+        final View action;
+        PagerSlot(View value){super(WarTableScene.this.getContext());action=value;if(value instanceof Button)control((Button)value,18);addView(value);}
+        @Override protected void onMeasure(int ws,int hs){action.measure(exact(dp(28)),exact(dp(28)));setMeasuredDimension(MeasureSpec.getSize(ws),MeasureSpec.getSize(hs));}
+        @Override protected void onLayout(boolean c,int l,int t,int r,int b){int x=(getWidth()-action.getMeasuredWidth())/2,y=(getHeight()-action.getMeasuredHeight())/2;action.layout(x,y,x+action.getMeasuredWidth(),y+action.getMeasuredHeight());setTouchDelegate(new TouchDelegate(new Rect(0,0,getWidth(),getHeight()),action));}
+    }
+    private final class FooterRow extends ViewGroup {
+        final java.util.ArrayList<FooterSlot> slots=new java.util.ArrayList<>();
+        FooterRow(View...values){super(WarTableScene.this.getContext());for(View value:values){if(value==null)continue;detach(value);if(value instanceof Button){Button b=(Button)value;control(b,12);b.setMaxLines(1);b.setHorizontallyScrolling(false);b.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,TypedValue.COMPLEX_UNIT_SP);}FooterSlot slot=new FooterSlot(value);slots.add(slot);addView(slot);}}
+        @Override protected void onMeasure(int ws,int hs){
+            int limit=MeasureSpec.getSize(ws),total=0,count=0;int[] widths=new int[slots.size()];
+            for(int i=0;i<slots.size();i++){View v=slots.get(i).action;if(v.getVisibility()==GONE)continue;
+                int wanted=v instanceof TextView?Math.round(((TextView)v).getPaint().measureText((v instanceof Button?FooterActionFeedback.widthText((Button)v):((TextView)v).getText()).toString()))+dp(24):dp(100);
+                widths[i]=Math.max(dp(72),Math.min(dp(240),wanted));total+=widths[i];count++;}
+            total+=Math.max(0,count-1)*dp(6);int w=Math.min(limit,total),space=Math.max(0,w-Math.max(0,count-1)*dp(6)),sum=total-Math.max(0,count-1)*dp(6),used=0,seen=0;
+            for(int i=0;i<slots.size();i++){if(widths[i]==0){slots.get(i).measure(exact(0),exact(0));continue;}seen++;int width=seen==count?space-used:Math.round(space*(widths[i]/(float)Math.max(1,sum)));used+=width;slots.get(i).measure(exact(width),exact(dp(48)));}
+            setMeasuredDimension(w,dp(48));
+        }
+        @Override protected void onLayout(boolean c,int l,int t,int r,int b){int x=0;for(FooterSlot slot:slots){if(slot.action.getVisibility()==GONE){slot.layout(0,0,0,0);continue;}slot.layout(x,0,x+slot.getMeasuredWidth(),getHeight());x+=slot.getMeasuredWidth()+dp(6);}}
+    }
+    private final class FooterSlot extends FrameLayout {
+        final View action;
+        FooterSlot(View value){super(WarTableScene.this.getContext());action=value;FooterActionFeedback.install(value);addView(value);}
+        @Override protected void onMeasure(int ws,int hs){action.measure(exact(MeasureSpec.getSize(ws)),exact(dp(28)));setMeasuredDimension(MeasureSpec.getSize(ws),MeasureSpec.getSize(hs));}
+        @Override protected void onLayout(boolean c,int l,int t,int r,int b){int y=(getHeight()-action.getMeasuredHeight())/2;action.layout(0,y,getWidth(),y+action.getMeasuredHeight());setTouchDelegate(new TouchDelegate(new Rect(0,0,getWidth(),getHeight()),action));}
+    }
+    private final class ControlStrip extends ViewGroup {
+        int[] widths=new int[0];
+        ControlStrip(View...values){super(WarTableScene.this.getContext());for(View v:values){if(v==null)continue;detach(v);if(v instanceof Button){Button b=(Button)v;control(b,12);b.setMaxLines(1);b.setHorizontallyScrolling(false);b.setAutoSizeTextTypeUniformWithConfiguration(10,12,1,TypedValue.COMPLEX_UNIT_SP);}addView(v);}}
+        @Override protected void onMeasure(int ws,int hs){
+            int max=MeasureSpec.getMode(ws)==MeasureSpec.UNSPECIFIED?dp(2400):MeasureSpec.getSize(ws),total=0,count=0; widths=new int[getChildCount()];
+            for(int i=0;i<getChildCount();i++){View v=getChildAt(i);if(v.getVisibility()==GONE)continue;v.measure(MeasureSpec.makeMeasureSpec(Math.min(max,dp(144)),MeasureSpec.AT_MOST),exact(dp(40)));widths[i]=Math.min(dp(144),Math.max(dp(v.isClickable()?48:38),v.getMeasuredWidth()));total+=widths[i];count++;}
+            int gap=dp(4),wanted=total+Math.max(0,count-1)*gap,w=Math.min(max,wanted),room=Math.max(0,w-Math.max(0,count-1)*gap),used=0,seen=0;
+            for(int i=0;i<getChildCount();i++){if(widths[i]==0){getChildAt(i).measure(exact(0),exact(0));continue;}seen++;int n=seen==count?room-used:Math.round(room*(widths[i]/(float)Math.max(1,total)));widths[i]=n;used+=n;getChildAt(i).measure(exact(n),exact(dp(40)));}
+            setMeasuredDimension(w,dp(40));
+        }
+        @Override protected void onLayout(boolean c,int l,int t,int r,int b){int x=0;for(int i=0;i<getChildCount();i++){View v=getChildAt(i);if(v.getVisibility()==GONE){v.layout(0,0,0,0);continue;}v.layout(x,0,x+widths[i],getHeight());x+=widths[i]+dp(4);}}
+    }
+    private final class Toolbar extends ViewGroup {
+        final View left,right;boolean stacked;int firstWidth;
+        Toolbar(View a,View b){super(WarTableScene.this.getContext());left=a;right=b;if(a!=null){detach(a);addView(a);}if(b!=null){detach(b);addView(b);}}
+        @Override protected void onMeasure(int ws,int hs){int w=MeasureSpec.getSize(ws),lw=0,rw=0;if(left!=null){left.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.AT_MOST),exact(dp(40)));lw=left.getMeasuredWidth();}if(right!=null){right.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.AT_MOST),exact(dp(40)));rw=right.getMeasuredWidth();}stacked=lw>0&&rw>0&&lw+rw+dp(8)>w;firstWidth=lw;setMeasuredDimension(w,dp(stacked?84:40));}
+        @Override protected void onLayout(boolean c,int l,int t,int r,int b){if(left!=null)left.layout(0,0,left.getMeasuredWidth(),dp(40));if(right!=null){int y=stacked?dp(44):0;right.layout(getWidth()-right.getMeasuredWidth(),y,getWidth(),y+dp(40));}}
+    }
+
     private final class PageBody extends ViewGroup {
-        View main;FlowRow toolbar;int mainTop,mainHeight;
+        View main;View toolbar;int mainTop,mainHeight;
         PageBody(Context c){super(c);}
         @Override protected void onMeasure(int widthSpec,int heightSpec){
             int w=MeasureSpec.getSize(widthSpec),top=0;
-            if(toolbar!=null){toolbar.measure(exact(w),MeasureSpec.makeMeasureSpec(contentHeight,MeasureSpec.AT_MOST));top=toolbar.getMeasuredHeight()+dp(8);}
+            if(toolbar!=null&&toolbar.getVisibility()!=GONE){toolbar.measure(exact(w),MeasureSpec.makeMeasureSpec(contentHeight,MeasureSpec.AT_MOST));top=toolbar.getMeasuredHeight()+dp(8);}
             mainTop=top;mainHeight=Math.max(1,contentHeight-top);
             if(main instanceof PanePair&&w<dp(560))mainHeight=Math.max(mainHeight,dp(680));
             if(main!=null)main.measure(exact(w),exact(mainHeight));setMeasuredDimension(w,Math.max(contentHeight,top+mainHeight));

@@ -1,0 +1,7 @@
+import sys,json
+sys.path.insert(0,'qa/notifications-live-100');import check100 as q,fastqa as f
+q.evaluate("(()=>{let g=document.getElementById('warzone-game-frame').contentWindow,fs=(g.LaunchedModule||g.Module).FS;g.__qaSync=fs.syncfs;fs.syncfs=function(populate,cb){if(g.WarzoneSavedGames.busy){g.__qaSaveFailures=(g.__qaSaveFailures||0)+1;cb(Error('QA100 temporary storage failure'));return;}return g.__qaSync.apply(this,arguments);};return true;})()")
+try:
+ f.tap('#cw-header [data-cw="save"]');f.wait("document.getElementById('warzone-game-frame').contentWindow.WarzoneSavedGames.report().phase==='error'",25);q.shot('25-real-save-write-failure');(q.O/'real-save-failure.json').write_text(json.dumps(q.evaluate("JSON.stringify(document.getElementById('warzone-game-frame').contentWindow.WarzoneSavedGames.report())"),indent=2))
+finally:q.evaluate("(()=>{let g=document.getElementById('warzone-game-frame').contentWindow;(g.LaunchedModule||g.Module).FS.syncfs=g.__qaSync;delete g.__qaSync;return true;})()")
+old=q.evaluate("document.getElementById('warzone-game-frame').contentWindow.WarzoneNotices.report().nativeEvents");q.evaluate("document.getElementById('warzone-game-frame').contentWindow.__kalaWarzoneTouch.faceOpponent('beginner');true");f.wait("document.getElementById('warzone-game-frame').contentWindow.WarzoneNotices.report().nativeEvents>"+str(old),15);q.shot('26-real-camera-feedback');print('Native save-error and camera feedback captured',flush=True)

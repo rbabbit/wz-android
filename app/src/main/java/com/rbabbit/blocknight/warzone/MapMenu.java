@@ -10,11 +10,12 @@ final class MapMenu {
     private MapMenu() { }
 
     static String waves(Context context, String mode, String map, int total) {
-        return context instanceof MainActivity game ? game.mapRecords().waveSummary(mode, map, total) : "";
+        String summary=context instanceof MainActivity game ? game.mapRecords().waveSummary(mode, map, total) : "";
+        return summary.startsWith("No wave record")?"":summary;
     }
 
     static String wins(Context context, String mode, String map) {
-        return context instanceof MainActivity game ? game.mapRecords().wins(mode, map) : "";
+        return ""; // Win tracking remains in MapRecords; it is no longer menu copy.
     }
 
     static boolean locked(Context context, String mode, String map) {
@@ -32,14 +33,12 @@ final class MapMenu {
         label.setIncludeFontPadding(false);
         label.setMaxLines(2);
         label.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
+        label.setVisibility(android.view.View.GONE);
         return label;
     }
 
     static void showTime(TextView label, String mode, String map, String difficulty) {
-        if (label.getContext() instanceof MainActivity game) {
-            String title = "survival".equals(mode) ? "Longest survival" : "Best time";
-            label.setText(title + "\n" + game.mapRecords().bestTime(mode, map, difficulty));
-        }
+        label.setText("");label.setVisibility(android.view.View.GONE);
     }
 
     static FfaSetupLayout.Box timeBox(FfaSetupLayout.Box facts, FfaSetupLayout.Box start, int gap) {

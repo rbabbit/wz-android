@@ -902,7 +902,36 @@
     return {left: right - snapshot.width * radarZoom / 16,
       top: bottom - snapshot.height * radarZoom / 16, right, bottom, viewport};
   }
+  function commandWheelControls() {
+    const ready = Boolean(escort && snapshot && header && !startupFailed &&
+      !window.__towersHtml?.isEnded() && !['escort-briefing','escort-won','escort-lost'].includes(snapshot.phase));
+    return {
+      build:{enabled:ready && !buildButton?.disabled, active:Boolean(picker && !picker.hidden && escortListOpen)},
+      follow:{enabled:ready && !mapButton?.disabled, active:Boolean(escortFollowing()), label:mapButton?.textContent || 'Follow convoy'},
+      speed:{enabled:ready && !paceButton?.disabled && !pending, active:snapshot?.escort?.pace === 2,
+        label:paceLabel?.textContent || 'Convoy speed', detail:paceNote?.hidden ? '' : paceNote?.textContent},
+      start:{enabled:ready && !waveButton?.disabled && !pending, label:waveButton?.textContent || 'Start escort'},
+      intelligence:{enabled:ready && Boolean(selected && intelligenceDetails('R-QuickIntel-' + selected.id))}
+    };
+  }
+  function commandWheelAction(key) {
+    if (!commandWheelControls()[key]?.enabled) return false;
+    if (key === 'build') {
+      picker.hidden = false;
+      escortListOpen = true;
+      buildButton.setAttribute('aria-pressed','true');
+      updateEscortBuildList();
+      status.textContent = escortTierAvailability(escortTier + 1);
+      return true;
+    }
+    if (key === 'intelligence') return window.__warzoneIntelligence?.open('R-QuickIntel-' + selected.id) || false;
+    const control = {follow:mapButton, speed:paceButton, start:waveButton}[key];
+    if (!control) return false;
+    control.click();
+    return true;
+  }
   window.QuickTowers = {accept, place, radarZoom, radarBounds, escort, intelligenceDetails,
+    commandWheelControls, commandWheelAction,
     takeCamera: () => { if (escortFollowing()) setEscortCamera(false); },
     report: () => ({snapshot, startup, startupFailed})};
 })();

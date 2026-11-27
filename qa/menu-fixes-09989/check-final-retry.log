@@ -1,0 +1,36 @@
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 43, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 36, in main
+    home();ui.tap('Check for updates');ui.wait('Check again');shot('final-updates');ui.tap('Close');home()
+                                       ~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 28, in wait
+    if any(label.lower() in (a+' '+b).lower() for a,b,c in labels()):return
+                                                           ~~~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 11, in labels
+    return [(n.get('text'),n.get('content-desc'),n.get('bounds')) for n in (root if root is not None else tree()).iter('node') if n.get('text') or n.get('content-desc')]
+                                                                                                          ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 16, in tree
+    if b'dumped' not in dumped:raise RuntimeError('No fresh UI hierarchy: '+dumped.decode(errors='replace'))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: No fresh UI hierarchy: 
+final-check-failure
+Total test seconds 653.4089853000478
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 43, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 36, in main
+    home();ui.tap('Check for updates');ui.wait('Check again');shot('final-updates');ui.tap('Close');home()
+                                       ~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 28, in wait
+    if any(label.lower() in (a+' '+b).lower() for a,b,c in labels()):return
+                                                           ~~~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 11, in labels
+    return [(n.get('text'),n.get('content-desc'),n.get('bounds')) for n in (root if root is not None else tree()).iter('node') if n.get('text') or n.get('content-desc')]
+                                                                                                          ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 16, in tree
+    if b'dumped' not in dumped:raise RuntimeError('No fresh UI hierarchy: '+dumped.decode(errors='replace'))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: No fresh UI hierarchy: 

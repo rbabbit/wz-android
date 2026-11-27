@@ -1,0 +1,44 @@
+Captured delivery-updates
+Captured delivery-updates-recheck
+Updates result, recheck, close and reopen observed
+Captured delivery-towers
+delivery-towers content visible; repeated header/footer and Back controls absent
+Captured delivery-rewards
+Captured delivery-rewards-defences
+Captured delivery-rewards-artillery
+Captured delivery-rewards-support
+Captured delivery-rewards-fortresses
+Captured delivery-rewards-selected
+Rewards all four categories switched twice without crash; Defences row selection observed; no purchases
+Captured delivery-saves-retained
+Captured delivery-survival
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 62, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 46, in main
+    open_page(label,expected,'delivery-'+name)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 31, in open_page
+    home();ui.tap(label);ui.wait(expected);capture(name);record(name,'content visible; repeated header/footer and Back controls absent')
+                                           ~~~~~~~^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 26, in capture
+    assert not bad,(name,bad)
+           ^^^^^^^
+AssertionError: ('delivery-campaign', [('Guide', 'Guide'), ('Hub', 'Hub'), ('About', 'About'), ('Check for updates', 'Check for updates')])
+Captured failure
+Total test seconds 297.275937300059
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 62, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 46, in main
+    open_page(label,expected,'delivery-'+name)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 31, in open_page
+    home();ui.tap(label);ui.wait(expected);capture(name);record(name,'content visible; repeated header/footer and Back controls absent')
+                                           ~~~~~~~^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-delivery.py", line 26, in capture
+    assert not bad,(name,bad)
+           ^^^^^^^
+AssertionError: ('delivery-campaign', [('Guide', 'Guide'), ('Hub', 'Hub'), ('About', 'About'), ('Check for updates', 'Check for updates')])

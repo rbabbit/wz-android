@@ -1,0 +1,1 @@
+(()=>{let g=document.getElementById('warzone-game-frame').contentWindow,m=g.LaunchedModule||g.Module,p=m.WZVAL_configDirPath+'/savegames/skirmish/QuickSave';let raw=m.FS.readFile(p+'/scriptstate.json',{encoding:'utf8'});return JSON.stringify({text:document.body.innerText.slice(-450),saving:g.QuickTowers.commandWheelControls().save,script:raw.slice(0,1300)});})()

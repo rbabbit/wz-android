@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3.py", line 44, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3.py", line 36, in main
+    home();ui.tap('Towers');ui.wait('PLAY SURVIVAL');shot('c3-phone-towers');ui.tap('Rewards',True);ui.wait('Defences');ui.tap('Defences');ui.wait('Gauss Cannon Hardpoint');shot('c3-defences');ui.back();ui.back();home();record('Final Defences','category opened without crash; Android Back restored Home')
+    ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3.py", line 22, in home
+    def home():ui.wait('Home, Warzone 2100 version 0.99.89')
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: Home, Warzone 2100 version 0.99.89
+candidate3-check-failure
+Total test seconds 882.685644000012
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3.py", line 44, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3.py", line 36, in main
+    home();ui.tap('Towers');ui.wait('PLAY SURVIVAL');shot('c3-phone-towers');ui.tap('Rewards',True);ui.wait('Defences');ui.tap('Defences');ui.wait('Gauss Cannon Hardpoint');shot('c3-defences');ui.back();ui.back();home();record('Final Defences','category opened without crash; Android Back restored Home')
+    ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-candidate3.py", line 22, in home
+    def home():ui.wait('Home, Warzone 2100 version 0.99.89')
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: Home, Warzone 2100 version 0.99.89

@@ -1,0 +1,2 @@
+import check97 as q,json
+q.shot('after-wheel-tap');print(q.ui.labels()[-30:]);r=q.evaluate("JSON.stringify({ui:window.WarzoneCommandWheel?.report(),body:document.body.dataset,commands:document.getElementById('warzone-game-frame')?.contentWindow.__warzoneCommands?.report().page,viewport:[innerWidth,innerHeight],rootHidden:document.getElementById('cw-root')?.hidden,wheelHidden:document.getElementById('cw-wheel')?.hidden})");print(r);(q.O/'debug-wheel.json').write_text(json.dumps(r,indent=2))

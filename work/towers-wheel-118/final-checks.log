@@ -1,0 +1,102 @@
+PASS Exact installed APK
+PASS FINAL Final exact installed APK
+towers-final-ready
+PASS FINAL towers final native world
+PASS FINAL towers logo and clean header
+PASS towers live wave in header right with logo
+PASS towers incoming below header and skip touch size
+PASS FINAL towers seven main actions
+towers-final-main
+PASS FINAL towers same-position services menu
+towers-final-menu
+PASS FINAL towers Back restores main
+PASS FINAL towers final native Save completes
+towers-final-saved
+PASS FINAL towers final Build native selection
+PASS FINAL towers final direct Build-close-Build
+PASS FINAL towers final Rewards retained
+PASS FINAL towers final native Rewards
+PASS FINAL towers final Rewards input return
+PASS towers final renderer fallback and world ready
+PASS towers final live wave in header right with logo
+PASS towers final incoming below header and skip touch size
+PASS towers final native waves retained
+PASS towers final countdown updates from native state
+PASS towers final physical Skip Wave acknowledged natively
+PASS towers final incoming list expands
+towers final-wave-active-incoming
+PASS towers final compact live wave in header right with logo
+PASS towers final compact incoming below header and skip touch size
+PASS FINAL final compact menu footprint
+towers-final-compact
+PASS towers final normal Android Back return
+tdn2-final-ready
+PASS FINAL tdn2 final native world
+PASS FINAL tdn2 logo and clean header
+PASS tdn2 live wave in header right with logo
+PASS tdn2 incoming below header and skip touch size
+PASS FINAL tdn2 seven main actions
+tdn2-final-main
+PASS FINAL tdn2 same-position services menu
+tdn2-final-menu
+PASS FINAL tdn2 Back restores main
+PASS FINAL tdn2 final native Save completes
+tdn2-final-saved
+PASS FINAL tdn2 final Build native selection
+PASS FINAL tdn2 final direct Build-close-Build
+PASS FINAL tdn2 final Rewards retained
+PASS FINAL tdn2 final native Rewards
+PASS FINAL tdn2 final Rewards input return
+PASS FINAL TDN2 final native identity
+PASS tdn2 final renderer fallback and world ready
+PASS tdn2 final live wave in header right with logo
+PASS tdn2 final incoming below header and skip touch size
+PASS tdn2 final native waves retained
+PASS tdn2 final countdown updates from native state
+PASS tdn2 final physical Skip Wave acknowledged natively
+PASS tdn2 final incoming list expands
+tdn2 final-wave-active-incoming
+PASS tdn2 final normal Android Back return
+wave-final-ready
+PASS FINAL wave final native world
+PASS FINAL wave logo and clean header
+PASS wave live wave in header right with logo
+PASS wave incoming below header and skip touch size
+PASS FINAL wave seven main actions
+wave-final-main
+PASS FINAL wave same-position services menu
+wave-final-menu
+PASS FINAL wave Back restores main
+PASS FINAL wave final native Save completes
+wave-final-saved
+PASS FINAL Wave final native identity
+PASS wave final renderer fallback and world ready
+PASS wave final live wave in header right with logo
+PASS wave final incoming below header and skip touch size
+PASS wave final native waves retained
+PASS wave final countdown updates from native state
+PASS wave final physical Skip Wave acknowledged natively
+PASS wave final incoming list expands
+wave final-wave-active-incoming
+PASS wave final normal Android Back return
+crystal-final-ready
+PASS FINAL crystal final native world
+PASS FINAL crystal logo and clean header
+PASS FINAL crystal no Towers wave overlay
+PASS FINAL crystal seven main actions
+crystal-final-main
+PASS FINAL crystal same-position services menu
+crystal-final-menu
+PASS FINAL crystal Back restores main
+PASS FINAL Crystal final FFA identity
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\final-checks118.py", line 33, in <module>
+    route_tap('‹ BACK');r=routes.native();route_tap(next(b['text'] for b in r['controls'] if b['text'].startswith('REWARDS ')));routes.wait(lambda n:any(b['text']=='CRYSTAL SKIRMISH' for b in n['controls']),10);route_tap('CRYSTAL SKIRMISH');loaded('crystal','skirmish');chrome('crystal',False);s=state();check('Crystal final FFA identity',s['ffa']['mode']=='ffa' and s['ffa']['map']=='crystal-skirmish',s['ffa']);build_final('crystal');save_final('crystal');leave('crystal final')
+                                                                                                                                                                                                                                                                                                                                                                                                                             ~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\final-checks118.py", line 22, in build_final
+    n=bo();check(name+' final Build native selection',n['last']['accepted'] and n['group'],n['group']);bc();n=bo();check(name+' final direct Build-close-Build',n['last']['accepted'] and n['pending'] is None);bc()
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\final-checks118.py", line 6, in check
+    assert ok,name+': '+str(detail)
+           ^^
+AssertionError: crystal final Build native selection: []

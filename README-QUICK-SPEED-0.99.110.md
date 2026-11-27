@@ -1,0 +1,11 @@
+# Quick Game menu 0.99.110
+
+Quick Game Command Wheel menu now contains Save, Music and Speed 1x/2x. Rewards/crystals removed from this menu. Other modes and Original UI unchanged. Native single-player time compression shortcuts reset to 1x then select 2x, so movement, combat, spawning and the wave countdown use the same engine clock. Control is disabled during saving/restoring/startup/ended state; native modifiers released after the action. Speed starts at 1x for a new session.
+
+Local normal demo-ad APK and complete matching source. No publication. Previous APKs/sources and original owned5562 data preserved. All runtime checks used the temporary clean owned5562 fixture; no seeded gameplay or progression.
+
+Verification: syntax, release compilation and retained signing identity passed. Exact release APK installed. Menu screenshots observed without Rewards; speed selected amber. Engine time samples measured 1.9896 and 1.9969 game seconds per real second at 2x, 1.0202 at 1x. Countdown follows engine time (27 to21 seconds while native time changed3702 to9202). Normal first wave spawned five MG scouts. Native saved droids have real attack orders/positions. Save produced native files and the second save action returned success. Music panel opened with active track controls. Android Back and X restore the main wheel; repeated speed switching checked.
+
+Limitations: terrain rendered black on this temporary emulator before editing (109) and on110 with cached WebView159 and158. Units appeared near the HQ later. Full visual movement/terrain verification and audible playback are not claimed. An initial save did not appear in the list; the second save returned success and its Greenhaven / Level1 / Wave1 entry with LOAD and DELETE was confirmed in Saved Games (delivery-save-confirmed.png). Full native save/load round trip remains outside this menu-change verification. No claim that earlier109 outstanding checks are resolved.
+
+Fixture recovery was bounded: installed cached WebView159, later reverted updates and installed158; original AVD/userdata untouched. Retained temporary fixture and observer tooling remain outside delivery source. Actual testing viewport2400x1080; smaller1280x720 also inspected and existing compact header overlap noted.

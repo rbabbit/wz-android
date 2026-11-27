@@ -1,0 +1,53 @@
+--- a/src/notifications.cpp
++++ b/src/notifications.cpp
+@@ -39,6 +39,10 @@
+ #include "frend.h"
+ #include <algorithm>
+ #include <limits>
++
++
++#include <cstdio>
++static bool mobileNotificationTheme099(){FILE *f=fopen("/tmp/warzone-notification-theme-v99","rb");if(!f)return false;bool on=fgetc(f)=='1';fclose(f);return on;}
+ 
+ // MARK: - Notification Ignore List
+ 
+@@ -502,6 +506,12 @@
+ 		}
+ 	}
+ 
++	if (mobileNotificationTheme099())
++	{
++		const uint8_t ink = greyOut ? 136 : (hilight || isActionButton ? 244 : 188);
++		colour = pal_RGBA(ink, ink, ink, 255);
++	}
++
+ 	if (isActionButton)
+ 	{
+ 		// "Action" buttons have a bordering box
+@@ -668,7 +678,7 @@
+ 		titleStartXPos = WZ_NOTIFICATION_PADDING + imageSize + ((imageSize > 0) ? WZ_NOTIFICATION_PADDING : 0);
+ 	}
+ 	label_title->setGeometry(titleStartXPos, titleStartYPos, maxTitleWidth, 12);
+-	label_title->setFontColour(WZCOL_TEXT_BRIGHT);
++	label_title->setFontColour(mobileNotificationTheme099() ? pal_RGBA(244,244,244,255) : WZCOL_TEXT_BRIGHT);
+ 	int heightOfTitleLabel = label_title->setFormattedString(WzString::fromUtf8(request->notification.contentTitle), maxTitleWidth, (isModal) ? font_medium_bold : font_regular_bold, WZ_NOTIFICATION_CONTENTS_LINE_SPACING);
+ 	if (isModal && (heightOfTitleLabel < imageSize))
+ 	{
+@@ -694,7 +704,7 @@
+ 		contentsStartYPos = titleBottom + ((imageSize > 0) ? WZ_NOTIFICATION_PADDING : (WZ_NOTIFICATION_CONTENTS_TOP_PADDING + 3));
+ 	}
+ 	label_contents->setGeometry(WZ_NOTIFICATION_PADDING, contentsStartYPos, maxContentsWidth, 12);
+-	label_contents->setFontColour(WZCOL_TEXT_BRIGHT);
++	label_contents->setFontColour(mobileNotificationTheme099() ? pal_RGBA(244,244,244,255) : WZCOL_TEXT_BRIGHT);
+ 	int heightOfContentsLabel = label_contents->setFormattedString(WzString::fromUtf8(request->notification.contentText), maxContentsWidth, font_regular, WZ_NOTIFICATION_CONTENTS_LINE_SPACING);
+ 	label_contents->setGeometry(label_contents->x(), label_contents->y(), maxContentsWidth, heightOfContentsLabel);
+ 	label_contents->setTextAlignment(WLAB_ALIGNTOPLEFT);
+@@ -1118,7 +1128,7 @@
+ 	pie_UniTransBoxFill(x0, y0, x1, y1, pal_RGBA(255, 255, 255, 50));
+ 	pie_UniTransBoxFill(x0, y0, x1, y1, pal_RGBA(0, 0, 0, 50));
+ 
+-	pie_UniTransBoxFill(x0, y0, x1, y1, WZCOL_NOTIFICATION_BOX);
++	pie_UniTransBoxFill(x0, y0, x1, y1, mobileNotificationTheme099() ? pal_RGBA(17,17,17,255) : WZCOL_NOTIFICATION_BOX);
+ 	iV_Box2(x0, y0, x1, y1, WZCOL_FORM_DARK, WZCOL_FORM_DARK);
+ 	iV_Box2(x0 - 1, y0 - 1, x1 + 1, y1 + 1, pal_RGBA(255, 255, 255, 50), pal_RGBA(255, 255, 255, 50));
+ 

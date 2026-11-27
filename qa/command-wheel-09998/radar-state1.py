@@ -1,0 +1,2 @@
+import check98 as q,json
+r=q.evaluate("(()=>{const g=document.getElementById('warzone-game-frame').contentWindow,s=g.__warzoneCommands.report().snapshot;return JSON.stringify({keys:Object.keys(s),view:s.view,camera:s.camera,terrain:g.WarzoneTerrain.view(),touch:g.__kalaWarzoneTouch.report().radarTaps});})()");print(str(r)[:1700]);(q.O/'radar-native-state-1.json').write_text(json.dumps(r,indent=2))

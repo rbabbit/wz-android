@@ -65,7 +65,7 @@ final class SavedGamesView extends FrameLayout {
 
         LinearLayout header = new LinearLayout(context);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = copy("challenge".equals(mode) ? "CHALLENGE SAVES" : "survival".equals(mode) ? "SURVIVAL SAVES" : "ffa".equals(mode) ? "FFA SAVES" : "campaign".equals(mode) ? "CAMPAIGN SAVES" : "SAVED GAMES", 20, INK);
+        TextView title = copy("quick".equals(mode) ? "QUICK GAME SAVES" : "challenge".equals(mode) ? "CHALLENGE SAVES" : "survival".equals(mode) ? "SURVIVAL SAVES" : "ffa".equals(mode) ? "FFA SAVES" : "campaign".equals(mode) ? "CAMPAIGN SAVES" : "SAVED GAMES", 20, INK);
         title.setTypeface(face);
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);

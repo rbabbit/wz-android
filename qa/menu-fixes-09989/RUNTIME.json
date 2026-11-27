@@ -1,0 +1,138 @@
+{
+  "version": "0.99.89",
+  "candidate": "candidate-3.apk",
+  "apkSHA256": "704d76d9b35e6eab550cb85795ca254c73d8561ea2c0ea09dda2f662262a5575",
+  "device": "emulator-5562",
+  "normalReleaseBuild": true,
+  "published": false,
+  "reportedFixes": [
+    "Shared subpage Warzone banner/title plate/header photographs/large Back and four-destination footer removed, including reserved layout height. No replacement header Back.",
+    "Guide/Hub/About/Check for updates remain on accepted Home only; Android Back navigation retained.",
+    "Structural body fits actual visible slot extent, keeping compact Play controls inside the viewport. Genuine lists/readers keep their own scrolling.",
+    "Rewards preview chooses a valid visible item after category changes and handles empty eligibility safely; reproduced Defences Unknown reward item crash fixed.",
+    "App updates explicit light theme/paper background restores message and button contrast.",
+    "Guide primer natural responsive aspect ratio; empty Saves collapses unused detail panel; Maps keeps visible body Saves/Refresh and search/filter."
+  ],
+  "exactDeliveryChecks": [
+    {
+      "check": "Tablet",
+      "observed": "actual 2048x1536 viewport, Towers/Guide and Android Back; software renderer after host hang"
+    },
+    {
+      "check": "Compact",
+      "observed": "actual1280x720 viewport, full Play and reachable Maze actions"
+    },
+    {
+      "check": "Preserved saves",
+      "observed": "existing Greenhaven save rows retained after owned-emulator cold boot"
+    },
+    {
+      "check": "Final Maze gameplay",
+      "observed": "Continue -> real briefing -> Begin Escort -> live Convoy 2x -> Return -> Home"
+    },
+    {
+      "check": "Exact delivery",
+      "observed": "installed SHA256 matches candidate3"
+    },
+    {
+      "check": "Main pages",
+      "observed": "Campaign/Quick/Maze/mission list/Multiplayer/Guide/Hub/About opened, captured and returned on exact candidate3"
+    },
+    {
+      "check": "Towers nested",
+      "observed": "Survival, all four Rewards categories and retained Saves; Android Back returns"
+    },
+    {
+      "check": "FFA nested",
+      "observed": "Challenge, Maps/search/keyboard return and full-width empty Saves; Android Back returns"
+    },
+    {
+      "check": "Auxiliary paths",
+      "observed": "Settings, Play Games and readable update result/recheck/Close; Home restored"
+    }
+  ],
+  "responsiveViewports": [
+    {
+      "name": "compact phone",
+      "width": 1280,
+      "height": 720,
+      "density": 320,
+      "observed": "Towers full Play, Quick full Play Level1, Maze reader actions reachable"
+    },
+    {
+      "name": "4:3 tablet",
+      "width": 2048,
+      "height": 1536,
+      "density": 240,
+      "observed": "Towers and Guide visible, Android Back return"
+    },
+    {
+      "name": "normal phone",
+      "width": 2400,
+      "height": 1080,
+      "density": 320,
+      "observed": "complete relevant main/nested menu sweep and Maze briefing/Begin Escort/live2x/Return/Home"
+    }
+  ],
+  "installedAPKIntegrity": {
+    "installedSHA256": "704d76d9b35e6eab550cb85795ca254c73d8561ea2c0ea09dda2f662262a5575",
+    "candidateSHA256": "704d76d9b35e6eab550cb85795ca254c73d8561ea2c0ea09dda2f662262a5575",
+    "matches": true
+  },
+  "preserved": {
+    "homeSourceAndBitmapsUnchanged": true,
+    "homeEarlierCandidatePixelIdenticalTo088": true,
+    "allAPKResourceEntriesUnchanged": {
+      "resourceEntries": 162,
+      "changed": []
+    },
+    "engineDataAndEscortAssetRecordsUnchanged": true,
+    "originalTowersSavesVisibleAfterRecovery": true,
+    "oldAPKsAndSourceArchivesPreserved": true,
+    "persistentAVDConfigUnchanged": true,
+    "offlineUserdataAndEncryptionBackup": "C:/timerApp/.qa-backups/menu-fixes-09989"
+  },
+  "testBudget": {
+    "approvedSeconds": 1800,
+    "timedSeconds": 1592.1308953999542,
+    "withinApprovedLimit": true,
+    "extensions": "User approved +5 then +10 minutes; original cap 15 minutes, extended cap 30 minutes."
+  },
+  "fixtureFindings": [
+    "Normal update failed with insufficient emulator storage. Same-signer keep-data install retained appId10229; original save rows observed afterwards.",
+    "An initial Campaign footer assertion incorrectly included the retained Home accessibility underlay. Actual active scene and screenshot were inspected; fixture corrected.",
+    "Original host renderer produced input-focus ANRs during live display changes and reinstall/launch checks. Android traces show renderer/WebView display callbacks; full cause unverified. No app source ANR fix is claimed.",
+    "Stopped failing host fixture, gracefully shut down only owned emulator, backed up userdata/encryption offline and cold-booted same AVD/data with SwiftShader and no snapshot load/save. Actual tablet/compact/phone viewports, native Maze launch/return and complete final menu sweep then passed on unchanged candidate3."
+  ],
+  "fixtures": {
+    "seededUnits": false,
+    "walletEdits": false,
+    "purchases": false,
+    "importedSaves": false,
+    "saveDeletion": false,
+    "publicRoomsJoined": false,
+    "chatOrExternalMessagesSent": false,
+    "newInstrumentationHelper": false,
+    "otherEmulatorsTouched": false
+  },
+  "remainingLimits": [
+    "Pre-existing unusually dark emulator terrain persists; no gameplay rendering fix claimed.",
+    "Full matches, every map/level variant, completion of all 15 Maze missions, purchases/billing/account sign-in and replay playback were not rerun.",
+    "Physical phones/tablets were not operated; responsive checks use actual owned-emulator viewports.",
+    "Minor existing typography: compact Medium difficulty can ellipsize, and Maps small attribution line remains at the lower edge. Primary Play and setup actions are visible."
+  ],
+  "finalEnvironment": {
+    "size": "Physical size: 1280x2856\r\nOverride size: 1080x2400",
+    "density": "Physical density: 480\r\nOverride density: 320",
+    "rotation": "free",
+    "fontScale": "1.0",
+    "ownedDevice": "emulator-5562",
+    "gpu": "swiftshader",
+    "otherEmulatorsTouched": false,
+    "noNewTestHelper": true,
+    "actualViewport": [
+      2400,
+      1080
+    ]
+  }
+}

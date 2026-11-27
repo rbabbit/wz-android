@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 43, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 36, in main
+    home();ui.tap('Check for updates');ui.wait('Check again');shot('final-updates');ui.tap('Close');home()
+    ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 22, in home
+    def home():ui.wait('Home, Warzone 2100 version 0.99.89')
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: Home, Warzone 2100 version 0.99.89
+final-check-failure
+Total test seconds 636.8172209000331
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 43, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 36, in main
+    home();ui.tap('Check for updates');ui.wait('Check again');shot('final-updates');ui.tap('Close');home()
+    ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final.py", line 22, in home
+    def home():ui.wait('Home, Warzone 2100 version 0.99.89')
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\war-table-09985\ui.py", line 30, in wait
+    raise RuntimeError('Timed out: '+label)
+RuntimeError: Timed out: Home, Warzone 2100 version 0.99.89

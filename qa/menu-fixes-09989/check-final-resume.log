@@ -1,0 +1,37 @@
+final-updates
+final-towers
+final-defences
+Final APK Rewards and updates Defences and repeated switches stable; update result readable; Back restores Home
+final-maps
+final-maps-refreshed
+Final Maps Saves/Refresh visible above paper, Refresh activated, Android Back restores FFA/Home
+Viewport pending ParseError
+Validated viewport (1280, 720)
+final-compact-towers
+final-compact-quick
+final-compact-maze
+Compact phone validated 1280x720 viewport; Towers/Quick/Maze opened and returned
+Viewport pending TimeoutExpired
+Viewport pending ParseError
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final-resume.py", line 43, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final-resume.py", line 40, in main
+    profile('1536x2048',240,(2048,1536));ui.tap('Towers');ui.wait('PLAY SURVIVAL');shot('final-tablet-towers');ui.back();home();ui.tap('Guide');ui.wait('Research families');shot('final-tablet-guide');ui.back();home();record('Tablet','validated 2048x1536 viewport; Towers and Guide opened and returned')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final-resume.py", line 33, in profile
+    raise RuntimeError('Display fixture failed to stabilise')
+RuntimeError: Display fixture failed to stabilise
+final-check-failure
+Total test seconds 827.5709016000037
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final-resume.py", line 43, in <module>
+    try:main()
+        ~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final-resume.py", line 40, in main
+    profile('1536x2048',240,(2048,1536));ui.tap('Towers');ui.wait('PLAY SURVIVAL');shot('final-tablet-towers');ui.back();home();ui.tap('Guide');ui.wait('Research families');shot('final-tablet-guide');ui.back();home();record('Tablet','validated 2048x1536 viewport; Towers and Guide opened and returned')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\qa\menu-fixes-09989\check-final-resume.py", line 33, in profile
+    raise RuntimeError('Display fixture failed to stabilise')
+RuntimeError: Display fixture failed to stabilise

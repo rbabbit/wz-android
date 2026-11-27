@@ -1,0 +1,1222 @@
+{
+  "controller": {
+    "active": true,
+    "commandWrites": 0,
+    "errors": 6,
+    "pendingCommand": "",
+    "polls": 31,
+    "snapshot": {
+      "canSkip": true,
+      "completedWaves": [],
+      "enemyDroids": 0,
+      "enemyPlayer": 1,
+      "entrances": 12,
+      "gameTime": 5002,
+      "incoming": null,
+      "lastCommand": "",
+      "lastReward": null,
+      "mode": "tower-defense",
+      "nextWave": 1,
+      "nextWaveIn": 235,
+      "phase": "countdown",
+      "power": 2513,
+      "queuedEnemies": 0,
+      "rewardCount": 0,
+      "rewardPower": 0,
+      "rewards": {
+        "applied": true,
+        "baseConfig": {
+          "items": {},
+          "map": "beginner",
+          "profile": "towers",
+          "research": false,
+          "supply": false
+        },
+        "error": "",
+        "fortress": false,
+        "fortressNatural": false,
+        "fortressReserved": false,
+        "fortressType": "X-Super-Cannon",
+        "fortressUsed": false,
+        "items": {},
+        "lasSats": [],
+        "map": "beginner",
+        "moreFortressEffects": {
+          "atgmDesign": {
+            "allowed": false,
+            "available": false,
+            "paid": false
+          },
+          "concrete": {
+            "passiveHealing": false,
+            "percentOfBase": 0,
+            "samples": [
+              {
+                "base": 500,
+                "bonus": 0,
+                "current": 800,
+                "id": "A0BaBaMortarPit"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-HVCan"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-HvATRkt"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-HvFlame"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-LtATRkt"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-MG3"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-MdCan"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-RotMG"
+              },
+              {
+                "base": 400,
+                "bonus": 0,
+                "current": 640,
+                "id": "CO-WallTower-HvCan"
+              },
+              {
+                "base": 400,
+                "bonus": 0,
+                "current": 640,
+                "id": "CO-WallTower-RotCan"
+              },
+              {
+                "base": 700,
+                "bonus": 0,
+                "current": 1120,
+                "id": "CoolingTower"
+              },
+              {
+                "base": 200,
+                "bonus": 0,
+                "current": 320,
+                "id": "NX-Emp-MedArtMiss-Pit"
+              }
+            ],
+            "targetCount": 146,
+            "tiers": []
+          },
+          "fortressSensor": {
+            "base": 1536,
+            "bonus": 0,
+            "current": 1536,
+            "id": "FortressSensor",
+            "paid": false
+          }
+        },
+        "nativeItems": {},
+        "natural": {},
+        "ok": true,
+        "pendingTransactions": [],
+        "profile": "towers",
+        "remaining": {},
+        "research": false,
+        "researchMultiplier": 1,
+        "reserved": {},
+        "session": "796eca3a-f74d-46b8-b442-d747a5e1f29e",
+        "supply": false,
+        "supplyPower": 0,
+        "transactions": [],
+        "version": 3
+      },
+      "totalRounds": 15,
+      "upcoming": {
+        "total": 10,
+        "wave": 1
+      },
+      "version": 4,
+      "wave": 0
+    },
+    "version": 8
+  },
+  "orders": {
+    "acks": 8,
+    "buildOpen": false,
+    "buildParticipants": [],
+    "buildingOpening": false,
+    "closes": 0,
+    "demolition": null,
+    "demolitionOpening": false,
+    "exitingBuild": false,
+    "factory": 0,
+    "factoryMenuOpen": false,
+    "factoryQueueOpen": false,
+    "factoryRecipeKey": "",
+    "history": [
+      {
+        "action": "apply-rewards",
+        "gameTime": 1602,
+        "nonce": "cmd-1795628098783-3",
+        "ok": true,
+        "reason": "",
+        "result": {
+          "applied": true,
+          "baseConfig": {
+            "items": {},
+            "map": "beginner",
+            "profile": "towers",
+            "research": false,
+            "supply": false
+          },
+          "error": "",
+          "fortress": false,
+          "fortressNatural": false,
+          "fortressReserved": false,
+          "fortressType": "X-Super-Cannon",
+          "fortressUsed": false,
+          "items": {},
+          "lasSats": [],
+          "map": "beginner",
+          "moreFortressEffects": {
+            "atgmDesign": {
+              "allowed": false,
+              "available": false,
+              "paid": false
+            },
+            "concrete": {
+              "passiveHealing": false,
+              "percentOfBase": 0,
+              "samples": [
+                {
+                  "base": 500,
+                  "bonus": 0,
+                  "current": 800,
+                  "id": "A0BaBaMortarPit"
+                },
+                {
+                  "base": 300,
+                  "bonus": 0,
+                  "current": 480,
+                  "id": "CO-Tower-HVCan"
+                },
+                {
+                  "base": 300,
+                  "bonus": 0,
+                  "current": 480,
+                  "id": "CO-Tower-HvATRkt"
+                },
+                {
+                  "base": 300,
+                  "bonus": 0,
+                  "current": 480,
+                  "id": "CO-Tower-HvFlame"
+                },
+                {
+                  "base": 300,
+                  "bonus": 0,
+                  "current": 480,
+                  "id": "CO-Tower-LtATRkt"
+                },
+                {
+                  "base": 300,
+                  "bonus": 0,
+                  "current": 480,
+                  "id": "CO-Tower-MG3"
+                },
+                {
+                  "base": 300,
+                  "bonus": 0,
+                  "current": 480,
+                  "id": "CO-Tower-MdCan"
+                },
+                {
+                  "base": 300,
+                  "bonus": 0,
+                  "current": 480,
+                  "id": "CO-Tower-RotMG"
+                },
+                {
+                  "base": 400,
+                  "bonus": 0,
+                  "current": 640,
+                  "id": "CO-WallTower-HvCan"
+                },
+                {
+                  "base": 400,
+                  "bonus": 0,
+                  "current": 640,
+                  "id": "CO-WallTower-RotCan"
+                },
+                {
+                  "base": 700,
+                  "bonus": 0,
+                  "current": 1120,
+                  "id": "CoolingTower"
+                },
+                {
+                  "base": 200,
+                  "bonus": 0,
+                  "current": 320,
+                  "id": "NX-Emp-MedArtMiss-Pit"
+                }
+              ],
+              "targetCount": 146,
+              "tiers": []
+            },
+            "fortressSensor": {
+              "base": 1536,
+              "bonus": 0,
+              "current": 1536,
+              "id": "FortressSensor",
+              "paid": false
+            }
+          },
+          "nativeItems": {},
+          "natural": {},
+          "ok": true,
+          "pendingTransactions": [],
+          "profile": "towers",
+          "remaining": {},
+          "research": false,
+          "researchMultiplier": 1,
+          "reserved": {},
+          "session": "796eca3a-f74d-46b8-b442-d747a5e1f29e",
+          "supply": false,
+          "supplyPower": 0,
+          "transactions": [],
+          "version": 3
+        }
+      }
+    ],
+    "lastLine": null,
+    "linePlacement": null,
+    "lineValidations": 0,
+    "modulePending": [],
+    "moduleTargets": [
+      {
+        "breadth": 2,
+        "eligible": true,
+        "id": 160039,
+        "itemId": "A0PowerGenerator",
+        "kind": "POWER GENERATOR",
+        "maximum": 1,
+        "moduleId": "A0PowMod1",
+        "modules": 0,
+        "name": "Power Generator",
+        "nativeStatus": 1,
+        "reserved": 0,
+        "status": "eligible",
+        "statusReason": "",
+        "width": 2,
+        "x": 15,
+        "y": 61,
+        "z": 1
+      },
+      {
+        "breadth": 2,
+        "eligible": true,
+        "id": 160041,
+        "itemId": "A0ResearchFacility",
+        "kind": "RESEARCH",
+        "maximum": 1,
+        "moduleId": "A0ResearchModule1",
+        "modules": 0,
+        "name": "Research Facility",
+        "nativeStatus": 1,
+        "reserved": 0,
+        "status": "eligible",
+        "statusReason": "",
+        "width": 2,
+        "x": 23,
+        "y": 66,
+        "z": 1
+      },
+      {
+        "breadth": 2,
+        "eligible": true,
+        "id": 160043,
+        "itemId": "A0ResearchFacility",
+        "kind": "RESEARCH",
+        "maximum": 1,
+        "moduleId": "A0ResearchModule1",
+        "modules": 0,
+        "name": "Research Facility",
+        "nativeStatus": 1,
+        "reserved": 0,
+        "status": "eligible",
+        "statusReason": "",
+        "width": 2,
+        "x": 23,
+        "y": 70,
+        "z": 1
+      },
+      {
+        "breadth": 3,
+        "eligible": true,
+        "id": 160045,
+        "itemId": "A0LightFactory",
+        "kind": "FACTORY",
+        "maximum": 2,
+        "moduleId": "A0FacMod1",
+        "modules": 0,
+        "name": "Factory",
+        "nativeStatus": 1,
+        "reserved": 0,
+        "status": "eligible",
+        "statusReason": "",
+        "width": 3,
+        "x": 42,
+        "y": 65,
+        "z": 1
+      },
+      {
+        "breadth": 3,
+        "eligible": true,
+        "id": 160047,
+        "itemId": "A0LightFactory",
+        "kind": "FACTORY",
+        "maximum": 2,
+        "moduleId": "A0FacMod1",
+        "modules": 0,
+        "name": "Factory",
+        "nativeStatus": 1,
+        "reserved": 0,
+        "status": "eligible",
+        "statusReason": "",
+        "width": 3,
+        "x": 48,
+        "y": 65,
+        "z": 1
+      }
+    ],
+    "nativeBuildGroup": [],
+    "nativeBuildPlaced": false,
+    "nativeBuildSawWork": false,
+    "nativeClosing": false,
+    "nativeHudHidden": false,
+    "nativeItem": "",
+    "nativeMenu": "",
+    "nativePendingSites": 0,
+    "nativeToolReady": false,
+    "opens": 0,
+    "page": "",
+    "pending": 0,
+    "pendingItem": "",
+    "placement": "",
+    "placements": 0,
+    "productionFeedback": {
+      "message": "",
+      "tone": "done"
+    },
+    "productionPending": [],
+    "rejects": 0,
+    "saved": [],
+    "selectingTrucks": false,
+    "session": "",
+    "siteChecks": 0,
+    "snapshot": {
+      "alwaysQueue": true,
+      "buildings": [
+        {
+          "id": "A0ComDroidControl",
+          "power": 100
+        },
+        {
+          "id": "A0CyborgFactory",
+          "power": 100
+        },
+        {
+          "id": "A0FacMod1",
+          "power": 100
+        },
+        {
+          "id": "A0HardcreteMk1CWall",
+          "power": 25
+        },
+        {
+          "id": "A0HardcreteMk1Gate",
+          "power": 50
+        },
+        {
+          "id": "A0HardcreteMk1Wall",
+          "power": 25
+        },
+        {
+          "id": "A0LightFactory",
+          "power": 100
+        },
+        {
+          "id": "A0PowMod1",
+          "power": 0
+        },
+        {
+          "id": "A0PowerGenerator",
+          "power": 50
+        },
+        {
+          "id": "A0ResearchFacility",
+          "power": 100
+        },
+        {
+          "id": "A0ResearchModule1",
+          "power": 100
+        },
+        {
+          "id": "A0ResourceExtractor",
+          "power": 0
+        },
+        {
+          "id": "A0TankTrap",
+          "power": 15
+        },
+        {
+          "id": "GuardTower1",
+          "power": 100
+        },
+        {
+          "id": "GuardTower6",
+          "power": 100
+        },
+        {
+          "id": "PillBox1",
+          "power": 100
+        },
+        {
+          "id": "PillBox4",
+          "power": 100
+        },
+        {
+          "id": "PillBox5",
+          "power": 100
+        },
+        {
+          "id": "Sys-SensoTower01",
+          "power": 50
+        },
+        {
+          "id": "Sys-SensoTower02",
+          "power": 100
+        },
+        {
+          "id": "WallTower02",
+          "power": 100
+        }
+      ],
+      "construction": [],
+      "constructionSites": [],
+      "facilityBlockers": [
+        {
+          "bodySize": 1,
+          "id": 160001,
+          "x": 28,
+          "y": 64,
+          "z": 1
+        }
+      ],
+      "facilityTargets": [
+        {
+          "breadth": 2,
+          "id": 160041,
+          "itemId": "A0ResearchFacility",
+          "kind": "research",
+          "moduleId": "A0ResearchModule1",
+          "modules": 0,
+          "nativeStatus": 1,
+          "ready": true,
+          "width": 2,
+          "x": 23,
+          "y": 66,
+          "z": 1
+        },
+        {
+          "breadth": 2,
+          "id": 160043,
+          "itemId": "A0ResearchFacility",
+          "kind": "research",
+          "moduleId": "A0ResearchModule1",
+          "modules": 0,
+          "nativeStatus": 1,
+          "ready": true,
+          "width": 2,
+          "x": 23,
+          "y": 70,
+          "z": 1
+        },
+        {
+          "breadth": 3,
+          "id": 160045,
+          "itemId": "A0LightFactory",
+          "kind": "factory",
+          "moduleId": "A0FacMod1",
+          "modules": 0,
+          "nativeStatus": 1,
+          "ready": true,
+          "width": 3,
+          "x": 42,
+          "y": 65,
+          "z": 1
+        },
+        {
+          "breadth": 3,
+          "id": 160047,
+          "itemId": "A0LightFactory",
+          "kind": "factory",
+          "moduleId": "A0FacMod1",
+          "modules": 0,
+          "nativeStatus": 1,
+          "ready": true,
+          "width": 3,
+          "x": 48,
+          "y": 65,
+          "z": 1
+        },
+        {
+          "breadth": 2,
+          "id": 160049,
+          "itemId": "A0CyborgFactory",
+          "kind": "cyborg",
+          "moduleId": "",
+          "modules": 0,
+          "nativeStatus": 1,
+          "ready": true,
+          "width": 1,
+          "x": 43,
+          "y": 72,
+          "z": 1
+        }
+      ],
+      "factories": [
+        {
+          "active": null,
+          "currentProduction": null,
+          "id": 160045,
+          "idle": true,
+          "kind": "Factory",
+          "modules": 0,
+          "number": 1,
+          "progress": {
+            "available": false,
+            "completedBuildPoints": null,
+            "currentId": "",
+            "currentName": "",
+            "ratio": null,
+            "state": "idle",
+            "templateId": null,
+            "totalBuildPoints": null
+          },
+          "queue": [],
+          "queueKnown": true,
+          "ready": true,
+          "repeat": {
+            "design": null,
+            "enabled": false,
+            "key": ""
+          },
+          "templates": [
+            "ConstructionDroid"
+          ],
+          "type": 1,
+          "waitingReason": null,
+          "x": 42,
+          "y": 65
+        },
+        {
+          "active": null,
+          "currentProduction": null,
+          "id": 160047,
+          "idle": true,
+          "kind": "Factory",
+          "modules": 0,
+          "number": 2,
+          "progress": {
+            "available": false,
+            "completedBuildPoints": null,
+            "currentId": "",
+            "currentName": "",
+            "ratio": null,
+            "state": "idle",
+            "templateId": null,
+            "totalBuildPoints": null
+          },
+          "queue": [],
+          "queueKnown": true,
+          "ready": true,
+          "repeat": {
+            "design": null,
+            "enabled": false,
+            "key": ""
+          },
+          "templates": [
+            "ConstructionDroid"
+          ],
+          "type": 1,
+          "waitingReason": null,
+          "x": 48,
+          "y": 65
+        },
+        {
+          "active": null,
+          "currentProduction": null,
+          "id": 160049,
+          "idle": true,
+          "kind": "Cyborg factory",
+          "modules": 0,
+          "number": 3,
+          "progress": {
+            "available": false,
+            "completedBuildPoints": null,
+            "currentId": "",
+            "currentName": "",
+            "ratio": null,
+            "state": "idle",
+            "templateId": null,
+            "totalBuildPoints": null
+          },
+          "queue": [],
+          "queueKnown": true,
+          "ready": true,
+          "repeat": {
+            "design": null,
+            "enabled": false,
+            "key": ""
+          },
+          "templates": [
+            "Cyb-Cannon-GROUND",
+            "Cyb-Chain-GROUND",
+            "Cyb-ComEng",
+            "Cyb-Flamer-GROUND",
+            "Cyb-Gren",
+            "Cyb-Mechanic"
+          ],
+          "type": 16,
+          "waitingReason": null,
+          "x": 43,
+          "y": 72
+        }
+      ],
+      "finishedBuilds": [],
+      "finishedUnits": [],
+      "gameTime": 7402,
+      "hasHQ": true,
+      "jobs": [],
+      "mapHeight": 80,
+      "mapWidth": 64,
+      "moduleTargets": [
+        {
+          "breadth": 2,
+          "eligible": true,
+          "id": 160039,
+          "itemId": "A0PowerGenerator",
+          "kind": "POWER GENERATOR",
+          "maximum": 1,
+          "moduleId": "A0PowMod1",
+          "modules": 0,
+          "name": "Power Generator",
+          "nativeStatus": 1,
+          "reserved": 0,
+          "status": "eligible",
+          "statusReason": "",
+          "width": 2,
+          "x": 15,
+          "y": 61,
+          "z": 1
+        },
+        {
+          "breadth": 2,
+          "eligible": true,
+          "id": 160041,
+          "itemId": "A0ResearchFacility",
+          "kind": "RESEARCH",
+          "maximum": 1,
+          "moduleId": "A0ResearchModule1",
+          "modules": 0,
+          "name": "Research Facility",
+          "nativeStatus": 1,
+          "reserved": 0,
+          "status": "eligible",
+          "statusReason": "",
+          "width": 2,
+          "x": 23,
+          "y": 66,
+          "z": 1
+        },
+        {
+          "breadth": 2,
+          "eligible": true,
+          "id": 160043,
+          "itemId": "A0ResearchFacility",
+          "kind": "RESEARCH",
+          "maximum": 1,
+          "moduleId": "A0ResearchModule1",
+          "modules": 0,
+          "name": "Research Facility",
+          "nativeStatus": 1,
+          "reserved": 0,
+          "status": "eligible",
+          "statusReason": "",
+          "width": 2,
+          "x": 23,
+          "y": 70,
+          "z": 1
+        },
+        {
+          "breadth": 3,
+          "eligible": true,
+          "id": 160045,
+          "itemId": "A0LightFactory",
+          "kind": "FACTORY",
+          "maximum": 2,
+          "moduleId": "A0FacMod1",
+          "modules": 0,
+          "name": "Factory",
+          "nativeStatus": 1,
+          "reserved": 0,
+          "status": "eligible",
+          "statusReason": "",
+          "width": 3,
+          "x": 42,
+          "y": 65,
+          "z": 1
+        },
+        {
+          "breadth": 3,
+          "eligible": true,
+          "id": 160047,
+          "itemId": "A0LightFactory",
+          "kind": "FACTORY",
+          "maximum": 2,
+          "moduleId": "A0FacMod1",
+          "modules": 0,
+          "name": "Factory",
+          "nativeStatus": 1,
+          "reserved": 0,
+          "status": "eligible",
+          "statusReason": "",
+          "width": 3,
+          "x": 48,
+          "y": 65,
+          "z": 1
+        }
+      ],
+      "nativeBuildOptions": [
+        "A0ADemolishStructure",
+        "A0ComDroidControl",
+        "A0CyborgFactory",
+        "A0FacMod1",
+        "A0HardcreteMk1Gate",
+        "A0HardcreteMk1Wall",
+        "A0LightFactory",
+        "A0PowMod1",
+        "A0PowerGenerator",
+        "A0ResearchFacility",
+        "A0ResearchModule1",
+        "A0ResourceExtractor",
+        "A0TankTrap",
+        "GuardTower1",
+        "GuardTower6",
+        "PillBox1",
+        "PillBox4",
+        "PillBox5",
+        "Sys-SensoTower01",
+        "Sys-SensoTower02",
+        "WallTower02"
+      ],
+      "nativeMenu": "",
+      "parts": [
+        "Body1REC",
+        "HalfTrack",
+        "wheeled01",
+        "Cannon1-VTOL",
+        "Cannon1Mk1",
+        "Flame1Mk1",
+        "MG1-VTOL",
+        "MG1Mk1",
+        "MG2-VTOL",
+        "MG2Mk1",
+        "Mortar1Mk1",
+        "Rocket-Pod",
+        "Rocket-VTOL-Pod",
+        "SensorTurret1Mk1",
+        "LightRepair1",
+        "Spade1Mk1",
+        "CommandBrain01"
+      ],
+      "player": 0,
+      "power": 2520,
+      "recoveryContext": "2-1795628097137",
+      "researchQueues": [
+        {
+          "labId": 160043,
+          "topicIds": []
+        },
+        {
+          "labId": 160041,
+          "topicIds": []
+        }
+      ],
+      "rewards": {
+        "applied": true,
+        "baseConfig": {
+          "items": {},
+          "map": "beginner",
+          "profile": "towers",
+          "research": false,
+          "supply": false
+        },
+        "error": "",
+        "fortress": false,
+        "fortressNatural": false,
+        "fortressReserved": false,
+        "fortressType": "X-Super-Cannon",
+        "fortressUsed": false,
+        "items": {},
+        "lasSats": [],
+        "map": "beginner",
+        "moreFortressEffects": {
+          "atgmDesign": {
+            "allowed": false,
+            "available": false,
+            "paid": false
+          },
+          "concrete": {
+            "passiveHealing": false,
+            "percentOfBase": 0,
+            "samples": [
+              {
+                "base": 500,
+                "bonus": 0,
+                "current": 800,
+                "id": "A0BaBaMortarPit"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-HVCan"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-HvATRkt"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-HvFlame"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-LtATRkt"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-MG3"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-MdCan"
+              },
+              {
+                "base": 300,
+                "bonus": 0,
+                "current": 480,
+                "id": "CO-Tower-RotMG"
+              },
+              {
+                "base": 400,
+                "bonus": 0,
+                "current": 640,
+                "id": "CO-WallTower-HvCan"
+              },
+              {
+                "base": 400,
+                "bonus": 0,
+                "current": 640,
+                "id": "CO-WallTower-RotCan"
+              },
+              {
+                "base": 700,
+                "bonus": 0,
+                "current": 1120,
+                "id": "CoolingTower"
+              },
+              {
+                "base": 200,
+                "bonus": 0,
+                "current": 320,
+                "id": "NX-Emp-MedArtMiss-Pit"
+              }
+            ],
+            "targetCount": 146,
+            "tiers": []
+          },
+          "fortressSensor": {
+            "base": 1536,
+            "bonus": 0,
+            "current": 1536,
+            "id": "FortressSensor",
+            "paid": false
+          }
+        },
+        "nativeItems": {},
+        "natural": {},
+        "ok": true,
+        "pendingTransactions": [],
+        "profile": "towers",
+        "remaining": {},
+        "research": false,
+        "researchMultiplier": 1,
+        "reserved": {},
+        "session": "796eca3a-f74d-46b8-b442-d747a5e1f29e",
+        "supply": false,
+        "supplyPower": 0,
+        "transactions": [],
+        "version": 3
+      },
+      "selectedUnits": [],
+      "templates": [
+        {
+          "body": "Body1REC",
+          "brain": "ZNULLBRAIN",
+          "construct": "Spade1Mk1",
+          "cost": 62,
+          "droidType": 3,
+          "ecm": "ZNULLECM",
+          "fullname": "Truck Viper Wheels",
+          "id": "ConstructionDroid",
+          "name": "ConstructionDroid",
+          "points": 310,
+          "power": 62,
+          "propulsion": "wheeled01",
+          "repair": "ZNULLREPAIR",
+          "sensor": "ZNULLSENSOR",
+          "weapons": []
+        },
+        {
+          "body": "CyborgLightBody",
+          "brain": "ZNULLBRAIN",
+          "construct": "ZNULLCONSTRUCT",
+          "cost": 87,
+          "droidType": 5,
+          "ecm": "ZNULLECM",
+          "fullname": "Heavy Gunner Cyborg",
+          "id": "Cyb-Cannon-GROUND",
+          "name": "Cyb-Cannon-GROUND",
+          "points": 382,
+          "power": 87,
+          "propulsion": "CyborgLegs",
+          "repair": "ZNULLREPAIR",
+          "sensor": "ZNULLSENSOR",
+          "weapons": [
+            "CyborgCannon"
+          ]
+        },
+        {
+          "body": "CyborgLightBody",
+          "brain": "ZNULLBRAIN",
+          "construct": "ZNULLCONSTRUCT",
+          "cost": 67,
+          "droidType": 5,
+          "ecm": "ZNULLECM",
+          "fullname": "Machinegunner Cyborg",
+          "id": "Cyb-Chain-GROUND",
+          "name": "Cyb-Chain-GROUND",
+          "points": 302,
+          "power": 67,
+          "propulsion": "CyborgLegs",
+          "repair": "ZNULLREPAIR",
+          "sensor": "ZNULLSENSOR",
+          "weapons": [
+            "CyborgChaingun"
+          ]
+        },
+        {
+          "body": "CyborgLightBody",
+          "brain": "ZNULLBRAIN",
+          "construct": "CyborgSpade",
+          "cost": 37,
+          "droidType": 10,
+          "ecm": "ZNULLECM",
+          "fullname": "Combat Engineer Cyborg",
+          "id": "Cyb-ComEng",
+          "name": "Cyb-ComEng",
+          "points": 207,
+          "power": 37,
+          "propulsion": "CyborgLegs",
+          "repair": "ZNULLREPAIR",
+          "sensor": "ZNULLSENSOR",
+          "weapons": []
+        },
+        {
+          "body": "CyborgLightBody",
+          "brain": "ZNULLBRAIN",
+          "construct": "ZNULLCONSTRUCT",
+          "cost": 82,
+          "droidType": 5,
+          "ecm": "ZNULLECM",
+          "fullname": "Flamer Cyborg",
+          "id": "Cyb-Flamer-GROUND",
+          "name": "Cyb-Flamer-GROUND",
+          "points": 342,
+          "power": 82,
+          "propulsion": "CyborgLegs",
+          "repair": "ZNULLREPAIR",
+          "sensor": "ZNULLSENSOR",
+          "weapons": [
+            "CyborgFlamer01"
+          ]
+        },
+        {
+          "body": "CyborgLightBody",
+          "brain": "ZNULLBRAIN",
+          "construct": "ZNULLCONSTRUCT",
+          "cost": 107,
+          "droidType": 5,
+          "ecm": "ZNULLECM",
+          "fullname": "Grenadier Cyborg",
+          "id": "Cyb-Gren",
+          "name": "Cyb-Gren",
+          "points": 462,
+          "power": 107,
+          "propulsion": "CyborgLegs",
+          "repair": "ZNULLREPAIR",
+          "sensor": "ZNULLSENSOR",
+          "weapons": [
+            "Cyb-Wpn-Grenade"
+          ]
+        },
+        {
+          "body": "CyborgLightBody",
+          "brain": "ZNULLBRAIN",
+          "construct": "ZNULLCONSTRUCT",
+          "cost": 62,
+          "droidType": 11,
+          "ecm": "ZNULLECM",
+          "fullname": "Mechanic Cyborg",
+          "id": "Cyb-Mechanic",
+          "name": "Cyb-Mechanic",
+          "points": 242,
+          "power": 62,
+          "propulsion": "CyborgLegs",
+          "repair": "CyborgRepair",
+          "sensor": "ZNULLSENSOR",
+          "weapons": []
+        }
+      ],
+      "trucks": [
+        {
+          "action": 0,
+          "building": false,
+          "id": 160007,
+          "order": 0,
+          "queued": 0,
+          "rate": 9,
+          "selected": false,
+          "x": 34,
+          "y": 64,
+          "z": 1
+        },
+        {
+          "action": 0,
+          "building": false,
+          "id": 160005,
+          "order": 0,
+          "queued": 0,
+          "rate": 9,
+          "selected": false,
+          "x": 32,
+          "y": 64,
+          "z": 1
+        },
+        {
+          "action": 0,
+          "building": false,
+          "id": 160003,
+          "order": 0,
+          "queued": 0,
+          "rate": 9,
+          "selected": false,
+          "x": 30,
+          "y": 64,
+          "z": 1
+        },
+        {
+          "action": 0,
+          "building": false,
+          "id": 160001,
+          "order": 0,
+          "queued": 0,
+          "rate": 9,
+          "selected": false,
+          "x": 28,
+          "y": 64,
+          "z": 1
+        }
+      ],
+      "version": 1
+    },
+    "terrain": {
+      "active": true,
+      "cpuBufferReads": 0,
+      "cpuBytes": 430080,
+      "cpuCopies": 2,
+      "cpuInvalidations": 0,
+      "error": "",
+      "gpuBufferReads": 2,
+      "heightCells": 0,
+      "heightIndexBuilds": 0,
+      "heightQueries": 0,
+      "heightTriangleTests": 0,
+      "heightWideTriangles": 0,
+      "lastHeightCandidates": 0,
+      "lastHeightIndexMs": 0,
+      "lastHeightMs": 0,
+      "lastMeshReadMs": 34.189999997615814,
+      "lastPickMs": 0,
+      "maxHeightCandidates": 0,
+      "maxHeightIndexMs": 0,
+      "maxHeightMs": 0,
+      "maxMeshReadMs": 34.189999997615814,
+      "maxPickMs": 0,
+      "mirroredUploads": 0,
+      "observations": 237,
+      "observedAt": 32926.84999999404,
+      "picks": 0,
+      "reads": 1,
+      "ready": true,
+      "revision": 1
+    },
+    "timeouts": 1,
+    "version": 77,
+    "writes": 12
+  }
+}

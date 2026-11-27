@@ -1,0 +1,2 @@
+import check92 as q
+q.ui.wait('Players',20);q.shot('towers-live');q.ui.tap('Rewards, 350 crystals. Portable inventory and active purchases.');q.ui.wait('Rewards category Defences');q.ui.tap('Rewards category Defences');q.shot('towers-rewards-defences');q.adb('shell','input','tap','120','500');q.ui.wait('Players');q.ui.back();q.ui.wait('Return to main menu');q.shot('towers-return');q.ui.tap('Return');q.ui.wait('PLAY SURVIVAL',25);q.shot('towers-returned')

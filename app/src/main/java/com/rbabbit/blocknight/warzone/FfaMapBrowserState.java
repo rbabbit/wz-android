@@ -17,6 +17,9 @@ final class FfaMapBrowserState {
     private String selectedId;
 
     FfaMapBrowserState(String[] ids, int[] players, String initialId) {
+        this(ids,players,initialId,false);
+    }
+    FfaMapBrowserState(String[] ids, int[] players, String initialId, boolean allMaps) {
         if (ids == null || players == null || ids.length == 0 || ids.length != players.length)
             throw new IllegalArgumentException("Invalid FFA browser rows");
         for (int key : GROUPS) groups.put(key, new ArrayList<>());
@@ -24,7 +27,7 @@ final class FfaMapBrowserState {
             String id = ids[i];
             if (id == null || id.isEmpty() || players[i] < 2 || players[i] > 6)
                 throw new IllegalArgumentException("Invalid FFA browser row");
-            int key = id.startsWith("ntw-") ? players[i] : ORIGINALS;
+            int key = !allMaps && id.startsWith("ntw-") ? players[i] : ORIGINALS;
             if (!groups.containsKey(key) || groupById.put(id, key) != null)
                 throw new IllegalArgumentException("Invalid or repeated FFA browser identity: " + id);
             groups.get(key).add(id);

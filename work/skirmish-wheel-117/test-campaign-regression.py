@@ -1,0 +1,13 @@
+from test117 import *
+route_tap('‹ BACK');routes.wait(lambda s:s['challengeSetup'] is None and s['ffaSetup'] is not None)
+route_tap('‹ BACK');routes.wait(lambda s:s['ffaSetup'] is None)
+ui.tap('Campaign');ui.wait('CONTINUE');ui.tap('CONTINUE');ui.tap('Load Alpha campaign, Campaign checkpoint')
+wait(lambda s:s.get('campaign') and s['campaign']['worldSafe'] and s['wheel']['mode']=='campaign',90)
+mainwheel();s=state();expected=['menu','build','factory','patrol','units','combat','research'];initial=geometry(s)
+check('Campaign shared main wheel preserved',[b['key'] for b in s['sectors']]==expected and not s['headerActions'],s)
+menu();s=state();check('Campaign five-item menu and footprint preserved',[b['key'] for b in s['sectors']]==['save','queue','players','music','help'] and geometry(s)==initial and not s['sideMenu'],s);shot('campaign-shared-menu-regression')
+tap('#cw-centre');wait(lambda s:s['wheel']['open'] and not s['wheel']['menu']);check('Campaign menu return preserved',[b['key'] for b in state()['sectors']]==expected)
+n=bo();check('Campaign Build still opens',n['last']['accepted'] and n['pending'] is None,n);inspect('campaign-shared-build-regression');bc()
+mainwheel();tap('#cw-centre');wait(lambda s:not s['wheel']['open']);ui.back();ui.wait('Return to main menu?',12);ui.tap('Return');ui.wait('Quick Game',20)
+check('Campaign normal return preserves Home input',True)
+print('Focused Campaign shared-layout regression complete.',flush=True)

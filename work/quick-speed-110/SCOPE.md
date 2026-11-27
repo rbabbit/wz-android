@@ -1,0 +1,1 @@
+Quick Game Command Wheel only: replace Rewards/crystals with Speed 1x/2x. Keep Save and Music. Native single-player time compression changes movement, waves and countdown together. Local APK/source only. Preserve prior deliveries and original emulator data. Focused menu, timing, movement, save/music/Back checks on owned5562 temporary fixture. No seeded gameplay.

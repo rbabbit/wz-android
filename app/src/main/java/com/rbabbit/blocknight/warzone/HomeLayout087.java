@@ -8,7 +8,7 @@ final class HomeLayout087 {
         final float x,y,w,h;
         Box(float x,float y,float w,float h){this.x=x;this.y=y;this.w=w;this.h=h;}
     }
-    final Box[] body = new Box[11], footer = new Box[6];
+    final Box[] body = new Box[11], footer = new Box[7];
     final boolean compact;
     final float bodyHeight, footerHeight, viewportBodyHeight;
     final int columns, footerRows;
@@ -22,9 +22,9 @@ final class HomeLayout087 {
         float footerGap=compact?4:8, footerPad=compact?6:10;
         footerHeight=footerButtonHeight*footerRows+footerGap*(footerRows-1)+footerPad*2;
         viewportBodyHeight=Math.max(1,height-footerHeight);
-        float[] aspects={226f/83,210f/83,221f/84,352f/85,197f/83,185f/82};
+        float[] aspects={226f/83,210f/83,221f/84,352f/85,197f/83,185f/82,2.6f};
         for(int row=0;row<footerRows;row++) {
-            int first=compact?row*3:0, count=compact?3:6;
+            int first=compact?(row==0?0:4):0, count=compact?(row==0?4:3):7;
             float total=0;
             for(int i=first;i<first+count;i++) total+=aspects[i]*footerButtonHeight;
             float scale=Math.min(1,(width-2*pad-footerGap*(count-1))/total);

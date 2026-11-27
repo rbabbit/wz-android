@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('work/campaign-wheel-111/test-narration.py');s=p.read_text().replace("check('Supplied audio bytes unchanged',hashlib.sha256(z.read('res/raw/project_introduction.ogg')).hexdigest()==json.loads((Q/'intro-audio.json').read_text())['sha256'])", "expected=json.loads((Q/'intro-audio.json').read_text())['sha256'];entries=[n for n in z.namelist() if n.startswith('res/') and n.endswith('.ogg')];matches=[n for n in entries if hashlib.sha256(z.read(n)).hexdigest()==expected];check('Supplied audio bytes unchanged',len(matches)==1,matches);(Q/'audio-apk-entry.json').write_text(json.dumps(matches))")
+p.write_text(s)

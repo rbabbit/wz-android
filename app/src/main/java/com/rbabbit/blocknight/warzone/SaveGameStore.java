@@ -42,7 +42,7 @@ final class SaveGameStore {
   }
 
   SaveGameStore(Context context, String mode) {
-    if (!"towers".equals(mode) && !"campaign".equals(mode) && !"ffa".equals(mode) && !"survival".equals(mode) && !"challenge".equals(mode))
+    if (!"quick".equals(mode) && !"towers".equals(mode) && !"campaign".equals(mode) && !"ffa".equals(mode) && !"survival".equals(mode) && !"challenge".equals(mode))
       throw new IllegalArgumentException("Invalid saved game mode.");
     this.mode = mode;
     root = new File(context.getFilesDir(), mode + "-saved-games");
@@ -143,6 +143,7 @@ final class SaveGameStore {
       }
       validateNativeGam(meta, gamData);
       if ("ffa".equals(meta.optString("mode"))) validateFfaArchive(meta, mainData, scriptData);
+      if ("quick".equals(mode)) validateQuickArchive(meta, scriptData);
       if ("survival".equals(mode)) validateSurvivalArchive(meta, scriptData);
       if ("challenge".equals(mode)) validateChallengeArchive(meta, gamData, mainData, scriptData);
       Set<String> actual = new HashSet<>();
@@ -160,6 +161,10 @@ final class SaveGameStore {
         : mode.equals(savedMode);
     if (!sameMode)
       throw new IOException("This save belongs to a different game mode.");
+    if ("quick".equals(mode)) {
+      int level=metadata.optInt("level",0);
+      if(level<1||level>QuickTowersProgress.LAST_LEVEL||!QuickTowersProgress.mapForLevel(level).equals(metadata.optString("mapId")))throw new IOException("Invalid Quick Game save level.");
+    }
     if ("survival".equals(mode)) {
       String map = metadata.optString("mapId");
       if (!"survival".equals(metadata.optString("profile")) || !SurvivalMapCatalog.isKnownId(map)
@@ -194,6 +199,17 @@ final class SaveGameStore {
     if (!metadata.getString("session").matches("[A-Za-z0-9_-]{1,96}")
         || !metadata.getString("mapId").matches("[a-zA-Z0-9_-]{1,80}"))
       throw new IOException("Invalid save identity.");
+  }
+  private static void validateQuickArchive(JSONObject meta, byte[] data) throws Exception {
+    if(data==null)throw new IOException("The Quick Game rules are missing.");
+    JSONObject scripts=new JSONObject(new String(data,StandardCharsets.UTF_8));
+    for(Iterator<String> it=scripts.keys();it.hasNext();) {
+      JSONObject globals=scripts.optJSONObject(it.next());if(globals==null)continue;
+      JSONObject state=globals.optJSONObject("quickTowerState");
+      if(state!=null&&meta.getString("session").equals(globals.optString("quickTowersSession"))
+          &&meta.optInt("wave",0)==state.optInt("wave",-1)&&("build".equals(state.optString("phase"))||"active".equals(state.optString("phase"))))return;
+    }
+    throw new IOException("The Quick Game rules do not match this save.");
   }
   private static void validateSurvivalArchive(JSONObject metadata, byte[] scriptData) throws Exception {
     if (scriptData == null) throw new IOException("The saved Survival state is incomplete.");

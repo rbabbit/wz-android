@@ -5,6 +5,10 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.Drawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ImageSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -20,6 +24,7 @@ import java.util.Set;
 final class QuickGameSetupView extends LinearLayout {
     interface Actions {
         void start(int level);
+        void savedGames();
         void back();
     }
 
@@ -157,8 +162,10 @@ final class QuickGameSetupView extends LinearLayout {
         LinearLayout previewColumn=scene.column(mapName,overall);scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
         LinearLayout levelChoices=(LinearLayout)scene.unscroll(scroll);
         for(TextView level:levels){level.setTextSize(15);level.setPadding(0,0,0,0);}
-        LinearLayout information=scene.column(mapProgress,levelChoices,objective);
-        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(start))));
+        LinearLayout information=scene.column(mapProgress,levelChoices,objective,access);
+        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),null)));
+        Button saves=button("SAVED GAMES",false);saves.setOnClickListener(v -> actions.savedGames());
+        scene.footerActions(saves,start);
         setPadding(0,0,0,0);removeAllViews();addView(scene,new LayoutParams(-1,-1));
         refresh();
     }
@@ -180,11 +187,12 @@ final class QuickGameSetupView extends LinearLayout {
         for (int i = 0; i < levels.length; i++) {
             int level = first + i;
             boolean done = level <= completed, upcoming = level == nextLevel && !done;
+            boolean unlocked = progress.canPlayLevel(level);
             boolean selected = level == playable;
             TextView cell = levels[i];
-            cell.setText(String.valueOf(level));
+            cell.setText(levelLabel(level, !unlocked));
             cell.setContentDescription("Level " + level + (done ? ", completed" : upcoming ? ", next level" : ", locked"));
-            cell.setEnabled(done || upcoming);
+            cell.setEnabled(unlocked);
             cell.setSelected(selected);
             cell.setTextColor(selected ? TowersTheme.ON_PRIMARY : done ? COMPLETE : upcoming ? TowersTheme.TEXT : TowersTheme.DISABLED);
             GradientDrawable fill = new GradientDrawable();
@@ -217,6 +225,16 @@ final class QuickGameSetupView extends LinearLayout {
             return selectedLevel;
         }
         return progress.defaultLevelForMap(selectedMap);
+    }
+
+    private CharSequence levelLabel(int level, boolean locked) {
+        if (!locked) return String.valueOf(level);
+        Drawable icon = getContext().getDrawable(R.drawable.wt_level_lock).mutate();
+        icon.setBounds(0, 0, dp(18), dp(18));
+        SpannableString label = new SpannableString("\uFFFC\u00A0" + level);
+        int alignment = android.os.Build.VERSION.SDK_INT >= 29 ? ImageSpan.ALIGN_CENTER : ImageSpan.ALIGN_BASELINE;
+        label.setSpan(new ImageSpan(icon, alignment), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return label;
     }
 
     private void addWithGap(LinearLayout parent, View view, int gap) {

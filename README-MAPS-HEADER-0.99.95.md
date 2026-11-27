@@ -1,0 +1,7 @@
+# Local Maps header test0.99.95
+
+Normal APK, version95000195, same normal signing identity. Changes limited to MapsSetupView and version metadata. Search/player count and game-type/difficulty choices move to a compact toolbar; manual Refresh disappears. A native recycling ListView replaces the oversized paged cards, with real cached thumbnails, visible selection and a scrolling range counter. The preview receives the remaining panel height and preserves its true aspect ratio. Existing bot/Teams and best-time information remain accessible compactly below it. No gameplay, native data, artwork or other page was changed.
+
+ExactAPK UI checks cover empty/matching search and keyboard Done, scrolling, player filter, Easy/Hard choices, FFA/Teams, team setup, bot choice, retained a_maze native launch, Return/reopen and compact/tablet header/footer bounds. See qa/maps-header-09995/verification.md and budget.json. The comparison mock contains illustrative map names/terrain; the app uses real catalogue data and original-resolution previews. A tall map remains tall. Large system font scales and every downloaded map were not tested.
+
+Build as a normal release with the existing external normal signing inputs. The current effective source is in this checkout; no historical overlay is needed. qa/maps-header-09995/build95-v2.py records the exact build command. No private signing inputs are packaged. This is a local test only: no AAB, upload, update-feed or GitHub operations. Older releases/source and saved states remain preserved.

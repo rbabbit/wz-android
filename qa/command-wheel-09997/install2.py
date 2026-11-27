@@ -1,0 +1,7 @@
+import check97 as q,hashlib,json
+apk=q.Path('C:/timerApp/releases/0.99.97-command-wheel/Warzone-2100-Android-0.99.97-Command-Wheel-2.apk')
+q.adb('shell','am','force-stop','com.rbabbit.warzonetowers.lab');print(q.adb('shell','pm','uninstall','-k','com.rbabbit.warzonetowers.lab').decode());print(q.adb('install','-r',str(apk),timeout=150).decode())
+p=q.adb('shell','pm','path','com.rbabbit.warzonetowers.lab').decode().strip().split('package:')[-1];h=q.adb('shell','sha256sum',p).decode().split()[0]
+with apk.open('rb') as f:assert h==hashlib.file_digest(f,'sha256').hexdigest()
+(q.O/'installed-2.json').write_text(json.dumps({'apk':str(apk),'sha256':h,'installedMatches':True},indent=2))
+print(q.adb('install','-r',str(q.O/'probe/wheel-probe-signed.apk')).decode());q.adb('shell','am','start','-W','-n','com.rbabbit.warzonetowers.lab/com.rbabbit.blocknight.warzone.MainActivity');q.ui.wait('Home, Warzone');q.shot('home-setting-2');q.ui.tap('In-game UI');q.shot('ui-choice-2');q.ui.tap('BACK')

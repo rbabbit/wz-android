@@ -1,0 +1,67 @@
+{
+  "apk": "C:\\Users\\punke\\Downloads\\Warzone-2100-Android-0.99.87-Home-Responsive-Test.apk",
+  "apkSHA256": "fdc4e3ace4737530c1320e008e9a4d644f4a4fa076949d8da9e98cbb6a5130dc",
+  "apkBytes": 930151316,
+  "testedFile": "C:\\timerApp\\fresh-github-0994-20261119\\qa\\home-responsive-09987\\candidate-1.apk",
+  "copiedBytesMatchTestedFile": true,
+  "versionName": "0.99.87",
+  "versionCode": 95000187,
+  "signerSHA256": "4499efe00477c7c724c06a1dd96f935864548665c13ab5e2bd0a9c0f83f7cb15",
+  "gameContentAssetsIdenticalTo086": 2286,
+  "comparisonMethod": "ZIP CRC32 + uncompressed length; generated dex profiles excluded",
+  "scope": "Responsive Home only; existing destination pages retained; no games launched",
+  "testBudget": {
+    "limitSeconds": 600,
+    "usedSeconds": 614.0029811859131,
+    "finishedUtc": "2026-11-25T14:54:17Z"
+  },
+  "testBudgetResult": "EXCEEDED by 14.00 seconds; disclosed. No further emulator work after final capture.",
+  "viewports": [
+    {
+      "kind": "wide phone",
+      "pixels": [
+        2400,
+        1080
+      ],
+      "densityDpi": 320,
+      "minimumNativeTargetDp": 56.5
+    },
+    {
+      "kind": "compact phone",
+      "pixels": [
+        1280,
+        720
+      ],
+      "densityDpi": 320,
+      "minimumNativeTargetDp": 48
+    },
+    {
+      "kind": "4:3 tablet landscape",
+      "pixels": [
+        2048,
+        1536
+      ],
+      "densityDpi": 240,
+      "minimumNativeTargetDp": 72
+    },
+    {
+      "kind": "16:10 tablet landscape",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "densityDpi": 240,
+      "minimumNativeTargetDp": 72
+    }
+  ],
+  "fixtureNote": "Initial tablet metric changes followed the headless sensor portrait orientation and produced system letterboxing. Explicit virtual display rotation lock 1 gave full landscape tablet windows. Original free 0 rotation, 1080x2400 override and 320 dpi restored. Those initial portrait captures were not accepted as tablet layout results.",
+  "unverified": [
+    "portrait tablet layout / app orientation policy changes",
+    "gameplay",
+    "physical tablets",
+    "independent font-size enlargement/localization",
+    "downloads and purchases",
+    "music playback"
+  ],
+  "publication": "none"
+}

@@ -1,0 +1,5 @@
+# Header, minimap and Intelligence audit 0.99.98
+
+Baseline 0.99.97 reproduced in the owned headless 5562 emulator, cached a_maze native match. Intelligence panel x=-386, width800, because left14 overrides old centring but transform translateX(-50%) remains. Entire left history/header and report copy are clipped. Completed report history is empty in this fresh match; that is a real empty state, not proof of a data failure. The shared wheel background also obscures the native 3D preview aperture; preserve transparent panel plus clipped ::before backdrop. Reuse native research completion/history/model routes.
+
+Checklist before edits: preserve Original UI; optional compact approved cover lettering in every Command Wheel mode; remove ornamental orange rules; frame live native radar with compass while retaining native radar hit geometry; fix Intelligence origin, title, search/list/detail, native preview and close/Back; verify real completed research opens a report; inspect compact/tablet bounds, Quick/Maze defence reports, Main/MP shared injection. Preserve all previous APK/source/saves. No publication or AAB. 30-minute wall-clock boundary recorded in budget.json.

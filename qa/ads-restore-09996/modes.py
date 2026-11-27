@@ -1,0 +1,2 @@
+import check96 as q,time,json
+q.ui.back();q.home();q.ui.tap('FFA');q.ui.wait('START FFA');q.shot('ffa-first-free');q.ui.tap('Next FFA map, or swipe left');q.ui.wait('WATCH AD TO PLAY TODAY');q.shot('ffa-next-locked');q.ui.tap('CHALLENGE');q.ui.wait('PLAY CHALLENGE');q.shot('challenge-first-free');q.ui.tap('Next Challenge map, or swipe left');q.ui.wait('WATCH AD TO PLAY TODAY');q.shot('challenge-next-locked');q.home();q.ui.tap('Towers');q.shot('towers-first');print(q.ui.labels())

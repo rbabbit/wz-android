@@ -1,0 +1,14 @@
+PASS Exact installed APK
+PASS Unconfigured preference defaults to Command Wheel
+PASS Default Command Wheel selected in real dialog
+default-command-wheel
+PASS Explicit Original UI choice retained
+PASS Original choice persists on reopen
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\work\campaign-download-115\test115.py", line 18, in <module>
+    ui.tap('Command Wheel');check('Command Wheel remains selectable',native()['wheel']);ui.tap('BACK')
+                            ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\campaign-download-115\native115.py", line 29, in check
+    assert condition,name+': '+str(detail)
+           ^^^^^^^^^
+AssertionError: Command Wheel remains selectable: None

@@ -87,6 +87,7 @@ final class MapMusicIndex {
     /** A playlist policy, never a fabricated mission-to-song assignment. */
     String stateJson(String mode, String mapId, String missionId, boolean cached,
             boolean enabled, boolean suspended, String origin) throws Exception {
+        if ("quick-towers".equals(mode)) mode = "towers";
         boolean playlist = "ffa".equals(mode) || "challenge".equals(mode) || "campaign".equals(mode);
         boolean survival = "survival".equals(mode);
         if (!playlist && !survival && !"towers".equals(mode) && !"tower-defense".equals(mode) && !"map".equals(mode))

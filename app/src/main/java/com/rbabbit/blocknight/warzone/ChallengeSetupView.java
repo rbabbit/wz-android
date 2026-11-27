@@ -120,11 +120,14 @@ final class ChallengeSetupView extends FrameLayout {
         start.setOnClickListener(v -> { maps.settleSelection(); actions.start(mapId, difficulty); });
         WarTableScene scene=new WarTableScene(context);
         scene.chrome("CHALLENGE",back);
-        scene.text(title,22,true);scene.text(meta,13,false);scene.text(bots,14,false);scene.text(description,14,false);scene.text(bestTime,12,false);
+        scene.text(title,10,true);scene.text(meta,12,false);scene.text(bots,12,false);scene.text(description,12,false);
+        title.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);meta.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
         compactHeading.setVisibility(GONE);
         LinearLayout previewColumn=scene.column();scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
-        LinearLayout information=scene.column(heading);scene.add(information,choices,48);scene.add(information,scene.unscroll(facts),-2);scene.add(information,bestTime,-2);
-        scene.page(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),scene.footer(start))),rewards,saves);
+        LinearLayout information=scene.column(heading,scene.unscroll(facts));
+        scene.pageWithToolbar(scene.split(scene.panel(previewColumn,null),scene.panel(scene.scroll(information),null)),
+                scene.toolbar(scene.controls(rewards,saves),scene.difficulty(easy,medium,hard)));
+        scene.footerActions(start);
         removeAllViews();addView(scene,new LayoutParams(-1,-1));
         setOnApplyWindowInsetsListener((view,insets) -> {
             int left=0,top=0,right=0,bottom=0;
@@ -178,9 +181,7 @@ final class ChallengeSetupView extends FrameLayout {
         String text=map.description,prefix=map.width+" × "+map.height+". ";
         boolean locked = MapMenu.locked(getContext(), "challenge", map.id);
         MapMenu.showTime(bestTime, "challenge", map.id, difficulty);
-        description.setText((text.startsWith(prefix)?text.substring(prefix.length()):text)
-                + "\n" + MapMenu.wins(getContext(), "challenge", map.id)
-                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
+        description.setText("");description.setVisibility(GONE);
         position.setText((browser.selectedIndex()+1)+" / "+browser.size());
         previous.setEnabled(browser.selectedIndex()>0);next.setEnabled(browser.selectedIndex()<browser.size()-1);
         start.setText(locked ? "WATCH AD TO PLAY TODAY" : "PLAY CHALLENGE");

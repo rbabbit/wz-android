@@ -1,6 +1,10 @@
 /* An offline reader. This document never calls the engine or the Android game bridge. */
 (() => {
   'use strict';
+  if(new URLSearchParams(location.search).get('inGameUi')==='command-wheel'){
+    document.documentElement.dataset.commandUi='wheel';document.documentElement.classList.add('cw-guide');
+    const theme=document.createElement('link');theme.rel='stylesheet';theme.href='../warzone/ui/command-wheel.css';document.head.appendChild(theme);
+  }
   const $ = id => document.getElementById(id);
   const practical = window.WarzoneGuidePracticalData || {chapters:[]};
   const research = window.WarzoneGuideResearchData || {};

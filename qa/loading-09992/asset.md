@@ -1,0 +1,1 @@
+Built-in imagegen edited approved mock: remove loading status and orange fill from the bottom rail, preserve composition, tank, logo, map and materials; remove tiny decorative underline. App renders live native/web text and indeterminate activity in these spaces. Asset: app/src/main/assets/warzone/ui/wt-loading-092.png. Original generated file retained.

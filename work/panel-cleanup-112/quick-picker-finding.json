@@ -1,0 +1,12 @@
+{
+  "cause": "Quick picker structure container has z-index20; close button had z-index2. elementsFromPoint confirmed defence-count above close.",
+  "symptom": "Close existed and had normal geometry but was covered and physical taps hit the count.",
+  "fix": "Raise only Quick Game close button to z-index21, above sibling content.",
+  "scope": "Quick-only CSS selector; other shared panel markup, chevron styles, handlers and Menu removal unchanged.",
+  "beforeScreenshot": "quick-close-diagnosis.png",
+  "beforeAPK": "shared-checked112.apk",
+  "verifiedFixed": true,
+  "acceptedWideScreenshot": "quick-picker-held.png",
+  "acceptedCompactScreenshot": "quick-picker-held-compact.png",
+  "visualLesson": "Some early startup screenshots preceded visible catalogue painting despite populated DOM. Only inspected held screenshots with full catalogue were accepted as visual evidence."
+}

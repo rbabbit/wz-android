@@ -1,0 +1,4 @@
+import importlib.util
+from pathlib import Path
+p=Path('work/towers-wheel-118/final-checks118.py');sp=importlib.util.spec_from_file_location('fc',p);f=importlib.util.module_from_spec(sp);sp.loader.exec_module(f)
+f.route_tap('OK');r=f.routes.native();f.route_tap(next(b['text'] for b in r['controls'] if b['text'].startswith('REWARDS ')));f.routes.wait(lambda n:any(b['text']=='CRYSTAL SKIRMISH' for b in n['controls']));f.route_tap('CRYSTAL SKIRMISH');f.loaded('crystal-save-first','skirmish');f.save_final('crystal');n=f.bo();f.check('Crystal Build opens with native available-truck state',n['last']['accepted'] and f.state()['panels']['buildOpen'],dict(group=n['group'],selected=n['selected']));f.bc();n=f.bo();f.check('Crystal direct Build-close-Build',n['last']['accepted'] and n['pending'] is None,n['group']);f.bc();f.leave('crystal final');print('Crystal final save, Build and return complete',flush=True)

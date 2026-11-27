@@ -1,0 +1,164 @@
+[
+  {
+    "check": "exact APK installed over existing app",
+    "detail": {
+      "apk": "C:\\Users\\punke\\Downloads\\Warzone-2100-Android-0.99.86-Home-Only-Test.apk",
+      "buttons": 13,
+      "remainingSeconds": 564.490602016449
+    },
+    "utc": "2026-11-25T13:54:03Z"
+  },
+  {
+    "check": "Campaign and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:54:33Z"
+  },
+  {
+    "check": "Quick Game and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:54:49Z"
+  },
+  {
+    "check": "FFA and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:55:05Z"
+  },
+  {
+    "check": "Towers and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:55:21Z"
+  },
+  {
+    "check": "Maze Escort and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:55:37Z"
+  },
+  {
+    "check": "Multiplayer and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:55:54Z"
+  },
+  {
+    "check": "Guide and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:56:10Z"
+  },
+  {
+    "check": "Hub and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:56:26Z"
+  },
+  {
+    "check": "About and Back",
+    "detail": "opened destination and returned to native Home",
+    "utc": "2026-11-25T13:56:43Z"
+  },
+  {
+    "check": "Settings and Play Games",
+    "detail": "opened settings and existing Play Games page, returned Home; music preference unchanged",
+    "utc": "2026-11-25T13:58:08Z"
+  },
+  {
+    "check": "Check for updates",
+    "detail": [
+      [
+        "App updates",
+        "",
+        "[653,427][1877,481]"
+      ],
+      [
+        "You have the latest available version.\nInstalled: 0.99.86",
+        "",
+        "[645,497][1885,573]"
+      ],
+      [
+        "CLOSE",
+        "",
+        "[1540,585][1673,681]"
+      ],
+      [
+        "CHECK AGAIN",
+        "",
+        "[1673,585][1901,681]"
+      ]
+    ],
+    "utc": "2026-11-25T13:58:13Z"
+  },
+  {
+    "check": "Exit",
+    "detail": [
+      "      topResumedActivity=ActivityRecord{170854376 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}"
+    ],
+    "utc": "2026-11-25T13:58:20Z"
+  },
+  {
+    "check": "Reopen",
+    "detail": "Home restored after Exit",
+    "utc": "2026-11-25T13:58:28Z"
+  },
+  {
+    "check": "16:9 viewport",
+    "detail": "1920x1080; complete Home and Maze touch route checked",
+    "utc": "2026-11-25T13:58:55Z"
+  },
+  {
+    "check": "Keyboard traversal",
+    "detail": {
+      "focused": [
+        [
+          "android.widget.FrameLayout",
+          "",
+          "Home, Warzone 2100 version 0.99.86"
+        ]
+      ],
+      "note": "Initial traversal includes the existing background WebView and parent container before Home buttons; native button focus tested without activating a game."
+    },
+    "utc": "2026-11-25T14:01:06Z"
+  },
+  {
+    "check": "Viewport restored",
+    "detail": "Physical size: 1280x2856\r\nOverride size: 1080x2400",
+    "utc": "2026-11-25T14:01:09Z"
+  },
+  {
+    "check": "Keyboard focus outcome",
+    "detail": {
+      "focused": [
+        [
+          "android.webkit.WebView",
+          ""
+        ]
+      ],
+      "note": "Use actual focused class as evidence; prior traversal note does not establish button focus."
+    },
+    "utc": "2026-11-25T14:01:36Z"
+  },
+  {
+    "check": "Keyboard traversal final",
+    "detail": [
+      [
+        "android.widget.Button",
+        "Multiplayer"
+      ]
+    ],
+    "utc": "2026-11-25T14:02:02Z"
+  },
+  {
+    "check": "Crash buffer since delivery install",
+    "detail": [],
+    "utc": "2026-11-25T14:02:37Z"
+  },
+  {
+    "check": "Installed version",
+    "detail": [
+      "versionCode=95000186 minSdk=26 targetSdk=36",
+      "versionName=0.99.86"
+    ],
+    "utc": "2026-11-25T14:02:38Z"
+  },
+  {
+    "check": "Final viewport",
+    "detail": "Physical size: 1280x2856\r\nOverride size: 1080x2400",
+    "utc": "2026-11-25T14:02:38Z"
+  }
+]

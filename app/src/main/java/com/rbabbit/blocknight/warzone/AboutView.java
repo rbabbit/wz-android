@@ -70,7 +70,7 @@ final class AboutView extends FrameLayout {
         back.setText("\u2039 Back");
         back.setContentDescription("Back");
         back.setAllCaps(false);
-        back.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        back.setTypeface(WarTable.regular(getContext()));
         back.setTextSize(15);
         back.setTextColor(INK);
         back.setMinWidth(dp(72));
@@ -84,7 +84,7 @@ final class AboutView extends FrameLayout {
         back.setOnClickListener(v -> back());
         header.addView(back, new LinearLayout.LayoutParams(-2, -2));
         title = text(PAGE_TITLE, 18, INK);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(WarTable.regular(getContext()));
         title.setMaxLines(2);
         heading(title);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, -2, 1);
@@ -171,7 +171,7 @@ final class AboutView extends FrameLayout {
 
     private void renderCatalogue(JSONObject catalogue) throws Exception {
         TextView app = text("Warzone 2100", 21, INK);
-        app.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        app.setTypeface(WarTable.regular(getContext()));
         overviewContent.addView(app, new LinearLayout.LayoutParams(-1, -2));
         TextView version = text("Version " + GraphicsSetupView.appVersion(getContext()) + " \u00b7 rbabbit", 14, MUTED);
         LinearLayout.LayoutParams versionParams = new LinearLayout.LayoutParams(-1, -2);
@@ -184,7 +184,7 @@ final class AboutView extends FrameLayout {
         for (int i = 0; i < sections.length(); i++) {
             JSONObject section = sections.getJSONObject(i);
             TextView sectionTitle = text(section.getString("title"), 17, INK);
-            sectionTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            sectionTitle.setTypeface(WarTable.regular(getContext()));
             heading(sectionTitle);
             LinearLayout.LayoutParams sectionParams = new LinearLayout.LayoutParams(-1, -2);
             sectionParams.topMargin = dp(24);
@@ -246,7 +246,7 @@ final class AboutView extends FrameLayout {
             value = "This bundled document could not be opened. Return to the licence list and try again.";
         }
         TextView fullText = text(value, 13, INK);
-        fullText.setTypeface(Typeface.MONOSPACE);
+        fullText.setTypeface(WarTable.regular(getContext()));
         fullText.setTextIsSelectable(true);
         fullText.setHorizontallyScrolling(false);
         fullText.setLineSpacing(dp(3), 1f);
@@ -359,7 +359,7 @@ final class AboutView extends FrameLayout {
         view.setText(value);
         view.setTextColor(colour);
         view.setTextSize(size);
-        view.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        view.setTypeface(WarTable.regular(getContext()));
         view.setLineSpacing(dp(3), 1f);
         view.setIncludeFontPadding(true);
         return view;

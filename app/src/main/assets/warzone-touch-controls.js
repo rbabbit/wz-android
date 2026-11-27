@@ -3390,6 +3390,22 @@
     resumeInput: ()=>pumpClicks(),
     nativeMove: (x, y, buttons = 0) => mouseMove(x, y, buttons),
     nativePressKey: (keyValue, code, keyCode, shiftKey = false) => pressKey(keyValue, code, keyCode, shiftKey),
+    // Use the engine's standard single-player time compression shortcuts.
+    nativeQuickSpeed: async speed => {
+      if (![1,2].includes(speed) || !canvas() || !state.battleActive) return false;
+      const pause = () => new Promise(resolve => setTimeout(resolve,100));
+      releaseAll(true);
+      dispatchKey('Control','ControlLeft',17,true,false,true);
+      try {
+        await pause();
+        const keys = [['Backspace','Backspace',8], ...(speed === 2 ? Array(3).fill(['=','Equal',187]) : [])];
+        for (const [key,code,num] of keys) {
+          dispatchKey(key,code,num,true,false,true); await pause();
+          dispatchKey(key,code,num,false,false,true); await pause();
+        }
+        return true;
+      } finally { dispatchKey('Control','ControlLeft',17,false); releaseAll(true); }
+    },
     runSyntheticSuite,
     showCombatHud,
     setBattleActive,

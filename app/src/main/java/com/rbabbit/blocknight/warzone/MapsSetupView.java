@@ -39,182 +39,107 @@ import java.util.concurrent.Future;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Searchable, paginated official map chooser; downloads only the selected map. */
+/** Searchable, scrolling official map chooser; downloads only the selected map. */
 final class MapsSetupView extends FrameLayout {
     interface Actions {
         void start(JSONObject installedMap, String difficulty, String botType, int[] teams);
         void back();
         void saves();
     }
-    private int pageSize = 12;
+    private final android.util.LruCache<String, Bitmap> thumbnails = new android.util.LruCache<>(48);
+    private final java.util.Set<String> pendingThumbnails = new java.util.HashSet<>();
+    private final java.util.concurrent.ThreadPoolExecutor thumbnailWorker = new java.util.concurrent.ThreadPoolExecutor(2,2,0L,java.util.concurrent.TimeUnit.MILLISECONDS,new java.util.concurrent.ArrayBlockingQueue<>(24));
+    private static final Object[] PREVIEW_LOCKS = previewLocks();
+    private final Button[] difficultyChoices = new Button[3];
+    private android.widget.BaseAdapter mapAdapter;
     private final MapsStore store;
     private final Actions actions;
     private final Typeface face;
     private final SharedPreferences preferences;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(), previews = Executors.newSingleThreadExecutor();
     private Future<?> previewWork;
-    private final LinearLayout shell, body, listPanel, details;
-    private final MapGrid rows;
-    private final SettingsRow settings;
+    private final android.widget.ListView rows;
     private final Spinner sizes, gameType, bot, difficulty;
     private final EditText search;
     private final TextView status, pageLabel, mapName, mapFacts, mapCredits, opponentFacts;
     private final ImageView preview;
     private final TextView bestTime;
-    private final Button play, previous, next, teamButton;
-    private final ImageButton refresh;
+    private final Button play, teamButton;
     private List<MapsStore.Entry> catalogue = Collections.emptyList(), filtered = Collections.emptyList();
     private MapsStore.Entry selected;
-    private int firstMapIndex;
     private int[] teamIds;
     private boolean active = true, busy, syncingGameType;
     private AlertDialog teamDialog;
 
     MapsSetupView(Context context, MapsStore store, Actions actions) {
-        super(context); this.store = store; this.actions = actions;
-        preferences = context.getSharedPreferences("maps-setup", Context.MODE_PRIVATE);
-        face = WarTable.face(context);
-        WarTable.install(this); setClickable(true);
-        shell = column(); shell.setPadding(dp(12), dp(6), dp(12), dp(8)); addView(shell, new LayoutParams(-1, -1));
-
-        LinearLayout header = row();
-        Button back = button("BACK", false); back.setOnClickListener(v -> { hideKeyboard(); actions.back(); });
-        header.addView(back, new LinearLayout.LayoutParams(-2, dp(36)));
-        TextView heading = text("Select Game Map", 16, TowersTheme.TEXT); heading.setTypeface(face);
-        heading.setSingleLine(true); heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        header.addView(heading, weighted(1, dp(36), 10));
-        Button saves = button("SAVES", false); saves.setContentDescription("Open FFA and Maps saved games");
-        saves.setOnClickListener(v -> { hideKeyboard(); actions.saves(); });
-        header.addView(saves, new LinearLayout.LayoutParams(-2, dp(36)));
-        refresh = new ImageButton(context); refresh.setImageResource(android.R.drawable.ic_popup_sync);
-        refresh.setImageTintList(ColorStateList.valueOf(TowersTheme.TEXT)); refresh.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        refresh.setPadding(dp(9), dp(9), dp(9), dp(9)); refresh.setContentDescription("Refresh maps");
-        refresh.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE), TowersTheme.control(context, TowersTheme.CONTROL, 4), null));
-        refresh.setOnClickListener(v -> refresh());
-        LinearLayout.LayoutParams refreshParams = new LinearLayout.LayoutParams(dp(36), dp(36)); refreshParams.leftMargin = dp(8);
-        header.addView(refresh, refreshParams);
-        shell.addView(header, new LinearLayout.LayoutParams(-1, -2));
-
-        body = row();
-        LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(-1, 0, 1); bodyParams.topMargin = dp(6);
-        shell.addView(body, bodyParams);
-        listPanel = column();
-        body.addView(listPanel, new LinearLayout.LayoutParams(0, -1, .51f));
-        LinearLayout filters = row(); filters.setPadding(0, 0, 0, dp(5));
-        search = new EditText(context); search.setTextSize(12); search.setSingleLine(true); search.setTextColor(TowersTheme.TEXT);
-        search.setHintTextColor(TowersTheme.SECONDARY); search.setHint("Search maps"); search.setContentDescription("Search maps by name or author");
+        super(context); this.store=store;this.actions=actions;
+        preferences=context.getSharedPreferences("maps-setup",Context.MODE_PRIVATE);face=WarTable.face(context);
+        WarTable.install(this);setClickable(true);
+        Button back=button("BACK",false);back.setOnClickListener(v->{hideKeyboard();actions.back();});
+        Button saves=button("SAVES",false);saves.setContentDescription("Open FFA and Maps saved games");
+        saves.setOnClickListener(v->{hideKeyboard();actions.saves();});
+        search=new EditText(context);search.setTextSize(12);search.setSingleLine(true);search.setTextColor(TowersTheme.TEXT);
+        search.setHintTextColor(TowersTheme.SECONDARY);search.setHint("Search maps");search.setContentDescription("Search maps by name or author");
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE|android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI|android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
-        search.setPadding(dp(10), 0, dp(10), 0); search.setBackground(TowersTheme.control(context, TowersTheme.CONTROL, 4));
-        filters.addView(search, weighted(1.5f, dp(34), 0));
-        String[] groups = {"All players", "2 players", "3 players", "4 players", "5 players", "6 players", "7 players", "8 players", "9 players", "10 players", "Downloaded"};
-        sizes = spinner(groups); sizes.setContentDescription("Filter maps by player count or downloaded maps");
-        filters.addView(sizes, weighted(1, dp(34), 6)); listPanel.addView(filters, new LinearLayout.LayoutParams(-1, -2));
-        search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            public void onTextChanged(CharSequence s, int start, int before, int count) { firstMapIndex = 0; filter(); }
-            public void afterTextChanged(Editable e) { }
+        search.setPadding(dp(8),0,dp(8),0);search.setBackground(compactPlate(false));
+        search.setOnEditorActionListener((v,id,event)->{hideKeyboard();search.clearFocus();return true;});
+        sizes=spinner(new String[]{"All players","2 players","3 players","4 players","5 players","6 players","7 players","8 players","9 players","10 players","Downloaded"});
+        sizes.setContentDescription("Filter maps by player count or downloaded maps");
+        pageLabel=text("",11,TowersTheme.SECONDARY);pageLabel.setTypeface(WarTable.body(context));pageLabel.setSingleLine(true);
+        status=text("",11,TowersTheme.SECONDARY);status.setMaxLines(2);status.setVisibility(GONE);status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+        rows=new android.widget.ListView(context);rows.setContentDescription("Game maps. Scroll to browse.");
+        rows.setDivider(new android.graphics.drawable.ColorDrawable(0xffb99d73));rows.setDividerHeight(dp(1));rows.setCacheColorHint(android.graphics.Color.TRANSPARENT);
+        rows.setVerticalScrollBarEnabled(true);rows.setScrollbarFadingEnabled(false);rows.setChoiceMode(android.widget.ListView.CHOICE_MODE_SINGLE);
+        mapAdapter=new android.widget.BaseAdapter(){
+            public int getCount(){return filtered.size();}public Object getItem(int i){return filtered.get(i);}public long getItemId(int i){return filtered.get(i).id.hashCode();}
+            public boolean areAllItemsEnabled(){return false;}public boolean isEnabled(int i){return !busy;}
+            public View getView(int i,View recycled,ViewGroup parent){MapTile tile=recycled instanceof MapTile?(MapTile)recycled:new MapTile();tile.bind(filtered.get(i));return tile;}
+        };
+        rows.setAdapter(mapAdapter);rows.setOnItemClickListener((parent,view,position,id)->{if(!busy){hideKeyboard();select(filtered.get(position));}});
+        rows.setOnScrollListener(new android.widget.AbsListView.OnScrollListener(){
+            public void onScrollStateChanged(android.widget.AbsListView v,int state){}
+            public void onScroll(android.widget.AbsListView v,int first,int visible,int total){int end=first+visible;if(visible>1&&v.getChildAt(visible-1).getBottom()>v.getHeight())end--;pageLabel.setText(total==0?"0 maps":(first+1)+"–"+Math.min(end,total)+" of "+total+" maps");}
         });
-        sizes.setOnItemSelectedListener(selection(() -> { firstMapIndex = 0; filter(); }));
-
-        rows = new MapGrid(context);
-        listPanel.addView(rows, new LinearLayout.LayoutParams(-1, 0, 1));
-        LinearLayout pages = row(); previous = button("‹", false); next = button("›", false);
-        previous.setContentDescription("Previous page of maps"); next.setContentDescription("Next page of maps");
-        previous.setOnClickListener(v -> changePage(-1)); next.setOnClickListener(v -> changePage(1));
-        pageLabel = text("", 11, TowersTheme.SECONDARY); pageLabel.setGravity(Gravity.CENTER); pageLabel.setSingleLine(true);
-        previous.setPadding(0, 0, 0, 0); next.setPadding(0, 0, 0, 0);
-        pages.addView(previous, new LinearLayout.LayoutParams(dp(32), dp(36)));
-        pages.addView(pageLabel, weighted(1, dp(36), 0)); pages.addView(next, new LinearLayout.LayoutParams(dp(32), dp(36)));
-        LinearLayout.LayoutParams pageParams = new LinearLayout.LayoutParams(-1, -2); pageParams.topMargin = dp(3);
-        listPanel.addView(pages, pageParams);
-
-        details = column(); details.setPadding(dp(16), 0, 0, 0);
-        mapName = text("Choose a map", 17, TowersTheme.TEXT); mapName.setTypeface(face); mapName.setMaxLines(2);
-        mapName.setEllipsize(android.text.TextUtils.TruncateAt.END); details.addView(mapName, new LinearLayout.LayoutParams(-1, -2));
-        mapFacts = text("", 12, TowersTheme.SECONDARY); details.addView(mapFacts, new LinearLayout.LayoutParams(-1, -2));
-        preview = new ImageView(context); preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        preview.setContentDescription("Selected map preview");
-        LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(-1, 0, 1); imageParams.topMargin = dp(8); imageParams.bottomMargin = dp(6);
-        details.addView(preview, imageParams);
-        mapCredits = text("", 10, TowersTheme.SECONDARY); mapCredits.setGravity(Gravity.CENTER);
-        details.addView(mapCredits, new LinearLayout.LayoutParams(-1, -2));
-        body.addView(details, new LinearLayout.LayoutParams(0, -1, .49f));
-
-        gameType = spinner(new String[]{"FFA", "Teams"}); gameType.setContentDescription("Game type: free for all or teams");
-        teamButton = button("Set teams", false); teamButton.setVisibility(GONE);
-        teamButton.setTextSize(12); teamButton.setPadding(dp(6), 0, dp(6), 0);
-        teamButton.setOnClickListener(v -> openTeamSetup());
-        gameType.setOnItemSelectedListener(selection(() -> {
-            if (syncingGameType || selected == null || busy) return;
-            teamButton.setVisibility(gameType.getSelectedItemPosition() == 1 ? VISIBLE : GONE);
-            saveTeamSetup(); updateSelectedFacts();
-        }));
-
-        String[] botNames = new String[MapsBotCatalog.ALL.size()];
-        for (int i = 0; i < botNames.length; i++) botNames[i] = MapsBotCatalog.ALL.get(i).name;
-        bot = spinner(botNames); bot.setContentDescription("Opponent bot");
-        String preferredBot = preferences.getString("bot", "cobra");
-        for (int i = 0; i < botNames.length; i++) if (MapsBotCatalog.ALL.get(i).id.equals(preferredBot)) bot.setSelection(i);
-        difficulty = spinner(new String[]{"Easy", "Medium", "Hard"}); difficulty.setContentDescription("Bot difficulty");
-        String preferredDifficulty = preferences.getString("difficulty", "easy");
-        difficulty.setSelection("hard".equals(preferredDifficulty) ? 2 : "medium".equals(preferredDifficulty) ? 1 : 0);
+        mapName=text("Choose a map",23,TowersTheme.TEXT);mapName.setTag("wt-heading");mapName.setAllCaps(true);mapName.setTypeface(face);mapName.setSingleLine(true);mapName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        mapFacts=text("",10,TowersTheme.SECONDARY);mapFacts.setMaxLines(2);
+        mapCredits=text("",10,TowersTheme.SECONDARY);mapCredits.setGravity(Gravity.CENTER);mapCredits.setMaxLines(2);
+        opponentFacts=text("",10,TowersTheme.SECONDARY);opponentFacts.setSingleLine(true);opponentFacts.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        preview=new ImageView(context);preview.setScaleType(ImageView.ScaleType.FIT_CENTER);preview.setContentDescription("Selected map preview");
+        gameType=spinner(new String[]{"FFA","Teams"});gameType.setContentDescription("Game type: free for all or teams");
+        teamButton=button("Set teams",false);teamButton.setVisibility(GONE);teamButton.setOnClickListener(v->openTeamSetup());
+        gameType.setOnItemSelectedListener(selection(()->{if(syncingGameType||selected==null||busy)return;teamButton.setVisibility(gameType.getSelectedItemPosition()==1?VISIBLE:GONE);saveTeamSetup();updateSelectedFacts();}));
+        String[] names=new String[MapsBotCatalog.ALL.size()];for(int i=0;i<names.length;i++)names[i]=MapsBotCatalog.ALL.get(i).name;
+        bot=spinner(names);bot.setContentDescription("Opponent bot");String preferred=preferences.getString("bot","cobra");
+        for(int i=0;i<names.length;i++)if(MapsBotCatalog.ALL.get(i).id.equals(preferred))bot.setSelection(i);
+        difficulty=spinner(new String[]{"Easy","Medium","Hard"});difficulty.setContentDescription("Bot difficulty");
+        String level=preferences.getString("difficulty","easy");difficulty.setSelection("hard".equals(level)?2:"medium".equals(level)?1:0);
+        for(int i=0;i<3;i++){final int choice=i;difficultyChoices[i]=button(new String[]{"Easy","Medium","Hard"}[i],false);difficultyChoices[i].setContentDescription("Difficulty "+difficultyChoices[i].getText());difficultyChoices[i].setOnClickListener(v->{difficulty.setSelection(choice);updateDifficultyChoices();updateSelectedFacts();});}
         bot.setOnItemSelectedListener(selection(this::updateSelectedFacts));
-        settings = new SettingsRow(context);
-        for (View control : new View[]{gameType, teamButton, bot, difficulty}) settings.addView(control);
-        LinearLayout.LayoutParams settingsParams = new LinearLayout.LayoutParams(-1, -2); settingsParams.topMargin = dp(4);
-        listPanel.addView(settings, settingsParams);
-        opponentFacts = text("", 11, TowersTheme.SECONDARY); opponentFacts.setPadding(0, dp(2), 0, dp(2));
-        opponentFacts.setSingleLine(true); opponentFacts.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        opponentFacts.setIncludeFontPadding(false);
-        listPanel.addView(opponentFacts, new LinearLayout.LayoutParams(-1, -2));
-        status = text("", 11, TowersTheme.SECONDARY); status.setMaxLines(2); status.setVisibility(GONE);
-        status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE); listPanel.addView(status, new LinearLayout.LayoutParams(-1, -2));
-        play = button("DOWNLOAD & PLAY", true); play.setEnabled(false);
-        play.setOnClickListener(v -> downloadAndPlay());
-        play.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        bestTime = MapMenu.timeLabel(context);
-        LinearLayout launch = new LinearLayout(context);
-        launch.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams timeParams = new LinearLayout.LayoutParams(dp(80), -1);
-        timeParams.rightMargin = dp(8);
-        launch.addView(bestTime, timeParams);
-        launch.addView(play, new LinearLayout.LayoutParams(0, -1, 1));
-        LinearLayout.LayoutParams playParams = new LinearLayout.LayoutParams(-1, dp(36)); playParams.topMargin = dp(3);
-        listPanel.addView(launch, playParams);
-        difficulty.setOnItemSelectedListener(selection(this::updateSelectedFacts));
+        difficulty.setOnItemSelectedListener(selection(()->{updateDifficultyChoices();updateSelectedFacts();}));
+        play=button("DOWNLOAD & PLAY",true);play.setEnabled(false);play.setOnClickListener(v->downloadAndPlay());bestTime=MapMenu.timeLabel(context);
+        WarTableScene scene=new WarTableScene(context);scene.chrome("SELECT GAME MAP",back);scene.heightLimit(0);
+        scene.page(new BrowserPage(saves));scene.footerActions(play);addView(scene,new LayoutParams(-1,-1));
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void afterTextChanged(Editable e){}public void onTextChanged(CharSequence s,int a,int b,int c){filter();}});
+        sizes.setOnItemSelectedListener(selection(this::filter));updateDifficultyChoices();
+        catalogue=store.cachedCatalog();if(catalogue.isEmpty())catalogue=store.installedEntries();filter();refresh();
+    }
 
-        WarTableScene scene=new WarTableScene(context);scene.chrome("SELECT GAME MAP",back);
-        refresh.setImageDrawable(ReferenceArt088.sprite(context,R.drawable.wt_reference_maps_088,new android.graphics.Rect(1080,58,1275,142)));
-        refresh.setBackground(null);refresh.setPadding(0,0,0,0);refresh.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        scene.text(mapName,20,true);scene.text(mapFacts,13,false);scene.text(opponentFacts,13,false);scene.text(mapCredits,12,false);scene.text(status,12,false);
-        LinearLayout listing=scene.column();scene.add(listing,scene.row(search,sizes),48);scene.fill(listing,rows);scene.add(listing,scene.pager(previous,pageLabel,next),48);scene.add(listing,status,-2);
-        LinearLayout information=scene.column(mapName);scene.add(information,scene.field("Game type",gameType,teamButton),48);scene.add(information,scene.field("Opponent",bot,null),48);
-        scene.add(information,mapFacts,-2);scene.add(information,opponentFacts,-2);scene.add(information,preview,120);scene.add(information,mapCredits,-2);
-        LinearLayout launchControls=scene.footer(scene.field("Difficulty",difficulty,null),play);
-        scene.page(scene.split(scene.panel(listing,null),scene.panel(scene.scroll(information),launchControls),.52f,.46f),saves,refresh);
-        removeAllViews();addView(scene,new LayoutParams(-1,-1));
-        setOnApplyWindowInsetsListener((view, insets) -> {
-            int left, top, right, bottom;
-            if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                left = safe.left; top = safe.top; right = safe.right; bottom = safe.bottom;
-            } else { left = insets.getSystemWindowInsetLeft(); top = insets.getSystemWindowInsetTop(); right = insets.getSystemWindowInsetRight(); bottom = insets.getSystemWindowInsetBottom(); }
-            shell.setPadding(dp(12) + left, dp(6) + top, dp(12) + right, dp(8) + bottom); return insets;
-        });
-        catalogue = store.cachedCatalog();
-        if (catalogue.isEmpty()) catalogue = store.installedEntries();
-        filter(); refresh();
+    private android.graphics.drawable.Drawable compactPlate(boolean selected){return new android.graphics.drawable.InsetDrawable(WarTable.plate(getContext(),selected),0,dp(6),0,dp(6));}
+    private void updateDifficultyChoices(){for(int i=0;i<difficultyChoices.length;i++){Button v=difficultyChoices[i];if(v==null)continue;boolean on=i==difficulty.getSelectedItemPosition();v.setSelected(on);v.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),compactPlate(on),null));v.setEnabled(!busy);}}
+    private static Object[] previewLocks(){Object[] locks=new Object[32];for(int i=0;i<locks.length;i++)locks[i]=new Object();return locks;}
+    private Bitmap previewBitmap(MapsStore.Entry entry)throws Exception{
+        synchronized(PREVIEW_LOCKS[(entry.id.hashCode()&0x7fffffff)%PREVIEW_LOCKS.length]){byte[] bytes=store.preview(entry);return WarTable.mapPreview(BitmapFactory.decodeByteArray(bytes,0,bytes.length));}
     }
 
     private void refresh() {
         if (busy || !active) return;
-        refresh.setEnabled(false); showStatus(catalogue.isEmpty() ? "Loading maps…" : "");
+        showStatus(catalogue.isEmpty() ? "Loading maps…" : "");
         worker.execute(() -> {
             try {
                 List<MapsStore.Entry> result = store.refreshCatalog();
-                post(() -> { if (!active) return; catalogue = result; refresh.setEnabled(!busy); filter(); if (!busy) showStatus(""); });
+                post(() -> { if (!active) return; catalogue = result; filter(); if (!busy) showStatus(""); });
             } catch (Exception error) {
-                post(() -> { if (!active) return; refresh.setEnabled(!busy); if (!busy) showStatus((catalogue.isEmpty() ? "" : "Using saved maps. ") + message(error)); });
+                post(() -> { if (!active) return; if (!busy) showStatus((catalogue.isEmpty() ? "" : "Using saved maps. ") + message(error)); });
             }
         });
     }
@@ -229,7 +154,7 @@ final class MapsSetupView extends FrameLayout {
             if (!query.isEmpty() && !(e.name + " " + e.author).toLowerCase(Locale.ROOT).contains(query)) continue;
             list.add(e);
         }
-        filtered = list; firstMapIndex = Math.min(firstMapIndex, Math.max(0, filtered.size() - 1));
+        filtered = list;
         MapsStore.Entry choice = null;
         String preferred = selected != null ? selected.id : preferences.getString("map", "");
         for (MapsStore.Entry entry : filtered) if (entry.id.equals(preferred)) { choice = entry; break; }
@@ -242,29 +167,10 @@ final class MapsSetupView extends FrameLayout {
             if (previewWork != null) previewWork.cancel(true);
         }
         renderRows();
+        if(selected!=null)for(int i=0;i<filtered.size();i++)if(filtered.get(i).id.equals(selected.id)){rows.setSelection(i);break;}
     }
 
-    private void renderRows() {
-        if (rows == null) return;
-        rows.removeAllViews(); int start = firstMapIndex, end = Math.min(start + pageSize, filtered.size());
-        for (int i = start; i < end; i++) {
-            MapsStore.Entry entry = filtered.get(i);
-            MapTile tile = new MapTile(entry);
-            tile.setSelected(selected != null && selected.id.equals(entry.id));
-            tile.setOnClickListener(v -> { if (!busy) { hideKeyboard(); select(entry); } }); tile.setEnabled(!busy);
-            rows.addView(tile);
-        }
-        if (filtered.isEmpty()) rows.addView(text(catalogue.isEmpty() ? "Connect to load available maps." : "No maps match this filter.", 12, TowersTheme.SECONDARY));
-        pageLabel.setText(filtered.isEmpty() ? "0 maps" : (start + 1) + "–" + end + " / " + filtered.size());
-        previous.setEnabled(!busy && firstMapIndex > 0); next.setEnabled(!busy && end < filtered.size());
-    }
-
-    private void changePage(int direction) {
-        if (busy) return;
-        int target = Math.max(0, firstMapIndex + direction * pageSize);
-        if (target == firstMapIndex || target >= filtered.size()) return;
-        firstMapIndex = target; renderRows();
-    }
+    private void renderRows(){if(mapAdapter!=null)mapAdapter.notifyDataSetChanged();if(filtered.isEmpty())pageLabel.setText("0 maps");}
 
     private void showStatus(String message) {
         status.setText(message); status.setVisibility(message.isEmpty() ? GONE : VISIBLE);
@@ -280,8 +186,8 @@ final class MapsSetupView extends FrameLayout {
         if (previewWork != null) previewWork.cancel(true);
         previewWork = previews.submit(() -> {
             try {
-                byte[] bytes = store.preview(entry); Bitmap image = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-                post(() -> { if (active && selected != null && selected.id.equals(entry.id)) preview.setImageBitmap(WarTable.mapPreview(image)); });
+                Bitmap image = previewBitmap(entry);
+                post(() -> { if (active && selected != null && selected.id.equals(entry.id)) preview.setImageBitmap(image); });
             } catch (Exception ignored) { }
         });
     }
@@ -290,9 +196,7 @@ final class MapsSetupView extends FrameLayout {
         if (selected == null || mapFacts == null || bot == null) return;
         MapMenu.showTime(bestTime, "maps", selected.id, difficulty.getSelectedItem().toString());
         boolean locked = MapMenu.locked(getContext(), "maps", selected.id);
-        mapFacts.setText(selected.players + " players · " + selected.width + " × " + selected.height
-                + "\n" + MapMenu.wins(getContext(), "maps", selected.id)
-                + (locked ? "\nOne ad lets you retry today. Win to unlock forever." : ""));
+        mapFacts.setText(selected.players + " players · " + selected.width + " × " + selected.height);
         String opponents = gameType.getSelectedItemPosition() == 1
                 ? teamSummary(teamIds) : "You + " + (selected.players - 1) + (selected.players == 2 ? " bot" : " bots");
         opponentFacts.setText(opponents
@@ -450,153 +354,62 @@ final class MapsSetupView extends FrameLayout {
     private void setBusy(boolean value) {
         play.setEnabled(!value && selected != null && selected.supported()); sizes.setEnabled(!value); search.setEnabled(!value);
         gameType.setEnabled(!value && selected != null); teamButton.setEnabled(!value);
-        bot.setEnabled(!value); difficulty.setEnabled(!value); refresh.setEnabled(!value); renderRows();
+        bot.setEnabled(!value); difficulty.setEnabled(!value); updateDifficultyChoices(); renderRows();
     }
     boolean dismissInput() {
         if (!search.hasFocus()) return false;
         hideKeyboard(); search.clearFocus();
-        shell.setFocusableInTouchMode(true); shell.requestFocus();
+        setFocusableInTouchMode(true); requestFocus();
         return true;
     }
-    void close() { active = false; if (teamDialog != null) teamDialog.dismiss(); worker.shutdownNow(); previews.shutdownNow(); hideKeyboard(); }
+    void close() { active = false; if (teamDialog != null) teamDialog.dismiss(); worker.shutdownNow(); previews.shutdownNow(); thumbnailWorker.shutdownNow(); hideKeyboard(); }
     @Override protected void onDetachedFromWindow() { close(); super.onDetachedFromWindow(); }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); requestApplyInsets(); }
-    @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
-        super.onSizeChanged(width, height, oldWidth, oldHeight);
-        boolean wide = width > height;
-        body.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        for (int i = 0; i < body.getChildCount(); i++) body.getChildAt(i).setLayoutParams(wide
-                ? new LinearLayout.LayoutParams(0, -1, i == 0 ? .51f : .49f) : new LinearLayout.LayoutParams(-1, 0, 1));
-        details.setPadding(0,0,0,0);
-    }
+    /** Layout is measured from actual available pixels; the header never inherits 48dp body fields. */
+    private final class BrowserPage extends ViewGroup {
+        final LinearLayout leftHeader=row(),rightHeader=row(),leftPane=column(),rightPane=column();
+        final TextView typeLabel=text("Game type",12,TowersTheme.TEXT),levelLabel=text("Difficulty",12,TowersTheme.TEXT);
+        final Button saves;int leftWidth,headerHeight;
+        BrowserPage(Button saves){
+            super(MapsSetupView.this.getContext());this.saves=saves;
+            for(View v:new View[]{saves,search,sizes,gameType,bot,teamButton})if(v instanceof Button){Button b=(Button)v;b.setTextSize(12);b.setSingleLine(true);b.setPadding(dp(4),0,dp(4),0);b.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),compactPlate(false),null));}
+            for(Button b:difficultyChoices){b.setSingleLine(false);b.setMaxLines(1);b.setHorizontallyScrolling(false);b.setAutoSizeTextTypeUniformWithConfiguration(10,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);b.setPadding(dp(3),0,dp(3),0);}
+            typeLabel.setTypeface(face);levelLabel.setTypeface(face);for(TextView label:new TextView[]{typeLabel,levelLabel}){label.setTag("wt-footer");label.setTextColor(0xffeee2bf);}typeLabel.setSingleLine(true);levelLabel.setSingleLine(true);
+            leftHeader.addView(saves,new LinearLayout.LayoutParams(dp(54),dp(40)));
+            leftHeader.addView(search,new LinearLayout.LayoutParams(0,dp(40),1));leftHeader.addView(sizes,new LinearLayout.LayoutParams(dp(104),dp(40)));
+            rightHeader.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+            rightHeader.addView(levelLabel,new LinearLayout.LayoutParams(dp(55),-1));for(Button b:difficultyChoices)rightHeader.addView(b,new LinearLayout.LayoutParams(dp(52),dp(40)));
+            for(LinearLayout h:new LinearLayout[]{leftHeader,rightHeader}){for(int i=1;i<h.getChildCount();i++)((LinearLayout.LayoutParams)h.getChildAt(i).getLayoutParams()).leftMargin=dp(4);addView(h);}
+            for(LinearLayout panel:new LinearLayout[]{leftPane,rightPane}){panel.setBackground(WarTable.paper(getContext()));panel.setPadding(dp(12),dp(10),dp(12),dp(10));addView(panel);}
+            leftPane.addView(rows,new LinearLayout.LayoutParams(-1,0,1));leftPane.addView(pageLabel,new LinearLayout.LayoutParams(-1,dp(24)));leftPane.addView(status,new LinearLayout.LayoutParams(-1,-2));
+            rightPane.addView(mapFacts,new LinearLayout.LayoutParams(-1,-2));
+            LinearLayout.LayoutParams image=new LinearLayout.LayoutParams(-1,0,1);image.topMargin=dp(4);image.bottomMargin=dp(4);rightPane.addView(preview,image);
+            rightPane.addView(mapCredits,new LinearLayout.LayoutParams(-1,-2));rightPane.addView(opponentFacts,new LinearLayout.LayoutParams(-1,dp(18)));
+            LinearLayout options=row();typeLabel.setText("Mode");typeLabel.setTag("wt-body");typeLabel.setTextColor(WarTable.INK);options.addView(typeLabel,new LinearLayout.LayoutParams(dp(32),-1));options.addView(gameType,new LinearLayout.LayoutParams(dp(64),-1));TextView opponent=text("Opponent",11,TowersTheme.TEXT);opponent.setTypeface(face);options.addView(opponent,new LinearLayout.LayoutParams(dp(48),-1));options.addView(bot,new LinearLayout.LayoutParams(0,-1,1));options.addView(teamButton,new LinearLayout.LayoutParams(dp(64),-1));rightPane.addView(options,new LinearLayout.LayoutParams(-1,dp(32)));
 
-    /** Keep all setup controls together, using a second row only when needed. */
-    private final class SettingsRow extends FrameLayout {
-        private boolean twoRows;
-        private int controlHeight;
-
-        SettingsRow(Context context) { super(context); }
-
-        @Override protected void onMeasure(int widthSpec, int heightSpec) {
-            int width = MeasureSpec.getSize(widthSpec), gap = dp(5);
-            int fontHeight = (int) Math.ceil(android.util.TypedValue.applyDimension(
-                    android.util.TypedValue.COMPLEX_UNIT_SP, 12, getResources().getDisplayMetrics()));
-            controlHeight = Math.max(dp(34), fontHeight + dp(16));
-            float textScale = Math.max(1f, getResources().getConfiguration().fontScale);
-            int minimum = dp((teamButton.getVisibility() == VISIBLE ? 322 : 246) * textScale)
-                    + gap * (teamButton.getVisibility() == VISIBLE ? 3 : 2);
-            twoRows = width < minimum;
-            measureControls(0, twoRows ? 2 : 4, width, gap);
-            if (twoRows) measureControls(2, 4, width, gap);
-            setMeasuredDimension(width, controlHeight * (twoRows ? 2 : 1) + (twoRows ? gap : 0));
         }
-
-        private void measureControls(int start, int end, int width, int gap) {
-            float total = 0;
-            int visible = 0;
-            for (int i = start; i < end; i++) if (getChildAt(i).getVisibility() != GONE) { total += controlWeight(i); visible++; }
-            int remaining = Math.max(0, width - Math.max(0, visible - 1) * gap), used = 0, count = 0;
-            for (int i = start; i < end; i++) {
-                View child = getChildAt(i); if (child.getVisibility() == GONE) continue;
-                int childWidth = ++count == visible ? remaining - used : Math.round(remaining * controlWeight(i) / total);
-                child.measure(MeasureSpec.makeMeasureSpec(Math.max(0, childWidth), MeasureSpec.EXACTLY),
-                        MeasureSpec.makeMeasureSpec(controlHeight, MeasureSpec.EXACTLY));
-                used += childWidth;
-            }
+        @Override protected void onMeasure(int ws,int hs){
+            int w=MeasureSpec.getSize(ws),h=MeasureSpec.getSize(hs),gap=dp(12);leftWidth=Math.round((w-gap)*.43f);headerHeight=dp(40);
+            boolean compact=w<dp(850);saves.getLayoutParams().width=dp(compact?48:54);sizes.getLayoutParams().width=dp(compact?88:104);gameType.getLayoutParams().width=dp(compact?64:80);levelLabel.getLayoutParams().width=dp(compact?48:55);
+            for(Button v:difficultyChoices)v.getLayoutParams().width=dp(compact?44:52);
+            int rightWidth=w-gap-leftWidth,bodyHeight=Math.max(1,h-headerHeight-dp(6));
+            leftHeader.measure(exact(leftWidth),exact(headerHeight));rightHeader.measure(exact(rightWidth),exact(headerHeight));leftPane.measure(exact(leftWidth),exact(bodyHeight));rightPane.measure(exact(rightWidth),exact(bodyHeight));setMeasuredDimension(w,h);
         }
-
-        private float controlWeight(int index) { return index == 2 ? 1.35f : index == 3 ? 1.1f : 1f; }
-
-        @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-            int x = 0, y = 0, gap = dp(5);
-            for (int i = 0; i < getChildCount(); i++) {
-                if (twoRows && i == 2) { x = 0; y = controlHeight + gap; }
-                View child = getChildAt(i); if (child.getVisibility() == GONE) continue;
-                child.layout(x, y, x + child.getMeasuredWidth(), y + controlHeight); x += child.getMeasuredWidth() + gap;
-            }
-        }
-    }
-
-    /** One contained page of cards, changed only by the previous/next buttons. */
-    private final class MapGrid extends FrameLayout {
-        private int columns = 3, rowCount = 4, tileWidth, tileHeight;
-
-        MapGrid(Context context) {
-            super(context);
-            setContentDescription("Game maps. Use the previous and next buttons to browse pages.");
-        }
-
-        @Override protected void onMeasure(int widthSpec, int heightSpec) {
-            int width = MeasureSpec.getSize(widthSpec), height = MeasureSpec.getSize(heightSpec), gap = dp(4);
-            int fontHeight = (int) Math.ceil(android.util.TypedValue.applyDimension(
-                    android.util.TypedValue.COMPLEX_UNIT_SP, 12, getResources().getDisplayMetrics()));
-            int minimum = Math.max(dp(38), fontHeight + dp(14));
-            float textScale = Math.max(1f, getResources().getConfiguration().fontScale);
-            columns = 1;
-            rowCount = Math.max(1, Math.min(4, (height + gap) / Math.max(1, minimum + gap)));
-            int capacity = columns * rowCount;
-            // Weighted LinearLayout first probes with a provisional height.
-            // Only its allocated height can change capacity, and the first
-            // visible map remains stable across either measurement pass.
-            if (MeasureSpec.getMode(heightSpec) == MeasureSpec.EXACTLY && height > dp(18) && capacity != pageSize) {
-                pageSize = capacity;
-                renderRows();
-            }
-            tileWidth = Math.max(0, (width - gap * (columns - 1)) / columns);
-            tileHeight = Math.max(0, (height - gap * (rowCount - 1)) / rowCount);
-            for (int i = 0; i < getChildCount(); i++) {
-                View child = getChildAt(i);
-                child.measure(MeasureSpec.makeMeasureSpec(filtered.isEmpty() ? width : tileWidth, MeasureSpec.EXACTLY),
-                        MeasureSpec.makeMeasureSpec(filtered.isEmpty() ? height : tileHeight, MeasureSpec.EXACTLY));
-            }
-            setMeasuredDimension(width, height);
-        }
-
-        @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-            int gap = dp(4);
-            for (int i = 0; i < getChildCount(); i++) {
-                View child = getChildAt(i);
-                int x = (i % columns) * (tileWidth + gap), y = (i / columns) * (tileHeight + gap);
-                child.layout(x, y, x + child.getMeasuredWidth(), y + child.getMeasuredHeight());
-            }
-        }
-
+        @Override protected void onLayout(boolean changed,int l,int t,int r,int b){int x=leftWidth+dp(12),y=headerHeight+dp(6);leftHeader.layout(0,0,leftWidth,headerHeight);rightHeader.layout(x,0,getWidth(),headerHeight);leftPane.layout(0,y,leftWidth,getHeight());rightPane.layout(x,y,getWidth(),getHeight());}
+        private int exact(int n){return MeasureSpec.makeMeasureSpec(Math.max(0,n),MeasureSpec.EXACTLY);}
     }
 
     private final class MapTile extends FrameLayout {
-        private final TextView name, count;
-
-        MapTile(MapsStore.Entry entry) {
-            super(MapsSetupView.this.getContext());
-            setClickable(true); setFocusable(true);
-            setContentDescription(entry.name + ", " + entry.players + " players" + (store.isInstalled(entry) ? ", downloaded" : ""));
-            setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
-                    TowersTheme.control(getContext(), TowersTheme.CONTROL, 4), null));
-            name = text(entry.name, 18, TowersTheme.TEXT); name.setTypeface(WarTable.face(getContext())); count = text(entry.players + "p", 14, TowersTheme.TEXT);
-            for (TextView text : new TextView[]{name, count}) {
-                text.setSingleLine(true); text.setTextColor(TowersTheme.buttonText(false)); text.setDuplicateParentStateEnabled(true);
-                text.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); addView(text);
-            }
-            name.setEllipsize(android.text.TextUtils.TruncateAt.END); count.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        final TextView name=text("",16,TowersTheme.TEXT),count=text("",12,TowersTheme.TEXT);
+        final ImageView mini=new ImageView(getContext());MapsStore.Entry entry;
+        MapTile(){super(MapsSetupView.this.getContext());setFocusable(false);setClickable(false);name.setTag("wt-heading");count.setTag("wt-body");name.setTypeface(face);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);count.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);mini.setScaleType(ImageView.ScaleType.FIT_CENTER);for(View v:new View[]{mini,name,count}){v.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);addView(v);}setLayoutParams(new android.widget.AbsListView.LayoutParams(-1,dp(44)));}
+        void bind(MapsStore.Entry value){entry=value;name.setText(value.name);count.setText(value.players+"p");boolean on=selected!=null&&selected.id.equals(value.id);setSelected(on);setBackground(on?WarTable.row(getContext(),true):new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));setContentDescription(value.name+", "+value.players+" players"+(store.isInstalled(value)?", downloaded":""));Bitmap image=thumbnails.get(value.id);mini.setImageBitmap(image);
+            if(image==null&&active&&pendingThumbnails.add(value.id))try{thumbnailWorker.execute(()->{Bitmap loaded=null;try{loaded=previewBitmap(value);}catch(Exception ignored){}final Bitmap result=loaded;post(()->{pendingThumbnails.remove(value.id);if(!active)return;if(result!=null){thumbnails.put(value.id,result);if(entry!=null&&entry.id.equals(value.id))mini.setImageBitmap(result);}});});}catch(java.util.concurrent.RejectedExecutionException ignored){pendingThumbnails.remove(value.id);}
         }
-
-        @Override protected void onMeasure(int widthSpec, int heightSpec) {
-            int width = MeasureSpec.getSize(widthSpec), height = MeasureSpec.getSize(heightSpec), pad = dp(8);
-            int countWidth = Math.min(Math.max(0, width - pad * 2), (int) Math.ceil(count.getPaint().measureText(count.getText().toString())) + dp(2));
-            count.measure(MeasureSpec.makeMeasureSpec(countWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-            name.measure(MeasureSpec.makeMeasureSpec(Math.max(0, width - pad * 2 - countWidth - dp(5)), MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
-            setMeasuredDimension(width, height);
-        }
-
-        @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-            int pad = dp(8); name.layout(pad, 0, pad + name.getMeasuredWidth(), getHeight());
-            count.layout(getWidth() - pad - count.getMeasuredWidth(), 0, getWidth() - pad, getHeight());
-        }
-
-        @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
-            super.onInitializeAccessibilityNodeInfo(info); info.setClassName(Button.class.getName()); info.setSelected(isSelected());
-        }
+        @Override protected void onMeasure(int ws,int hs){int w=MeasureSpec.getSize(ws),h=dp(Math.max(44,(int)(getResources().getConfiguration().fontScale*34)));mini.measure(exact(dp(64)),exact(h-dp(6)));count.measure(exact(dp(32)),exact(h));name.measure(exact(Math.max(0,w-dp(110))),exact(h));setMeasuredDimension(w,h);}
+        @Override protected void onLayout(boolean c,int l,int t,int r,int b){mini.layout(dp(4),dp(3),dp(68),getHeight()-dp(3));name.layout(dp(74),0,getWidth()-dp(36),getHeight());count.layout(getWidth()-dp(34),0,getWidth()-dp(4),getHeight());}
+        private int exact(int n){return MeasureSpec.makeMeasureSpec(Math.max(0,n),MeasureSpec.EXACTLY);}
+        @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.setClassName(Button.class.getName());info.setSelected(isSelected());}
     }
 
     private AdapterView.OnItemSelectedListener selection(Runnable action) {
@@ -606,7 +419,7 @@ final class MapsSetupView extends FrameLayout {
         Spinner spinner = new Spinner(getContext());
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(getContext(), android.R.layout.simple_spinner_item, values) {
             @Override public View getView(int position, View view, ViewGroup parent) {
-                TextView text = (TextView) super.getView(position, view, parent); text.setTag("wt-heading");text.setTypeface(face);text.setTextSize(14); text.setTextColor(TowersTheme.TEXT);
+                TextView text = (TextView) super.getView(position, view, parent); text.setTag("wt-heading");text.setTypeface(face);text.setTextSize(12); text.setTextColor(TowersTheme.TEXT);
                 text.setSingleLine(true); text.setEllipsize(android.text.TextUtils.TruncateAt.END); text.setGravity(Gravity.CENTER_VERTICAL);
                 text.setPadding(dp(8), dp(3), dp(4), dp(3)); return text;
             }
@@ -615,14 +428,14 @@ final class MapsSetupView extends FrameLayout {
             }
         };
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); spinner.setAdapter(adapter);
-        spinner.setBackground(TowersTheme.control(getContext(), TowersTheme.CONTROL, 4));spinner.setPadding(0,0,0,0); return spinner;
+        spinner.setBackground(compactPlate(false));spinner.setPadding(0,0,0,0); return spinner;
     }
     private Button button(String label, boolean primary) {
         Button button = new Button(getContext()); button.setText(label); button.setTypeface(face); button.setTextSize(13); button.setAllCaps(false);
         button.setMinWidth(0); button.setMinimumWidth(0); button.setMinimumHeight(0); button.setMinHeight(0); button.setPadding(dp(12), 0, dp(12), 0);
         button.setTextColor(TowersTheme.buttonText(primary)); button.setBackground(new RippleDrawable(ColorStateList.valueOf(primary ? TowersTheme.PRIMARY_RIPPLE : TowersTheme.RIPPLE), TowersTheme.control(getContext(), primary ? TowersTheme.PRIMARY : TowersTheme.CONTROL, 4), null)); return button;
     }
-    private TextView text(String label, float size, int color) { TextView text = new TextView(getContext()); text.setText(label); text.setTextSize(size); text.setTextColor(color); text.setGravity(Gravity.CENTER_VERTICAL); return text; }
+    private TextView text(String label, float size, int color) { TextView text = new TextView(getContext());text.setTypeface(WarTable.regular(getContext())); text.setText(label); text.setTextSize(size); text.setTextColor(color); text.setGravity(Gravity.CENTER_VERTICAL); return text; }
     private LinearLayout row() { LinearLayout layout = new LinearLayout(getContext()); layout.setOrientation(LinearLayout.HORIZONTAL); layout.setGravity(Gravity.CENTER_VERTICAL); return layout; }
     private LinearLayout column() { LinearLayout layout = new LinearLayout(getContext()); layout.setOrientation(LinearLayout.VERTICAL); return layout; }
     private LinearLayout.LayoutParams weighted(float weight, int height, int left) { LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, height, weight); params.leftMargin = dp(left); return params; }

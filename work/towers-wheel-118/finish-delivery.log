@@ -1,0 +1,33 @@
+PASS delivery TDN2 live wave in header right with logo
+PASS delivery TDN2 incoming below header and skip touch size
+PASS DELIVERY TDN2 main seven actions
+PASS DELIVERY TDN2 menu has only supported visible actions
+PASS DELIVERY delivery TDN2 final native Save completes
+delivery TDN2-final-saved
+PASS delivery TDN2 normal Android Back return
+delivery-wave-final-ready
+PASS DELIVERY delivery-wave final native world
+PASS delivery Wave live wave in header right with logo
+PASS delivery Wave incoming below header and skip touch size
+PASS DELIVERY Wave main seven actions
+PASS DELIVERY Wave menu has only supported visible actions
+PASS DELIVERY Delivery Wave correct map identity
+PASS delivery Wave normal Android Back return
+delivery-crystal-final-ready
+Traceback (most recent call last):
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\finish-delivery118.py", line 15, in <module>
+    f.route_tap('‹ BACK');r=f.routes.native();f.route_tap(next(b['text'] for b in r['controls'] if b['text'].startswith('REWARDS ')));f.route_tap('CRYSTAL SKIRMISH');f.loaded('delivery-crystal','skirmish');wheel('Crystal',False);s=f.state();check('Crystal retains its native FFA identity and no wave HUD',s['ffa']['map']=='crystal-skirmish' and f.e("document.getElementById('cw-wave').hidden"),s['ffa']);f.menu();f.shot('DELIVERY-crystal-supported-menu');f.tap('#cw-centre');n=f.bo();check('Crystal native Build opens',n['last']['accepted'] and f.state()['panels']['buildOpen'],n['group']);f.bc();f.leave('delivery Crystal')
+                                                                                                                                                                      ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\final-checks118.py", line 10, in loaded
+    ready();routes.wait(lambda n:n['loadingOverlay'] is None,25);shot(name+'-final-ready');s=state();check(name+' final native world',s['wheel']['mode']==mode and s['worldReady'] and s['hudReady'],s.get('compatibility'));return s
+                                                                                             ~~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\qa118.py", line 11, in state
+    def state():return e((Q/'state.js').read_text())
+                       ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\qa118.py", line 10, in e
+    def e(code):budget();return live109.evaluate(code)
+                ~~~~~~^^
+  File "C:\timerApp\fresh-github-0994-20261119\work\towers-wheel-118\qa118.py", line 9, in budget
+    if time.time()>=DEADLINE:raise RuntimeError('One-hour ceiling reached. Stop; extension requires explicit approval.')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: One-hour ceiling reached. Stop; extension requires explicit approval.

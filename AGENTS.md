@@ -1,3 +1,9 @@
+## Required Campaign Build regression memory
+
+Before changing Build controls or repeating this investigation, read [Campaign Build error diagnosis and fixes — 0.99.113](docs/qa/CAMPAIGN-BUILD-CONTROLS-0.99.113-2026-11-27.md). The exact Build-close-Build failure was reproduced: a completed `headerRequest` remained pending, so reopening took the close branch. The record includes the Promise/request-identity repair, selected-row colour fix, native HQ artwork provenance, exact tested artifact hashes, passing native/screen checks and limits. Opening Research or Manufacturing between Build attempts concealed the original bug; use the direct regression sequence. Reuse the prepared fixture, count setup/recovery against any test ceiling and stop when the relevant checks pass.
+
+This user-requested GitHub update is documentation only. The recorded 0.99.113 app implementation and artifacts remain local test deliveries; do not infer app-code/APK publication approval from these notes.
+
 ## Required Warzone renderer and QA preflight
 
 Before further Warzone renderer investigation, emulator recovery or gameplay QA, read [Terrain rendering diagnosis and test workflow — 2026-11-27](docs/qa/TERRAIN-RENDERING-AND-TEST-WORKFLOW-2026-11-27.md). Reuse its confirmed findings, preserved fixture and evidence. Compressed terrain texture arrays fail on the recorded SwiftShader fixture; the launcher rewrites native graphics settings at startup, so a persisted compression toggle alone is not a lasting fix. A permanent compatibility fallback remains unimplemented. Diagnose the cause instead of repeatedly reporting the symptom; verify the effective setting and screen before claiming a fixture is fixed. Keep tests focused, finish when relevant checks pass, and count setup/recovery against any ceiling. The user's 2026-11-27 GitHub request authorizes this documentation update only, not app-code or APK publication.

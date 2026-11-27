@@ -1,3 +1,7 @@
+## Required Warzone renderer and QA preflight
+
+Before further Warzone renderer investigation, emulator recovery or gameplay QA, read [Terrain rendering diagnosis and test workflow — 2026-11-27](docs/qa/TERRAIN-RENDERING-AND-TEST-WORKFLOW-2026-11-27.md). Reuse its confirmed findings, preserved fixture and evidence. Compressed terrain texture arrays fail on the recorded SwiftShader fixture; the launcher rewrites native graphics settings at startup, so a persisted compression toggle alone is not a lasting fix. A permanent compatibility fallback remains unimplemented. Diagnose the cause instead of repeatedly reporting the symptom; verify the effective setting and screen before claiming a fixture is fixed. Keep tests focused, finish when relevant checks pass, and count setup/recovery against any ceiling. The user's 2026-11-27 GitHub request authorizes this documentation update only, not app-code or APK publication.
+
 # Authorized Repair test0.93
 
 2026-11-17: user authorized Medium damage automaticretreat for all owned combat units map-wide and newproduction, with ALLCOMBAT protecting returning/repairing/rearming units. Normal signed testAPK and complete source only. No VPS/updatefeed/GitHub/GooglePlay publication; noAAB. Initial unmanagedpolicy preserves loaded native stances; ON enforces Medium, OFF Never for future automaticretreats and lets active repair finish. Preserve existingfallbacks/saves. ExactAPK native/emulatorchecks required. Owned5562 only.

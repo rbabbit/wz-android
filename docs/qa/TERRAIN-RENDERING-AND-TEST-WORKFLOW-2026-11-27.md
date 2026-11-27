@@ -1,8 +1,11 @@
 # Terrain rendering diagnosis and test workflow — 27 November 2026
 
+> **Latest, 0.99.117:** Campaign's verified SwiftShader-only startup fallback also covers FFA, downloaded Maps and Challenge through `index-ffa.html` and `index-challenge.html`. All three exact-APK launches reported SwiftShader, effective `textureCompression=0`, and visibly textured terrain. See [the shared UI/renderer-parity record](SKIRMISH-CAMPAIGN-UI-0.99.117-2026-11-27.md). Reuse the installed a_maze and prepared saves in owned5562; do not repeat the compressed-array investigation. Physical hardware was not newly tested. Older not-implemented/other-entry-points-unchanged statements below are historical.
+
+
 Read this before further Warzone renderer investigation, emulator recovery or gameplay QA. The user requested this record so future work reuses the findings and avoids wasting time and credits.
 
-## Current conclusion and outstanding work
+## Original 0.99.110 conclusion (historical; superseded above)
 
 **The compressed terrain texture-array path renders black on the owned emulator's SwiftShader graphics backend. Disabling texture compression restores visible terrain.** This was reproduced with Quick Game / Greenhaven using a controlled diagnostic APK, then confirmed by returning to the normal APK with compression enabled and observing black terrain again.
 

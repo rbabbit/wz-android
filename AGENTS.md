@@ -1,3 +1,7 @@
+## Shared Campaign/skirmish in-game UI memory
+
+Before FFA/Maps/Challenge UI work, read [the 0.99.117 shared layout and fixture record](docs/qa/SKIRMISH-CAMPAIGN-UI-0.99.117-2026-11-27.md). Use stable `__warzoneFfaConfig.mode`; the startup boolean becomes a controller object. Campaign and these modes share seven main sectors, an in-place menu and a clean header, retaining supported mode services. The verified SwiftShader fallback now covers their launchers. Reuse installed a_maze and the three native Save fixtures in owned5562; restore any isolated daily-access key. Save is automatic, and compact CSS viewport width differs from physical pixels: observe actual state/geometry. Stop focused checks when they pass. Documentation-only memory; no app/APK/feed/Play publication approval.
+
 ## Campaign video-download UI memory
 
 For Campaign progress or UI-default work, read [Campaign download header and default — 0.99.115](docs/qa/CAMPAIGN-DOWNLOAD-UI-0.99.115-2026-11-27.md). Progress was already updating below the long dossier scroll; it now appears at the top and the full header disappears on verified readiness. Command Wheel is the unset-preference default; explicit choices persist. UIAutomator can return stale changing button text: inspect actual screenshots and native view bounds. The real transfer ran once; compact progress is a disclosed diagnostic render. Restore prepared movies, preference and network speed, then stop focused checks. Documentation-only memory; no app/APK/feed/Play publication authorization.

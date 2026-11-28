@@ -22,7 +22,7 @@
   globalThis.PcSocket={receive(id,type,payload){const e={id,type,payload};deliver(e);channel.postMessage({event:e});}};
   const Original=globalThis.WebSocket;
   class RawTcp extends EventTarget {
-    constructor(url,protocols){super();const u=new URL(url);this.id=Math.floor(Math.random()*2000000000)+1;this.url=url;this.readyState=0;this.binaryType='arraybuffer';this.bufferedAmount=0;this.protocol='binary';this.extensions='';sockets.set(this.id,this);command({action:'open',id:this.id,host:u.hostname,port:Number(u.port||80)});}
+    constructor(url,protocols){super();const u=new URL(url);const host=u.hostname.startsWith('[')&&u.hostname.endsWith(']')?u.hostname.slice(1,-1):u.hostname;this.id=Math.floor(Math.random()*2000000000)+1;this.url=url;this.readyState=0;this.binaryType='arraybuffer';this.bufferedAmount=0;this.protocol='binary';this.extensions='';sockets.set(this.id,this);command({action:'open',id:this.id,host,port:Number(u.port||80)});}
     dispatchEvent(e){super.dispatchEvent(e);this['on'+e.type]?.call(this,e);return true;}
     send(data){if(this.readyState!==1)throw new DOMException('Socket is not open','InvalidStateError');const a=ArrayBuffer.isView(data)?data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength):data;if(!(a instanceof ArrayBuffer))throw TypeError('Only binary TCP payloads supported');command({action:'send',id:this.id,data:a});}
     close(){if(this.readyState>=2)return;this.readyState=2;command({action:'close',id:this.id});}

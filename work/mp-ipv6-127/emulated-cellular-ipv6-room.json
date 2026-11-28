@@ -1,0 +1,313 @@
+{
+  "phase": "room",
+  "report": {
+    "visible": true,
+    "generation": "mp-room-1",
+    "revision": 3,
+    "pending": null,
+    "art": 4,
+    "composerOpen": false,
+    "quickOpen": false,
+    "slotsOpen": false,
+    "mapOpen": false,
+    "chatScroll": 0,
+    "sound": {
+      "sounds": 0,
+      "presses": 0,
+      "cancellations": 0
+    },
+    "feedback": "",
+    "messages": 2
+  },
+  "native": {
+    "blind": false,
+    "generation": "mp-room-1",
+    "hostPlayer": 13,
+    "isHost": false,
+    "local": {
+      "downloading": false,
+      "ready": false,
+      "spectator": false
+    },
+    "localPlayer": 0,
+    "localPosition": 0,
+    "mapHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "mapName": "Sk-Mountain",
+    "mapPreview": {
+      "channels": 3,
+      "file": "/tmp/mp-mobile-room-preview.rgb",
+      "generation": "mp-room-1",
+      "height": 96,
+      "mapHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "mapName": "Sk-Mountain",
+      "reason": "",
+      "revision": 4,
+      "status": "ready",
+      "width": 96
+    },
+    "maxPlayers": 4,
+    "messages": [
+      {
+        "kind": "system",
+        "seq": 1,
+        "text": "Lobby slash commands enabled. Type /help to see details."
+      },
+      {
+        "kind": "system",
+        "seq": 2,
+        "text": "NOTICE: Please check Ready so the game can begin"
+      }
+    ],
+    "options": [
+      {
+        "label": "Power",
+        "value": "Medium"
+      },
+      {
+        "label": "Bases",
+        "value": "Advanced bases"
+      },
+      {
+        "label": "Technology",
+        "value": "T1"
+      },
+      {
+        "label": "Alliances",
+        "value": "Locked teams"
+      },
+      {
+        "label": "Scavengers",
+        "value": "Off"
+      },
+      {
+        "label": "VTOL",
+        "value": "Allowed"
+      }
+    ],
+    "permissions": {
+      "allowedPositions": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "allowedTeams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "canPlay": false,
+      "canPosition": true,
+      "canQuickChat": true,
+      "canReady": true,
+      "canSpectate": true,
+      "canTeam": true,
+      "chatMaxBytes": 254,
+      "chatMode": "enabled",
+      "readyReason": "",
+      "spectatorReason": ""
+    },
+    "players": [
+      {
+        "ai": false,
+        "allocated": true,
+        "closed": false,
+        "color": 4,
+        "downloading": false,
+        "host": false,
+        "id": 0,
+        "local": true,
+        "name": "Player(m)",
+        "ping": null,
+        "position": 0,
+        "ready": false,
+        "spectator": false,
+        "team": 0
+      },
+      {
+        "ai": true,
+        "allocated": false,
+        "closed": false,
+        "color": 8,
+        "downloading": false,
+        "host": false,
+        "id": 1,
+        "local": false,
+        "name": "Commander",
+        "ping": null,
+        "position": 1,
+        "ready": false,
+        "spectator": false,
+        "team": 1
+      },
+      {
+        "ai": true,
+        "allocated": false,
+        "closed": false,
+        "color": 0,
+        "downloading": false,
+        "host": false,
+        "id": 2,
+        "local": false,
+        "name": "Commander",
+        "ping": null,
+        "position": 2,
+        "ready": false,
+        "spectator": false,
+        "team": 2
+      },
+      {
+        "ai": true,
+        "allocated": false,
+        "closed": false,
+        "color": 7,
+        "downloading": false,
+        "host": false,
+        "id": 3,
+        "local": false,
+        "name": "Commander",
+        "ping": null,
+        "position": 3,
+        "ready": false,
+        "spectator": false,
+        "team": 3
+      },
+      {
+        "ai": false,
+        "allocated": true,
+        "closed": false,
+        "color": 11,
+        "downloading": false,
+        "host": true,
+        "id": 13,
+        "local": false,
+        "name": "Room Host",
+        "ping": 4000,
+        "position": 13,
+        "ready": false,
+        "spectator": true,
+        "team": 13
+      }
+    ],
+    "quickChat": [
+      {
+        "group": "Requests",
+        "id": 3,
+        "text": "I want to play"
+      },
+      {
+        "group": "Requests",
+        "id": 2,
+        "text": "I want to spectate"
+      },
+      {
+        "group": "Requests",
+        "id": 4,
+        "text": "I want to switch teams"
+      },
+      {
+        "group": "Requests",
+        "id": 5,
+        "text": "Please check Ready so we can start"
+      },
+      {
+        "group": "Requests",
+        "id": 6,
+        "text": "Please wait"
+      },
+      {
+        "group": "Requests",
+        "id": 7,
+        "text": "Let's go!"
+      },
+      {
+        "group": "Notices",
+        "id": 8,
+        "text": "Almost ready"
+      },
+      {
+        "group": "Notices",
+        "id": 9,
+        "text": "Ready"
+      },
+      {
+        "group": "Notices",
+        "id": 10,
+        "text": "Be right back"
+      },
+      {
+        "group": "Notices",
+        "id": 11,
+        "text": "I'm back"
+      },
+      {
+        "group": "Reactions",
+        "id": 12,
+        "text": "Yes"
+      },
+      {
+        "group": "Reactions",
+        "id": 13,
+        "text": "No"
+      },
+      {
+        "group": "Reactions",
+        "id": 14,
+        "text": "Maybe"
+      },
+      {
+        "group": "Reactions",
+        "id": 15,
+        "text": "Not yet"
+      },
+      {
+        "group": "Reactions",
+        "id": 16,
+        "text": "Soon"
+      },
+      {
+        "group": "Reactions",
+        "id": 17,
+        "text": "Thank you"
+      },
+      {
+        "group": "Reactions",
+        "id": 18,
+        "text": "No problem"
+      },
+      {
+        "group": "Reactions",
+        "id": 0,
+        "text": "Hey everyone!"
+      },
+      {
+        "group": "Reactions",
+        "id": 1,
+        "text": "Welcome!"
+      },
+      {
+        "group": "Reactions",
+        "id": 21,
+        "text": "Sorry, I don't understand. (Use Quick Chat?)"
+      }
+    ],
+    "ready": true,
+    "readyPlayers": 3,
+    "revision": 3,
+    "roomName": "Private MP122 Test",
+    "version": 79,
+    "waitingPlayers": 1
+  },
+  "viewport": [
+    1302,
+    554
+  ],
+  "errors": [
+    "warning |20:47:12: [resetMappings:102] Loading key map failed, forcing defaults (**Further warnings of this type are suppressed.)",
+    "warning |20:47:13: [operator():1036] Update check request failed with error \"Returned Error\", and HTTP response code: 0 (**Further warnings of this type are suppressed.)",
+    "warning |20:47:13: [operator():876] No more URLs to fetch - failed update check (**Further warnings of this type are suppressed.)",
+    "warning |20:47:13: [checkConnectionsReadable:83] poll timed out after waiting for 0 milliseconds (**Further warnings of this type are suppressed.)",
+    "warning |20:47:13: [checkConnectionsWritable:93] poll timed out after waiting for 50 milliseconds (**Further warnings of this type are suppressed.)"
+  ]
+}

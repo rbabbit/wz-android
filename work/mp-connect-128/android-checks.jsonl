@@ -1,0 +1,22 @@
+{"name": "wifi-ipv6 join requested", "passed": true, "detail": null, "utc": "2026-11-28T21:23:02.733999+00:00"}
+{"name": "wifi-ipv6 actual native waiting room accepted", "passed": true, "detail": null, "utc": "2026-11-28T21:23:08.670730+00:00"}
+{"name": "Real Android IPv6 relay accepted TCP", "passed": true, "detail": {"address": "/[::1]:22127", "accepted": 1}, "utc": "2026-11-28T21:24:20.155812+00:00"}
+{"name": "IPv6 room chat round-trip", "passed": true, "detail": null, "utc": "2026-11-28T21:24:20.735608+00:00"}
+{"name": "wifi-ipv6 return and input restoration", "passed": true, "detail": null, "utc": "2026-11-28T21:24:21.791668+00:00"}
+{"name": "wifi-ipv4 join requested", "passed": true, "detail": null, "utc": "2026-11-28T21:24:22.113882+00:00"}
+{"name": "wifi-ipv4 actual native waiting room accepted", "passed": true, "detail": null, "utc": "2026-11-28T21:24:25.876190+00:00"}
+{"name": "wifi-ipv4 return and input restoration", "passed": true, "detail": null, "utc": "2026-11-28T21:24:26.932965+00:00"}
+{"name": "ipv4-refused returns actual TCP failure before handshake timeout", "passed": true, "detail": {"phase": "lobby", "notice": "Failed to open connection: [14] Connection refused\nConnect failed (wifi-validated): ConnectException: failed to connect to /127.0.0.1 (port 22128) from /127.0.0.1 (port 54144) after 10000ms: isConnected failed: ECONNREFUSED (Connection refused)", "active": false, "sockets": []}, "utc": "2026-11-28T21:25:24.985962+00:00"}
+{"name": "ipv4-refused includes Android connection cause", "passed": true, "detail": "Failed to open connection: [14] Connection refused\nConnect failed (wifi-validated): ConnectException: failed to connect to /127.0.0.1 (port 22128) from /127.0.0.1 (port 54144) after 10000ms: isConnected failed: ECONNREFUSED (Connection refused)", "utc": "2026-11-28T21:25:24.986534+00:00"}
+{"name": "ipv4-refused bounded completion", "passed": true, "detail": 6.43, "utc": "2026-11-28T21:25:26.900623+00:00"}
+{"name": "ipv6-refused returns actual TCP failure before handshake timeout", "passed": true, "detail": {"phase": "lobby", "notice": "Failed to open connection: [14] Connection refused\nConnect failed (wifi-validated): ConnectException: failed to connect to /::1 (port 22128) from /::1 (port 53614) after 10000ms: isConnected failed: ECONNREFUSED (Connection refused)", "active": false, "sockets": []}, "utc": "2026-11-28T21:25:31.733661+00:00"}
+{"name": "ipv6-refused includes Android connection cause", "passed": true, "detail": "Failed to open connection: [14] Connection refused\nConnect failed (wifi-validated): ConnectException: failed to connect to /::1 (port 22128) from /::1 (port 53614) after 10000ms: isConnected failed: ECONNREFUSED (Connection refused)", "utc": "2026-11-28T21:25:31.734101+00:00"}
+{"name": "ipv6-refused bounded completion", "passed": true, "detail": 6.12, "utc": "2026-11-28T21:25:33.463945+00:00"}
+{"name": "Validated emulated cellular default", "passed": true, "detail": "101", "utc": "2026-11-28T21:25:34.205519+00:00"}
+{"name": "Public room list still loads on emulated cellular", "passed": true, "detail": 17, "utc": "2026-11-28T21:25:35.065141+00:00"}
+{"name": "cellular-ipv4-after-failure join requested", "passed": true, "detail": null, "utc": "2026-11-28T21:25:35.395787+00:00"}
+{"name": "cellular-ipv4-after-failure actual native waiting room accepted", "passed": true, "detail": null, "utc": "2026-11-28T21:25:39.580908+00:00"}
+{"name": "cellular-ipv4-after-failure return and input restoration", "passed": true, "detail": null, "utc": "2026-11-28T21:25:40.731056+00:00"}
+{"name": "cellular-ipv6-after-failure join requested", "passed": true, "detail": null, "utc": "2026-11-28T21:25:41.338669+00:00"}
+{"name": "cellular-ipv6-after-failure actual native waiting room accepted", "passed": true, "detail": null, "utc": "2026-11-28T21:25:45.493719+00:00"}
+{"name": "cellular-ipv6-after-failure return and input restoration", "passed": true, "detail": null, "utc": "2026-11-28T21:25:49.472833+00:00"}

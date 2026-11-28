@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const byId=id=>document.getElementById(id), sockets=new Map();
- let frame=null,poll=null,closeTimer=null,generation=0,everReceived=false,roomEstablished=false;
+ let frame=null,poll=null,closeTimer=null,generation=0,everReceived=false,roomEstablished=false,transportFailures=[];
  let nativeLoading=false,terminalJoinFailure=false,lastMessage='',lastReason='',lastReasonKind='',lastMode=null,reasonCapture=null;
  let matchStartCounted=false;
  let matchMap='',matchCapacity=0;
@@ -194,7 +194,7 @@
    lastReason='';lastReasonKind='';updateMode();
   }
   if(kick)captureReason('kick',kick[1]);
-  else if(failed){captureReason('join',failed[1]);terminalJoinFailure=true;queueReturn(true);}
+  else if(failed){captureReason('join',failed[1]+(/Failed to open connection/i.test(failed[1])&&transportFailures.length?'\n'+transportFailures.slice(-2).join('\n'):''));terminalJoinFailure=true;queueReturn(true);}
   else if(timeout){captureReason('join','Host did not respond before timeout. Join stage: '+timeout[1]);terminalJoinFailure=true;queueReturn(true);}
   else if(!forceError&&reasonCapture&&!structured&&Date.now()-reasonCapture.at<1000&&reasonCapture.lines.length<10){
    // stderr callbacks can split one native multiline rejection into separate calls.
@@ -251,7 +251,7 @@
   if(!session.active)return;
   if(type==='open'){sockets.set(id,{received:0});terminalJoinFailure=false;cancelReturn();record('socket-open',id);}
   if(type==='data'){const socket=sockets.get(id);if(socket){socket.received+=Math.floor(String(payload||'').length*3/4);everReceived=true;}}
-  if(type==='error')session.message(String(payload||'Connection error'),true);
+  if(type==='error'){const detail=String(payload||'Connection error').slice(0,600);transportFailures.push(detail);if(transportFailures.length>3)transportFailures.shift();session.message(detail,true);}
   if(type==='close'){
    const socket=sockets.get(id);sockets.delete(id);record('socket-close',{id,received:socket?.received||0});
    // A failed candidate can receive bytes before a redirect/fallback endpoint.
@@ -262,7 +262,7 @@
   if(session.active)return false;
   if(!savePlayerName())return false;
   if(!nativeSessionActive(true)){byId('notice').textContent='Could not start multiplayer. Please reopen Multiplayer.';byId('notice').hidden=false;return false;}
-  generation++;session.active=true;session.arguments=Array.from(args);everReceived=false;roomEstablished=false;matchStartCounted=false;matchMap='';matchCapacity=0;
+  generation++;session.active=true;session.arguments=Array.from(args);everReceived=false;roomEstablished=false;transportFailures=[];matchStartCounted=false;matchMap='';matchCapacity=0;
   nativeLoading=false;nativeUi=null;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();returning=false;terminalJoinFailure=false;lastMessage='';lastReason='';lastReasonKind='';lastMode=null;reasonCapture=null;sockets.clear();cancelReturn();cover('Joining game','Starting Warzone…');
   byId('setup').hidden=true;byId('notice').hidden=true;byId('engine-host').hidden=false;byId('room-leave').hidden=false;
   let musicSession='';try{musicSession=String(JSON.parse(AndroidMultiplayerMusic.musicState()).session||'');}catch{}

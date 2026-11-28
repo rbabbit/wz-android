@@ -1,3 +1,19 @@
+## Authorized 0.99.128 publication — 2026-11-28
+
+User confirmed128 works on their reported mobile-data issue, then explicitly requested ALL current changes on GitHub, VPS and SourceForge plus the signed Play AAB, with NO further testing. Publish the exact128 APK/source; retain125/126/127 artifacts and saves. Prepare live-ad publisher-signed AAB128 with existing install-time PAD. No Google Play Console submission or visibility change. Publication metadata/hashes and upload receipts do not imply new runtime QA. Preserve earlier recorded limits and source. See work/publication-128/AUTHORIZATION.json.
+
+## Multiplayer connection result correction — 0.99.128
+
+User127 failed on real4G/5G with AwaitingInitialNetcodeHandshakeAck. Read README-MULTIPLAYER-TCP-CONNECT-0.99.128.md and work/mp-connect-128/VERIFICATION.json. SOCKFS connect returned before Java OPEN; isolated native128 netsocket.cpp now waits on main-runtime peer OPEN/error from its connection worker and returns failures to native fallback before handshake. Retain active128 link (MP122 plus replaced TCP archive), all gameplay/UI objects,127 IPv6 hooks and frozen data. Do not relink from old122 recipe alone. Both refused-family checks and successful Wi-Fi/emulated-CELLULAR joins passed exact128, but real carrier/USA-phone confirmation remains required. Preserve bounded per-join Android causes and transport diagnostic, prior builds/saves. No publication/Play/feed authorization.
+
+## Multiplayer IPv6 support — 0.99.127
+
+User authorizes fixing IPv6 without breaking existing Wi-Fi/mobile-data connections. Read README-MULTIPLAYER-IPV6-0.99.127.md and work/mp-ipv6-127/VERIFICATION.json. Retain AF_INET/AF_INET6 SOCKFS adaptation, bracketed URL/unbracketed Android host conversion and IPv6-only lobby eligibility in web/native models. Do not force a family or change DNS/Cronet/Java sockets/native retry ordering. Both build wrappers apply tools/multiplayer_ipv6.py; run it after manual MP relinks. Exact127 owned5562 checks use a disclosed external ::1 IPv6 TCP relay to an unlisted real PC host and emulator Wi-Fi/CELLULAR; not a real USA/carrier/physical-phone test. Existing failed-endpoint handshake timeout remains. Local demo-ad APK/complete source only, no publication/Play/feed approval. Retain125 and126 artifacts/saves.
+
+## Google Play AAB 0.99.126 — 2026-11-28
+
+User requested a version bump and the existing split delivery setup. Local signed AAB 0.99.126 / 95000226 is in Downloads, using the retained Play upload certificate, live AdMob configuration and install-time Play Asset Delivery pack warzone_data. Upload the single AAB; Google Play generates split packages. See work/play-126/DELIVERY.json. Focused bundle/signature/pack/16KB checks passed; 2461 runtime assets match125 by CRC/size, excluding APK compiler optimization profiles. No new runtime tests or Play Console upload. Published125 APK/feed/source archives remain unchanged. Preserve this PAD setup for future Play builds; keep signing secrets outside source/logs.
+
 ## Published 0.99.125 — 2026-11-28
 
 Exact tested125 is now published under the user’s explicit authorization: all accumulated source on GitHub main/release branch, stable v0.99.125 with eight hash-verified assets, SourceForge full ZIP/APK/README/checksums, VPS 95000225 feed and SourceForge125 download link. See docs/releases/0.99.125-published.md and work/publication-125/PUBLICATION.json. Previous119 APK/feed backup retained; public SourceForge APK, VPS staged APK and all six stored SF file hashes checked. The user curtailed additional publication checks; no second full public VPS APK download was run. No rebuilt APK, new gameplay-test claims, Play/AAB or visibility change. Earlier local-only statements describe their original stages. Future builds still require the user’s exact-build approval.

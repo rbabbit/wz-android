@@ -1,0 +1,275 @@
+{
+  "version": "0.99.127",
+  "exactDeliveryAPKInstalled": true,
+  "apkSHA256": "4ca293a6d72d08870fab6aba57ab2aa4fc383b7c0c67123465371b963a2c718d",
+  "AndroidChecks": [
+    {
+      "name": "wifi-ipv6 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:18.646628+00:00"
+    },
+    {
+      "name": "wifi-ipv6 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:24.317670+00:00"
+    },
+    {
+      "name": "Real Android IPv6 relay accepted TCP",
+      "passed": true,
+      "detail": {
+        "address": "/[::1]:22127",
+        "accepted": 1
+      },
+      "utc": "2026-11-28T20:59:30.136390+00:00"
+    },
+    {
+      "name": "IPv6 room chat round-trip",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:30.727383+00:00"
+    },
+    {
+      "name": "wifi-ipv6 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:31.335101+00:00"
+    },
+    {
+      "name": "wifi-ipv4 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:31.764365+00:00"
+    },
+    {
+      "name": "wifi-ipv4 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:35.346682+00:00"
+    },
+    {
+      "name": "wifi-ipv4 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:41.251347+00:00"
+    },
+    {
+      "name": "emulated-cellular-ipv4 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:46:56.164525+00:00"
+    },
+    {
+      "name": "emulated-cellular-ipv4 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:47:02.959256+00:00"
+    },
+    {
+      "name": "emulated-cellular-ipv4 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:47:09.956156+00:00"
+    },
+    {
+      "name": "emulated-cellular-ipv6 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:47:10.453722+00:00"
+    },
+    {
+      "name": "emulated-cellular-ipv6 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:47:15.223671+00:00"
+    },
+    {
+      "name": "emulated-cellular-ipv6 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:47:22.344656+00:00"
+    },
+    {
+      "name": "Emulated cellular is the validated active default",
+      "passed": true,
+      "detail": {
+        "network": "101",
+        "transport": "CELLULAR"
+      },
+      "utc": "2026-11-28T20:48:31.436950+00:00"
+    },
+    {
+      "name": "Final APK emulated cellular default confirmed",
+      "passed": true,
+      "detail": "101",
+      "utc": "2026-11-28T20:59:42.183737+00:00"
+    },
+    {
+      "name": "final-cellular-ipv4 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:42.540031+00:00"
+    },
+    {
+      "name": "final-cellular-ipv4 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:46.502808+00:00"
+    },
+    {
+      "name": "final-cellular-ipv4 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:52.473522+00:00"
+    },
+    {
+      "name": "final-cellular-ipv6 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:52.790943+00:00"
+    },
+    {
+      "name": "final-cellular-ipv6 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T20:59:56.136350+00:00"
+    },
+    {
+      "name": "final-cellular-ipv6 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T21:00:02.692693+00:00"
+    }
+  ],
+  "socketChecks": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "IPv4 socket remains accepted",
+        "passed": true
+      },
+      {
+        "name": "IPv6 socket accepted",
+        "passed": true
+      },
+      {
+        "name": "Unrelated address family still rejected",
+        "passed": true
+      },
+      {
+        "name": "Invalid socket type still rejected",
+        "passed": true
+      },
+      {
+        "name": "IPv4 binary TCP round-trip",
+        "passed": true
+      },
+      {
+        "name": "IPv4 bridge host normalized",
+        "passed": true
+      },
+      {
+        "name": "IPv4 URL unchanged",
+        "passed": true
+      },
+      {
+        "name": "IPv4 close cleans up native socket",
+        "passed": true
+      },
+      {
+        "name": "IPv6 binary TCP round-trip",
+        "passed": true
+      },
+      {
+        "name": "IPv6 bridge host normalized",
+        "passed": true
+      },
+      {
+        "name": "IPv6 URL uses required brackets",
+        "passed": true
+      },
+      {
+        "name": "IPv6 close cleans up native socket",
+        "passed": true
+      },
+      {
+        "name": "expanded IPv6 binary TCP round-trip",
+        "passed": true
+      },
+      {
+        "name": "expanded IPv6 bridge host normalized",
+        "passed": true
+      },
+      {
+        "name": "expanded IPv6 close cleans up native socket",
+        "passed": true
+      },
+      {
+        "name": "IPv4-mapped IPv6 binary TCP round-trip",
+        "passed": true
+      },
+      {
+        "name": "IPv4-mapped IPv6 bridge host normalized",
+        "passed": true
+      },
+      {
+        "name": "IPv4-mapped IPv6 close cleans up native socket",
+        "passed": true
+      },
+      {
+        "name": "hostname binary TCP round-trip",
+        "passed": true
+      },
+      {
+        "name": "hostname bridge host normalized",
+        "passed": true
+      },
+      {
+        "name": "hostname close cleans up native socket",
+        "passed": true
+      }
+    ],
+    "fixture": "Node VM executes actual shipped loader methods and bridge against local IPv4/IPv6 TCP echo servers; not an Android or carrier test"
+  },
+  "lobbyChecks": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "IPv4",
+        "passed": true
+      },
+      {
+        "name": "IPv6 only",
+        "passed": true
+      },
+      {
+        "name": "dual-stack",
+        "passed": true
+      },
+      {
+        "name": "no TCP",
+        "passed": true
+      },
+      {
+        "name": "full IPv6",
+        "passed": true
+      },
+      {
+        "name": "wrong version",
+        "passed": true
+      },
+      {
+        "name": "unknown count IPv6",
+        "passed": true
+      }
+    ]
+  },
+  "nativeLobbyMatrixChecks": 26,
+  "fixture": "Owned emulator5562, real unlisted desktop4.7 host. External QA-only IPv6 ::1 TCP relay forwards to that host; shipped engine and Android raw TCP bridge perform actual room/handshake/chat. Wi-Fi and emulated CELLULAR default verified. No public-opponent games or carrier network used.",
+  "limits": [
+    "USA tester network and physical mobile-data/Wi-Fi not available; request their confirmation.",
+    "Rejected IPv6 endpoint returns via existing native handshake timeout (~10s); retry/error policy unchanged.",
+    "Initial observer fixtures called an unexported helper and inspected the wrong chat DOM ID; corrected without product changes. Initial cellular observation raced the radio switch; final checks waited for actual validated CELLULAR."
+  ]
+}

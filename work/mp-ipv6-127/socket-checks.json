@@ -1,0 +1,90 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "IPv4 socket remains accepted",
+      "passed": true
+    },
+    {
+      "name": "IPv6 socket accepted",
+      "passed": true
+    },
+    {
+      "name": "Unrelated address family still rejected",
+      "passed": true
+    },
+    {
+      "name": "Invalid socket type still rejected",
+      "passed": true
+    },
+    {
+      "name": "IPv4 binary TCP round-trip",
+      "passed": true
+    },
+    {
+      "name": "IPv4 bridge host normalized",
+      "passed": true
+    },
+    {
+      "name": "IPv4 URL unchanged",
+      "passed": true
+    },
+    {
+      "name": "IPv4 close cleans up native socket",
+      "passed": true
+    },
+    {
+      "name": "IPv6 binary TCP round-trip",
+      "passed": true
+    },
+    {
+      "name": "IPv6 bridge host normalized",
+      "passed": true
+    },
+    {
+      "name": "IPv6 URL uses required brackets",
+      "passed": true
+    },
+    {
+      "name": "IPv6 close cleans up native socket",
+      "passed": true
+    },
+    {
+      "name": "expanded IPv6 binary TCP round-trip",
+      "passed": true
+    },
+    {
+      "name": "expanded IPv6 bridge host normalized",
+      "passed": true
+    },
+    {
+      "name": "expanded IPv6 close cleans up native socket",
+      "passed": true
+    },
+    {
+      "name": "IPv4-mapped IPv6 binary TCP round-trip",
+      "passed": true
+    },
+    {
+      "name": "IPv4-mapped IPv6 bridge host normalized",
+      "passed": true
+    },
+    {
+      "name": "IPv4-mapped IPv6 close cleans up native socket",
+      "passed": true
+    },
+    {
+      "name": "hostname binary TCP round-trip",
+      "passed": true
+    },
+    {
+      "name": "hostname bridge host normalized",
+      "passed": true
+    },
+    {
+      "name": "hostname close cleans up native socket",
+      "passed": true
+    }
+  ],
+  "fixture": "Node VM executes actual shipped loader methods and bridge against local IPv4/IPv6 TCP echo servers; not an Android or carrier test"
+}

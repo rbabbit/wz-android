@@ -352,7 +352,7 @@ public final class MultiplayerActivity extends Activity {
       try {
         Integer current=players.isNull("current")?null:players.getInt("current");
         rooms.add(new MultiplayerLobbyModel.Room(row.getString("id"),row.optString("map",""),row.optString("name",""),
-            current,players.getInt("max"),row.optBoolean("compatible"),row.optBoolean("ipv4Tcp"),row.optBoolean("private")));
+            current,players.getInt("max"),row.optBoolean("compatible"),row.optBoolean("ipv4Tcp"),row.optBoolean("ipv6Tcp"),row.optBoolean("private")));
       } catch (JSONException | IllegalArgumentException invalid) { /* Ignore malformed advertised rows. */ }
     }
     return rooms;
@@ -1250,7 +1250,7 @@ public final class MultiplayerActivity extends Activity {
                 Log.i(TAG, "Socket " + id + " opened");
                 new Thread(this::read, "pc-socket-read-" + id).start();
               } catch (IOException | RuntimeException error) {
-                finish("Connect failed: " + error.getClass().getSimpleName() + ": " + error.getMessage());
+                finish("Connect failed (" + lobbyNetworkSummary() + "): " + error.getClass().getSimpleName() + ": " + error.getMessage());
               }
             });
       } catch (RejectedExecutionException error) {

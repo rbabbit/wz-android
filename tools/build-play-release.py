@@ -1,6 +1,7 @@
 """Build the signed Play AAB with its install-time game-data pack."""
 from pathlib import Path
 import argparse, getpass, os, subprocess, sys
+from multiplayer_ipv6 import ensure_android_ipv6
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,6 +17,7 @@ def main():
     parser.add_argument('--online', action='store_true', help='Allow Gradle to fetch missing dependencies.')
     parser.add_argument('--bundle-only', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    ensure_android_ipv6(ROOT)
     if not args.test_ads and not (args.admob_app_id and args.admob_rewarded_unit):
         parser.error('Live Play ads require --admob-app-id and --admob-rewarded-unit (or WZ_ADMOB_* environment values).')
     if not args.keystore or not Path(args.keystore).is_file():

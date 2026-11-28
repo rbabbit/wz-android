@@ -74,12 +74,12 @@
       }
       const compatible = /^4\.7\.0(?:$|[\s+-])/.test(item.v)
         && item.netv.every((value, index) => value === expectedNetcode[index]);
-      const ipv4Tcp = item.conn.includes('tcp:ip4');
+      const ipv4Tcp = item.conn.includes('tcp:ip4'), ipv6Tcp = item.conn.includes('tcp:ip6');
       const open = players.max > 0 && (players.current === null || players.current < players.max);
       games.push({ id: item.id, name: item.name, version: item.v, map: typeof item.map === 'string' ? item.map : Array.isArray(item.map) && typeof item.map[0] === 'string' ? item.map[0] : '', players, connections: item.conn,
-        private: item.private === true, compatible, ipv4Tcp,
-        joinable: compatible && ipv4Tcp && open,
-        unavailable: !compatible ? 'Different engine version' : !ipv4Tcp ? 'IPv4 TCP unavailable' : !open ? 'Room full' : '' });
+        private: item.private === true, compatible, ipv4Tcp, ipv6Tcp,
+        joinable: compatible && (ipv4Tcp || ipv6Tcp) && open,
+        unavailable: !compatible ? 'Different engine version' : !(ipv4Tcp || ipv6Tcp) ? 'TCP unavailable' : !open ? 'Room full' : '' });
       if (games.length === 1000) break;
     }
     if (!games.length && rejected) throw Error('Unrecognized lobby response');
@@ -124,7 +124,7 @@
         : 'Advertised player slots; may include AI. Spectators are counted separately.';
       const join = document.createElement('button');
       join.type = 'button';
-      join.textContent = game.joinable ? 'JOIN' : !game.compatible ? 'VERSION' : !game.ipv4Tcp ? 'NO IPv4' : 'FULL';
+      join.textContent = game.joinable ? 'JOIN' : !game.compatible ? 'VERSION' : !(game.ipv4Tcp || game.ipv6Tcp) ? 'NO TCP' : 'FULL';
       join.title = game.joinable ? 'Join ' + name.textContent : game.unavailable;
       join.setAttribute('aria-label', game.joinable ? 'Join ' + name.textContent : name.textContent + ': ' + game.unavailable);
       join.disabled = !game.joinable;

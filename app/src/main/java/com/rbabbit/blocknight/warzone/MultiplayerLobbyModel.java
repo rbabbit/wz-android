@@ -13,22 +13,26 @@ final class MultiplayerLobbyModel {
         final String id, map, name;
         final Integer current;
         final int maximum;
-        final boolean compatible, ipv4, password;
+        final boolean compatible, ipv4, ipv6, password;
         Room(String id, String map, String name, Integer current, int maximum,
                 boolean compatible, boolean ipv4, boolean password) {
+            this(id,map,name,current,maximum,compatible,ipv4,false,password);
+        }
+        Room(String id, String map, String name, Integer current, int maximum,
+                boolean compatible, boolean ipv4, boolean ipv6, boolean password) {
             if (id == null || id.isEmpty() || id.length() > 256 || id.codePoints().anyMatch(p->Character.isWhitespace(p)||Character.isISOControl(p)))
                 throw new IllegalArgumentException("Invalid lobby room ID");
             if (maximum < 0 || maximum > 1024 || current != null && (current < 0 || current > maximum))
                 throw new IllegalArgumentException("Invalid advertised player count");
             this.id=id;this.map=bounded(map,512);this.name=bounded(name,512);
-            this.current=current;this.maximum=maximum;this.compatible=compatible;this.ipv4=ipv4;this.password=password;
+            this.current=current;this.maximum=maximum;this.compatible=compatible;this.ipv4=ipv4;this.ipv6=ipv6;this.password=password;
         }
-        boolean joinable() { return compatible && ipv4 && maximum > 0 && (current == null || current < maximum); }
+        boolean joinable() { return compatible && (ipv4 || ipv6) && maximum > 0 && (current == null || current < maximum); }
         String mapLabel() { return map.isEmpty() ? "Map not supplied" : map; }
         String roomLabel() { return (name.isEmpty() ? "Unnamed room" : name) + (password ? " · Password" : ""); }
         String counts() { return current == null ? "Up to " + maximum : current + " | " + maximum; }
-        String actionLabel() { return !compatible ? "VERSION" : !ipv4 ? "NO IPv4" : !joinable() ? "FULL" : "JOIN"; }
-        String reason() { return !compatible ? "Different engine version" : !ipv4 ? "IPv4 TCP unavailable" : !joinable() ? "Room full" : password ? "Password-protected room" : ""; }
+        String actionLabel() { return !compatible ? "VERSION" : !(ipv4 || ipv6) ? "NO TCP" : !joinable() ? "FULL" : "JOIN"; }
+        String reason() { return !compatible ? "Different engine version" : !(ipv4 || ipv6) ? "TCP unavailable" : !joinable() ? "Room full" : password ? "Password-protected room" : ""; }
     }
     static List<Room> visible(List<Room> rooms, boolean hideEmpty) {
         List<Room> result=new ArrayList<>();Set<String> seen=new HashSet<>();

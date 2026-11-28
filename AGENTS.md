@@ -1,3 +1,7 @@
+## Published 0.99.125 — 2026-11-28
+
+Exact tested125 is now published under the user’s explicit authorization: all accumulated source on GitHub main/release branch, stable v0.99.125 with eight hash-verified assets, SourceForge full ZIP/APK/README/checksums, VPS 95000225 feed and SourceForge125 download link. See docs/releases/0.99.125-published.md and work/publication-125/PUBLICATION.json. Previous119 APK/feed backup retained; public SourceForge APK, VPS staged APK and all six stored SF file hashes checked. The user curtailed additional publication checks; no second full public VPS APK download was run. No rebuilt APK, new gameplay-test claims, Play/AAB or visibility change. Earlier local-only statements describe their original stages. Future builds still require the user’s exact-build approval.
+
 ## Authorized 0.99.125 publication — 2026-11-28
 
 After delivery of exact125, the user explicitly requested ALL changes committed to GitHub, a new release APK/source, VPS APK/version/hash updates, the SourceForge release and README change notes, and the VPS SourceForge link pointing to125. The user then said "ok go". This supersedes earlier local-only restrictions for that exact125 APK and accumulated source; preserve previous releases/saves. No Google Play/AAB or visibility change requested. Existing per-change testing limits remain factual; publication adds integrity/download checks, not a new gameplay pass.

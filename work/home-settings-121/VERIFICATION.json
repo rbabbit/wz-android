@@ -1,0 +1,111 @@
+{
+  "version": "0.99.121",
+  "versionCode": 95000221,
+  "exactInstalledAPK_SHA256": "7cea0f13e7ce12e44c4070fa157ef689d39cd3a9181121d897e4c15884ce16dd",
+  "checks": [
+    {
+      "name": "Home removes only Exit and standalone In-game UI",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Actual wide Home mode targets retain their original bounds",
+      "passed": true,
+      "detail": {
+        "Campaign": "[720,354][1251,540]",
+        "Quick Game": "[1279,354][1810,540]",
+        "FFA": "[1837,354][2368,540]",
+        "Towers": "[720,580][1251,766]",
+        "Maze Escort": "[1279,580][1810,766]",
+        "Single Player": "[32,449][692,658]",
+        "Multiplayer": "[32,687][692,896]"
+      }
+    },
+    {
+      "name": "Settings contains Music and both In-game UI choices",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Settings retains Play Games and Supporter Pack",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Saved Music state retained from baseline",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Music toggle and Original UI persist across app restart",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Command Wheel persists and Music original state restored",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Repeated Android Back and reopen retain explicit preferences",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Phone footer actions visible and within screen",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Phone Settings choices and Back visible",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Existing Quick Game opens its original level screen",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Existing Maze Escort opens its original mission page",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Moved About footer target opens and returns",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Moved Guide footer target opens and returns",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Moved Hub footer target opens and returns",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Moved update target opens without accepting an update",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "testingStartedUTC": "2026-11-28T09:11:21Z",
+  "testingStoppedUTC": "2026-11-28T09:25:08.302106+00:00",
+  "deadlineUTC": "2026-11-28T09:31:21Z",
+  "budgetMinutesMax": 20,
+  "withinTestBudget": true,
+  "fixture": "Owned emulator-5562 only; no game-state seeding. Physical taps, UIAutomator and screenshots. Original Music/UI preferences and viewport restored. App stopped.",
+  "geometry": "All 11 original body boxes match at 7 viewport sizes, with at least48dp footer targets.",
+  "integrity": {
+    "allAPKAssetsIdenticalTo120": true,
+    "nativeEnginesMapsMediaArtworkUnchanged": true,
+    "comparedAssets": 2451
+  },
+  "remainingUnverified": [
+    "Home/Settings-only checks; no full mission or broad gameplay regression, physical phone, Music playback/download, sign-in, purchase or network update installation test."
+  ],
+  "publication": false
+}

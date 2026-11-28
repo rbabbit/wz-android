@@ -1,0 +1,554 @@
+{
+  "diag": {
+    "programs": [
+      {
+        "uniforms": [
+          "Texture",
+          "color",
+          "posMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform mat4 posMatrix;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\nin vec2 vertexTexCoord;\n#else\nattribute vec4 vertex;\nattribute vec2 vertexTexCoord;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\nvoid main()\n{\n\t// Pass texture coordinates to fragment shader\n\tuv = vertexTexCoord;\n\n\tgl_Position = posMatrix * vertex;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\nuniform sampler2D Texture;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tFragColor = texture(Texture, uv) * color;\n\t#else\n\tgl_FragColor = texture2D(Texture, uv) * color;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "Texture",
+          "color",
+          "transformationMatrix",
+          "tuv_scale",
+          "tuv_offset"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// gl_VertexID seems to not be supported on 120, despite documentation to the contrary.\n\n// Old comment:\n// This shader uses vertex id to generate\n// vertex position. This allows to save\n// a vertex buffer binding and thus\n// simplifies C++ code.\n\nuniform mat4 transformationMatrix;\nuniform vec2 tuv_offset;\nuniform vec2 tuv_scale;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\n#else\nattribute vec4 vertex;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n\nvoid main()\n{\n\tgl_Position = transformationMatrix * vertex;\n\tuv = tuv_scale * vertex.xy + tuv_offset;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\nuniform sampler2D Texture;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tvec4 texColour = texture(Texture, uv) * color.a;\n\tFragColor = texColour * color;\n\t#else\n\tvec4 texColour = texture2D(Texture, uv) * color.a;\n\tgl_FragColor = texColour * color;\n\t#endif\n\n\t// gl_FragData[1] apparently fails to compile for some people, see #4584.\n\t// GL::SC(Error:High) : 0:12(2): error: array index must be < 1\n\t//gl_FragData[0] = texColour * color;\n\t//gl_FragData[1] = texColour;\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "color",
+          "transformationMatrix",
+          "tuv_scale",
+          "tuv_offset"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// gl_VertexID seems to not be supported on 120, despite documentation to the contrary.\n\n// Old comment:\n// This shader uses vertex id to generate\n// vertex position. This allows to save\n// a vertex buffer binding and thus\n// simplifies C++ code.\n\nuniform mat4 transformationMatrix;\nuniform vec2 tuv_offset;\nuniform vec2 tuv_scale;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\n#else\nattribute vec4 vertex;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n\nvoid main()\n{\n\tgl_Position = transformationMatrix * vertex;\n\tuv = tuv_scale * vertex.xy + tuv_offset;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tFragColor = color;\n\t#else\n\tgl_FragColor = color;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "Texture",
+          "color",
+          "transformationMatrix",
+          "tuv_scale",
+          "tuv_offset"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// gl_VertexID seems to not be supported on 120, despite documentation to the contrary.\n\n// Old comment:\n// This shader uses vertex id to generate\n// vertex position. This allows to save\n// a vertex buffer binding and thus\n// simplifies C++ code.\n\nuniform mat4 transformationMatrix;\nuniform vec2 tuv_offset;\nuniform vec2 tuv_scale;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\n#else\nattribute vec4 vertex;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n\nvoid main()\n{\n\tgl_Position = transformationMatrix * vertex;\n\tuv = tuv_scale * vertex.xy + tuv_offset;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\nuniform sampler2D Texture;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tFragColor = texture(Texture, uv) * color;\n\t#else\n\tgl_FragColor = texture2D(Texture, uv) * color;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "color",
+          "transformationMatrix",
+          "tuv_scale",
+          "tuv_offset"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// gl_VertexID seems to not be supported on 120, despite documentation to the contrary.\n\n// Old comment:\n// This shader uses vertex id to generate\n// vertex position. This allows to save\n// a vertex buffer binding and thus\n// simplifies C++ code.\n\nuniform mat4 transformationMatrix;\nuniform vec2 tuv_offset;\nuniform vec2 tuv_scale;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\n#else\nattribute vec4 vertex;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n\nvoid main()\n{\n\tgl_Position = transformationMatrix * vertex;\n\tuv = tuv_scale * vertex.xy + tuv_offset;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tFragColor = color;\n\t#else\n\tgl_FragColor = color;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "Texture",
+          "color",
+          "transformationMatrix",
+          "tuv_scale",
+          "tuv_offset"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// gl_VertexID seems to not be supported on 120, despite documentation to the contrary.\n\n// Old comment:\n// This shader uses vertex id to generate\n// vertex position. This allows to save\n// a vertex buffer binding and thus\n// simplifies C++ code.\n\nuniform mat4 transformationMatrix;\nuniform vec2 tuv_offset;\nuniform vec2 tuv_scale;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\n#else\nattribute vec4 vertex;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n\nvoid main()\n{\n\tgl_Position = transformationMatrix * vertex;\n\tuv = tuv_scale * vertex.xy + tuv_offset;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\nuniform sampler2D Texture;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec2 uv;\n#else\nvarying vec2 uv;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tFragColor = texture(Texture, uv) * color;\n\t#else\n\tgl_FragColor = texture2D(Texture, uv) * color;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "color",
+          "to",
+          "from",
+          "ModelViewProjectionMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec2 from;\nuniform vec2 to;\nuniform mat4 ModelViewProjectionMatrix;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\n#else\nattribute vec4 vertex;\n#endif\n\n\nvoid main()\n{\n\tvec4 pos = vec4(from + (to - from)*vertex.y, 0.0, 1.0);\n\tgl_Position = ModelViewProjectionMatrix * pos;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tFragColor = color;\n\t#else\n\tgl_FragColor = color;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "Texture",
+          "alphaTest",
+          "normalmap",
+          "TextureNormal",
+          "hasTangents",
+          "NormalMatrix",
+          "sceneColor",
+          "specularmap",
+          "TextureSpecular",
+          "specular",
+          "diffuse",
+          "ambient",
+          "tcmask",
+          "TextureTcmask",
+          "teamcolour",
+          "colour",
+          "ecmEffect",
+          "graphicsCycle",
+          "fogEnabled",
+          "fogEnd",
+          "fogStart",
+          "fogColor",
+          "animFrameNumber",
+          "ModelViewMatrix",
+          "lightPosition",
+          "stretch",
+          "ProjectionMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#endif\n\n#if !defined(NEWGL) && defined(GL_EXT_gpu_shader4)\n#extension GL_EXT_gpu_shader4 : enable\n#endif\n\nuniform mat4 ProjectionMatrix;\nuniform mat4 ModelViewMatrix;\nuniform mat4 NormalMatrix;\nuniform int hasTangents; // whether tangents were calculated for model\nuniform vec4 lightPosition;\nuniform float stretch;\nuniform float animFrameNumber;\n\n#if defined(NEWGL) || defined(GL_EXT_gpu_shader4)\n#define intMod(a, b) a % b\n#else\n#define intMod(a, b) floor((a - floor((a + 0.5) / b) * b) + 0.5)\n#endif\n\n#ifdef NEWGL\nin vec4 vertex;\nin vec3 vertexNormal;\nin vec4 vertexTexCoordAndTexAnim;\nin vec4 vertexTangent;\n#else\nattribute vec4 vertex;\nattribute vec3 vertexNormal;\nattribute vec4 vertexTexCoordAndTexAnim;\nattribute vec4 vertexTangent;\n#endif\n\n#ifdef NEWGL\nout float vertexDistance;\nout vec3 normal, lightDir, halfVec;\nout vec2 texCoord;\n#else\nvarying float vertexDistance;\nvarying vec3 normal, lightDir, halfVec;\nvarying vec2 texCoord;\n#endif\n\nfloat when_gt(float x, float y) {\n  return max(sign(x - y), 0.0);\n}\n\nvoid main()\n{\n\t// Pass texture coordinates to fragment shader\n\ttexCoord = vertexTexCoordAndTexAnim.xy;\n\tint framesPerLine = int(1.f / min(vertexTexCoordAndTexAnim.z, 1.f)); // texAnim.x\n\tint frame = int(animFrameNumber);\n\tfloat uFrame = float(intMod(frame, framesPerLine)) * vertexTexCoordAndTexAnim.z; // texAnim.x\n\tfloat vFrame = float(frame / framesPerLine) * vertexTexCoordAndTexAnim.w; // texAnim.y\n\ttexCoord = vec2(texCoord.x + uFrame, texCoord.y + vFrame);\n\n\t// Lighting we pass to the fragment shader\n\tvec4 viewVertex = ModelViewMatrix * vec4(vertex.xyz, -vertex.w); // FIXME\n\tvec3 eyeVec = normalize(-viewVertex.xyz);\n\tvec3 n = normalize((NormalMatrix * vec4(vertexNormal, 0.0)).xyz);\n\tlightDir = normalize(lightPosition.xyz);\n\n\tif (hasTangents != 0)\n\t{\n\t\t// Building the matrix Eye Space -> Tangent Space with handness\n\t\tvec3 t = normalize((NormalMatrix * vertexTangent).xyz);\n\t\tvec3 b = cross (n, t) * vertexTangent.w;\n\t\tmat3 TangentSpaceMatrix = mat3(t, n, b);\n\n\t\t// Transform light and eye direction vectors by tangent basis\n\t\tlightDir *= TangentSpaceMatrix;\n\t\teyeVec *= TangentSpaceMatrix;\n\t}\n\n\tnormal = n;\n\thalfVec = lightDir + eyeVec;\n\n\t// Implement building stretching to accommodate terrain\n\tvec4 position = vertex;\n\tif (vertex.y <= 0.0) // use vertex here directly to help shader compiler optimization\n\t{\n\t\t// NOTE: 'stretch' may be:\n\t\t//\t- if positive: building stretching\n\t\t//\t- if negative: the height above the terrain of the model instance overall\n\t\tposition.y -= (stretch * when_gt(stretch, 0.f));\n\t}\n\n\t// Translate every vertex according to the Model View and Projection Matrix\n\tmat4 ModelViewProjectionMatrix = ProjectionMatrix * ModelViewMatrix;\n\tvec4 gposition = ModelViewProjectionMatrix * position;\n\tgl_Position = gposition;\n\n\t// Remember vertex distance\n\tvertexDistance = gposition.z;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n// constants overridden by WZ when loading shaders (do not modify here in the shader source!)\n#define WZ_MIP_LOAD_BIAS -0.5\n//\n\nuniform sampler2D Texture; // diffuse map\nuniform sampler2D TextureTcmask; // tcmask\nuniform sampler2D TextureNormal; // normal map\nuniform sampler2D TextureSpecular; // specular map\nuniform vec4 colour; // ?\nuniform vec4 teamcolour; // the team colour of the model\nuniform int tcmask; // whether a tcmask texture exists for the model\nuniform int normalmap; // whether a normal map exists for the model\nuniform int specularmap; // whether a specular map exists for the model\nuniform int hasTangents; // whether tangents were calculated for model\nuniform mat4 NormalMatrix;\nuniform bool ecmEffect; // whether ECM special effect is enabled\nuniform bool alphaTest;\nuniform float graphicsCycle; // a periodically cycling value for special effects\n\nuniform vec4 sceneColor; //emissive light\nuniform vec4 ambient;\nuniform vec4 diffuse;\nuniform vec4 specular;\n\nuniform int fogEnabled; // whether fog is enabled\nuniform float fogEnd;\nuniform float fogStart;\nuniform vec4 fogColor;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#else\n#define texture(tex,uv,bias) texture2D(tex,uv,bias)\n#endif\n\n#ifdef NEWGL\nin float vertexDistance;\nin vec3 normal;\nin vec3 lightDir;\nin vec3 halfVec;\nin vec2 texCoord;\n#else\nvarying float vertexDistance;\nvarying vec3 normal;\nvarying vec3 lightDir;\nvarying vec3 halfVec;\nvarying vec2 texCoord;\n#endif\n\n#ifdef NEWGL\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\tvec4 diffuseMap = texture(Texture, texCoord, WZ_MIP_LOAD_BIAS);\n\n\tif (alphaTest && (diffuseMap.a <= 0.5))\n\t{\n\t\tdiscard;\n\t}\n\n\t// Normal map implementations\n\tvec3 N = normal;\n\tif (normalmap != 0)\n\t{\n\t\tvec3 normalFromMap = texture(TextureNormal, texCoord, WZ_MIP_LOAD_BIAS).xyz;\n\n\t\t// Complete replace normal with new value\n\t\tN = normalFromMap.xzy * 2.0 - 1.0;\n\t\tN.y = -N.y; // FIXME - to match WZ's light\n\n\t\t// For object-space normal map\n\t\tif (hasTangents == 0)\n\t\t{\n\t\t\tN = (NormalMatrix * vec4(N, 0.0)).xyz;\n\t\t}\n\t}\n\tN = normalize(N);\n\n\t// \u0421alculate and combine final lightning\n\tvec4 light = sceneColor;\n\tvec3 L = normalize(lightDir);\n\tfloat lambertTerm = max(dot(N, L), 0.0); //diffuse light\n\n\tif (lambertTerm > 0.0)\n\t{\n\t\tfloat vanillaFactor = 0.0; // Classic models shouldn't use diffuse light\n\n\t\tif (specularmap != 0)\n\t\t{\n\t\t\tfloat specularMapValue = texture(TextureSpecular, texCoord, WZ_MIP_LOAD_BIAS).r;\n\t\t\tvec4 specularFromMap = vec4(specularMapValue, specularMapValue, specularMapValue, 1.0);\n\n\t\t\t// Gaussian specular term computation\n\t\t\tvec3 H = normalize(halfVec);\n\t\t\tfloat exponent = acos(dot(H, N)) / 0.33; //0.33 is shininess\n\t\t\tfloat gaussianTerm = exp(-(exponent * exponent));\n\n\t\t\tlight += specular * gaussianTerm * lambertTerm * specularFromMap;\n\n\t\t\tvanillaFactor = 1.0; // Neutralize factor for spec map\n\t\t}\n\n\t\tlight += diffuse * lambertTerm * diffuseMap * vanillaFactor;\n\t}\n\t// ambient light maxed for classic models to keep results similar to original\n\tlight += ambient * diffuseMap * (1.0 + (1.0 - float(specularmap)));\n\n\tvec4 fragColour;\n\tif (tcmask != 0)\n\t{\n\t\t// Get mask for team colors from texture\n\t\tfloat maskAlpha = texture(TextureTcmask, texCoord, WZ_MIP_LOAD_BIAS).r;\n\n\t\t// Apply color using grain merge with tcmask\n\t\tfragColour = (light + (teamcolour - 0.5) * maskAlpha) * colour;\n\t}\n\telse\n\t{\n\t\tfragColour = light * colour;\n\t}\n\n\tif (ecmEffect)\n\t{\n\t\tfragColour.a = 0.66 + 0.66 * graphicsCycle;\n\t}\n\t\n\tif (fogEnabled > 0)\n\t{\n\t\t// Calculate linear fog\n\t\tfloat fogFactor = (fogEnd - vertexDistance) / (fogEnd - fogStart);\n\n\t\tif(fogFactor > 1.f)\n\t\t{\n\t\t\tdiscard;\n\t\t}\n\n\t\t// Return fragment color\n\t\tfragColour = mix(fragColour, vec4(fogColor.xyz, fragColour.w), clamp(fogFactor, 0.0, 1.0));\n\t}\n\n\t#ifdef NEWGL\n\tFragColor = fragColour;\n\t#else\n\tgl_FragColor = fragColour;\n\t#endif\n}\n"
+        ],
+        "draws": 713,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "ModelViewProjectionMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform mat4 ModelViewProjectionMatrix;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\n//in vec4 vertexColor;\n#else\nattribute vec4 vertex;\n//attribute vec4 vertexColor;\n#endif\n\nvoid main()\n{\n\tvec4 position = ModelViewProjectionMatrix * vertex;\n\tposition.z += 0.01f;\n\tgl_Position = position;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// constants overridden by WZ when loading shaders (do not modify here in the shader source!)\n#define WZ_MIP_LOAD_BIAS -0.5\n//\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#endif\n\n//#ifdef NEWGL\n//out vec4 FragColor;\n//#else\n//// Uses gl_FragColor\n//#endif\n\nvoid main()\n{\n//\t#ifdef NEWGL\n//\tFragColor = fragColor;\n//\t#else\n//\tgl_FragColor = fragColor;\n//\t#endif\n}\n"
+        ],
+        "draws": 78,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "ViewMatrix",
+          "ProjectionMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#endif\n\n#if !defined(NEWGL) && defined(GL_EXT_gpu_shader4)\n#extension GL_EXT_gpu_shader4 : enable\n#endif\n\nuniform mat4 ProjectionMatrix;\nuniform mat4 ViewMatrix;\n\n#if defined(NEWGL) || defined(GL_EXT_gpu_shader4)\n#define intMod(a, b) a % b\n#else\n#define intMod(a, b) floor((a - floor((a + 0.5) / b) * b) + 0.5)\n#endif\n\n#ifdef NEWGL\n#define VERTEX_INPUT in\n#define VERTEX_OUTPUT out\n#else\n#define VERTEX_INPUT attribute\n#define VERTEX_OUTPUT varying\n#endif\n\nVERTEX_INPUT vec4 vertex;\nVERTEX_INPUT vec3 vertexNormal;\nVERTEX_INPUT mat4 instanceModelMatrix;\nVERTEX_INPUT vec4 instancePackedValues; // shaderStretch_ecmState_alphaTest_animFrameNumber\nVERTEX_INPUT vec4 instanceColour;\nVERTEX_INPUT vec4 instanceTeamColour;\n\nfloat when_gt(float x, float y) {\n  return max(sign(x - y), 0.0);\n}\n\nvoid main()\n{\n\t// unpack inputs\n\tmat4 ModelViewMatrix = ViewMatrix * instanceModelMatrix;\n\tfloat stretch = instancePackedValues.x;\n\n\t// Implement building stretching to accommodate terrain\n\tvec4 position = vertex;\n\tif (vertex.y <= 0.0) // use vertex here directly to help shader compiler optimization\n\t{\n\t\t// NOTE: 'stretch' may be:\n\t\t//\t- if positive: building stretching\n\t\t//\t- if negative: the height above the terrain of the model intance overall\n\t\tposition.y -= (stretch * when_gt(stretch, 0.f));\n\t}\n\n\t// Translate every vertex according to the Model View and Projection Matrix\n\tmat4 ModelViewProjectionMatrix = ProjectionMatrix * ModelViewMatrix;\n\tvec4 gposition = ModelViewProjectionMatrix * position;\n\tgl_Position = gposition;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n//#ifdef NEWGL\n//out vec4 FragColor;\n//#else\n//// Uses gl_FragColor\n//#endif\n\nvoid main()\n{\n\t// gl_FragDepth = gl_FragCoord.z;\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "lightmap_tex",
+          "fogEnabled",
+          "fogEnd",
+          "fogStart",
+          "ModelViewProjectionMatrix",
+          "paramx1",
+          "paramy1",
+          "textureMatrix1",
+          "paramx2",
+          "paramy2",
+          "textureMatrix2"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform mat4 ModelViewProjectionMatrix;\n\nuniform vec4 paramx1;\nuniform vec4 paramy1;\nuniform vec4 paramx2;\nuniform vec4 paramy2;\n\nuniform mat4 textureMatrix1;\nuniform mat4 textureMatrix2;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\nin vec4 vertexColor;\n#else\nattribute vec4 vertex;\nattribute vec4 vertexColor;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 color;\nout vec2 uv1;\nout vec2 uv2;\nout float vertexDistance;\n#else\nvarying vec4 color;\nvarying vec2 uv1;\nvarying vec2 uv2;\nvarying float vertexDistance;\n#endif\n\nvoid main()\n{\n\tcolor = vertexColor;\n\tvec4 position = ModelViewProjectionMatrix * vertex;\n\tgl_Position = position;\n\tvec4 uv1_tmp = textureMatrix1 * vec4(dot(paramx1, vertex), dot(paramy1, vertex), 0., 1.);\n\tuv1 = uv1_tmp.xy / uv1_tmp.w;\n\tvec4 uv2_tmp = textureMatrix2 * vec4(dot(paramx2, vertex), dot(paramy2, vertex), 0., 1.);\n\tuv2 = uv2_tmp.xy / uv2_tmp.w;\n\tvertexDistance = position.z;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// constants overridden by WZ when loading shaders (do not modify here in the shader source!)\n#define WZ_MIP_LOAD_BIAS -0.5\n//\n\nuniform sampler2D lightmap_tex;\n\nuniform int fogEnabled; // whether fog is enabled\nuniform float fogEnd;\nuniform float fogStart;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#else\n#define texture(tex,uv,bias) texture2D(tex,uv,bias)\n#endif\n\n#ifdef NEWGL\nin vec2 uv2;\nin float vertexDistance;\n#else\nvarying vec2 uv2;\nvarying float vertexDistance;\n#endif\n\n#ifdef NEWGL\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\tvec4 fragColor = texture(lightmap_tex, uv2, 0.f);\n\t\n\tif (fogEnabled > 0)\n\t{\n\t\t// Calculate linear fog\n\t\tfloat fogFactor = (fogEnd - vertexDistance) / (fogEnd - fogStart);\n\n\t\tif(fogFactor > 1.f)\n\t\t{\n\t\t\tdiscard;\n\t\t}\n\n\t\t// Return fragment color\n\t\tfragColor = fragColor;\n\t}\n\n\t#ifdef NEWGL\n\tFragColor = fragColor;\n\t#else\n\tgl_FragColor = fragColor;\n\t#endif\n}\n"
+        ],
+        "draws": 26,
+        "errors": [],
+        "state": {
+          "colorMask": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "depth": 515,
+          "blend": false,
+          "cull": true,
+          "textures": [
+            [
+              "lightmap_tex",
+              0
+            ],
+            [
+              "textureMatrix1",
+              {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0,
+                "6": 0,
+                "7": 0,
+                "8": 0,
+                "9": 0,
+                "10": 0,
+                "11": 0,
+                "12": 0,
+                "13": 0,
+                "14": 0,
+                "15": 0
+              }
+            ],
+            [
+              "textureMatrix2",
+              {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0,
+                "6": 0,
+                "7": 0,
+                "8": 0,
+                "9": 0,
+                "10": 0,
+                "11": 0,
+                "12": 0,
+                "13": 0,
+                "14": 0,
+                "15": 0
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "uniforms": [
+          "shadowMap",
+          "ShadowMapCascadeSplits",
+          "ShadowMapMVPMatrix[0]",
+          "ShadowMapSize",
+          "groundScale",
+          "groundTex",
+          "decalTex",
+          "lightmap_tex",
+          "diffuseLight",
+          "ambientLight",
+          "fogEnabled",
+          "fogEnd",
+          "fogStart",
+          "fogColor",
+          "ModelUVLightmapMatrix",
+          "cameraPos",
+          "sunPos",
+          "ViewMatrix",
+          "ModelViewProjectionMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.30 - 1.50 core.)\n\n// Aspects of shader limiting GLSL compat:\n// - \"flat\" interpolation_qualifier (Desktop GLSL 130+, or GLES 300+)\n#if (!defined(GL_ES) && (__VERSION__ < 130)) || (defined(GL_ES) && (__VERSION__ < 300))\n#error \"Unsupported version of GLSL\"\n#endif\n\nuniform mat4 ModelViewProjectionMatrix;\nuniform mat4 ModelUVLightmapMatrix;\nuniform mat4 ViewMatrix;\n\nuniform vec4 cameraPos; // in modelSpace\nuniform vec4 sunPos; // in modelSpace, normalized\n\nin vec4 vertex;\nin vec2 vertexTexCoord;\nin vec3 vertexNormal;\nin vec4 vertexTangent; // only for decals\nin int tileNo; // positive if decal, negative for old tiles\nin uvec4 grounds; // ground types for splatting\nin vec4 groundWeights; // ground weights for splatting\n\nout vec2 uvLightmap;\nout vec2 uvGround;\nout vec2 uvDecal;\nflat out int tile;\nflat out uvec4 fgrounds;\nout vec4 fgroundWeights;\n// In tangent space\nout vec3 groundLightDir;\nout vec3 groundHalfVec;\nout mat2 decal2groundMat2;\n\nout mat3 ModelTangentMatrix;\n// for Shadows\nout vec3 posModelSpace;\nout vec3 posViewSpace;\n\nvoid main()\n{\n\ttile = tileNo;\n\n\tuvLightmap = (ModelUVLightmapMatrix * vertex).xy;\n\tuvGround = vec2(-vertex.z, vertex.x);\n\tuvDecal = vertexTexCoord;\n\n\tfgrounds = grounds;\n\tfgroundWeights = groundWeights;\n\tif (fgroundWeights == vec4(0)) {\n\t\tfgroundWeights = vec4(0.25);\n\t}\n\n\t{ // calc light\n\t\t// constructing ModelSpace -> TangentSpace mat3\n\t\tvec3 vaxis = vec3(1,0,0); // v ~ vertex.x, see uv_ground\n\t\tvec3 tangent = normalize(cross(vertexNormal, vaxis));\n\t\tvec3 bitangent = cross(vertexNormal, tangent);\n\t\t//transpose tbn matrix to fit universal point lights shader\n\t\tModelTangentMatrix = transpose(mat3(tangent, bitangent, vertexNormal)); // aka TBN-matrix\n\t\t// transform light to TangentSpace:\n\t\tvec3 eyeVec = ModelTangentMatrix * normalize(cameraPos.xyz - vertex.xyz);\n\t\tgroundLightDir = ModelTangentMatrix * sunPos.xyz; // already normalized\n\t\tgroundHalfVec = groundLightDir + eyeVec;\n\n\t\tvec3 bitangentDecal = -cross(vertexNormal, vertexTangent.xyz) * vertexTangent.w;\n\t\t// transformation matrix from decal tangent space to ground tangent space for normals xy\n\t\tdecal2groundMat2 = mat2(\n\t\t\tdot(vertexTangent.xyz, tangent), dot(bitangentDecal, tangent),\n\t\t\tdot(vertexTangent.xyz, bitangent), dot(bitangentDecal, bitangent)\n\t\t);\n\t}\n\n\tposModelSpace = vertex.xyz;\n\tposViewSpace = (ViewMatrix * vec4(vertex.xyz,1.0)).xyz;\n\n\tvec4 position = ModelViewProjectionMatrix * vertex;\n\tgl_Position = position;\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n// Texture arrays are supported in:\n// 1. core OpenGL 3.0+ (and earlier with EXT_texture_array)\n//#if (!defined(GL_ES) && (__VERSION__ < 130))\n//#extension GL_EXT_texture_array : require // only enable this on OpenGL < 3.0\n//#endif\n// 2. OpenGL ES 3.0+\n#if (defined(GL_ES) && (__VERSION__ < 300))\n#error \"Unsupported version of GLES\"\n#endif\n\n// constants overridden by WZ when loading shaders (do not modify here in the shader source!)\n#define WZ_MIP_LOAD_BIAS -0.5\n#define WZ_SHADOW_MODE 1\n#define WZ_SHADOW_FILTER_SIZE 5\n#define WZ_SHADOW_CASCADES_COUNT 3\n//\n\n#define WZ_MAX_SHADOW_CASCADES 3\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#define texture2DArray(tex,coord,bias) texture(tex,coord,bias)\n#else\n#define texture(tex,uv,bias) texture2D(tex,uv,bias)\n#endif\n\nuniform sampler2D lightmap_tex;\n\n// ground texture arrays. layer = ground type\nuniform sampler2DArray groundTex;\nuniform sampler2DArray groundNormal;\nuniform sampler2DArray groundSpecular;\nuniform sampler2DArray groundHeight;\n\n// array of scales for ground textures, encoded in mat4. scale_i = groundScale[i/4][i%4]\nuniform mat4 groundScale;\n\n// decal texture arrays. layer = decal tile\nuniform sampler2DArray decalTex;\nuniform sampler2DArray decalNormal;\nuniform sampler2DArray decalSpecular;\nuniform sampler2DArray decalHeight;\n\n// shadow map\nuniform sampler2DArrayShadow shadowMap;\n\nuniform mat4 ViewMatrix;\nuniform mat4 ShadowMapMVPMatrix[WZ_MAX_SHADOW_CASCADES];\nuniform vec4 ShadowMapCascadeSplits;\nuniform int ShadowMapSize;\n\n// sun light colors/intensity:\nuniform vec4 emissiveLight;\nuniform vec4 ambientLight;\nuniform vec4 diffuseLight;\nuniform vec4 specularLight;\n\nuniform vec4 sunPos; // in modelSpace, normalized\n\n// fog\nuniform int fogEnabled; // whether fog is enabled\nuniform float fogEnd;\nuniform float fogStart;\nuniform vec4 fogColor;\n\nin vec2 uvLightmap;\nin vec2 uvDecal;\nin vec2 uvGround;\nflat in int tile;\nflat in uvec4 fgrounds;\nin vec4 fgroundWeights;\n// Light in tangent space:\nin vec3 groundLightDir;\nin vec3 groundHalfVec;\nin mat2 decal2groundMat2;\n// For Shadows\nin vec3 posModelSpace;\nin vec3 posViewSpace;\n\n#ifdef NEWGL\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n// common shadow map functions shared by terrainDecails.frag / tcmask_instanced.frag shaders\n\nfloat getShadowMapDepthComp(vec2 base_uv, float u, float v, vec2 shadowMapSizeInv, int cascadeIndex, float z)\n{\n\tvec2 uv = base_uv + vec2(u, v) * shadowMapSizeInv;\n\treturn texture( shadowMap, vec4(uv, cascadeIndex, z) );\n}\n\nfloat getShadowVisibility(vec3 fragPosModelSpace, vec3 fragPosViewSpace, float NdotL, float offset)\n{\n#if WZ_SHADOW_MODE == 0 || WZ_SHADOW_FILTER_SIZE == 0\n\t// no shadow-mapping\n\treturn 1.0;\n#else\n\t// Shadow Mapping\n\n\tfloat depthValue = abs(fragPosViewSpace.z/gl_FragCoord.w);\n\n\tint cascadeIndex = 0;\n//\tfor (int i = 0; i < WZ_SHADOW_CASCADES_COUNT - 1; ++i)\n//\t{\n//\t\tif (depthValue >= ShadowMapCascadeSplits[i])\n//\t\t{\n//\t\t\tcascadeIndex = i + 1;\n//\t\t}\n//\t}\n\t// unrolled loop, using vec4 swizzles\n#if WZ_SHADOW_CASCADES_COUNT > 1\n\tif (depthValue >= ShadowMapCascadeSplits.x)\n\t{\n\t\tcascadeIndex = 1;\n\t}\n#endif\n#if WZ_SHADOW_CASCADES_COUNT > 2\n\tif (depthValue >= ShadowMapCascadeSplits.y)\n\t{\n\t\tcascadeIndex = 2;\n\t}\n#endif\n#if WZ_SHADOW_CASCADES_COUNT > 3\n\tif (depthValue >= ShadowMapCascadeSplits.z)\n\t{\n\t\tcascadeIndex = 3;\n\t}\n#endif\n\n\tvec4 shadowPos = ShadowMapMVPMatrix[cascadeIndex] * vec4(fragPosModelSpace, 1.0);\n\tvec3 pos = shadowPos.xyz / shadowPos.w;\n\n\tfloat bias = (sqrt(1.0 - NdotL*NdotL) / NdotL) * offset; // should be faster than tan(acos(NdotL))\n\n#if WZ_SHADOW_MODE == 1\n\n\t// Optimized PCF algorithm\n\t// See: https://therealmjp.github.io/posts/shadow-maps/\n\t// And: http://www.ludicon.com/castano/blog/articles/shadow-mapping-summary-part-1/\n\n\tvec2 shadowMapSize = vec2(float(ShadowMapSize), float(ShadowMapSize));\n\n\tfloat visibility = 0.f;\n\n\tfloat lightDepth = pos.z;\n\n\tlightDepth += bias;\n\n\tvec2 uv = pos.xy * shadowMapSize; // 1 unit - 1 texel\n\n\tvec2 shadowMapSizeInv = 1.0 / shadowMapSize;\n\n\tvec2 base_uv;\n\tbase_uv.x = floor(uv.x + 0.5);\n\tbase_uv.y = floor(uv.y + 0.5);\n\n\tfloat s = (uv.x + 0.5 - base_uv.x);\n\tfloat t = (uv.y + 0.5 - base_uv.y);\n\n\tbase_uv -= vec2(0.5, 0.5);\n\tbase_uv *= shadowMapSizeInv;\n\n\tfloat sum = 0.0;\n\n#if WZ_SHADOW_FILTER_SIZE <= 3\n\t// 3x3\n\n\tfloat uw0 = (3.0 - 2.0 * s);\n\tfloat uw1 = (1.0 + 2.0 * s);\n\n\tfloat u0 = (2.0 - s) / uw0 - 1.0;\n\tfloat u1 = s / uw1 + 1.0;\n\n\tfloat vw0 = (3.0 - 2.0 * t);\n\tfloat vw1 = (1.0 + 2.0 * t);\n\n\tfloat v0 = (2.0 - t) / vw0 - 1.0;\n\tfloat v1 = t / vw1 + 1.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 16.0;\n\n#elif WZ_SHADOW_FILTER_SIZE > 3 && WZ_SHADOW_FILTER_SIZE <= 5\n\t// 5x5\n\n\tfloat uw0 = (4.0 - 3.0 * s);\n\tfloat uw1 = 7.0;\n\tfloat uw2 = (1.0 + 3.0 * s);\n\n\tfloat u0 = (3.0 - 2.0 * s) / uw0 - 2.0;\n\tfloat u1 = (3.0 + s) / uw1;\n\tfloat u2 = s / uw2 + 2.0;\n\n\tfloat vw0 = (4.0 - 3.0 * t);\n\tfloat vw1 = 7.0;\n\tfloat vw2 = (1.0 + 3.0 * t);\n\n\tfloat v0 = (3.0 - 2.0 * t) / vw0 - 2.0;\n\tfloat v1 = (3.0 + t) / vw1;\n\tfloat v2 = t / vw2 + 2.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw0 * getShadowMapDepthComp(base_uv, u2, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw1 * getShadowMapDepthComp(base_uv, u2, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw2 * getShadowMapDepthComp(base_uv, u0, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw2 * getShadowMapDepthComp(base_uv, u1, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw2 * getShadowMapDepthComp(base_uv, u2, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 144.0;\n\n#else\n\t// WZ_SHADOW_FILTER_SIZE > 5\n\t// 7x7\n\n\tfloat uw0 = (5.0 * s - 6.0);\n\tfloat uw1 = (11.0 * s - 28.0);\n\tfloat uw2 = -(11.0 * s + 17.0);\n\tfloat uw3 = -(5.0 * s + 1.0);\n\n\tfloat u0 = (4.0 * s - 5.0) / uw0 - 3.0;\n\tfloat u1 = (4.0 * s - 16.0) / uw1 - 1.0;\n\tfloat u2 = -(7.0 * s + 5.0) / uw2 + 1.0;\n\tfloat u3 = -s / uw3 + 3.0;\n\n\tfloat vw0 = (5.0 * t - 6.0);\n\tfloat vw1 = (11.0 * t - 28.0);\n\tfloat vw2 = -(11.0 * t + 17.0);\n\tfloat vw3 = -(5.0 * t + 1.0);\n\n\tfloat v0 = (4.0 * t - 5.0) / vw0 - 3.0;\n\tfloat v1 = (4.0 * t - 16.0) / vw1 - 1.0;\n\tfloat v2 = -(7.0 * t + 5.0) / vw2 + 1.0;\n\tfloat v3 = -t / vw3 + 3.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw0 * getShadowMapDepthComp(base_uv, u2, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw0 * getShadowMapDepthComp(base_uv, u3, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw1 * getShadowMapDepthComp(base_uv, u2, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw1 * getShadowMapDepthComp(base_uv, u3, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw2 * getShadowMapDepthComp(base_uv, u0, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw2 * getShadowMapDepthComp(base_uv, u1, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw2 * getShadowMapDepthComp(base_uv, u2, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw2 * getShadowMapDepthComp(base_uv, u3, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw3 * getShadowMapDepthComp(base_uv, u0, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw3 * getShadowMapDepthComp(base_uv, u1, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw3 * getShadowMapDepthComp(base_uv, u2, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw3 * getShadowMapDepthComp(base_uv, u3, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 2704.0;\n\n#endif\n// end WZ_SHADOW_FILTER_SIZE checks\n\n#endif\n// end WZ_SHADOW_MODE == 1\n\n#if WZ_SHADOW_MODE == 2\n\n\t// PCF\n\n\tfloat visibility = texture( shadowMap, vec4(pos.xy, cascadeIndex, (pos.z+bias)) );\n\n#if WZ_SHADOW_FILTER_SIZE >= 2\n\tconst float edgeVal = 0.5+float((WZ_SHADOW_FILTER_SIZE-2)/2);\n\tconst float startVal = -edgeVal;\n\tconst float endVal = edgeVal + 0.5;\n\tfloat texelIncrement = 1.0/float(ShadowMapSize);\n\tconst float visibilityIncrement = 0.5 / WZ_SHADOW_FILTER_SIZE;\n\tfor (float y=startVal; y<endVal; y+=1.0)\n\t{\n\t\tfor (float x=startVal; x<endVal; x+=1.0)\n\t\t{\n\t\t\tvisibility -= visibilityIncrement*(1.0-texture( shadowMap, vec4(pos.xy + vec2(x*texelIncrement, y*texelIncrement), cascadeIndex, (pos.z+bias)) ));\n\t\t}\n\t}\n#endif\n// end WZ_SHADOW_FILTER_SIZE >= 2\n\n#endif\n// end WZ_SHADOW_MODE == 2\n\n\tvisibility = clamp(visibility, 0.5, 1.0); //to-do: min value must be the value of final ambient component\n\treturn visibility;\n#endif\n}\n\n\n// diffuse component of light by Lambertian reflectance\nfloat lambertTerm(vec3 normal, vec3 lightVec) {\n\treturn max( dot( normal, lightVec ), 0.0f);\n}\n\n// specular component of light by Blinn-Phong BRDF\nfloat blinnTerm(vec3 normal, vec3 halfVector, float specularMap, float reflectionValue)\n{\n\tfloat blinnTerm = dot(normal, halfVector);\n\tfloat specularReflection = reflectionValue * (1.0f - specularMap * specularMap);\n\treturn clamp(pow(blinnTerm, specularReflection), 0.0f, 1.0f);\n}\n\nvec3 getGroundUv(int i) {\n\tuint groundNo = fgrounds[i];\n\treturn vec3(uvGround * groundScale[groundNo/4u][groundNo%4u], groundNo);\n}\n\nvec3 getGround(int i) {\n\treturn texture2DArray(groundTex, getGroundUv(i), WZ_MIP_LOAD_BIAS).rgb * fgroundWeights[i];\n}\n\nvec3 blendAddEffectLighting(vec3 a, vec3 b) {\n\treturn min(a + b, vec3(1.0));\n}\n\nvec4 main_medium() {\n\tvec3 ground = getGround(0) + getGround(1) + getGround(2) + getGround(3);\n\tvec4 decal = tile >= 0 ? texture2DArray(decalTex, vec3(uvDecal, tile), WZ_MIP_LOAD_BIAS) : vec4(0.f);\n\n\tvec3 L = normalize(groundLightDir);\n\tvec3 N = vec3(0.f,0.f,1.f);\n\tfloat diffuseFactor = lambertTerm(N, L); // diffuse lighting\n\n\tfloat visibility = getShadowVisibility(posModelSpace, posViewSpace, diffuseFactor, 0.001f);\n\n\tvec4 lightmap_vec4 = texture(lightmap_tex, uvLightmap, 0.f);\n\tvec4 light = (visibility*diffuseLight*0.8*(diffuseFactor*diffuseFactor) + ambientLight*0.2) * lightmap_vec4.a; // ... * tile brightness / ambient occlusion (stored in lightmap.a)\n\tlight.rgb = blendAddEffectLighting(light.rgb, (lightmap_vec4.rgb / 1.5f)); // additive color (from environmental point lights / effects)\n\tlight.a = 1.f;\n\n\treturn light * vec4((1.f - decal.a) * ground + decal.a * decal.rgb, 1.f);\n}\n\nvoid main()\n{\n\tvec4 fragColor = main_medium();\n\n\tif (fogEnabled > 0)\n\t{\n\t\t// Calculate linear fog\n\t\tfloat fogFactor = (fogEnd - length(posViewSpace)) / (fogEnd - fogStart);\n\t\tfragColor = mix(fragColor, vec4(fogColor.rgb, fragColor.a), clamp(fogFactor, 0.0, 1.0));\n\t}\n\n\t#ifdef NEWGL\n\tFragColor = fragColor;\n\t#else\n\tgl_FragColor = fragColor;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "theTexture",
+          "color",
+          "fog_enabled",
+          "posMatrix",
+          "fog_color"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform mat4 posMatrix;\n\nuniform int fog_enabled;\nuniform vec4 fog_color;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec4 vertex;\nin vec2 vertexTexCoord;\nin vec4 vertexColor;\n#else\nattribute vec4 vertex;\nattribute vec2 vertexTexCoord;\nattribute vec4 vertexColor;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 uv;\nout vec4 fog;\n#else\nvarying vec2 uv;\nvarying vec4 fog;\n#endif\n\nvoid main()\n{\n\t// Pass texture coordinates to fragment shader\n\tuv = vertexTexCoord;\n\n\tgl_Position = posMatrix * vertex;\n\n\tif(fog_enabled > 0)\n\t{\n\t\tfog = vertex.y < 0.5 ? fog_color : vec4(fog_color.xyz, 0);\n\t}\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform vec4 color;\nuniform sampler2D theTexture;\n\nuniform int fog_enabled;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec2 uv;\nin vec4 fog;\n#else\nvarying vec2 uv;\nvarying vec4 fog;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tvec4 resultingColor = texture(theTexture, uv) * color;\n\t#else\n\tvec4 resultingColor = texture2D(theTexture, uv) * color;\n\t#endif\n\n\tif(fog_enabled > 0)\n\t{\n\t\tresultingColor = mix(resultingColor, vec4(fog.xyz, 1), fog.w);\n\t}\n\n\t#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n\tFragColor = resultingColor;\n\t#else\n\tgl_FragColor = resultingColor;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "shadowMap",
+          "ShadowMapCascadeSplits",
+          "ShadowMapMVPMatrix[0]",
+          "ShadowMapSize",
+          "graphicsCycle",
+          "Texture",
+          "normalmap",
+          "TextureNormal",
+          "hasTangents",
+          "sceneColor",
+          "specularmap",
+          "lightmap_tex",
+          "TextureSpecular",
+          "specular",
+          "diffuse",
+          "ambient",
+          "tcmask",
+          "TextureTcmask",
+          "fogEnabled",
+          "fogEnd",
+          "fogStart",
+          "fogColor",
+          "shieldEffect",
+          "ViewMatrix",
+          "cameraPos",
+          "lightPosition",
+          "ModelUVLightmapMatrix",
+          "ProjectionMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#endif\n\n#if !defined(NEWGL) && defined(GL_EXT_gpu_shader4)\n#extension GL_EXT_gpu_shader4 : enable\n#endif\n\nuniform mat4 ProjectionMatrix;\nuniform mat4 ViewMatrix;\nuniform mat4 ModelUVLightmapMatrix;\n\nuniform int hasTangents; // whether tangents were calculated for model\nuniform vec4 lightPosition; // in view space\nuniform vec4 cameraPos; // in model space\n\n#if defined(NEWGL) || defined(GL_EXT_gpu_shader4)\n#define intMod(a, b) a % b\n#else\n#define intMod(a, b) floor((a - floor((a + 0.5) / b) * b) + 0.5)\n#endif\n\n#ifdef NEWGL\n#define VERTEX_INPUT in\n#define VERTEX_OUTPUT out\n#else\n#define VERTEX_INPUT attribute\n#define VERTEX_OUTPUT varying\n#endif\n\nVERTEX_INPUT vec4 vertex;\nVERTEX_INPUT vec3 vertexNormal;\nVERTEX_INPUT vec4 vertexTexCoordAndTexAnim;\nVERTEX_INPUT vec4 vertexTangent;\nVERTEX_INPUT mat4 instanceModelMatrix;\nVERTEX_INPUT vec4 instancePackedValues; // shaderStretch_ecmState_alphaTest_animFrameNumber\nVERTEX_INPUT vec4 instanceColour;\nVERTEX_INPUT vec4 instanceTeamColour;\n\nVERTEX_OUTPUT vec3 normal, lightDir, halfVec;\nVERTEX_OUTPUT mat3 NormalMatrix; // local to model space for directional vectors\nVERTEX_OUTPUT mat3 TangentSpaceMatrix;\nVERTEX_OUTPUT vec4 colour;\nVERTEX_OUTPUT vec4 teamcolour;\nVERTEX_OUTPUT vec4 packed_ecmState_alphaTest_texCoord;\nVERTEX_OUTPUT vec3 uvLightmap; // uvLightmap in .xy, heightAboveTerrain in .z\n\n// for Shadows\nVERTEX_OUTPUT vec3 posModelSpace;\nVERTEX_OUTPUT vec3 posViewSpace;\n\nfloat when_gt(float x, float y) {\n  return max(sign(x - y), 0.0);\n}\n\nvoid main()\n{\n\t// unpack inputs\n\tfloat stretch = instancePackedValues.x;\n\tfloat ecmState = instancePackedValues.y;\n\tfloat alphaTest = instancePackedValues.z;\n\tfloat animFrameNumber = instancePackedValues.w;\n\n\t// Pass texture coordinates to fragment shader\n\tvec2 texCoord = vertexTexCoordAndTexAnim.xy;\n\tint framesPerLine = int(1.f / min(vertexTexCoordAndTexAnim.z, 1.f)); // texAnim.x\n\tint frame = int(animFrameNumber);\n\tfloat uFrame = float(intMod(frame, framesPerLine)) * vertexTexCoordAndTexAnim.z; // texAnim.x\n\tfloat vFrame = float(frame / framesPerLine) * vertexTexCoordAndTexAnim.w; // texAnim.y\n\ttexCoord = vec2(texCoord.x + uFrame, texCoord.y + vFrame);\n\n\tmat4 ModelVeiwMatrix = ViewMatrix * instanceModelMatrix;\n\tNormalMatrix = mat3(transpose(inverse(instanceModelMatrix)));\n\n\t// transform face normals of classic models to World Space\n\tnormal = -normalize(NormalMatrix * vertexNormal);\n\n\tif (hasTangents != 0)\n\t{\n\t\t// Building the World Space <-> Tangent Space matrix with handness w to support uv mirroring\n\t\tnormal = normalize(NormalMatrix * vertexNormal);\n\t\tvec3 t = normalize(NormalMatrix * vertexTangent.xyz);\n\t\tvec3 b = cross (normal, t) * vertexTangent.w;\n\t\tTangentSpaceMatrix = mat3(t, normal, b);\n\t}\n\n\t// Lighting\n\tposViewSpace = vec3(ModelVeiwMatrix * vertex);\n\tposModelSpace = vec3(instanceModelMatrix * vertex);\n\tvec3 cameraVec = normalize(cameraPos.xyz - posModelSpace.xyz);\n\tlightDir = -normalize(mat3(inverse(ViewMatrix)) * lightPosition.xyz); //to-do: pass Sun pos in world space\n\thalfVec = lightDir + cameraVec;\n\n\tvec3 localPosition = vertex.xyz;\n\n\t// Implement building stretching to accommodate terrain\n\tif (vertex.y <= 0.0) // use vertex here directly to help shader compiler optimization\n\t{\n\t\t// NOTE: 'stretch' may be:\n\t\t//\t- if positive: building stretching\n\t\t//\t- if negative: the height above the terrain of the model intance overall\n\t\tlocalPosition.y -= (stretch * when_gt(stretch, 0.f));\n\t}\n\n\tfloat heightAboveTerrain = abs(clamp(sign(stretch), -1.f, 0.f)) * abs(stretch);\n\tuvLightmap = vec3((ModelUVLightmapMatrix * vec4(posModelSpace, 1.0)).xy, localPosition.y + heightAboveTerrain);\n\n\t// Translate every vertex according to the Model View and Projection Matrix\n\tvec4 gposition = ProjectionMatrix * ModelVeiwMatrix * vec4(localPosition, vertex.w);\n\tgl_Position = gposition;\n\n\t// pack outputs for fragment shader\n\tcolour = instanceColour;\n\tteamcolour = instanceTeamColour;\n\tpacked_ecmState_alphaTest_texCoord = vec4(ecmState, alphaTest, texCoord.x, texCoord.y);\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n// constants overridden by WZ when loading shaders (do not modify here in the shader source!)\n#define WZ_MIP_LOAD_BIAS -0.5\n#define WZ_SHADOW_MODE 1\n#define WZ_SHADOW_FILTER_SIZE 5\n#define WZ_SHADOW_CASCADES_COUNT 3\n#define WZ_POINT_LIGHT_ENABLED 0\n//\n\n#define WZ_MAX_SHADOW_CASCADES 3\n\nuniform sampler2D Texture; // diffuse map\nuniform sampler2D TextureTcmask; // tcmask\nuniform sampler2D TextureNormal; // normal map\nuniform sampler2D TextureSpecular; // specular map\nuniform sampler2DArrayShadow shadowMap; // shadow map\nuniform sampler2D lightmap_tex;\n\nuniform mat4 ViewMatrix;\n\nuniform int tcmask; // whether a tcmask texture exists for the model\nuniform int normalmap; // whether a normal map exists for the model\nuniform int specularmap; // whether a specular map exists for the model\nuniform int hasTangents; // whether tangents were calculated for model\nuniform int shieldEffect;\nuniform float graphicsCycle; // a periodically cycling value for special effects\n\nuniform vec4 cameraPos; // in modelSpace\n\nuniform vec4 sceneColor; //emissive light\nuniform vec4 ambient;\nuniform vec4 diffuse;\nuniform vec4 specular;\n\nuniform mat4 ShadowMapMVPMatrix[WZ_MAX_SHADOW_CASCADES];\nuniform vec4 ShadowMapCascadeSplits;\nuniform int ShadowMapSize;\n\nuniform int fogEnabled; // whether fog is enabled\nuniform float fogEnd;\nuniform float fogStart;\nuniform vec4 fogColor;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#define FRAGMENT_INPUT in\n#else\n#define texture(tex,uv,bias) texture2D(tex,uv,bias)\n#define FRAGMENT_INPUT varying\n#endif\n\nFRAGMENT_INPUT vec3 normal;\nFRAGMENT_INPUT vec3 lightDir;\nFRAGMENT_INPUT vec3 halfVec;\nFRAGMENT_INPUT mat3 NormalMatrix;\nFRAGMENT_INPUT mat3 TangentSpaceMatrix;\nFRAGMENT_INPUT vec4 colour;\nFRAGMENT_INPUT vec4 teamcolour;\nFRAGMENT_INPUT vec4 packed_ecmState_alphaTest_texCoord;\nFRAGMENT_INPUT vec3 uvLightmap; // uvLightmap in .xy, heightAboveTerrain in .z\n\n// For Shadows\nFRAGMENT_INPUT vec3 posModelSpace;\nFRAGMENT_INPUT vec3 posViewSpace;\n\n#ifdef NEWGL\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\n#if WZ_POINT_LIGHT_ENABLED == 1\n#define WZ_MAX_POINT_LIGHTS 128\n#define WZ_MAX_INDEXED_POINT_LIGHTS 512\n#define WZ_BUCKET_DIMENSION 8\n\nuniform vec4 PointLightsPosition[WZ_MAX_POINT_LIGHTS];\nuniform vec4 PointLightsColorAndEnergy[WZ_MAX_POINT_LIGHTS];\nuniform ivec4 bucketOffsetAndSize[WZ_BUCKET_DIMENSION * WZ_BUCKET_DIMENSION];\nuniform ivec4 PointLightsIndex[WZ_MAX_INDEXED_POINT_LIGHTS];\nuniform int bucketDimensionUsed;\nuniform int viewportWidth;\nuniform int viewportHeight;\n\n// See https://lisyarus.github.io/blog/graphics/2022/07/30/point-light-attenuation.html for explanation\n// we want something that looks somewhat physically correct, but must absolutely be 0 past range\nfloat pointLightEnergyAtPosition(vec3 pointLightVector, float range)\n{\n\tfloat normalizedDistance = length(pointLightVector) / range; //to-do: make range based on effect size\n\tfloat sqNormDist = normalizedDistance * normalizedDistance;\n\tfloat numerator = max(1.f - sqNormDist, 0.f);\n\treturn numerator * numerator / ( 1.f + 2.f * sqNormDist);\n}\n\nvec4 processPointLight(vec3 WorldFragPos, vec3 fragNormal, vec3 viewVector, vec4 albedo, float gloss, vec3 pointLightWorldPosition, float pointLightEnergy, vec3 pointLightColor, mat3 spaceMatrix)\n{\n\tvec3 pointLightVector = pointLightWorldPosition - WorldFragPos;\n\tvec3 pointLightDir = spaceMatrix * normalize(pointLightVector);\n\n\tfloat energy = pointLightEnergyAtPosition(pointLightVector, pointLightEnergy);\n\tvec4 lightColor = vec4(pointLightColor * energy, 1.f); //to-do: pick average color from effect's texture\n\t//lightColor.rgb = mix(lightColor.rgb, (lightColor.rgb + 1.5)*energy*2, energy);\n\n\tfloat pointLightLambert = max(dot(fragNormal, pointLightDir), 0.f);\n\tvec3 pointLightHalfVec = normalize(pointLightDir + viewVector);\n\tfloat pointLightBlinn = clamp(pow(dot(fragNormal, pointLightHalfVec), 16.f), 0.f, 1.f);\n\treturn lightColor * (pointLightLambert * albedo + pointLightBlinn * gloss);\n}\n\n// This function expects that we have :\n// - a uniforms named bucketOffsetAndSize of ivec4[]\n// - a uniforms named PointLightsPosition of vec4[]\n// - a uniforms named colorAndEnergy of vec4[]\n// fragNormal and view vector are expected to be in the spaceMatrix space\n// spaceMatrix is used to move from world space to necessary space\nvec4 iterateOverAllPointLights(\n\tvec2 clipSpaceCoord,\n\tvec3 WorldFragPos,\n\tvec3 fragNormal,\n\tvec3 viewVector,\n\tvec4 albedo,\n\tfloat gloss,\n\tmat3 spaceMatrix\n) {\n\tvec4 light = vec4(0.f);\n\tivec2 bucket = ivec2(float(bucketDimensionUsed) * clipSpaceCoord);\n\tint bucketId = min(bucket.y + bucket.x * bucketDimensionUsed, bucketDimensionUsed * bucketDimensionUsed - 1);\n\n\tfor (int i = 0; i < bucketOffsetAndSize[bucketId].y; i++)\n\t{\n\t\tint entryInLightList = bucketOffsetAndSize[bucketId].x + i;\n\t\tint lightIndex = PointLightsIndex[entryInLightList / 4][entryInLightList % 4];\n\t\tvec4 position = PointLightsPosition[lightIndex];\n\t\tvec4 colorAndEnergy = PointLightsColorAndEnergy[lightIndex];\n\t\tvec3 tmp = position.xyz * vec3(1.f, 1.f, -1.f);\n\t\tlight += processPointLight(WorldFragPos, fragNormal, viewVector, albedo, gloss, tmp, colorAndEnergy.w, colorAndEnergy.xyz, spaceMatrix);\n\t}\n\treturn light;\n}\n\n#endif\n// common shadow map functions shared by terrainDecails.frag / tcmask_instanced.frag shaders\n\nfloat getShadowMapDepthComp(vec2 base_uv, float u, float v, vec2 shadowMapSizeInv, int cascadeIndex, float z)\n{\n\tvec2 uv = base_uv + vec2(u, v) * shadowMapSizeInv;\n\treturn texture( shadowMap, vec4(uv, cascadeIndex, z) );\n}\n\nfloat getShadowVisibility(vec3 fragPosModelSpace, vec3 fragPosViewSpace, float NdotL, float offset)\n{\n#if WZ_SHADOW_MODE == 0 || WZ_SHADOW_FILTER_SIZE == 0\n\t// no shadow-mapping\n\treturn 1.0;\n#else\n\t// Shadow Mapping\n\n\tfloat depthValue = abs(fragPosViewSpace.z/gl_FragCoord.w);\n\n\tint cascadeIndex = 0;\n//\tfor (int i = 0; i < WZ_SHADOW_CASCADES_COUNT - 1; ++i)\n//\t{\n//\t\tif (depthValue >= ShadowMapCascadeSplits[i])\n//\t\t{\n//\t\t\tcascadeIndex = i + 1;\n//\t\t}\n//\t}\n\t// unrolled loop, using vec4 swizzles\n#if WZ_SHADOW_CASCADES_COUNT > 1\n\tif (depthValue >= ShadowMapCascadeSplits.x)\n\t{\n\t\tcascadeIndex = 1;\n\t}\n#endif\n#if WZ_SHADOW_CASCADES_COUNT > 2\n\tif (depthValue >= ShadowMapCascadeSplits.y)\n\t{\n\t\tcascadeIndex = 2;\n\t}\n#endif\n#if WZ_SHADOW_CASCADES_COUNT > 3\n\tif (depthValue >= ShadowMapCascadeSplits.z)\n\t{\n\t\tcascadeIndex = 3;\n\t}\n#endif\n\n\tvec4 shadowPos = ShadowMapMVPMatrix[cascadeIndex] * vec4(fragPosModelSpace, 1.0);\n\tvec3 pos = shadowPos.xyz / shadowPos.w;\n\n\tfloat bias = (sqrt(1.0 - NdotL*NdotL) / NdotL) * offset; // should be faster than tan(acos(NdotL))\n\n#if WZ_SHADOW_MODE == 1\n\n\t// Optimized PCF algorithm\n\t// See: https://therealmjp.github.io/posts/shadow-maps/\n\t// And: http://www.ludicon.com/castano/blog/articles/shadow-mapping-summary-part-1/\n\n\tvec2 shadowMapSize = vec2(float(ShadowMapSize), float(ShadowMapSize));\n\n\tfloat visibility = 0.f;\n\n\tfloat lightDepth = pos.z;\n\n\tlightDepth += bias;\n\n\tvec2 uv = pos.xy * shadowMapSize; // 1 unit - 1 texel\n\n\tvec2 shadowMapSizeInv = 1.0 / shadowMapSize;\n\n\tvec2 base_uv;\n\tbase_uv.x = floor(uv.x + 0.5);\n\tbase_uv.y = floor(uv.y + 0.5);\n\n\tfloat s = (uv.x + 0.5 - base_uv.x);\n\tfloat t = (uv.y + 0.5 - base_uv.y);\n\n\tbase_uv -= vec2(0.5, 0.5);\n\tbase_uv *= shadowMapSizeInv;\n\n\tfloat sum = 0.0;\n\n#if WZ_SHADOW_FILTER_SIZE <= 3\n\t// 3x3\n\n\tfloat uw0 = (3.0 - 2.0 * s);\n\tfloat uw1 = (1.0 + 2.0 * s);\n\n\tfloat u0 = (2.0 - s) / uw0 - 1.0;\n\tfloat u1 = s / uw1 + 1.0;\n\n\tfloat vw0 = (3.0 - 2.0 * t);\n\tfloat vw1 = (1.0 + 2.0 * t);\n\n\tfloat v0 = (2.0 - t) / vw0 - 1.0;\n\tfloat v1 = t / vw1 + 1.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 16.0;\n\n#elif WZ_SHADOW_FILTER_SIZE > 3 && WZ_SHADOW_FILTER_SIZE <= 5\n\t// 5x5\n\n\tfloat uw0 = (4.0 - 3.0 * s);\n\tfloat uw1 = 7.0;\n\tfloat uw2 = (1.0 + 3.0 * s);\n\n\tfloat u0 = (3.0 - 2.0 * s) / uw0 - 2.0;\n\tfloat u1 = (3.0 + s) / uw1;\n\tfloat u2 = s / uw2 + 2.0;\n\n\tfloat vw0 = (4.0 - 3.0 * t);\n\tfloat vw1 = 7.0;\n\tfloat vw2 = (1.0 + 3.0 * t);\n\n\tfloat v0 = (3.0 - 2.0 * t) / vw0 - 2.0;\n\tfloat v1 = (3.0 + t) / vw1;\n\tfloat v2 = t / vw2 + 2.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw0 * getShadowMapDepthComp(base_uv, u2, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw1 * getShadowMapDepthComp(base_uv, u2, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw2 * getShadowMapDepthComp(base_uv, u0, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw2 * getShadowMapDepthComp(base_uv, u1, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw2 * getShadowMapDepthComp(base_uv, u2, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 144.0;\n\n#else\n\t// WZ_SHADOW_FILTER_SIZE > 5\n\t// 7x7\n\n\tfloat uw0 = (5.0 * s - 6.0);\n\tfloat uw1 = (11.0 * s - 28.0);\n\tfloat uw2 = -(11.0 * s + 17.0);\n\tfloat uw3 = -(5.0 * s + 1.0);\n\n\tfloat u0 = (4.0 * s - 5.0) / uw0 - 3.0;\n\tfloat u1 = (4.0 * s - 16.0) / uw1 - 1.0;\n\tfloat u2 = -(7.0 * s + 5.0) / uw2 + 1.0;\n\tfloat u3 = -s / uw3 + 3.0;\n\n\tfloat vw0 = (5.0 * t - 6.0);\n\tfloat vw1 = (11.0 * t - 28.0);\n\tfloat vw2 = -(11.0 * t + 17.0);\n\tfloat vw3 = -(5.0 * t + 1.0);\n\n\tfloat v0 = (4.0 * t - 5.0) / vw0 - 3.0;\n\tfloat v1 = (4.0 * t - 16.0) / vw1 - 1.0;\n\tfloat v2 = -(7.0 * t + 5.0) / vw2 + 1.0;\n\tfloat v3 = -t / vw3 + 3.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw0 * getShadowMapDepthComp(base_uv, u2, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw0 * getShadowMapDepthComp(base_uv, u3, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw1 * getShadowMapDepthComp(base_uv, u2, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw1 * getShadowMapDepthComp(base_uv, u3, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw2 * getShadowMapDepthComp(base_uv, u0, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw2 * getShadowMapDepthComp(base_uv, u1, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw2 * getShadowMapDepthComp(base_uv, u2, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw2 * getShadowMapDepthComp(base_uv, u3, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw3 * getShadowMapDepthComp(base_uv, u0, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw3 * getShadowMapDepthComp(base_uv, u1, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw3 * getShadowMapDepthComp(base_uv, u2, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw3 * getShadowMapDepthComp(base_uv, u3, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 2704.0;\n\n#endif\n// end WZ_SHADOW_FILTER_SIZE checks\n\n#endif\n// end WZ_SHADOW_MODE == 1\n\n#if WZ_SHADOW_MODE == 2\n\n\t// PCF\n\n\tfloat visibility = texture( shadowMap, vec4(pos.xy, cascadeIndex, (pos.z+bias)) );\n\n#if WZ_SHADOW_FILTER_SIZE >= 2\n\tconst float edgeVal = 0.5+float((WZ_SHADOW_FILTER_SIZE-2)/2);\n\tconst float startVal = -edgeVal;\n\tconst float endVal = edgeVal + 0.5;\n\tfloat texelIncrement = 1.0/float(ShadowMapSize);\n\tconst float visibilityIncrement = 0.5 / WZ_SHADOW_FILTER_SIZE;\n\tfor (float y=startVal; y<endVal; y+=1.0)\n\t{\n\t\tfor (float x=startVal; x<endVal; x+=1.0)\n\t\t{\n\t\t\tvisibility -= visibilityIncrement*(1.0-texture( shadowMap, vec4(pos.xy + vec2(x*texelIncrement, y*texelIncrement), cascadeIndex, (pos.z+bias)) ));\n\t\t}\n\t}\n#endif\n// end WZ_SHADOW_FILTER_SIZE >= 2\n\n#endif\n// end WZ_SHADOW_MODE == 2\n\n\tvisibility = clamp(visibility, 0.5, 1.0); //to-do: min value must be the value of final ambient component\n\treturn visibility;\n#endif\n}\n\n\n// diffuse component of light by Lambertian reflectance\nfloat lambertTerm(vec3 normal, vec3 lightVec) {\n\treturn max( dot( normal, lightVec ), 0.0f);\n}\n\n// specular component of light by Blinn-Phong BRDF\nfloat blinnTerm(vec3 normal, vec3 halfVector, float specularMap, float reflectionValue)\n{\n\tfloat blinnTerm = dot(normal, halfVector);\n\tfloat specularReflection = reflectionValue * (1.0f - specularMap * specularMap);\n\treturn clamp(pow(blinnTerm, specularReflection), 0.0f, 1.0f);\n}\n\nfloat random(vec2 uv)\n{\n\treturn fract(sin(dot(uv.xy, vec2(12.9898, 78.233))) * 43758.5453123);\n}\n\nvec3 blendAddEffectLighting(vec3 a, vec3 b) {\n\treturn min(a + b, vec3(1.0));\n}\n\nvec4 applyShieldFuzzEffect(vec4 color) {\n\tfloat cycle = 0.66 + 0.66 * graphicsCycle;\n\tvec3 col = vec3(random(vec2(posModelSpace.x * cycle, posModelSpace.y * cycle)));\n\tcol.r *= 0.5;\n\tcol.g *= 0.5;\n\tcol.b *= 2.0;\n\treturn vec4(col, color.a / 6.0);\n}\n\nvoid main()\n{\n\t// unpack inputs\n\tvec2 texCoord = vec2(packed_ecmState_alphaTest_texCoord.z, packed_ecmState_alphaTest_texCoord.w);\n\tbool ecmEffect = (packed_ecmState_alphaTest_texCoord.x > 0.f);\n\tbool alphaTest = (packed_ecmState_alphaTest_texCoord.y > 0.f);\n\n\tvec4 diffuseMap = texture(Texture, texCoord, WZ_MIP_LOAD_BIAS);\n\n\tif (alphaTest && (diffuseMap.a <= 0.5))\n\t{\n\t\tdiscard;\n\t}\n\n\t// Normal map implementations\n\tvec3 N = normal;\n\tif (normalmap != 0)\n\t{\n\t\tvec3 normalFromMap = texture(TextureNormal, texCoord, WZ_MIP_LOAD_BIAS).xyz;\n\n\t\t// transform tangent-space normal map into world space\n\t\tN = normalFromMap.xzy * 2.0 - 1.0;\n\t\tN = TangentSpaceMatrix * N;\n\n\t\tif (hasTangents == 0)\n\t\t{\n\t\t\t// transform object-space normal map into world space\n\t\t\tN = normalFromMap.xzy * 2.0 - 1.0;\n\t\t\tN = NormalMatrix * vec3(-N.x, N.y, -N.z); \n\t\t}\n\t}\n\tN = normalize(N);\n\n\t// \u0421alculate and combine final lightning\n\tvec4 light = sceneColor;\n\tvec3 L = normalize(lightDir);\n\tfloat diffuseFactor = lambertTerm(N, L); //diffuse light\n\tfloat visibility = getShadowVisibility(posModelSpace, posViewSpace, diffuseFactor, 0.0002f);\n\tdiffuseFactor = min(diffuseFactor, visibility*diffuseFactor);\n\tvisibility = mix(visibility, 1.0, min(float(specularmap), 1.0)); // check to exclude double multiply for hq models\n\tvec4 lightmap_vec4 = texture(lightmap_tex, uvLightmap.xy, 0.f);\n\tfloat distanceAboveTerrain = uvLightmap.z;\n\tfloat lightmapFactor = 1.0f - (clamp(distanceAboveTerrain, 0.f, 300.f) / 300.f);\n\n\tfloat specularMapValue = 0.f;\n\n\tif (diffuseFactor > 0.0)\n\t{\n\t\tfloat vanillaFactor = 0.0; // Classic models shouldn't use diffuse light\n\n\t\tif (specularmap != 0)\n\t\t{\n\t\t\tspecularMapValue = texture(TextureSpecular, texCoord, WZ_MIP_LOAD_BIAS).r;\n\t\t\tvec4 specularFromMap = vec4(specularMapValue, specularMapValue, specularMapValue, 1.0);\n\n\t\t\t// Gaussian specular term computation\n\t\t\tvec3 H = normalize(halfVec);\n\t\t\tfloat exponent = acos(dot(H, N)) / 0.33; //0.33 is shininess\n\t\t\tfloat gaussianTerm = exp(-(exponent * exponent));\n\n\t\t\tlight += specular * gaussianTerm * diffuseFactor * specularFromMap;\n\n\t\t\tvanillaFactor = 1.0; // Neutralize factor for spec map\n\t\t}\n\n\t\tlight += diffuse * diffuseFactor * diffuseMap * vanillaFactor;\n\t}\n\n\tvec4 ambientLight = vec4(blendAddEffectLighting(ambient.rgb, ((lightmap_vec4.rgb * lightmapFactor) / 3.f)), ambient.a) * diffuseMap;\n\t// ambient light maxed for classic models to keep results similar to original\n\tlight += ambientLight * (1.0 + (1.0 - float(specularmap))) * visibility;\n\n#if WZ_POINT_LIGHT_ENABLED == 1\n\tvec2 clipSpaceCoord = gl_FragCoord.xy / vec2(float(viewportWidth), float(viewportHeight));\n\tlight += iterateOverAllPointLights(clipSpaceCoord, posModelSpace, N, normalize(halfVec - lightDir), diffuseMap, specularMapValue, mat3(1.f));\n#endif\n\n\tlight.a = 1.0f;\n\n\tvec4 fragColour;\n\tif (tcmask != 0)\n\t{\n\t\t// Get mask for team colors from texture\n\t\tfloat maskAlpha = texture(TextureTcmask, texCoord, WZ_MIP_LOAD_BIAS).r;\n\n\t\t// Apply color using grain merge with tcmask\n\t\tfragColour = (light + (teamcolour - 0.5) * maskAlpha) * colour;\n\t}\n\telse\n\t{\n\t\tfragColour = light * colour;\n\t}\n\n\tif (ecmEffect)\n\t{\n\t\tfragColour.a = 0.66 + 0.66 * graphicsCycle;\n\t}\n\t\n\tif (fogEnabled > 0)\n\t{\n\t\t// Calculate linear fog\n\t\tfloat fogFactor = (fogEnd - length(posViewSpace)) / (fogEnd - fogStart);\n\n\t\t// Return fragment color\n\t\tfragColour = mix(fragColour, vec4(fogColor.xyz, fragColour.w), clamp(fogFactor, 0.0, 1.0));\n\t}\n\n\tif (shieldEffect != 0)\n\t{\n\t\tfragColour = applyShieldFuzzEffect(fragColour);\n\t}\n\n\t#ifdef NEWGL\n\tFragColor = fragColour;\n\t#else\n\tgl_FragColor = fragColour;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "shadowMap",
+          "ShadowMapCascadeSplits",
+          "ShadowMapMVPMatrix[0]",
+          "ShadowMapSize",
+          "graphicsCycle",
+          "Texture",
+          "normalmap",
+          "TextureNormal",
+          "hasTangents",
+          "sceneColor",
+          "specularmap",
+          "lightmap_tex",
+          "TextureSpecular",
+          "specular",
+          "diffuse",
+          "ambient",
+          "tcmask",
+          "TextureTcmask",
+          "fogEnabled",
+          "fogEnd",
+          "fogStart",
+          "fogColor",
+          "shieldEffect",
+          "ViewMatrix",
+          "cameraPos",
+          "lightPosition",
+          "ModelUVLightmapMatrix",
+          "ProjectionMatrix"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#endif\n\n#if !defined(NEWGL) && defined(GL_EXT_gpu_shader4)\n#extension GL_EXT_gpu_shader4 : enable\n#endif\n\nuniform mat4 ProjectionMatrix;\nuniform mat4 ViewMatrix;\nuniform mat4 ModelUVLightmapMatrix;\n\nuniform int hasTangents; // whether tangents were calculated for model\nuniform vec4 lightPosition; // in view space\nuniform vec4 cameraPos; // in model space\n\n#if defined(NEWGL) || defined(GL_EXT_gpu_shader4)\n#define intMod(a, b) a % b\n#else\n#define intMod(a, b) floor((a - floor((a + 0.5) / b) * b) + 0.5)\n#endif\n\n#ifdef NEWGL\n#define VERTEX_INPUT in\n#define VERTEX_OUTPUT out\n#else\n#define VERTEX_INPUT attribute\n#define VERTEX_OUTPUT varying\n#endif\n\nVERTEX_INPUT vec4 vertex;\nVERTEX_INPUT vec3 vertexNormal;\nVERTEX_INPUT vec4 vertexTexCoordAndTexAnim;\nVERTEX_INPUT vec4 vertexTangent;\nVERTEX_INPUT mat4 instanceModelMatrix;\nVERTEX_INPUT vec4 instancePackedValues; // shaderStretch_ecmState_alphaTest_animFrameNumber\nVERTEX_INPUT vec4 instanceColour;\nVERTEX_INPUT vec4 instanceTeamColour;\n\nVERTEX_OUTPUT vec3 normal, lightDir, halfVec;\nVERTEX_OUTPUT mat3 NormalMatrix; // local to model space for directional vectors\nVERTEX_OUTPUT mat3 TangentSpaceMatrix;\nVERTEX_OUTPUT vec4 colour;\nVERTEX_OUTPUT vec4 teamcolour;\nVERTEX_OUTPUT vec4 packed_ecmState_alphaTest_texCoord;\nVERTEX_OUTPUT vec3 uvLightmap; // uvLightmap in .xy, heightAboveTerrain in .z\n\n// for Shadows\nVERTEX_OUTPUT vec3 posModelSpace;\nVERTEX_OUTPUT vec3 posViewSpace;\n\nfloat when_gt(float x, float y) {\n  return max(sign(x - y), 0.0);\n}\n\nvoid main()\n{\n\t// unpack inputs\n\tfloat stretch = instancePackedValues.x;\n\tfloat ecmState = instancePackedValues.y;\n\tfloat alphaTest = instancePackedValues.z;\n\tfloat animFrameNumber = instancePackedValues.w;\n\n\t// Pass texture coordinates to fragment shader\n\tvec2 texCoord = vertexTexCoordAndTexAnim.xy;\n\tint framesPerLine = int(1.f / min(vertexTexCoordAndTexAnim.z, 1.f)); // texAnim.x\n\tint frame = int(animFrameNumber);\n\tfloat uFrame = float(intMod(frame, framesPerLine)) * vertexTexCoordAndTexAnim.z; // texAnim.x\n\tfloat vFrame = float(frame / framesPerLine) * vertexTexCoordAndTexAnim.w; // texAnim.y\n\ttexCoord = vec2(texCoord.x + uFrame, texCoord.y + vFrame);\n\n\tmat4 ModelVeiwMatrix = ViewMatrix * instanceModelMatrix;\n\tNormalMatrix = mat3(transpose(inverse(instanceModelMatrix)));\n\n\t// transform face normals of classic models to World Space\n\tnormal = -normalize(NormalMatrix * vertexNormal);\n\n\tif (hasTangents != 0)\n\t{\n\t\t// Building the World Space <-> Tangent Space matrix with handness w to support uv mirroring\n\t\tnormal = normalize(NormalMatrix * vertexNormal);\n\t\tvec3 t = normalize(NormalMatrix * vertexTangent.xyz);\n\t\tvec3 b = cross (normal, t) * vertexTangent.w;\n\t\tTangentSpaceMatrix = mat3(t, normal, b);\n\t}\n\n\t// Lighting\n\tposViewSpace = vec3(ModelVeiwMatrix * vertex);\n\tposModelSpace = vec3(instanceModelMatrix * vertex);\n\tvec3 cameraVec = normalize(cameraPos.xyz - posModelSpace.xyz);\n\tlightDir = -normalize(mat3(inverse(ViewMatrix)) * lightPosition.xyz); //to-do: pass Sun pos in world space\n\thalfVec = lightDir + cameraVec;\n\n\tvec3 localPosition = vertex.xyz;\n\n\t// Implement building stretching to accommodate terrain\n\tif (vertex.y <= 0.0) // use vertex here directly to help shader compiler optimization\n\t{\n\t\t// NOTE: 'stretch' may be:\n\t\t//\t- if positive: building stretching\n\t\t//\t- if negative: the height above the terrain of the model intance overall\n\t\tlocalPosition.y -= (stretch * when_gt(stretch, 0.f));\n\t}\n\n\tfloat heightAboveTerrain = abs(clamp(sign(stretch), -1.f, 0.f)) * abs(stretch);\n\tuvLightmap = vec3((ModelUVLightmapMatrix * vec4(posModelSpace, 1.0)).xy, localPosition.y + heightAboveTerrain);\n\n\t// Translate every vertex according to the Model View and Projection Matrix\n\tvec4 gposition = ProjectionMatrix * ModelVeiwMatrix * vec4(localPosition, vertex.w);\n\tgl_Position = gposition;\n\n\t// pack outputs for fragment shader\n\tcolour = instanceColour;\n\tteamcolour = instanceTeamColour;\n\tpacked_ecmState_alphaTest_texCoord = vec4(ecmState, alphaTest, texCoord.x, texCoord.y);\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n//#pragma debug(on)\n\n// constants overridden by WZ when loading shaders (do not modify here in the shader source!)\n#define WZ_MIP_LOAD_BIAS -0.5\n#define WZ_SHADOW_MODE 1\n#define WZ_SHADOW_FILTER_SIZE 5\n#define WZ_SHADOW_CASCADES_COUNT 3\n#define WZ_POINT_LIGHT_ENABLED 0\n//\n\n#define WZ_MAX_SHADOW_CASCADES 3\n\nuniform sampler2D Texture; // diffuse map\nuniform sampler2D TextureTcmask; // tcmask\nuniform sampler2D TextureNormal; // normal map\nuniform sampler2D TextureSpecular; // specular map\nuniform sampler2DArrayShadow shadowMap; // shadow map\nuniform sampler2D lightmap_tex;\n\nuniform mat4 ViewMatrix;\n\nuniform int tcmask; // whether a tcmask texture exists for the model\nuniform int normalmap; // whether a normal map exists for the model\nuniform int specularmap; // whether a specular map exists for the model\nuniform int hasTangents; // whether tangents were calculated for model\nuniform int shieldEffect;\nuniform float graphicsCycle; // a periodically cycling value for special effects\n\nuniform vec4 cameraPos; // in modelSpace\n\nuniform vec4 sceneColor; //emissive light\nuniform vec4 ambient;\nuniform vec4 diffuse;\nuniform vec4 specular;\n\nuniform mat4 ShadowMapMVPMatrix[WZ_MAX_SHADOW_CASCADES];\nuniform vec4 ShadowMapCascadeSplits;\nuniform int ShadowMapSize;\n\nuniform int fogEnabled; // whether fog is enabled\nuniform float fogEnd;\nuniform float fogStart;\nuniform vec4 fogColor;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#define FRAGMENT_INPUT in\n#else\n#define texture(tex,uv,bias) texture2D(tex,uv,bias)\n#define FRAGMENT_INPUT varying\n#endif\n\nFRAGMENT_INPUT vec3 normal;\nFRAGMENT_INPUT vec3 lightDir;\nFRAGMENT_INPUT vec3 halfVec;\nFRAGMENT_INPUT mat3 NormalMatrix;\nFRAGMENT_INPUT mat3 TangentSpaceMatrix;\nFRAGMENT_INPUT vec4 colour;\nFRAGMENT_INPUT vec4 teamcolour;\nFRAGMENT_INPUT vec4 packed_ecmState_alphaTest_texCoord;\nFRAGMENT_INPUT vec3 uvLightmap; // uvLightmap in .xy, heightAboveTerrain in .z\n\n// For Shadows\nFRAGMENT_INPUT vec3 posModelSpace;\nFRAGMENT_INPUT vec3 posViewSpace;\n\n#ifdef NEWGL\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\n#if WZ_POINT_LIGHT_ENABLED == 1\n#define WZ_MAX_POINT_LIGHTS 128\n#define WZ_MAX_INDEXED_POINT_LIGHTS 512\n#define WZ_BUCKET_DIMENSION 8\n\nuniform vec4 PointLightsPosition[WZ_MAX_POINT_LIGHTS];\nuniform vec4 PointLightsColorAndEnergy[WZ_MAX_POINT_LIGHTS];\nuniform ivec4 bucketOffsetAndSize[WZ_BUCKET_DIMENSION * WZ_BUCKET_DIMENSION];\nuniform ivec4 PointLightsIndex[WZ_MAX_INDEXED_POINT_LIGHTS];\nuniform int bucketDimensionUsed;\nuniform int viewportWidth;\nuniform int viewportHeight;\n\n// See https://lisyarus.github.io/blog/graphics/2022/07/30/point-light-attenuation.html for explanation\n// we want something that looks somewhat physically correct, but must absolutely be 0 past range\nfloat pointLightEnergyAtPosition(vec3 pointLightVector, float range)\n{\n\tfloat normalizedDistance = length(pointLightVector) / range; //to-do: make range based on effect size\n\tfloat sqNormDist = normalizedDistance * normalizedDistance;\n\tfloat numerator = max(1.f - sqNormDist, 0.f);\n\treturn numerator * numerator / ( 1.f + 2.f * sqNormDist);\n}\n\nvec4 processPointLight(vec3 WorldFragPos, vec3 fragNormal, vec3 viewVector, vec4 albedo, float gloss, vec3 pointLightWorldPosition, float pointLightEnergy, vec3 pointLightColor, mat3 spaceMatrix)\n{\n\tvec3 pointLightVector = pointLightWorldPosition - WorldFragPos;\n\tvec3 pointLightDir = spaceMatrix * normalize(pointLightVector);\n\n\tfloat energy = pointLightEnergyAtPosition(pointLightVector, pointLightEnergy);\n\tvec4 lightColor = vec4(pointLightColor * energy, 1.f); //to-do: pick average color from effect's texture\n\t//lightColor.rgb = mix(lightColor.rgb, (lightColor.rgb + 1.5)*energy*2, energy);\n\n\tfloat pointLightLambert = max(dot(fragNormal, pointLightDir), 0.f);\n\tvec3 pointLightHalfVec = normalize(pointLightDir + viewVector);\n\tfloat pointLightBlinn = clamp(pow(dot(fragNormal, pointLightHalfVec), 16.f), 0.f, 1.f);\n\treturn lightColor * (pointLightLambert * albedo + pointLightBlinn * gloss);\n}\n\n// This function expects that we have :\n// - a uniforms named bucketOffsetAndSize of ivec4[]\n// - a uniforms named PointLightsPosition of vec4[]\n// - a uniforms named colorAndEnergy of vec4[]\n// fragNormal and view vector are expected to be in the spaceMatrix space\n// spaceMatrix is used to move from world space to necessary space\nvec4 iterateOverAllPointLights(\n\tvec2 clipSpaceCoord,\n\tvec3 WorldFragPos,\n\tvec3 fragNormal,\n\tvec3 viewVector,\n\tvec4 albedo,\n\tfloat gloss,\n\tmat3 spaceMatrix\n) {\n\tvec4 light = vec4(0.f);\n\tivec2 bucket = ivec2(float(bucketDimensionUsed) * clipSpaceCoord);\n\tint bucketId = min(bucket.y + bucket.x * bucketDimensionUsed, bucketDimensionUsed * bucketDimensionUsed - 1);\n\n\tfor (int i = 0; i < bucketOffsetAndSize[bucketId].y; i++)\n\t{\n\t\tint entryInLightList = bucketOffsetAndSize[bucketId].x + i;\n\t\tint lightIndex = PointLightsIndex[entryInLightList / 4][entryInLightList % 4];\n\t\tvec4 position = PointLightsPosition[lightIndex];\n\t\tvec4 colorAndEnergy = PointLightsColorAndEnergy[lightIndex];\n\t\tvec3 tmp = position.xyz * vec3(1.f, 1.f, -1.f);\n\t\tlight += processPointLight(WorldFragPos, fragNormal, viewVector, albedo, gloss, tmp, colorAndEnergy.w, colorAndEnergy.xyz, spaceMatrix);\n\t}\n\treturn light;\n}\n\n#endif\n// common shadow map functions shared by terrainDecails.frag / tcmask_instanced.frag shaders\n\nfloat getShadowMapDepthComp(vec2 base_uv, float u, float v, vec2 shadowMapSizeInv, int cascadeIndex, float z)\n{\n\tvec2 uv = base_uv + vec2(u, v) * shadowMapSizeInv;\n\treturn texture( shadowMap, vec4(uv, cascadeIndex, z) );\n}\n\nfloat getShadowVisibility(vec3 fragPosModelSpace, vec3 fragPosViewSpace, float NdotL, float offset)\n{\n#if WZ_SHADOW_MODE == 0 || WZ_SHADOW_FILTER_SIZE == 0\n\t// no shadow-mapping\n\treturn 1.0;\n#else\n\t// Shadow Mapping\n\n\tfloat depthValue = abs(fragPosViewSpace.z/gl_FragCoord.w);\n\n\tint cascadeIndex = 0;\n//\tfor (int i = 0; i < WZ_SHADOW_CASCADES_COUNT - 1; ++i)\n//\t{\n//\t\tif (depthValue >= ShadowMapCascadeSplits[i])\n//\t\t{\n//\t\t\tcascadeIndex = i + 1;\n//\t\t}\n//\t}\n\t// unrolled loop, using vec4 swizzles\n#if WZ_SHADOW_CASCADES_COUNT > 1\n\tif (depthValue >= ShadowMapCascadeSplits.x)\n\t{\n\t\tcascadeIndex = 1;\n\t}\n#endif\n#if WZ_SHADOW_CASCADES_COUNT > 2\n\tif (depthValue >= ShadowMapCascadeSplits.y)\n\t{\n\t\tcascadeIndex = 2;\n\t}\n#endif\n#if WZ_SHADOW_CASCADES_COUNT > 3\n\tif (depthValue >= ShadowMapCascadeSplits.z)\n\t{\n\t\tcascadeIndex = 3;\n\t}\n#endif\n\n\tvec4 shadowPos = ShadowMapMVPMatrix[cascadeIndex] * vec4(fragPosModelSpace, 1.0);\n\tvec3 pos = shadowPos.xyz / shadowPos.w;\n\n\tfloat bias = (sqrt(1.0 - NdotL*NdotL) / NdotL) * offset; // should be faster than tan(acos(NdotL))\n\n#if WZ_SHADOW_MODE == 1\n\n\t// Optimized PCF algorithm\n\t// See: https://therealmjp.github.io/posts/shadow-maps/\n\t// And: http://www.ludicon.com/castano/blog/articles/shadow-mapping-summary-part-1/\n\n\tvec2 shadowMapSize = vec2(float(ShadowMapSize), float(ShadowMapSize));\n\n\tfloat visibility = 0.f;\n\n\tfloat lightDepth = pos.z;\n\n\tlightDepth += bias;\n\n\tvec2 uv = pos.xy * shadowMapSize; // 1 unit - 1 texel\n\n\tvec2 shadowMapSizeInv = 1.0 / shadowMapSize;\n\n\tvec2 base_uv;\n\tbase_uv.x = floor(uv.x + 0.5);\n\tbase_uv.y = floor(uv.y + 0.5);\n\n\tfloat s = (uv.x + 0.5 - base_uv.x);\n\tfloat t = (uv.y + 0.5 - base_uv.y);\n\n\tbase_uv -= vec2(0.5, 0.5);\n\tbase_uv *= shadowMapSizeInv;\n\n\tfloat sum = 0.0;\n\n#if WZ_SHADOW_FILTER_SIZE <= 3\n\t// 3x3\n\n\tfloat uw0 = (3.0 - 2.0 * s);\n\tfloat uw1 = (1.0 + 2.0 * s);\n\n\tfloat u0 = (2.0 - s) / uw0 - 1.0;\n\tfloat u1 = s / uw1 + 1.0;\n\n\tfloat vw0 = (3.0 - 2.0 * t);\n\tfloat vw1 = (1.0 + 2.0 * t);\n\n\tfloat v0 = (2.0 - t) / vw0 - 1.0;\n\tfloat v1 = t / vw1 + 1.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 16.0;\n\n#elif WZ_SHADOW_FILTER_SIZE > 3 && WZ_SHADOW_FILTER_SIZE <= 5\n\t// 5x5\n\n\tfloat uw0 = (4.0 - 3.0 * s);\n\tfloat uw1 = 7.0;\n\tfloat uw2 = (1.0 + 3.0 * s);\n\n\tfloat u0 = (3.0 - 2.0 * s) / uw0 - 2.0;\n\tfloat u1 = (3.0 + s) / uw1;\n\tfloat u2 = s / uw2 + 2.0;\n\n\tfloat vw0 = (4.0 - 3.0 * t);\n\tfloat vw1 = 7.0;\n\tfloat vw2 = (1.0 + 3.0 * t);\n\n\tfloat v0 = (3.0 - 2.0 * t) / vw0 - 2.0;\n\tfloat v1 = (3.0 + t) / vw1;\n\tfloat v2 = t / vw2 + 2.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw0 * getShadowMapDepthComp(base_uv, u2, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw1 * getShadowMapDepthComp(base_uv, u2, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw2 * getShadowMapDepthComp(base_uv, u0, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw2 * getShadowMapDepthComp(base_uv, u1, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw2 * getShadowMapDepthComp(base_uv, u2, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 144.0;\n\n#else\n\t// WZ_SHADOW_FILTER_SIZE > 5\n\t// 7x7\n\n\tfloat uw0 = (5.0 * s - 6.0);\n\tfloat uw1 = (11.0 * s - 28.0);\n\tfloat uw2 = -(11.0 * s + 17.0);\n\tfloat uw3 = -(5.0 * s + 1.0);\n\n\tfloat u0 = (4.0 * s - 5.0) / uw0 - 3.0;\n\tfloat u1 = (4.0 * s - 16.0) / uw1 - 1.0;\n\tfloat u2 = -(7.0 * s + 5.0) / uw2 + 1.0;\n\tfloat u3 = -s / uw3 + 3.0;\n\n\tfloat vw0 = (5.0 * t - 6.0);\n\tfloat vw1 = (11.0 * t - 28.0);\n\tfloat vw2 = -(11.0 * t + 17.0);\n\tfloat vw3 = -(5.0 * t + 1.0);\n\n\tfloat v0 = (4.0 * t - 5.0) / vw0 - 3.0;\n\tfloat v1 = (4.0 * t - 16.0) / vw1 - 1.0;\n\tfloat v2 = -(7.0 * t + 5.0) / vw2 + 1.0;\n\tfloat v3 = -t / vw3 + 3.0;\n\n\tsum += uw0 * vw0 * getShadowMapDepthComp(base_uv, u0, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw0 * getShadowMapDepthComp(base_uv, u1, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw0 * getShadowMapDepthComp(base_uv, u2, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw0 * getShadowMapDepthComp(base_uv, u3, v0, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw1 * getShadowMapDepthComp(base_uv, u0, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw1 * getShadowMapDepthComp(base_uv, u1, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw1 * getShadowMapDepthComp(base_uv, u2, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw1 * getShadowMapDepthComp(base_uv, u3, v1, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw2 * getShadowMapDepthComp(base_uv, u0, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw2 * getShadowMapDepthComp(base_uv, u1, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw2 * getShadowMapDepthComp(base_uv, u2, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw2 * getShadowMapDepthComp(base_uv, u3, v2, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tsum += uw0 * vw3 * getShadowMapDepthComp(base_uv, u0, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw1 * vw3 * getShadowMapDepthComp(base_uv, u1, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw2 * vw3 * getShadowMapDepthComp(base_uv, u2, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\tsum += uw3 * vw3 * getShadowMapDepthComp(base_uv, u3, v3, shadowMapSizeInv, cascadeIndex, lightDepth);\n\n\tvisibility = sum * 1.0 / 2704.0;\n\n#endif\n// end WZ_SHADOW_FILTER_SIZE checks\n\n#endif\n// end WZ_SHADOW_MODE == 1\n\n#if WZ_SHADOW_MODE == 2\n\n\t// PCF\n\n\tfloat visibility = texture( shadowMap, vec4(pos.xy, cascadeIndex, (pos.z+bias)) );\n\n#if WZ_SHADOW_FILTER_SIZE >= 2\n\tconst float edgeVal = 0.5+float((WZ_SHADOW_FILTER_SIZE-2)/2);\n\tconst float startVal = -edgeVal;\n\tconst float endVal = edgeVal + 0.5;\n\tfloat texelIncrement = 1.0/float(ShadowMapSize);\n\tconst float visibilityIncrement = 0.5 / WZ_SHADOW_FILTER_SIZE;\n\tfor (float y=startVal; y<endVal; y+=1.0)\n\t{\n\t\tfor (float x=startVal; x<endVal; x+=1.0)\n\t\t{\n\t\t\tvisibility -= visibilityIncrement*(1.0-texture( shadowMap, vec4(pos.xy + vec2(x*texelIncrement, y*texelIncrement), cascadeIndex, (pos.z+bias)) ));\n\t\t}\n\t}\n#endif\n// end WZ_SHADOW_FILTER_SIZE >= 2\n\n#endif\n// end WZ_SHADOW_MODE == 2\n\n\tvisibility = clamp(visibility, 0.5, 1.0); //to-do: min value must be the value of final ambient component\n\treturn visibility;\n#endif\n}\n\n\n// diffuse component of light by Lambertian reflectance\nfloat lambertTerm(vec3 normal, vec3 lightVec) {\n\treturn max( dot( normal, lightVec ), 0.0f);\n}\n\n// specular component of light by Blinn-Phong BRDF\nfloat blinnTerm(vec3 normal, vec3 halfVector, float specularMap, float reflectionValue)\n{\n\tfloat blinnTerm = dot(normal, halfVector);\n\tfloat specularReflection = reflectionValue * (1.0f - specularMap * specularMap);\n\treturn clamp(pow(blinnTerm, specularReflection), 0.0f, 1.0f);\n}\n\nfloat random(vec2 uv)\n{\n\treturn fract(sin(dot(uv.xy, vec2(12.9898, 78.233))) * 43758.5453123);\n}\n\nvec3 blendAddEffectLighting(vec3 a, vec3 b) {\n\treturn min(a + b, vec3(1.0));\n}\n\nvec4 applyShieldFuzzEffect(vec4 color) {\n\tfloat cycle = 0.66 + 0.66 * graphicsCycle;\n\tvec3 col = vec3(random(vec2(posModelSpace.x * cycle, posModelSpace.y * cycle)));\n\tcol.r *= 0.5;\n\tcol.g *= 0.5;\n\tcol.b *= 2.0;\n\treturn vec4(col, color.a / 6.0);\n}\n\nvoid main()\n{\n\t// unpack inputs\n\tvec2 texCoord = vec2(packed_ecmState_alphaTest_texCoord.z, packed_ecmState_alphaTest_texCoord.w);\n\tbool ecmEffect = (packed_ecmState_alphaTest_texCoord.x > 0.f);\n\tbool alphaTest = (packed_ecmState_alphaTest_texCoord.y > 0.f);\n\n\tvec4 diffuseMap = texture(Texture, texCoord, WZ_MIP_LOAD_BIAS);\n\n\tif (alphaTest && (diffuseMap.a <= 0.5))\n\t{\n\t\tdiscard;\n\t}\n\n\t// Normal map implementations\n\tvec3 N = normal;\n\tif (normalmap != 0)\n\t{\n\t\tvec3 normalFromMap = texture(TextureNormal, texCoord, WZ_MIP_LOAD_BIAS).xyz;\n\n\t\t// transform tangent-space normal map into world space\n\t\tN = normalFromMap.xzy * 2.0 - 1.0;\n\t\tN = TangentSpaceMatrix * N;\n\n\t\tif (hasTangents == 0)\n\t\t{\n\t\t\t// transform object-space normal map into world space\n\t\t\tN = normalFromMap.xzy * 2.0 - 1.0;\n\t\t\tN = NormalMatrix * vec3(-N.x, N.y, -N.z); \n\t\t}\n\t}\n\tN = normalize(N);\n\n\t// \u0421alculate and combine final lightning\n\tvec4 light = sceneColor;\n\tvec3 L = normalize(lightDir);\n\tfloat diffuseFactor = lambertTerm(N, L); //diffuse light\n\tfloat visibility = getShadowVisibility(posModelSpace, posViewSpace, diffuseFactor, 0.0002f);\n\tdiffuseFactor = min(diffuseFactor, visibility*diffuseFactor);\n\tvisibility = mix(visibility, 1.0, min(float(specularmap), 1.0)); // check to exclude double multiply for hq models\n\tvec4 lightmap_vec4 = texture(lightmap_tex, uvLightmap.xy, 0.f);\n\tfloat distanceAboveTerrain = uvLightmap.z;\n\tfloat lightmapFactor = 1.0f - (clamp(distanceAboveTerrain, 0.f, 300.f) / 300.f);\n\n\tfloat specularMapValue = 0.f;\n\n\tif (diffuseFactor > 0.0)\n\t{\n\t\tfloat vanillaFactor = 0.0; // Classic models shouldn't use diffuse light\n\n\t\tif (specularmap != 0)\n\t\t{\n\t\t\tspecularMapValue = texture(TextureSpecular, texCoord, WZ_MIP_LOAD_BIAS).r;\n\t\t\tvec4 specularFromMap = vec4(specularMapValue, specularMapValue, specularMapValue, 1.0);\n\n\t\t\t// Gaussian specular term computation\n\t\t\tvec3 H = normalize(halfVec);\n\t\t\tfloat exponent = acos(dot(H, N)) / 0.33; //0.33 is shininess\n\t\t\tfloat gaussianTerm = exp(-(exponent * exponent));\n\n\t\t\tlight += specular * gaussianTerm * diffuseFactor * specularFromMap;\n\n\t\t\tvanillaFactor = 1.0; // Neutralize factor for spec map\n\t\t}\n\n\t\tlight += diffuse * diffuseFactor * diffuseMap * vanillaFactor;\n\t}\n\n\tvec4 ambientLight = vec4(blendAddEffectLighting(ambient.rgb, ((lightmap_vec4.rgb * lightmapFactor) / 3.f)), ambient.a) * diffuseMap;\n\t// ambient light maxed for classic models to keep results similar to original\n\tlight += ambientLight * (1.0 + (1.0 - float(specularmap))) * visibility;\n\n#if WZ_POINT_LIGHT_ENABLED == 1\n\tvec2 clipSpaceCoord = gl_FragCoord.xy / vec2(float(viewportWidth), float(viewportHeight));\n\tlight += iterateOverAllPointLights(clipSpaceCoord, posModelSpace, N, normalize(halfVec - lightDir), diffuseMap, specularMapValue, mat3(1.f));\n#endif\n\n\tlight.a = 1.0f;\n\n\tvec4 fragColour;\n\tif (tcmask != 0)\n\t{\n\t\t// Get mask for team colors from texture\n\t\tfloat maskAlpha = texture(TextureTcmask, texCoord, WZ_MIP_LOAD_BIAS).r;\n\n\t\t// Apply color using grain merge with tcmask\n\t\tfragColour = (light + (teamcolour - 0.5) * maskAlpha) * colour;\n\t}\n\telse\n\t{\n\t\tfragColour = light * colour;\n\t}\n\n\tif (ecmEffect)\n\t{\n\t\tfragColour.a = 0.66 + 0.66 * graphicsCycle;\n\t}\n\t\n\tif (fogEnabled > 0)\n\t{\n\t\t// Calculate linear fog\n\t\tfloat fogFactor = (fogEnd - length(posViewSpace)) / (fogEnd - fogStart);\n\n\t\t// Return fragment color\n\t\tfragColour = mix(fragColour, vec4(fogColor.xyz, fragColour.w), clamp(fogFactor, 0.0, 1.0));\n\t}\n\n\tif (shieldEffect != 0)\n\t{\n\t\tfragColour = applyShieldFuzzEffect(fragColour);\n\t}\n\n\t#ifdef NEWGL\n\tFragColor = fragColour;\n\t#else\n\tgl_FragColor = fragColour;\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      },
+      {
+        "uniforms": [
+          "Texture"
+        ],
+        "shaders": [
+          "#version 300 es\nprecision highp float;\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nin vec2 vertexPos;\n#else\nattribute vec2 vertexPos;\n#endif\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\nout vec2 texCoords;\n#else\nvarying vec2 texCoords;\n#endif\n\nvoid main()\n{\n\tgl_Position = vec4(vertexPos.x, vertexPos.y, 0.0, 1.0);\n\ttexCoords = 0.5 * gl_Position.xy + vec2(0.5);\n}\n",
+          "#version 300 es\nprecision highp float;precision highp int;\n#if __VERSION__ >= 300 || defined(GL_EXT_texture_array)\nprecision lowp sampler2DArray;\n#endif\n#if __VERSION__ >= 300\nprecision lowp sampler2DShadow;\nprecision lowp sampler2DArrayShadow;\n#endif\n// Version directive is set by Warzone when loading the shader\n// (This shader supports GLSL 1.20 - 1.50 core.)\n\nuniform sampler2D Texture;\n\nuniform float gamma;\n\n#if (!defined(GL_ES) && (__VERSION__ >= 130)) || (defined(GL_ES) && (__VERSION__ >= 300))\n#define NEWGL\n#else\n#define texture(tex,uv) texture2D(tex,uv)\n#endif\n\n#ifdef NEWGL\nin vec2 texCoords;\n#else\nvarying vec2 texCoords;\n#endif\n\n#ifdef NEWGL\nout vec4 FragColor;\n#else\n// Uses gl_FragColor\n#endif\n\nvoid main()\n{\n\tvec3 texColour = texture(Texture, texCoords).rgb;\n\n\t#ifdef NEWGL\n\tFragColor = vec4(texColour, 1.0);\n\t#else\n\tgl_FragColor = vec4(texColour, 1.0);\n\t#endif\n}\n"
+        ],
+        "draws": 0,
+        "errors": []
+      }
+    ],
+    "draws": 817,
+    "errors": [],
+    "textures": []
+  },
+  "terrain": {
+    "ready": true,
+    "active": true,
+    "revision": 1,
+    "observations": 7,
+    "observedAt": 35269.78500000015,
+    "reads": 1,
+    "picks": 0,
+    "lastPickMs": 0,
+    "maxPickMs": 0,
+    "heightIndexBuilds": 0,
+    "heightCells": 0,
+    "heightWideTriangles": 0,
+    "heightQueries": 0,
+    "lastHeightCandidates": 0,
+    "maxHeightCandidates": 0,
+    "heightTriangleTests": 0,
+    "gpuBufferReads": 2,
+    "cpuBufferReads": 0,
+    "cpuCopies": 2,
+    "cpuBytes": 430080,
+    "mirroredUploads": 0,
+    "cpuInvalidations": 0,
+    "lastMeshReadMs": 117.74500000011176,
+    "maxMeshReadMs": 117.74500000011176,
+    "lastHeightIndexMs": 0,
+    "maxHeightIndexMs": 0,
+    "lastHeightMs": 0,
+    "maxHeightMs": 0,
+    "error": ""
+  },
+  "snapshot": {
+    "mode": "quick-towers",
+    "session": "b488468c-b50c-431b-85a2-de8dbf4cb982",
+    "phase": "build",
+    "wave": 1,
+    "level": 1,
+    "preview": {
+      "tier": 1,
+      "finale": "",
+      "groups": {
+        "MG scout": 5
+      }
+    },
+    "enemiesLeft": 0,
+    "lastEnemy": null,
+    "rounds": 10,
+    "prepSeconds": 27,
+    "health": 100,
+    "buildsLeft": {
+      "GuardTower1": 2,
+      "PillBox1": 2,
+      "WallTower01": 2,
+      "GuardTower2": 2,
+      "PillBox5": 2,
+      "GuardTower4": 2,
+      "GuardTower6": 2,
+      "PillBox4": 2,
+      "WallTower02": 2,
+      "Emplacement-MortarPit01": 2,
+      "WallTower03": 0,
+      "WallTower-HPVcannon": 0,
+      "GuardTower5": 0,
+      "WallTower06": 0,
+      "Emplacement-MortarPit02": 0,
+      "Emplacement-RotMor": 0,
+      "Emplacement-MortarPit-Incendiary": 0,
+      "Tower-Projector": 0,
+      "Pillbox-RotMG": 0,
+      "Wall-VulcanCan": 0,
+      "WallTower04": 0,
+      "Emplacement-MRLHvy-pit": 0,
+      "Emplacement-HvyATrocket": 0,
+      "PillBox-Cannon6": 0,
+      "WallTower-TwinAssaultGun": 0,
+      "Emplacement-Howitzer105": 0,
+      "Emplacement-Howitzer-Incendiary": 0,
+      "Emplacement-PrisLas": 0,
+      "GuardTower-Rail1": 0,
+      "Plasmite-flamer-bunker": 0,
+      "Emplacement-Rail2": 0,
+      "WallTower-Rail2": 0,
+      "Emplacement-MdART-pit": 0,
+      "GuardTower-BeamLas": 0,
+      "Emplacement-PulseLaser": 0,
+      "Emplacement-HeavyPlasmaLauncher": 0,
+      "Emplacement-ParticleGun": 0,
+      "GuardTower-ATMiss": 0,
+      "Emplacement-PlasmaCannon": 0,
+      "Sys-SpyTower": 0
+    },
+    "gameTime": 3702,
+    "nonce": "",
+    "message": "",
+    "tiers": [
+      {
+        "wave": 1,
+        "structures": [
+          "GuardTower1",
+          "PillBox1",
+          "WallTower01",
+          "GuardTower2",
+          "PillBox5",
+          "GuardTower4",
+          "GuardTower6",
+          "PillBox4",
+          "WallTower02",
+          "Emplacement-MortarPit01"
+        ]
+      },
+      {
+        "wave": 3,
+        "structures": [
+          "WallTower03",
+          "WallTower-HPVcannon",
+          "GuardTower5",
+          "WallTower06",
+          "Emplacement-MortarPit02",
+          "Emplacement-RotMor",
+          "Emplacement-MortarPit-Incendiary",
+          "Tower-Projector",
+          "Pillbox-RotMG",
+          "Wall-VulcanCan"
+        ]
+      },
+      {
+        "wave": 5,
+        "structures": [
+          "WallTower04",
+          "Emplacement-MRLHvy-pit",
+          "Emplacement-HvyATrocket",
+          "PillBox-Cannon6",
+          "WallTower-TwinAssaultGun",
+          "Emplacement-Howitzer105",
+          "Emplacement-Howitzer-Incendiary",
+          "Emplacement-PrisLas",
+          "GuardTower-Rail1",
+          "Plasmite-flamer-bunker"
+        ]
+      },
+      {
+        "wave": 8,
+        "structures": [
+          "Emplacement-Rail2",
+          "WallTower-Rail2",
+          "Emplacement-MdART-pit",
+          "GuardTower-BeamLas",
+          "Emplacement-PulseLaser",
+          "Emplacement-HeavyPlasmaLauncher",
+          "Emplacement-ParticleGun",
+          "GuardTower-ATMiss",
+          "Emplacement-PlasmaCannon",
+          "Sys-SpyTower"
+        ]
+      }
+    ],
+    "mapView": false,
+    "radarArea": null
+  },
+  "logs": [
+    "wasm streaming compile failed: TypeError: Cannot read properties of undefined (reading 'substring')",
+    "falling back to ArrayBuffer instantiation",
+    "main    |15:20:34: [realmain:1931] initializing",
+    "main    |15:20:35: [realmain:2056] Final initialization",
+    "main    |15:20:36: [frontendInitialise:1212] frontEndInitialise: loading resource file .....",
+    "main    |15:20:36: [realmain:2148] Entering main loop",
+    "main    |15:20:49: [runTitleLoop:1153] TITLECODE_STARTGAME",
+    "main    |15:20:49: [runTitleLoop:1119] TITLECODE_STARTGAME",
+    "main    |15:20:54: [stageTwoInitialise:1561] Init game queues, I am 0.",
+    "main    |15:20:54: [stageTwoInitialise:1585] stageTwoInitialise: done",
+    "BNQUICK-START:{\"session\":\"b488468c-b50c-431b-85a2-de8dbf4cb982\",\"stage\":1,\"message\":\"Greenhaven is initializing\",\"failed\":false}",
+    "BNQUICK-START:{\"session\":\"b488468c-b50c-431b-85a2-de8dbf4cb982\",\"stage\":2,\"message\":\"Native battlefield opened. Preparing the Quick Game controls\",\"failed\":false}",
+    "BNQUICK:{\"mode\":\"quick-towers\",\"session\":\"b488468c-b50c-431b-85a2-de8dbf4cb982\",\"phase\":\"build\",\"wave\":1,\"level\":1,\"preview\":{\"tier\":1,\"finale\":\"\",\"groups\":{\"MG scout\":5}},\"enemiesLeft\":0,\"lastEnemy\":null,\"rounds\":10,\"prepSeconds\":30,\"health\":100,\"buildsLeft\":{\"GuardTower1\":2,\"PillBox1\":2,\"WallTower01\":2,\"GuardTower2\":2,\"PillBox5\":2,\"GuardTower4\":2,\"GuardTower6\":2,\"PillBox4\":2,\"WallTower02\":2,\"Emplacement-MortarPit01\":2,\"WallTower03\":0,\"WallTower-HPVcannon\":0,\"GuardTower5\":0,\"WallTower06\":0,\"Emplacement-MortarPit02\":0,\"Emplacement-RotMor\":0,\"Emplacement-MortarPit-Incendiary\":0,\"Tower-Projector\":0,\"Pillbox-RotMG\":0,\"Wall-VulcanCan\":0,\"WallTower04\":0,\"Emplacement-MRLHvy-pit\":0,\"Emplacement-HvyATrocket\":0,\"PillBox-Cannon6\":0,\"WallTower-TwinAssaultGun\":0,\"Emplacement-Howitzer105\":0,\"Emplacement-Howitzer-Incendiary\":0,\"Emplacement-PrisLas\":0,\"GuardTower-Rail1\":0,\"Plasmite-flamer-bunker\":0,\"Emplacement-Rail2\":0,\"WallTower-Rail2\":0,\"Emplacement-MdART-pit\":0,\"GuardTower-BeamLas\":0,\"Emplacement-PulseLaser\":0,\"Emplacement-HeavyPlasmaLauncher\":0,\"Emplacement-ParticleGun\":0,\"GuardTower-ATMiss\":0,\"Emplacement-PlasmaCannon\":0,\"Sys-SpyTower\":0},\"gameTime\":202,\"nonce\":\"\",\"message\":\"\",\"tiers\":[{\"wave\":1,\"structures\":[\"GuardTower1\",\"PillBox1\",\"WallTower01\",\"GuardTower2\",\"PillBox5\",\"GuardTower4\",\"GuardTower6\",\"PillBox4\",\"WallTower02\",\"Emplacement-MortarPit01\"]},{\"wave\":3,\"structures\":[\"WallTower03\",\"WallTower-HPVcannon\",\"GuardTower5\",\"WallTower06\",\"Emplacement-MortarPit02\",\"Emplacement-RotMor\",\"Emplacement-MortarPit-Incendiary\",\"Tower-Projector\",\"Pillbox-RotMG\",\"Wall-VulcanCan\"]},{\"wave\":5,\"structures\":[\"WallTower04\",\"Emplacement-MRLHvy-pit\",\"Emplacement-HvyATrocket\",\"PillBox-Cannon6\",\"WallTower-TwinAssaultGun\",\"Emplacement-Howitzer105\",\"Emplacement-Howitzer-Incendiary\",\"Emplacement-PrisLas\",\"GuardTower-Rail1\",\"Plasmite-flamer-bunker\"]},{\"wave\":8,\"structures\":[\"Emplacement-Rail2\",\"WallTower-Rail2\",\"Emplacement-MdART-pit\",\"GuardTower-BeamLas\",\"Emplacement-PulseLaser\",\"Emplacement-HeavyPlasmaLauncher\",\"Emplacement-ParticleGun\",\"GuardTower-ATMiss\",\"Emplacement-PlasmaCannon\",\"Sys-SpyTower\"]}],\"mapView\":false,\"radarArea\":null}"
+  ]
+}

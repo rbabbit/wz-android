@@ -23,6 +23,7 @@ final class WarTableScene extends ViewGroup {
     private final Button footerBack;
     private final TextView footerTagline;
     private FooterRow footerActions;
+    private boolean wideFooter;
     private View backAction;
     private PanePair pair;
     private int insetLeft,insetTop,insetRight,insetBottom;
@@ -73,6 +74,7 @@ final class WarTableScene extends ViewGroup {
         if(footerActions!=null)removeView(footerActions);
         footerActions=new FooterRow(values);addView(footerActions);requestLayout();
     }
+    void footerActionsWide(View...values){wideFooter=true;footerActions(values);}
     View controls(View...values){return new ControlStrip(values);}
     View difficulty(Button...values){
         TextView label=label("Difficulty",10,true);label.setTag("wt-notice");label.setTextColor(0xffeee2bf);
@@ -164,7 +166,7 @@ final class WarTableScene extends ViewGroup {
         footerBack.measure(exact(backWidth),exact(faceHeight));
         int actionWidth=0;
         if(footerActions!=null){
-            int limit=Math.max(0,Math.min(Math.round(safeW*.48f),safeW-margin*2-backWidth-dp(16)));
+            int limit=Math.max(0,Math.min(Math.round(safeW*(wideFooter?.86f:.48f)),safeW-margin*2-backWidth-dp(16)));
             footerActions.measure(MeasureSpec.makeMeasureSpec(limit,MeasureSpec.AT_MOST),exact(dp(48)));actionWidth=footerActions.getMeasuredWidth();
         }
         int rightLimit=w-insetRight-margin-actionWidth-(actionWidth>0?dp(12):0);
@@ -199,8 +201,9 @@ final class WarTableScene extends ViewGroup {
         @Override protected void onMeasure(int ws,int hs){
             int limit=MeasureSpec.getSize(ws),total=0,count=0;int[] widths=new int[slots.size()];
             for(int i=0;i<slots.size();i++){View v=slots.get(i).action;if(v.getVisibility()==GONE)continue;
-                int wanted=v instanceof TextView?Math.round(((TextView)v).getPaint().measureText((v instanceof Button?FooterActionFeedback.widthText((Button)v):((TextView)v).getText()).toString()))+dp(24):dp(100);
-                widths[i]=Math.max(dp(72),Math.min(dp(240),wanted));total+=widths[i];count++;}
+                int wanted=v instanceof TextView?Math.round(((TextView)v).getPaint().measureText((v instanceof Button?FooterActionFeedback.widthText((Button)v):((TextView)v).getText()).toString()))+dp(24):(v.getLayoutParams()!=null&&v.getLayoutParams().width>0?v.getLayoutParams().width:dp(100));
+                if(wideFooter&&v.getLayoutParams()!=null&&v.getLayoutParams().width>0)wanted=Math.max(wanted,v.getLayoutParams().width);
+                widths[i]=Math.max(dp(72),Math.min(dp(wideFooter?300:240),wanted));total+=widths[i];count++;}
             total+=Math.max(0,count-1)*dp(6);int w=Math.min(limit,total),space=Math.max(0,w-Math.max(0,count-1)*dp(6)),sum=total-Math.max(0,count-1)*dp(6),used=0,seen=0;
             for(int i=0;i<slots.size();i++){if(widths[i]==0){slots.get(i).measure(exact(0),exact(0));continue;}seen++;int width=seen==count?space-used:Math.round(space*(widths[i]/(float)Math.max(1,sum)));used+=width;slots.get(i).measure(exact(width),exact(dp(48)));}
             setMeasuredDimension(w,dp(48));

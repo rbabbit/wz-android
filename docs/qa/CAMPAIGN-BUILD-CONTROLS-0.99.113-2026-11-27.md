@@ -1,6 +1,6 @@
 # Campaign Build error diagnosis and fixes — 0.99.113
 
-> **Artwork correction, 0.99.114:** The 0.99.113 pyramid thumbnail was misidentified. It depicts the Command Relay Center (`A0ComDroidControl`, `bldrdcm0.pie`), not the Command Center HQ (`A0CommandCentre`, `blhq.pie`). Loading and screenshot checks proved that the image displayed, but did not establish its identity. Use the official 4.7.0 `doc/images/hq.png` for HQ; SHA-256 `7f5fc56bf8a713828825a3c60d33b19b3f7764341197c7ffeb587efe7419f4ba`. Verify structure IDs and official artwork, never infer identity from a grid position. The Build request and selected-row diagnosis below remain valid. See the 0.99.114 correction record for the replacement and steering regression.
+> **Artwork correction in 0.99.114:** The pyramid thumbnail delivered in 0.99.113 was misidentified: it depicts the Command Relay Center (`A0ComDroidControl`, `bldrdcm0.pie`), not the HQ (`A0CommandCentre`, `blhq.pie`). Loading and screenshot checks proved display, not identity. Use official 4.7.0 `doc/images/hq.png`; SHA-256 `7f5fc56bf8a713828825a3c60d33b19b3f7764341197c7ffeb587efe7419f4ba`. The historical artwork claims below are superseded. See `CAMPAIGN-STEERING-HQ-0.99.114-2026-11-27.md`; the Build request and selected-row diagnosis remains valid.
 
 > Saved to GitHub as documentation only on 27 November 2026. The app implementation, APK and complete source archive described below remain local test deliveries; this documentation commit does not publish them. Evidence paths refer to the retained local checkout or its complete source archive, not additional files uploaded by this commit.
 
@@ -24,14 +24,14 @@ See `work/campaign-controls-113/REPRODUCED-build-reopen.json`, `REPRODUCED-toast
 ## Other repairs
 
 - Selected Build rows now receive their amber surface and light name/cost text together. Scoped layered rules override the old transparent-row background and dark selected-ink collision. Normal unselected rows and Original UI retain their existing styling.
-- **Superseded artwork change:** 0.99.113 replaced the footprint with an extracted native card, but selected the relay-centre image incorrectly. The extraction record describes what was shipped, not proof of HQ identity. Only the image mapping changed; catalogue costs, footprints, build points and other gameplay fields remained identical to 0.99.112. The correct original HQ art is documented above.
+- The Project Command Center now uses its original engine-rendered thumbnail instead of the footprint fallback. The source is native BuildController card index 1 in the retained `qa/v5.5/stock-build-menu.png`. Extraction uses the same coordinates/formula as `tools/extract-build-thumbnails.py`; the source rectangle and output are recorded in `hq-art-provenance.json`. No generated game artwork was substituted. Only the `A0CommandCentre` image mapping changes; catalogue costs, footprints, build points and other gameplay fields compare identically against 0.99.112.
 - Any future rejected wheel action now identifies the action in its message and `lastResult.reason`. A successful action hides a preceding wheel notice so an old error does not linger over the new screen. The existing timeout was not increased to disguise the failure.
 
 ## Verification and limits
 
 The exact installed APK hash, passing checks, budget and timestamps are in `work/campaign-controls-113/VERIFICATION.json` and `checks.jsonl`. Runtime work uses owned emulator5562, its retained temporary userdata and the normal Campaign checkpoint. No units, buildings or progress were seeded. The original retained 5558/5560 data, earlier saves and previous APK/source deliveries remain preserved.
 
-The focused checks cover All Combat ON; consecutive Build close/reopen cycles without intervening pages; completed request cleanup; selected Generator name/cost contrast; thumbnail loading (identity later found incorrect); native constructor IDs; return to native All Combat selection; Research/Manufacturing transitions; and compact/wide layout and restored wheel input. Exact details and any limitations are recorded in the verification file rather than inferred from successful compilation.
+The focused checks cover All Combat ON; consecutive Build close/reopen cycles without intervening pages; completed request cleanup; selected Generator name/cost contrast; loaded native HQ artwork; native constructor IDs; return to native All Combat selection; Research/Manufacturing transitions; and compact/wide layout and restored wheel input. Exact details and any limitations are recorded in the verification file rather than inferred from successful compilation.
 
 No complete mission or long production suite is part of this repair. Original UI's visual journey and other mode gameplay are not represented as newly tested. The shared original Build toggle handler is retained; the change repairs its completed-request lifecycle.
 
@@ -54,7 +54,7 @@ The complete source package overlays the scoped repairs and curated evidence ont
 - Three direct wide-screen Build close/reopen cycles passed with All Combat ON. The completed Build request was null after each open, and every wheel action reported accepted.
 - The normal group of three native constructor IDs was retained in Build. After closing, native All Combat selected IDs again matched the commandable combat IDs.
 - Research and Manufacturing opened successfully after Build.
-- Thumbnail loading (HQ identity was incorrect), selected Generator name/cost colours and actual screenshots passed at 2400 × 1080 and 1280 × 720. Compact Build reopening and restored wheel input passed.
+- HQ thumbnail loading, selected Generator name/cost colours and actual screenshots passed at 2400 × 1080 and 1280 × 720. Compact Build reopening and restored wheel input passed.
 - No full mission, long production suite, new Original UI visual journey or other-mode gameplay pass is claimed.
 
 ## Required next-time regression

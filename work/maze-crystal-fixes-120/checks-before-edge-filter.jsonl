@@ -1,0 +1,26 @@
+{"name": "Maze single compact header", "passed": true, "detail": [{"id": "cw-header", "rect": {"x": 0, "y": 0, "width": 1284.5, "height": 44, "top": 0, "right": 1284.5, "bottom": 44, "left": 0}, "buttons": []}, {"id": "world-header", "rect": {"x": 294, "y": 3, "width": 978.5, "height": 37, "top": 3, "right": 1272.5, "bottom": 40, "left": 294}, "buttons": []}]}
+{"name": "Final Maze compact header and native convoy identity", "passed": true, "detail": [{"id": "cw-header", "rect": {"x": 0, "y": 0, "width": 1284.5, "height": 44, "top": 0, "right": 1284.5, "bottom": 44, "left": 0}, "buttons": []}, {"id": "world-header", "rect": {"x": 294, "y": 3, "width": 978.5, "height": 37, "top": 3, "right": 1272.5, "bottom": 40, "left": 294}, "buttons": []}]}
+{"name": "Final Maze six supported actions", "passed": true, "detail": null}
+{"name": "Final Maze same-position menu with Return only", "passed": true, "detail": null}
+{"name": "Final tier rail contained and touch-sized", "passed": true, "detail": [{"text": "T1", "enabled": true, "selected": "true", "locked": false, "rect": {"x": 21, "y": 65, "width": 58, "height": 56, "top": 65, "right": 79, "bottom": 121, "left": 21}}, {"text": "T2\nW1", "enabled": false, "selected": "false", "locked": true, "rect": {"x": 21, "y": 121, "width": 58, "height": 56, "top": 121, "right": 79, "bottom": 177, "left": 21}}, {"text": "T3\nLocked", "enabled": false, "selected": "false", "locked": true, "rect": {"x": 21, "y": 177, "width": 58, "height": 56, "top": 177, "right": 79, "bottom": 233, "left": 21}}, {"text": "T4\nLocked", "enabled": false, "selected": "false", "locked": true, "rect": {"x": 21, "y": 233, "width": 58, "height": 56, "top": 233, "right": 79, "bottom": 289, "left": 21}}]}
+{"name": "Redundant headings removed", "passed": true, "detail": null}
+{"name": "Touch swipe scrolls item list without arrow", "passed": true, "detail": {"scrollTop": 247.5, "scrollHeight": 670, "clientHeight": 292, "rect": {"x": 89, "y": 93, "width": 282, "height": 292, "top": 93, "right": 371, "bottom": 385, "left": 89}, "touchAction": "pan-y", "overflow": "auto"}}
+{"name": "Swipe leaves native placement and camera commands unchanged", "passed": true, "detail": null}
+{"name": "Build close then reopen works", "passed": true, "detail": null}
+{"name": "Real native T2 unlock selects its defence list", "passed": true, "detail": "Medium Cannon Hardpoint\n2 left\n\u24d8"}
+{"name": "T1 remains selectable after T2 unlock", "passed": true, "detail": null}
+{"name": "View-only T3 unlock removes lock and selects list", "passed": true, "detail": "Heavy Cannon Hardpoint\n2 left\n\u24d8"}
+{"name": "View-only T4 unlock removes lock and selects list", "passed": true, "detail": "Railgun Emplacement\n2 left\n\u24d8"}
+{"name": "Native mission lock state restored", "passed": true, "detail": null}
+{"name": "Phone tier rail and list stay inside viewport", "passed": true, "detail": {"actualPhoneViewport": [1063, 598]}}
+{"name": "Defence report closes back to interactive picker", "passed": true, "detail": null}
+{"name": "Android Back closes Maze picker", "passed": true, "detail": null}
+{"name": "Maze camera control reaches native acknowledgement", "passed": true, "detail": null}
+{"name": "Maze speed control reaches native pace state", "passed": true, "detail": null}
+{"name": "Maze own Return confirmation restores mission screen", "passed": true, "detail": null}
+{"name": "Maze return restores Home input", "passed": true, "detail": null}
+{"name": "Crystal exact native map and T4 identity", "passed": true, "detail": {"mode": "ffa", "map": "crystal-skirmish", "mapName": "Centerpede", "level": "FFA-CENTERPEDE-T4", "players": 4, "bots": 3, "gameType": "ffa", "teams": [0, 1, 2, 3], "structureLimits": {}, "difficulty": "easy", "player": 0, "botType": "cobra", "vtol": false, "scavengers": false}}
+{"name": "Live engine filesystem map has all 24 valid neutral gate owners", "passed": true, "detail": {"path": "/data/mp/multiplay/maps/ffa-crystal-skirmish/struct.json", "structures": 84, "neutralGates": 24, "badOwners": 0}}
+{"name": "Crystal loader ownership diagnostic absent from native console", "passed": true, "detail": []}
+{"name": "Crystal menu still excludes unsupported Save", "passed": true, "detail": ["queue", "players", "music", "help"]}
+{"name": "Crystal normal return restores Towers controls", "passed": true, "detail": null}

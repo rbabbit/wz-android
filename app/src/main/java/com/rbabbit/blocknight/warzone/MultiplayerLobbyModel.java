@@ -33,7 +33,7 @@ final class MultiplayerLobbyModel {
     static List<Room> visible(List<Room> rooms, boolean hideEmpty) {
         List<Room> result=new ArrayList<>();Set<String> seen=new HashSet<>();
         for(Room room:rooms) {
-            if(room == null || !seen.add(room.id) || hideEmpty && Integer.valueOf(0).equals(room.current))continue;
+            if(room == null || !seen.add(room.id) || hideEmpty && (room.current == null || room.current <= 0))continue;
             result.add(room);if(result.size()==1000)break;
         }
         // List.sort is stable: preserve official ordering inside each group.

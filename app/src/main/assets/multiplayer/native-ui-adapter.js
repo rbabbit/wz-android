@@ -121,12 +121,13 @@
  function roomCommand(action,data={}){
   if(roomPending)return Promise.resolve({ok:false,reason:'A room change is already pending.'});
   if(stopped||!module?.FS||native.state?.phase!=='room'||!native.room?.ready||native.room.generation!==native.state.roomGeneration)return Promise.resolve({ok:false,reason:'The room is not ready.'});
-  if(!['ready','chat','team','spectator'].includes(action))return Promise.resolve({ok:false,reason:'Unknown room action.'});
+  if(!['ready','chat','team','spectator','position','quickchat'].includes(action))return Promise.resolve({ok:false,reason:'Unknown room action.'});
   const generation=native.room.generation,nonce='mp-room-'+Date.now()+'-'+(++serial),request={generation,nonce,action};
   if(action==='ready'){if(typeof data.ready!=='boolean')return Promise.resolve({ok:false,reason:'Invalid ready state.'});request.ready=data.ready;}
   if(action==='team'){if(!Number.isInteger(data.team))return Promise.resolve({ok:false,reason:'Invalid team.'});request.team=data.team;}
   if(action==='spectator'){if(typeof data.spectator!=='boolean')return Promise.resolve({ok:false,reason:'Invalid spectator state.'});request.spectator=data.spectator;}
   if(action==='chat'){if(typeof data.text!=='string'||!data.text.trim()||data.text.length>2048)return Promise.resolve({ok:false,reason:'Invalid chat message.'});request.text=data.text;}
+  for(const key of ['position','message'])if(action===(key==='position'?'position':'quickchat')){if(!Number.isInteger(data[key])||data[key]<0)return Promise.resolve({ok:false,reason:'Invalid room choice.'});request[key]=data[key];}
   roomPending=true;
   return new Promise(resolve=>{
    const finish=response=>{roomPending=false;resolve(response);};

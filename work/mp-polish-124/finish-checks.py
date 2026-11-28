@@ -1,0 +1,6 @@
+from helpers124 import *
+l.ui.tap('Player name, up to twelve characters, fixed mobile suffix');shot('footer-name-keyboard');l.ui.adb('shell','input','keyevent','66');time.sleep(.3);check('FINAL-footer-name-IME-return-keeps-browser',l.state()['phase']=='lobby');shot('delivery-browser-restored')
+# Same exact APK remains installed after all checks.
+import hashlib
+path=l.ui.adb('shell','pm','path','com.rbabbit.warzonetowers.lab').decode().strip().split(':',1)[1];device=l.ui.adb('shell','sha256sum',path).decode().split()[0];actual=hashlib.file_digest((Q/'final124.apk').open('rb'),'sha256').hexdigest();check('FINAL-installed-delivery-SHA-identical',device==actual)
+save('verification-complete',{'endedUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'testStartUTC':'2026-11-28T17:03:49.362212+00:00','minimumRequestedMinutes':20,'apkSHA256':actual,'fixture':'owned emulator5562; private unlisted desktop4.7 host; real stock room/match with3CobraAI; no native unit/progression seeding','UIOnlyFixture':'Long-name snapshot only; restored immediately; not native/network verification','limits':['No physical phone or public opponent match tested.','Shared minimap styling observed live in MP; other modes use the same shared stylesheet but were not replayed.','Advertised occupancy may include AI; unknown counts hidden while Hide empty is enabled.']})

@@ -29,7 +29,13 @@ function nativeMessage(message){
 async function boot(){
  try{await window.PcMultiplayerNativeUI?.prepare?.();}catch(error){nativeMessage(error?.stack||String(error));parent.PcMultiplayerSession.failed('The multiplayer interface could not load.');return;}
  const canvas=document.getElementById('canvas');canvas.width=innerWidth;canvas.height=innerHeight;
- Module={canvas,arguments:[...parent.PcMultiplayerSession.arguments,'--configdir='+wz_js_get_config_dir_path(),'--debug=net','--debug=info','--debug=warning','--flush-debug-stderr','--gamelog-output=log','--gamelog-outputkey=playerindex','--gamelog-outputnaming=default','--gamelog-frameinterval=0'],locateFile:p=>p,print:s=>console.log(s),printErr:nativeMessage,
+ // Match the existing launchers' narrow software-renderer terrain fallback.
+ const graphicsArguments=[];let graphicsProbe;
+ try{graphicsProbe=document.createElement('canvas').getContext('webgl2');const info=graphicsProbe?.getExtension('WEBGL_debug_renderer_info');const renderer=info?String(graphicsProbe.getParameter(info.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader/i.test(renderer))graphicsArguments.push('--notexturecompression');window.PcGraphicsCompatibility={renderer,uncompressedTerrain:graphicsArguments.length>0};}
+ catch(_){/* Keep native hardware defaults when renderer detection is unavailable. */}
+ finally{graphicsProbe?.getExtension('WEBGL_lose_context')?.loseContext();}
+
+ Module={canvas,arguments:[...parent.PcMultiplayerSession.arguments,...graphicsArguments,'--configdir='+wz_js_get_config_dir_path(),'--debug=net','--debug=info','--debug=warning','--flush-debug-stderr','--gamelog-output=log','--gamelog-outputkey=playerindex','--gamelog-outputnaming=default','--gamelog-frameinterval=0'],locateFile:p=>p,print:s=>console.log(s),printErr:nativeMessage,
   preRun:window.WarzoneNotices ? [window.WarzoneNotices.prepare] : [],
   setStatus:s=>parent.PcMultiplayerSession.status(s),onRuntimeInitialized:()=>{PcLobbyConfig.apply(Module.FS,wz_js_get_config_dir_path(),parent.PcMultiplayerSession.playerName());window.PcMultiplayerNativeUI?.initialize?.(Module);},onAbort:s=>nativeMessage('Engine error: '+s)};
  try{LaunchedModule=await createWZModule(Module);window.PcMultiplayerNativeUI?.attach?.(LaunchedModule);PcMultiplayerControls.enable();parent.PcMultiplayerSession.engineReady();canvas.focus();}catch(error){nativeMessage(error?.stack||String(error));parent.PcMultiplayerSession.failed('The game could not start.');}

@@ -1,0 +1,4 @@
+from pathlib import Path
+p=Path('work/terrain-diagnosis-110/shade-test.js');s=p.read_text();s=s.replace('let original=gl.drawArrays;', 'gl.drawArrays=g.WebGL2RenderingContext.prototype.drawArrays;let original=gl.drawArrays;')
+s=s.replace("src=src.replace('vec4 fragColor = main_medium();','vec4 fragColor = vec4(1.0,0.0,0.5,1.0);');", "let expr={solid:'vec4(1.0,0.0,0.5,1.0)',ground:'vec4(getGround(0)+getGround(1)+getGround(2)+getGround(3),1.0)',lightmap:'vec4(vec3(texture(lightmap_tex,uvLightmap).a),1.0)',shadow:'vec4(vec3(getShadowVisibility(posModelSpace,posViewSpace,1.0,0.001)),1.0)',decal:'vec4(texture(decalTex,vec3(uvDecal,max(tile,0))).rgb,1.0)',normal:'main_medium()'}[g.__shadeTest.mode];src=src.replace('vec4 fragColor = main_medium();','vec4 fragColor = '+expr+';');")
+Path('work/terrain-diagnosis-110/shade-modes.js').write_text(s)

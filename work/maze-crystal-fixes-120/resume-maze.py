@@ -1,0 +1,20 @@
+from qa120 import *
+import datetime
+# The original game decides when T2 unlocks; never grant native research/progression.
+s=wait(lambda s:s['quick']['snapshot']['escort']['tier']>=2,40);tap('#quick-towers-wheel button:nth-child(2)');s=wait(lambda s:s['tiers'][1]['selected']=='true');check('Real native T2 unlock selects its defence list',s['tiers'][1]['enabled'] and not s['tiers'][1]['locked'] and bool(s['rows']) and 'Heavy Machinegun Guard Tower' not in s['rows'][0]['name'],s['rows'][0]['name']);tap('#quick-towers-wheel button:nth-child(1)');s=wait(lambda s:s['tiers'][0]['selected']=='true');check('T1 remains selectable after T2 unlock','Heavy Machinegun Guard Tower' in s['rows'][0]['name'])
+# Isolated view-only unlock binding check. No engine state, orders, currency or progression is changed.
+e("""(()=>{const g=document.getElementById('warzone-game-frame').contentWindow,q=g.QuickTowers;g.__tierView120={accept:q.accept,latest:q.report().snapshot};q.accept=s=>{g.__tierView120.latest=s;return g.__tierView120.accept({...s,escort:{...s.escort,tier:4}});};q.accept({...q.report().snapshot,nonce:'qa120-view-only'});return JSON.stringify(true);})()""")
+try:
+ for index in [3,4]:
+  tap('#quick-towers-wheel button:nth-child('+str(index)+')');s=wait(lambda s:s['tiers'][index-1]['selected']=='true');check('View-only T'+str(index)+' unlock removes lock and selects list',s['tiers'][index-1]['enabled'] and not s['tiers'][index-1]['locked'] and bool(s['rows']),s['rows'][0]['name'])
+finally:
+ e("""(()=>{const g=document.getElementById('warzone-game-frame').contentWindow,f=g.__tierView120;g.QuickTowers.accept=f.accept;f.accept({...f.latest,nonce:'qa120-restored'});delete g.__tierView120;return JSON.stringify(true);})()""")
+tap('#quick-towers-wheel button:nth-child(1)');s=wait(lambda s:s['tiers'][0]['selected']=='true');check('Native mission lock state restored',s['quick']['snapshot']['escort']['tier']==2 and not s['tiers'][2]['enabled'] and not s['tiers'][3]['enabled'])
+ui.adb('shell','wm','size','1280x720');s=wait(lambda s:s['wheel']['viewport'][0]<1000);ui.shot('final-maze-picker-phone');check('Phone tier rail and list stay inside viewport',s['pickerRect']['right']<=s['wheel']['viewport'][0] and s['pickerRect']['bottom']<=s['wheel']['viewport'][1] and all(t['rect']['left']>=0 and t['rect']['bottom']<=s['pickerRect']['bottom'] for t in s['tiers']));ui.adb('shell','wm','size','2400x1080');wait(lambda s:s['wheel']['viewport'][0]>1000)
+# A real info control opens the native defence report; back restores Build input.
+tap('#quick-towers-structures .defence-row:first-child .defence-info');wait(lambda s:bool(s.get('intelligence',{}).get('open')),12);tap('#wt-intelligence-panel .cw-panelclose');wait(lambda s:not s.get('intelligence',{}).get('open'));check('Defence report closes back to interactive picker',state()['picker'])
+ui.back();wait(lambda s:not s['picker']);check('Android Back closes Maze picker',True)
+tap('#cw-shortcuts [data-cw=wheel]');wait(lambda s:s['wheel']['open']);tap('#cw-sectors [data-cw=follow]');s=wait(lambda s:not s['quick']['snapshot']['escort']['following']);check('Maze camera control reaches native acknowledgement',bool(s['quick']['snapshot']['escort']['cameraNonce']))
+tap('#cw-shortcuts [data-cw=wheel]');wait(lambda s:s['wheel']['open']);tap('#cw-sectors [data-cw=speed]');s=wait(lambda s:s['quick']['snapshot']['escort']['pace']==2);check('Maze speed control reaches native pace state',True)
+tap('#cw-shortcuts [data-cw=wheel]');wait(lambda s:s['wheel']['open']);tap('#cw-sectors [data-cw=menu]');wait(lambda s:s['wheel']['menu']);tap('#cw-sectors [data-cw=return]');ui.wait('Return to main menu?',10);ui.tap('Return');routes.wait(lambda s:any(b['text']=='CONTINUE' for b in s['controls']),20);check('Maze menu Return restores its mission screen',True);native_tap('‹ BACK');routes.wait(lambda s:any(b['text']=='Towers' for b in s['controls']));check('Maze return restores Home input',True)
+print('FOCUSED MAZE CHECKS COMPLETE',flush=True)

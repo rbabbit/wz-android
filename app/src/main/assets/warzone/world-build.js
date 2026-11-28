@@ -551,12 +551,13 @@
       control.classList.toggle('locked', !available);
       control.classList.toggle('available', available);
       control.classList.toggle('new-tier', number === escortNewTier);
-      unlock.textContent = available ? '' : tierWaves[index] ? 'W' + tierWaves[index] : 'Locked';
+      control.disabled = !available;
+      unlock.textContent = available ? (number === escortNewTier ? 'NEW' : '') : tierWaves[index] ? 'W' + tierWaves[index] : 'Locked';
     });
     for (const {item, control, count} of escortStructureButtons) {
-      control.disabled = escortTier >= tier;
+      control.disabled = escortTier >= tier || (builds[item.id] || 0) >= buildLimit;
       control.setAttribute('aria-pressed', String(selected?.id === item.id && !control.disabled));
-      count.hidden = control.disabled;
+      count.hidden = escortTier >= tier;
       count.textContent = Math.max(0, buildLimit - (builds[item.id] || 0)) + ' left';
     }
   }
@@ -573,12 +574,12 @@
     escortDefences.forEach((_, index) => {
       const control = button('T' + (index + 1), () => {
         const available = index < snapshot.escort.tier;
-        if (index === escortTier) escortListOpen = !escortListOpen;
-        else {
+        if (!available) { status.textContent = escortTierAvailability(index + 1); return; }
+        if (index !== escortTier) {
           escortTier = index;
-          escortListOpen = true;
           renderEscortStructures();
         }
+        escortListOpen = true;
         if (escortNewTier === index + 1) escortNewTier = 0;
         updateEscortBuildList();
         if (!available) status.textContent = escortTierAvailability(index + 1);
@@ -930,8 +931,14 @@
     control.click();
     return true;
   }
+  function closeCommandWheelBuild() {
+    if (!escort || !picker || picker.hidden) return false;
+    picker.hidden = true;
+    buildButton.setAttribute('aria-pressed', 'false');
+    return true;
+  }
   window.QuickTowers = {accept, place, radarZoom, radarBounds, escort, intelligenceDetails,
-    commandWheelControls, commandWheelAction,
+    commandWheelControls, commandWheelAction, closeCommandWheelBuild,
     takeCamera: () => { if (escortFollowing()) setEscortCamera(false); },
     report: () => ({snapshot, startup, startupFailed})};
 })();

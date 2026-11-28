@@ -61,16 +61,3 @@ Testing stopped at 2026-11-27T21:33:17.251419+00:00 immediately after those chec
 The exact final APK also passed Towers/TDN2 Save, Towers direct Build-close-Build/native constructor selection, both Survival native map identities and shared layouts, final visible-service menus, wide/compact Towers wave header, and normal return/input restoration in all four launched families. Earlier identical renderer/native/UI assets additionally passed native countdown/Skip/incoming lists and shared panel/service journeys before the final Save-sector filter. Native engines/maps/wave/reward rules were retained; five expected presentation/startup/save-wrapper asset changes match packaged source bytes.
 
 Limits: 96 Towers maps are covered by the shared implementation and catalog audit, not 96 playthroughs. No full 60-wave campaign, new production/movement/steering suite, crystal purchase/Satellite-effect recertification or save-load roundtrip for these new saves is claimed. Hardware graphics were not newly tested. Existing native rules, including NO SAVE in Crystal Skirmish, are preserved.
-
-
-## Frozen local delivery
-
-APK: `Warzone-2100-Android-0.99.118-Towers-Survival-Campaign-UI-Test.apk`
-
-SHA-256: `93c7028c10965d4e8c73a57ffe9b7b7b5104ed3dd562599077029cf6a0bacc36`
-
-Complete source: `Warzone-2100-Android-0.99.118-Towers-Survival-Campaign-UI-Source.zip`
-
-SHA-256: `88c4341f4fee6827b0578a075c8f6877b37e8a7ac9d4cfdf27ec0c24d5136855`
-
-These artifacts remain local user-test deliveries. This GitHub change publishes documentation only.

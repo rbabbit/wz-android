@@ -23,8 +23,8 @@ android {
         applicationId = "com.rbabbit.warzonetowers.lab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 95_000_219
-        versionName = "0.99.119"
+        versionCode = 95_000_225
+        versionName = "0.99.125"
         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())
         buildConfigField("boolean", "MONETISATION_TEST", testAds.toString())

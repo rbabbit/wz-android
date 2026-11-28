@@ -1,0 +1,216 @@
+{
+  "version": "0.99.120",
+  "versionCode": 95000220,
+  "exactInstalledAPK_SHA256": "26b90cfb5846e1d3fa3709df14a5d76e3ff789b5dbc4a973cdad30a009d1ac91",
+  "checks": [
+    {
+      "name": "Delivery Maze single row retains convoy status and logo",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery Maze retains six own controls",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery native convoy speed acknowledged",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery Start escort reaches native moving state",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery Maze menu stays at wheel with Return only",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery four tier controls fit inside picker",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery direct touch scrolling works without arrow or native input leak",
+      "passed": true,
+      "detail": {
+        "scrollTop": 72.5,
+        "scrollHeight": 670,
+        "clientHeight": 292,
+        "rect": {
+          "x": 89,
+          "y": 93,
+          "width": 282,
+          "height": 292,
+          "top": 93,
+          "right": 371,
+          "bottom": 385,
+          "left": 89
+        },
+        "touchAction": "pan-y",
+        "overflow": "auto"
+      }
+    },
+    {
+      "name": "Delivery Build direct close and reopen works",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery phone picker and tier rail fit",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery Intelligence returns to picker",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery real T2 unlock selects its corresponding list",
+      "passed": true,
+      "detail": "Medium Cannon Hardpoint\n2 left\n\u24d8"
+    },
+    {
+      "name": "Delivery T1 still switches and higher mission locks remain",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Final zero-stock row stays disabled and shows 0 left",
+      "passed": true,
+      "detail": {
+        "name": "Heavy Machinegun Guard Tower\n0 left\n\u24d8",
+        "enabled": false,
+        "rect": {
+          "x": 89,
+          "y": 93,
+          "width": 282,
+          "height": 67,
+          "top": 93,
+          "right": 371,
+          "bottom": 160,
+          "left": 89
+        }
+      }
+    },
+    {
+      "name": "Final view-only T3 unlock removes lock and selects list",
+      "passed": true,
+      "detail": "Heavy Cannon Hardpoint\n2 left\n\u24d8"
+    },
+    {
+      "name": "Final view-only T4 unlock removes lock and selects list",
+      "passed": true,
+      "detail": "Railgun Emplacement\n2 left\n\u24d8"
+    },
+    {
+      "name": "Final real mission tier and stock restored",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery camera command has native acknowledgement",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Delivery Maze own menu and Back restore Home",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Crystal exact native map and T4 identity",
+      "passed": true,
+      "detail": {
+        "mode": "ffa",
+        "map": "crystal-skirmish",
+        "mapName": "Centerpede",
+        "level": "FFA-CENTERPEDE-T4",
+        "players": 4,
+        "bots": 3,
+        "gameType": "ffa",
+        "teams": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "structureLimits": {},
+        "difficulty": "easy",
+        "player": 0,
+        "botType": "cobra",
+        "vtol": false,
+        "scavengers": false
+      }
+    },
+    {
+      "name": "Live engine filesystem map has all 23 valid neutral gate owners",
+      "passed": true,
+      "detail": {
+        "path": "/data/mp/multiplay/maps/ffa-crystal-skirmish/struct.json",
+        "structures": 83,
+        "neutralGates": 23,
+        "badOwners": 0
+      }
+    },
+    {
+      "name": "Crystal structure-loading diagnostics absent from native console",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "Crystal menu still excludes unsupported Save",
+      "passed": true,
+      "detail": [
+        "queue",
+        "players",
+        "music",
+        "help"
+      ]
+    },
+    {
+      "name": "Crystal normal return restores Towers controls",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "testingStoppedUTC": "2026-11-28T08:50:52.146038+00:00",
+  "screensReviewed": [
+    "FINAL-maze-picker-wide.png",
+    "FINAL-maze-picker-phone.png",
+    "final-crystal-no-map-error.png"
+  ],
+  "fixture": "Owned headless emulator-5562 only, retained app data. Native Maze mission1 and bundled Crystal map. External UI observer and physical taps/swipe. Temporary view-only T3/T4/zero-stock fixture disclosed below.",
+  "viewport": {
+    "widePhysical": "2400x1080",
+    "wideWebView": "1284x578",
+    "phonePhysical": "1280x720",
+    "phoneWebView": "1063x598",
+    "restored": "2400x1080"
+  },
+  "storageReservationRestored": true,
+  "remainingUnverified": [
+    "Real native progression checked through the first ambush/T2 only. T3/T4 selection and exhausted-stock presentation used a temporary UI-snapshot fixture; native progression, currency and research were not altered. The fixture was removed before return and the app was stopped.",
+    "No complete Maze mission, later-wave gameplay, broad other-mode regression, physical-phone check, production, purchases, ad-network or new save-persistence test."
+  ],
+  "integrity": {
+    "apkSHA256": "26b90cfb5846e1d3fa3709df14a5d76e3ff789b5dbc4a973cdad30a009d1ac91",
+    "comparedWithVersion": "0.99.119",
+    "changedAssets": [
+      "assets/warzone/crystal-skirmish-map.js",
+      "assets/warzone/ui/command-wheel.css",
+      "assets/warzone/ui/command-wheel.js",
+      "assets/warzone/world-build.js"
+    ],
+    "addedAssets": [
+      "assets/warzone/ui/icons/lock.svg"
+    ],
+    "packagedBytesMatchSource": true,
+    "allOtherNativeAndMediaAssetsUnchanged": true
+  },
+  "publication": false
+}

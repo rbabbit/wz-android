@@ -1,0 +1,11 @@
+# Multiplayer Slots control — 0.99.125
+
+Local normal demo-ad APK, versionCode95000225. No publication or update-feed changes.
+
+The MP waiting-room section is now named Slots. Its sole selector shows Slot1, Slot2, etc. The TA/TB team selector is removed. An in-room parchment popup replaces both native selects; it lists only the current/native-allowed positions, marks the current slot, supports direct touch scrolling and closes with Back, Escape, outside tap, close, another panel or room exit. Slot movement still uses the original native position request, host permissions and confirmed native state. Selecting the current slot does not send a request. No optimistic position/team state or native authority changes.
+
+The decorative orange/red underline in the room plate artwork is removed from waiting-room buttons and the Quick Chat accent shadow. Existing paper/olive artwork is retained, with readable padding; browser/Home/gameplay styles are untouched.
+
+Evidence and checks: work/mp-slots-125 contains the reproduced124 native Android picker, actual125 open/closed/compact screenshots and21 passing focused checks. The exact125 APK was installed on owned emulator5562 with the retained signer/data. A real unlisted desktop4.7 host confirmed slot movement and host-locked disabling. Typed/native Quick Chat, current-slot no-op, Back/outside/Map/QuickChat dismissal, exit cleanup and compact Ready/Leave visibility passed. Ten-slot touch scrolling used a disclosed temporary UI-only snapshot; it created no native slots or requests and was restored. An initial direct-join fixture call occurred before its invisible web profile was synchronized; the fixture was synchronized as the real native Join path already does, then the old picker was reproduced. No product networking change was made.
+
+APK entry comparison against124 confirms only multiplayer/index.html, room-ui.js and room-ui.css changed among product assets (plus the generated baseline profile). Native engines, gameplay, frozen media, browser assets and Home source remain unchanged. No physical-phone/public-opponent gameplay test is claimed for this room-only change. Prior124 delivery and complete source remain preserved. User must test/approve this exact125 APK before any upload/feed publication.

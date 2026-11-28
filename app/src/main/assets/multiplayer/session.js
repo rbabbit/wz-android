@@ -5,7 +5,7 @@
  let frame=null,poll=null,closeTimer=null,generation=0,everReceived=false,roomEstablished=false;
  let nativeLoading=false,terminalJoinFailure=false,lastMessage='',lastReason='',lastReasonKind='',lastMode=null,reasonCapture=null;
  let matchStartCounted=false;
- let matchMap='';
+ let matchMap='',matchCapacity=0;
  let nativeUi=null,roomSnapshot=null,joinName='',returning=false,toastTimer=null,lastPowerLayout=0,lastPowerKey='',ownerUiDenied=false;
  const revealable=s=>Boolean(s?.rendered&&(s.phase==='room'?s.lobbyReady:s.phase==='game'?s.worldReady:false));
  const ownerAllowed=()=>nativeUi?.canIssueOrders!==false&&nativeUi?.spectator!==true&&!(Number.isInteger(nativeUi?.realPlayer)&&Number.isInteger(nativeUi?.player)&&nativeUi.realPlayer!==nativeUi.player);
@@ -161,7 +161,7 @@
   if(!session.active||returning||nativeLoading||nativeUi?.phase!=='room'||nativeUi.roomGeneration!==value?.generation||!globalThis.PcMultiplayerRoomUI?.valid?.(value))return false;
   if(roomSnapshot?.generation===value.generation&&value.revision<roomSnapshot.revision)return false;
   roomSnapshot=value;
-  matchMap=typeof value.mapName==='string'?value.mapName:'';
+  matchMap=typeof value.mapName==='string'?value.mapName:'';matchCapacity=Number.isInteger(value.maxPlayers)?value.maxPlayers:0;
   globalThis.PcMultiplayerRoomUI.accept(value);updateMode();return true;
  };
  session.roomCommand=(action,data={})=>{
@@ -262,7 +262,7 @@
   if(session.active)return false;
   if(!savePlayerName())return false;
   if(!nativeSessionActive(true)){byId('notice').textContent='Could not start multiplayer. Please reopen Multiplayer.';byId('notice').hidden=false;return false;}
-  generation++;session.active=true;session.arguments=Array.from(args);everReceived=false;roomEstablished=false;matchStartCounted=false;matchMap='';
+  generation++;session.active=true;session.arguments=Array.from(args);everReceived=false;roomEstablished=false;matchStartCounted=false;matchMap='';matchCapacity=0;
   nativeLoading=false;nativeUi=null;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();returning=false;terminalJoinFailure=false;lastMessage='';lastReason='';lastReasonKind='';lastMode=null;reasonCapture=null;sockets.clear();cancelReturn();cover('Joining game','Starting Warzone…');
   byId('setup').hidden=true;byId('notice').hidden=true;byId('engine-host').hidden=false;byId('room-leave').hidden=false;
   let musicSession='';try{musicSession=String(JSON.parse(AndroidMultiplayerMusic.musicState()).session||'');}catch{}
@@ -400,5 +400,6 @@
   if(note&&note.textContent!==(state?.status||''))note.textContent=state?.status||'';
  }
  setInterval(syncChrome,250);
+ session.roomSummary=()=>session.active&&matchMap?{mapName:matchMap,maxPlayers:matchCapacity}:null;
  session.report=()=>({active:session.active,phase:session.phase,nativeMode:lastMode,nativeUi,room:globalThis.PcMultiplayerRoomUI?.report?.()||null,loading:nativeLoading,loadingCoverVisible:Boolean(byId('loading-cover')&&!byId('loading-cover').hidden),roomEstablished,everReceived,status:session.statusText,playerName:joinName,sockets:[...sockets].map(([id,v])=>({id,...v})),events:session.events.slice(-40),errors:session.errors.slice(-20),controls:child()?.PcMultiplayerControls?.report()||null});
 })();

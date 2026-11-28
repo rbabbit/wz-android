@@ -1,0 +1,6 @@
+{
+  "before": "Filesystem       1K-blocks    Used Available Use% Mounted on\r\n/dev/block/dm-56   6082144 4041720   1898212  69% /data/user/0\r\n",
+  "after": "Filesystem       1K-blocks    Used Available Use% Mounted on\r\n/dev/block/dm-56   6082144 3969856   1970076  67% /data/user/0\r\n",
+  "action": "Android pm trim-caches 2500000000 internal; no app data cleared",
+  "result": 0
+}

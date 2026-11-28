@@ -1,0 +1,4 @@
+# Slots UI125 scope
+Evidence: user phone Screenshot_20261128-175400.png shows full-screen Android native select listing TA/TB/etc. Actual HTML uses native team and position selects, option captions are prefixed T/S. The room plate asset itself has a decorative orange stripe under the text.
+
+Checks: replace both selects with one section titled Slots and a custom in-room slot list; Slot1 etc as current/option captions; only native allowedPositions may move; native host confirmation/locks retained; current slot is not a new request; selection, direct touch scroll, Back/outside close, permission changes, room re-entry and compact layout; remove accent stripes/underlines only in MP waiting-room controls, retaining paper/olive theme; browser, home and gameplay untouched. Preserve124 APK/source. Local125 test APK/source, no publication.

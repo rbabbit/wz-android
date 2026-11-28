@@ -56,12 +56,3 @@ The exact installed APK SHA-256 is `b06b842ca626fd07c468cc898f6a3dfef287dd3e8162
 - The exact installed APK contains the verified official HQ bytes, the image loaded, and actual wide/compact screenshots show the correct HQ tower, legible rows and discreet chevron. The redundant panel Menu button remains removed. The returned battlefield's steering pad and controls stay within the viewport.
 
 No units, buildings or progress were seeded. These are focused Campaign checks, not a full mission or a multiplayer/other-mode gameplay certification. The corresponding complete source and frozen `DELIVERY.json` retain exact archive and artifact hashes.
-
-
-## Frozen delivery hashes
-
-- APK: `Warzone-2100-Android-0.99.114-Campaign-Steering-HQ-Test.apk`; SHA-256 `b06b842ca626fd07c468cc898f6a3dfef287dd3e816273a81bf8e2bf333d8287`.
-- Complete matching source: `Warzone-2100-Android-0.99.114-Campaign-Steering-HQ-Source.zip`; SHA-256 `6b547fac03731e3d7070a2f7efc851b7b7d0cbeb4c4a84529ba03c81fd7b3172`; 3,376,621,340 bytes.
-- New shared WASM: `162a2c6f357133ff14aec17996a1c38cf70d7d904fcf0c540b1809f2f1cd6555`.
-- Package integrity checks confirmed active asset tables retained, only hci/order/keybind objects and output changed in the active link recipe, exact linked WASM in the tested APK, and Towers/multiplayer engines unchanged.
-- These artifact names identify local preserved deliveries. Only this documentation was uploaded to GitHub.

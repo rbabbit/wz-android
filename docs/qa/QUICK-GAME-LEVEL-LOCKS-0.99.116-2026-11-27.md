@@ -32,11 +32,3 @@ The exact installed APK passed its hash check. Runtime checks and actual screens
 - Actual 2400 × 1080 and 1280 × 720 screenshots were inspected: centered icons match the approved mock, the locked three-digit level 100 fits, and unlocked levels have clean plain numbers. Accessibility descriptions and enablement agree with the icons.
 
 These were seeded progression/UI checks using the exact APK, not full 100-level gameplay. No engine or wave runs were needed. Curated evidence, the approved mock, individual checks and exact artifact hashes are retained with the complete source and frozen delivery.
-
-
-## Frozen delivery hashes
-
-- APK: `Warzone-2100-Android-0.99.116-QuickGame-Level-Locks-Test.apk`; SHA-256 `c99811de2a9520259054f260a2c7c1d872a01b5845f380bd3167f3883238fea8`.
-- Complete matching source: `Warzone-2100-Android-0.99.116-QuickGame-Level-Locks-Source.zip`; SHA-256 `2aa472e08ff129cccec0ff3b9b399f80100ac8755b418a66de7d63bfcfe3935e`; 3,429,103,099 bytes.
-- Normal demo-ad build and retained signing identity passed. Exact APK installed/verified, full-source overlay hashes checked. Product asset sizes and CRCs match 0.99.115; Android's generated DEX profile changes with Java compilation.
-- Only this documentation is uploaded to GitHub. These APK/source names identify preserved local test deliveries.

@@ -14,11 +14,11 @@
 
   function directoryError(error) {
     const detail=String(error?.message||'');
-    const retry=globalThis.PcNativeLobby ? 'reopen the lobby' : 'Refresh';
+    const retry='Refresh';
     if (/UnknownHostException|Unable to resolve host|no address associated|DNS/i.test(detail))
       return `Public rooms unavailable: DNS lookup failed. Check your connection, then ${retry}.`;
     if (/timed?\s*out|timeout/i.test(detail))
-      return globalThis.PcNativeLobby ? 'Public rooms timed out. Reopen the lobby to try again.' : 'Public rooms timed out. Refresh to try again.';
+      return 'Public rooms timed out. Refresh to try again.';
     if (/offline|network is unreachable|ENETUNREACH|not connected/i.test(detail))
       return `Public rooms unavailable while offline. Check your connection, then ${retry}.`;
     return `Public rooms unavailable. Check your connection, then ${retry}.`;
@@ -144,7 +144,7 @@
   function selectListings(games, filterEmpty) {
     const rank = game => game.players.current === null ? 1 : game.players.current > 0 ? 0 : 2;
     return games.map((game, index) => ({ game, index }))
-      .filter(({ game }) => !filterEmpty || game.players.current !== 0)
+      .filter(({ game }) => !filterEmpty || Number.isInteger(game.players.current) && game.players.current > 0)
       .sort((a, b) => rank(a.game) - rank(b.game) || a.index - b.index)
       .map(({ game }) => game);
   }
@@ -188,7 +188,7 @@
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(Error('Request timed out')),20000);
     try {
-      const response = await fetch(endpoint, { signal:controller.signal,headers: {
+      const response = await fetch(endpoint, { cache:'no-store',signal:controller.signal,headers: {
           Accept: 'application/jsonl',
           'User-Agent': 'Warzone2100/4.7.0 (+https://github.com/Warzone2100/warzone2100)',
           Origin: 'wz2100://wz2100.net',

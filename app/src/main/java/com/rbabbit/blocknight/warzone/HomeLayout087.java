@@ -8,7 +8,7 @@ final class HomeLayout087 {
         final float x,y,w,h;
         Box(float x,float y,float w,float h){this.x=x;this.y=y;this.w=w;this.h=h;}
     }
-    final Box[] body = new Box[11], footer = new Box[7];
+    final Box[] body = new Box[11], footer = new Box[5];
     final boolean compact;
     final float bodyHeight, footerHeight, viewportBodyHeight;
     final int columns, footerRows;
@@ -17,14 +17,19 @@ final class HomeLayout087 {
         compact=width<880||height<440;
         float pad=compact?8:16, gap=compact?6:14;
         columns=compact?2:3;
-        footerRows=compact?2:1;
+        // Keep the original body geometry: this task only reorganizes footer actions.
+        int originalFooterRows=compact?2:1;
         float footerButtonHeight=compact?48:clamp(height*.105f,56,72);
         float footerGap=compact?4:8, footerPad=compact?6:10;
+        float originalFooterHeight=footerButtonHeight*originalFooterRows
+                +footerGap*(originalFooterRows-1)+footerPad*2;
+        viewportBodyHeight=Math.max(1,height-originalFooterHeight);
+        footerRows=width<600?2:1;
         footerHeight=footerButtonHeight*footerRows+footerGap*(footerRows-1)+footerPad*2;
-        viewportBodyHeight=Math.max(1,height-footerHeight);
-        float[] aspects={226f/83,210f/83,221f/84,352f/85,197f/83,185f/82,2.6f};
+        float[] aspects={226f/83,210f/83,221f/84,352f/85,197f/83};
         for(int row=0;row<footerRows;row++) {
-            int first=compact?(row==0?0:4):0, count=compact?(row==0?4:3):7;
+            int first=footerRows==2?(row==0?0:3):0;
+            int count=footerRows==2?(row==0?3:2):5;
             float total=0;
             for(int i=first;i<first+count;i++) total+=aspects[i]*footerButtonHeight;
             float scale=Math.min(1,(width-2*pad-footerGap*(count-1))/total);
@@ -33,7 +38,6 @@ final class HomeLayout087 {
             float x=spacing;
             for(int i=first;i<first+count;i++) {
                 float w=aspects[i]*h;
-                // Native target remains at least 48dp even when artwork fits smaller.
                 footer[i]=new Box(x,footerPad+row*(footerButtonHeight+footerGap),w,footerButtonHeight);
                 x+=w+spacing;
             }

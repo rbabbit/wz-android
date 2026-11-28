@@ -171,8 +171,8 @@ html[data-command-ui=wheel] #wt-intelligence-panel .wt-intel-history,html[data-c
 html[data-command-ui=wheel] #wt-intelligence-panel .wt-intel-content{min-height:0;flex:1}
 html[data-command-ui=wheel] #wt-intelligence-search{border:1px solid #555;background:#1b1e20;color:#f5f5ef}
 html[data-command-ui=wheel] #wt-intelligence-list>button.active{background:#423018;color:#fff}
-html[data-command-ui=wheel] #cw-radar-frame{position:absolute;box-sizing:border-box;border:14px solid transparent;border-image:url('/warzone/ui/command-wheel-radar-frame.png') 125 stretch;pointer-events:none;z-index:-1}
-html[data-command-ui=wheel] #cw-radar-frame>img{position:absolute;left:50%;top:-29px;width:36px;height:36px;transform:translateX(-50%);filter:none;max-width:none}
+html[data-command-ui=wheel] #cw-radar-frame{position:absolute;box-sizing:border-box;border:0;background:none;pointer-events:none;z-index:-1}
+html[data-command-ui=wheel] #cw-radar-frame>img{position:absolute;left:50%;top:-23px;width:28px;height:28px;transform:translateX(-50%);filter:none;max-width:none}
 html[data-command-ui=wheel] #wt-game-notice{left:50%!important;right:auto!important;top:calc(var(--cw-header) + 12px)!important;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 32px))!important;background:#101214!important;border:1px solid #999!important;border-radius:8px!important;padding:10px 15px!important;color:#fff!important;font:15px/1.3 CommandWheel,sans-serif!important}
 html[data-command-ui=wheel] #wt-game-notice strong{font-weight:600!important;color:#fff!important}
 html[data-command-ui=wheel] #wt-game-notice span{color:#eee!important;font:13px/1.35 CommandWheel,sans-serif!important}
@@ -232,3 +232,46 @@ html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel .cw-sector-label{widt
 html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel #cw-sectors button.cw-selected{background:#47300e99!important}
 html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel [data-cw=menu] .cw-sector-label{color:#ffad28}
 html[data-command-ui=wheel][data-cw-layout=full] #cw-wheel [data-cw=menu] .cw-sector-label>img{filter:invert(73%) sepia(84%) saturate(1119%) hue-rotate(339deg) brightness(103%)}
+
+/* Maze Escort: approved compact phone HUD and scrollable vertical tier rail. */
+html[data-command-ui=wheel][data-cw-mode=maze] #warzone-command-strip{height:var(--cw-header)!important;min-height:var(--cw-header)!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #warzone-host{grid-template-rows:var(--cw-header) minmax(0,1fr)!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #cw-header{gap:12px;padding:3px 12px}
+html[data-command-ui=wheel][data-cw-mode=maze] #cw-header>#cw-match,html[data-command-ui=wheel][data-cw-mode=maze] #cw-header>div:not(#world-header){display:none!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #cw-header #cw-brand{width:clamp(150px,22vw,270px)}
+html[data-command-ui=wheel][data-cw-mode=maze] #world-header{position:static!important;top:auto!important;flex:1;min-width:0;height:100%!important;max-height:100%!important;min-height:0!important;padding:0!important;gap:12px!important;border:0!important;background:transparent!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #world-header>button{display:none!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #world-header>strong{flex:1;min-width:0;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html[data-command-ui=wheel][data-cw-mode=maze] #world-header .siege-wave{flex:none;font-size:12px}
+html[data-command-ui=wheel][data-cw-mode=maze] #world-header .siege-health{min-width:90px;font-size:11px}
+html[data-command-ui=wheel][data-cw-mode=maze] #cw-wheel.cw-full-commands{box-sizing:border-box;border:1px solid #aaa;background:repeating-conic-gradient(from var(--cw-start),#888 0deg .3deg,transparent .3deg var(--cw-step)),radial-gradient(circle,#252729,#111315)}
+html[data-command-ui=wheel][data-cw-mode=maze] #cw-wheel :is(#cw-disc,#cw-active){display:none!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #cw-wheel .cw-sector-label{width:31%;gap:3px;line-height:1.2}
+html[data-command-ui=wheel][data-cw-mode=maze] #cw-wheel #cw-sectors button.cw-selected{background:#47300e99!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-picker{display:grid!important;grid-template-columns:58px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:10px!important;left:12px!important;right:auto!important;top:calc(var(--cw-header) + 10px)!important;bottom:auto!important;width:min(370px,calc(100vw - 24px))!important;height:min(340px,calc(100dvh - var(--cw-header) - 90px))!important;max-height:none!important;padding:38px 10px 8px 8px!important;background:#111315fa!important;border:1px solid #888!important;border-radius:10px!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-picker[hidden],html[data-command-ui=wheel][data-cw-mode=maze][data-cw-open=true] #quick-towers-picker,html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-picker:has(#quick-towers-structures[hidden]){display:none!important}
+/* Intelligence's native model aperture must never expose the Maze build list.
+   Keep its DOM/selection/scroll intact; the existing report lifecycle restores it. */
+html[data-command-ui=wheel][data-cw-mode=maze] body.quick-intelligence-open #quick-towers-picker{display:none!important;pointer-events:none!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;height:auto!important;width:58px!important;margin-top:-28px;align-self:start}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button{box-sizing:border-box;position:relative!important;inset:auto!important;flex:none;width:58px!important;height:56px!important;min-height:44px!important;border:0!important;border-bottom:1px solid #555!important;border-radius:0!important;box-shadow:none!important;padding:5px 2px!important;background:#17191b!important;color:#f5f5ef!important;font:18px CommandWheel,sans-serif!important;touch-action:manipulation}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button[aria-pressed=true]{background:#3b2b11!important;color:#ffad28!important;border-left:3px solid #ffad28!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button.locked{color:#aaa!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button.locked::before{content:'';display:inline-block;vertical-align:1px;width:12px;height:12px;margin-right:3px;background:url('/warzone/ui/icons/lock.svg') center/contain no-repeat;filter:invert(1);opacity:.65}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button small{font:10px CommandWheel,sans-serif!important;margin-top:2px!important;color:inherit}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures{position:static!important;inset:auto!important;display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0;min-height:0!important;height:100%!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#777 transparent;gap:0!important;padding:0!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-count{display:none!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-row{grid-template-columns:minmax(0,1fr) 40px!important;gap:0!important;border-bottom:1px solid #555;min-height:66px;flex:none!important;touch-action:pan-y!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-row button{min-height:66px!important;touch-action:pan-y!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-build{gap:8px!important;padding:5px 3px!important;font:13px/1.25 CommandWheel,sans-serif!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-build img{width:54px!important;height:46px!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-build small{font:12px/1.25 CommandWheel,sans-serif!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-build[aria-pressed=true]{background:#342710!important;color:#fff!important;box-shadow:inset 2px 0 #ffad28!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-info{font-size:0!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-info::before{content:'';display:block;width:22px;height:22px;margin:auto;background:url('/warzone/ui/icons/info.svg') center/contain no-repeat;filter:invert(1)}
+html[data-command-ui=wheel][data-cw-mode=maze] .cw-maze-picker-close{position:absolute;right:4px;top:0;z-index:22;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #wt-intelligence-panel{top:calc(var(--cw-header) + 8px)!important;height:calc(100dvh - var(--cw-header) - 84px)!important;max-height:calc(100dvh - var(--cw-header) - 84px)!important}
+@media(max-width:900px){html[data-command-ui=wheel][data-cw-mode=maze] #cw-header{gap:7px;padding-inline:8px}html[data-command-ui=wheel][data-cw-mode=maze] #cw-header #cw-brand{width:150px}html[data-command-ui=wheel][data-cw-mode=maze] #world-header{gap:7px!important}html[data-command-ui=wheel][data-cw-mode=maze] #world-header>strong{font-size:11px}html[data-command-ui=wheel][data-cw-mode=maze] #world-header .siege-wave{font-size:11px}html[data-command-ui=wheel][data-cw-mode=maze] #world-header .siege-health{min-width:65px;font-size:10px}html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-picker{width:min(330px,calc(100vw - 24px))!important}}
+
+/* MP shares Campaign commands, with the map beside the wordmark. */
+html[data-command-ui=wheel][data-cw-mode=multiplayer] #cw-match{position:static;transform:none;max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}

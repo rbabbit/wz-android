@@ -1,33 +1,11 @@
-# Menu cleanup 0.99.104
+# Multiplayer124 design comparison
 
-final result: blocked
+final result: passed
 
-Runtime/visual verification intentionally not performed: the user explicitly instructed "No testing, just do it" and will test the delivered APK. This instruction supersedes the previous exact-APK emulator/visual-QA handoff gate for this delivery. The APK and complete source are delivered as untested, not as a QA-passed release.
+Targets: compact approved mock exec-dbe79326-a108-48d2-822b-3e34ed384c6c.png, Quick Chat-open mock exec-fcb17952-4abe-47b3-b838-8915b453fa18.png, gameplay mock exec-18638be4-2e97-4412-8b3c-c0a54c8ec504.png. Actual screens: work/mp-polish-124/final-room.png, quick-chat.png, compact-room.png, final-mp-main-wheel.png, final-mp-menu-wheel.png and delivery-browser.png.
 
-Approved references: work/menu-cleanup-104/approved/maps-footer.png, ffa-footer.png and challenge-footer.png. Typography direction was subsequently changed by the user to Oswald consistently, matching the existing Cliff Maze labels, superseding the exploratory stencil body font.
+Combined comparison inputs room-comparison.png and game-comparison.png were opened and compared. The actual map, native players and randomly chosen original artwork differ deliberately from sample EMAJ data; no visual claim is made about identical terrain/camera/player names. Emulator top inset is excluded for comparisons. Content is fitted proportionally, not warped.
 
-Implementation scope and preservation are described in README-MENU-CLEANUP-0.99.104.md and work/menu-cleanup-104/SCOPE.md. The source was inspected before edits; compilation is the only execution required to create the APK. No tests, lint, emulator/device operations or screenshots were run for 0.99.104. Source/archive checksums are packaging integrity only, not product verification.
+P1 findings repaired: old flat oversized cards/overflow controls -> compact real artwork/icons with Ready/Leave visible in normal and800px compact CSS viewport; footer Hide empty label clipping -> explicit native width reservation; old MP menu/main layout -> shared Campaign wheel; missing map title during match load -> retained summary; unsupported blank Help sector -> supported targets only; extra radar frame -> no border/background with North retained. Post-fix captures and native checks are recorded in checks.jsonl and final-game-layout.json.
 
-# Shared Command Wheel repairs 0.99.105
-
-Runtime/visual result: unverified by user instruction.
-
-The user's six phone screenshots and the delivered 0.99.104 wheel/source assets were audited before edits. Scope and findings are recorded in work/wheel-repairs-105/SCOPE.md and README-WHEEL-REPAIRS-0.99.105.md. Current authorization permits fixes first, with no testing unless essential and later mode-by-mode control pruning.
-
-Only source review, JavaScript syntax checking, Android compilation/signing and archive/package integrity were used. No emulator/device, lint, automated gameplay, live gameplay or screenshot checks were run. This is a local APK for the user to check, not a visually/gameplay-verified release. Source inspection does not establish runtime success of every mode or wave. Preserve all older deliveries and prepared data; no publication or feed changes.
-
-# Quick Game footer correction 0.99.106
-
-Runtime/visual result: unverified by explicit NO TESTING instruction.
-
-Reference: qa/quick-previous-apk/quick-game-0.99.103.png, captured from the actual previous APK at the user's request before implementation. Restore that Quick Game page layout; move only Play/Replay Level to the bottom-right footer. Current Oswald font and shared wheel fixes remain. Scope is README-QUICK-FOOTER-0.99.106.md.
-
-No emulator/device, lint, visual QA or gameplay/automated tests were run for this build. Only compilation/signing and package/source integrity were performed; those do not establish runtime success. Preserve previous deliveries and saved/prepared states; no publication or feed work.
-
-# Quick Game Command Wheel cleanup 0.99.107
-
-Runtime/visual result: BLOCKED, not passed.
-
-User supplied the real phone screenshots and selected work/quick-wheel-107/approved-compact-header.png. Implemented the Quick Game-only header, wheel navigation, selected-defence and close-state corrections. Source/syntax/compilation/signature checks succeeded.
-
-The exact APK never reached a playable installed state in owned5562. Storage checks rejected the normal install; manual transfer/session and incremental approaches failed. No screenshots of this build, live interaction pass, compact layout pass or gameplay/wave pass exists. Initial20-minute testing cap and user-approved10- and5-minute extensions were respected as testing limits, with a pause awaiting the latter approval. Runtime checking stopped; findings remain unverified. See README-QUICK-WHEEL-0.99.107.md for the precise fixture/data-preservation limits. No publication or feed changes.
+No remaining P0/P1/P2 within authorized UI scope. P3 differences: existing production paper/plate textures have a warmer tone and different edge wear from generated mock; compact control typography and vertical density vary responsively. Five existing original artworks are rotated per entry, so the reference tank is not fixed. Physical-phone appearance remains unverified. The native minimap camera footprint remains, as requested only the added outer container was removed.

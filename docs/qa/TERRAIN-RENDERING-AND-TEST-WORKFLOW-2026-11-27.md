@@ -143,4 +143,3 @@ The current local implementation is newer than the app code published on the doc
 ## First action when renderer work is next authorized
 
 Implement and verify the compatibility fallback at startup, accounting for the configuration rewrite. Start with the smallest meaningful renderer check on the preserved owned fixture. Confirm visible terrain on the exact intended delivery APK before resuming the outstanding visual movement and save/load checks. Stop once those relevant checks are complete; do not repeat the entire investigation recorded here.
-

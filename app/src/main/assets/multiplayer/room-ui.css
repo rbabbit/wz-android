@@ -1,240 +1,64 @@
-/* Multiplayer waiting room. The engine remains hidden beneath this opaque page. */
-#mp-room {
-  --room-bg: #0a0c0b;
-  --room-control: #202522;
-  --room-border: #4b5751;
-  --room-sage: #a8c79e;
-  --room-muted: #bcbcbc;
-  position: fixed;
-  inset: 0;
-  z-index: 180;
-  background: var(--room-bg);
-  color: #f4f4f4;
-  padding: max(10px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right))
-           max(10px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
-  display: grid;
-  grid-template-rows: auto minmax(0,1fr) auto;
-  gap: 9px;
-  font: 14px/1.35 system-ui,sans-serif;
-  overflow: hidden;
-  isolation: isolate;
-}
+/* MP124: the approved paper/olive room. Only the room owns these rules. */
+html.mp-room-open,body.mp-room-open{overflow:hidden!important}
+#mp-room[hidden],#mp-room [hidden]{display:none!important}
+#mp-room{--mp-tools:clamp(106px,12vw,136px);--mp-roster:clamp(122px,15vw,170px);position:fixed;inset:0;z-index:150;display:grid;grid-template-columns:minmax(0,1fr) var(--mp-tools) var(--mp-roster);gap:4px;padding:4px;box-sizing:border-box;isolation:isolate;background:#282d1d url('/warzone/ui/war-table-background.png') center/cover;color:#27251b;font:15px Arial,sans-serif}
+#mp-room *{box-sizing:border-box}#mp-room button,#mp-room select,#mp-room input{font:inherit;touch-action:manipulation;color:inherit}
+#mp-room button,#mp-room select{cursor:pointer}#mp-room button:disabled,#mp-room select:disabled{cursor:default;opacity:.56}
+#mp-room button{min-height:32px;padding:4px 6px;border:6px solid transparent;border-image:url('/warzone/ui/war-table-control.png') 125 160 125 160 fill stretch;background:transparent;box-shadow:none;border-radius:0;font:500 15px Oswald,sans-serif}
+#mp-room button:active,#mp-room .mp-room-pressing{filter:brightness(.86)}#mp-room :is(button,input,select):focus-visible{outline:2px solid #bd801f;outline-offset:-2px}
+.mp-room-chat,.mp-room-roster{min-height:0;min-width:0;position:relative;overflow:hidden;border:8px solid transparent;border-image:url('/warzone/ui/war-table-paper.png') 145 fill stretch;background:transparent;z-index:0}
+.mp-room-chat{display:flex;flex-direction:column;padding:4px 8px}
+.mp-room-chat:before{content:"";position:absolute;inset:0;background:var(--mp-room-art) center/cover no-repeat;opacity:.10;z-index:-1;pointer-events:none}
+.mp-room-topline{display:flex;flex:none;align-items:center;gap:12px;min-width:0;height:30px;margin:0 0 9px}
+.mp-room-brand{flex:0 1 320px;min-width:180px;height:27px;background:#2a2c20 url('/warzone/ui/command-wheel-brand.png') center/100% auto no-repeat;border-radius:4px}
+.mp-room-map-heading{display:flex;flex:1;align-items:center;min-width:0;white-space:nowrap;font:500 19px Oswald,sans-serif}
+#mp-room-map{overflow:hidden;text-overflow:ellipsis;min-width:0}#mp-room-capacity{flex:none;margin-left:3px}
+.mp-room-chat-log{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere;line-height:1.4;padding:1px 0 6px}
+.mp-room-message{margin:0 0 8px}.mp-room-message b{margin-right:6px}.mp-room-message b:after{content:':'}.mp-room-message.system{color:#38362c;font-size:.95em}.mp-room-message.local b{color:#386142}.mp-room-chat-empty{color:#625a45}
+.mp-room-composer{flex:none;margin:0 0 7px}.mp-room-composer input{width:100%;min-height:36px;background:#fff2d8;border:1px solid #8e784b;border-radius:3px;padding:6px}
+.mp-room-controls{display:flex;flex-direction:column;justify-content:flex-start;gap:7px;min-width:0;min-height:0;overflow:auto;padding:17px 4px 8px;background:#303622cc;border:1px solid #8a7948;border-radius:6px;touch-action:pan-y}
+.mp-room-controls>*{flex-shrink:0}.mp-room-icon-actions,.mp-room-select-actions,.mp-room-chat-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-width:0}
+#mp-room .mp-room-icon-actions button{height:38px;padding:2px}.mp-room-icon-actions img{display:block;width:25px;height:25px;margin:auto}
+.mp-room-select-actions label{min-width:0;height:34px;border:5px solid transparent;border-image:url('/warzone/ui/war-table-control.png') 125 160 125 160 fill stretch;display:flex;align-items:center}
+#mp-room .mp-room-select-actions select{width:100%;min-width:0;border:0;background:transparent;padding:0;font:500 16px Oswald,sans-serif}
+#mp-room .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mp-room .mp-room-controls>button,#mp-room .mp-room-chat-actions button{height:36px;white-space:nowrap;min-width:0}
+#mp-room #room-leave{position:static;inset:auto;z-index:auto;font-size:15px;padding:4px 6px;min-height:32px}
+#mp-room-ready{background:#7a7d73!important;border:1px solid #999!important;border-radius:5px!important;color:#e6e3d9!important}
+#mp-room-ready.available{background:#7b9c59!important;color:#152612!important;opacity:1}
+#mp-room-chat-send:disabled{background:#7a7d73;border:1px solid #999;border-radius:5px;color:#e6e3d9}
+#mp-room-quick-toggle{box-shadow:inset 0 -2px #bb7d28!important}
+.mp-room-roster{display:flex;flex-direction:column;padding:2px 2px 6px}
+#mp-room-roster-toggle{display:flex;justify-content:space-between;align-items:center;gap:3px;width:100%;white-space:nowrap;font-size:15px!important;flex:none}
+.mp-room-roster-summary{font-size:11px;color:#665b42}.mp-room-roster-summary:empty{display:none}
+.mp-room-players{flex:1;min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.mp-room-player{display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:44px;padding:8px 3px;border-bottom:1px solid #b69a6a;font:500 16px Oswald,sans-serif}
+.mp-room-player.local{color:#3e612f}.mp-room-player-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mp-room-player-status{flex:none}.mp-room-host{width:100%;font:12px Arial,sans-serif}
+.mp-room-spectator-heading{font:500 15px Oswald,sans-serif;background:#5a5d3e;color:#f1ead6;padding:3px 5px;margin:9px 0 2px}
+.mp-room-legend{font:10px/1.4 Arial,sans-serif;color:#554d3a;padding-top:5px;flex:none}
+#mp-room-feedback{flex:none;margin:0;max-height:2.8em;overflow:auto;font-size:12px;color:#783d22}
+#mp-room-quick,#mp-room-options,#mp-room-map-preview{position:absolute;right:calc(var(--mp-tools) + var(--mp-roster) + 14px);bottom:16px;width:min(300px,calc(100% - var(--mp-tools) - var(--mp-roster) - 30px));max-height:82%;overflow:auto;z-index:3;padding:7px;border:8px solid transparent;border-image:url('/warzone/ui/war-table-paper.png') 145 fill stretch;background:transparent;box-shadow:0 3px 8px #0005;touch-action:pan-y}
+#mp-room aside header{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:7px;font:500 18px Oswald,sans-serif}#mp-room aside h2{font:inherit;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp-room aside header button{border:0;background:none;min-height:28px;width:28px;padding:0;font:24px Arial,sans-serif;flex:none}
+.mp-room-quick-tabs{display:flex;gap:2px;margin-bottom:5px}#mp-room .mp-room-quick-tabs button{font-size:13px;flex:1;padding:2px;min-height:30px}
+#mp-room .mp-room-quick-tabs button[aria-pressed=true]{box-shadow:inset 0 -2px #bb7d28}
+.mp-room-quick-list{display:flex;flex-direction:column}#mp-room .mp-room-quick-list button{background:none;border:0;border-bottom:1px solid #bda578;border-radius:0;min-height:31px;padding:5px 3px;text-align:left;font:14px Arial,sans-serif}
+#mp-room-options dl{margin:0;font-size:13px}#mp-room-options dl>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #b59c75}#mp-room-options dd{margin:0;text-align:right}
+#mp-room-map-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:50dvh;margin:auto;image-rendering:pixelated}
+@media(max-height:400px){#mp-room{font-size:14px;--mp-tools:110px;--mp-roster:132px}.mp-room-controls{padding:10px 3px 5px;gap:6px}.mp-room-brand{flex-basis:255px;min-width:160px;height:23px}.mp-room-topline{height:26px;gap:7px;margin-bottom:5px}.mp-room-map-heading{font-size:17px}.mp-room-chat{padding:3px 5px}#mp-room .mp-room-controls>button,#mp-room .mp-room-chat-actions button{height:33px;font-size:14px}.mp-room-select-actions label{height:32px}.mp-room-legend{font-size:9px}#mp-room-quick,#mp-room-options,#mp-room-map-preview{max-height:90%;bottom:6px}.mp-room-player{font-size:15px;min-height:38px}}
+@media(max-height:270px){.mp-room-controls{overflow-y:auto;gap:3px;padding-top:3px}#mp-room .mp-room-controls>button,#mp-room .mp-room-chat-actions button{height:30px;min-height:30px}.mp-room-topline{margin-bottom:3px}.mp-room-brand{min-width:140px}.mp-room-legend{display:none}}
 
-#mp-room * { box-sizing: border-box; }
-#mp-room button, #mp-room select { font: 500 16px/1.2 Towers,Oswald,sans-serif; }
-#mp-room button {
-  position: relative;
-  min-height: 44px;
-  padding: 5px 14px;
-  white-space: nowrap;
-  border-radius: 6px;
-  background: var(--room-control);
-  border-color: var(--room-border);
-}
-#mp-room button[aria-pressed=true], #mp-room button[aria-expanded=true] {
-  background: #dce2dc;
-  color: #101010;
-}
-#mp-room .room-primary {
-  background: var(--room-sage);
-  color: #101010;
-  border-color: var(--room-sage);
-}
-#mp-room .room-primary[aria-pressed=true]:not(:disabled) { background: #c4dbbd; }
-#mp-room button:disabled {
-  background: #1b201d;
-  color: #858d87;
-  border-color: #373f39;
-  opacity: 1;
-}
-#mp-room :is(.mp-room-header,.mp-room-composer,.mp-room-footer) button:not(.room-primary) {
-  background: transparent;
-  border-color: transparent;
-}
-#mp-room :is(.mp-room-header,.mp-room-footer) button:is([aria-expanded=true],[aria-pressed=true]):not(:disabled,.room-primary) {
-  color: var(--room-sage);
-}
-#mp-room :is(button,select,input):focus-visible {
-  outline: 2px solid var(--room-sage);
-  outline-offset: 2px;
-}
-
-.mp-room-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--room-sage);
-}
-#mp-room #room-leave { position: static; flex: none; z-index: auto; margin: 0; min-height: 44px; font-size: 16px; }
-.mp-room-title { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
-.mp-room-title h1 {
-  margin: 0;
-  font: 500 21px/1.15 Towers,Oswald,sans-serif;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-.mp-room-map {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--room-muted);
-  font: 12px/1.2 system-ui,sans-serif;
-}
-.mp-room-map:empty { display: none; }
-
-.mp-room-content {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) clamp(135px,21%,230px);
-  gap: 12px;
-  min-height: 0;
-  min-width: 0;
-}
-.mp-room-roster {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  border-left: 1px solid var(--room-border);
-  padding: 2px 0 0 12px;
-}
-.mp-room-counts { margin: 0 0 7px; font: 500 14px/1.2 Towers,Oswald,sans-serif; }
-.mp-room-roster-summary { font-size: 11px; color: var(--room-muted); margin-bottom: 5px; }
-.mp-room-roster-summary:empty { display: none; }
-.mp-room-players { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--room-border) transparent; }
-.mp-room-player { display: flex; align-items: baseline; gap: 5px; padding: 3px 0; }
-.mp-room-player-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 500 13px/1.25 Towers,Oswald,sans-serif; }
-.mp-room-player.local .mp-room-player-name { color: var(--room-sage); }
-.mp-room-player-name small { display: block; font: 10px/1.25 system-ui,sans-serif; color: var(--room-muted); }
-.mp-room-player-status { flex: none; max-width: 46%; overflow-wrap: anywhere; text-align: right; font-size: 11px; color: var(--room-muted); }
-
-.mp-room-chat {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  padding-inline: 3px;
-}
-.mp-room-chat-log { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--room-border) transparent; padding: 4px 0 7px; }
-.mp-room-message { margin: 0 0 12px; font: 14px/1.45 system-ui,sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }
-.mp-room-message b { font-weight: 500; color: var(--room-muted); margin-right: 10px; }
-.mp-room-message.local b { color: var(--room-sage); }
-.mp-room-message.system { font-size: 12px; color: var(--room-muted); }
-.mp-room-chat-empty { font-size: 12px; color: var(--room-muted); margin: 5px 0; }
-.mp-room-composer { display: flex; align-items: center; gap: 9px; flex: none; margin: 0; padding-top: 5px; }
-.mp-room-composer input {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  height: 40px;
-  min-height: 40px;
-  padding: 7px 0;
-  color: #f4f4f4;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--room-border);
-  border-radius: 0;
-  font: 16px/1.3 system-ui,sans-serif;
-}
-.mp-room-composer input::placeholder { color: #aeb7af; opacity: 1; }
-.mp-room-composer button { flex: none; min-width: 65px; }
-
-.mp-room-footer { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; border-top: 1px solid var(--room-sage); padding-top: 5px; }
-.mp-room-my-team { display: flex; align-items: center; gap: 2px; color: #f4f4f4; font: 500 16px/1.2 Towers,Oswald,sans-serif; flex: none; }
-.mp-room-my-team select {
-  height: 40px;
-  min-width: 42px;
-  padding: 5px 3px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: #f4f4f4;
-}
-.mp-room-my-team option { background: var(--room-control); }
-.mp-room-note { margin-left: auto; font-size: 12px; color: var(--room-muted); min-width: 0; max-width: 28vw; overflow-wrap: anywhere; }
-.mp-room-footer #mp-room-ready { min-width: 112px; margin-left: auto; }
-.mp-room-note:not(:empty) + #mp-room-ready { margin-left: 0; }
-#mp-room-feedback { flex-basis: 100%; font: 12px/1.35 system-ui,sans-serif; color: #ddd; margin: 0; max-height: 40px; overflow: auto; }
-#mp-room-feedback:empty { display: none; }
-
-.mp-room-options{position:absolute;right:24px;bottom:70px;width:min(320px,calc(100% - 48px));max-height:calc(100% - 90px);overflow:auto;background:#222;border:1px solid #454545;border-radius:7px;padding:12px 15px;box-shadow:0 8px 30px #0009;z-index:2}.mp-room-options header{display:flex;align-items:center;justify-content:space-between;gap:10px}.mp-room-options h2{font:500 18px/1.2 Towers,Oswald,sans-serif;margin:0}.mp-room-options button{padding:4px 9px;min-height:36px}.mp-room-options dl{margin:8px 0 0}.mp-room-options dl div{display:flex;gap:16px;justify-content:space-between;padding:5px 0;font:13px/1.4 system-ui,sans-serif}.mp-room-options dt{color:#aaa}.mp-room-options dd{margin:0;text-align:right;overflow-wrap:anywhere}
-body:not(.in-game) #engine-host{visibility:hidden;pointer-events:none}
-@media (max-width: 850px) {
-  #mp-room {
-    padding-inline: max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));
-    gap: 7px;
-  }
-  .mp-room-header { gap: 10px; }
-  .mp-room-title h1 { font-size: 20px; }
-  .mp-room-map { font-size: 11px; }
-  .mp-room-footer { gap: 7px; }
-  .mp-room-note { font-size: 11px; max-width: 22vw; }
-  .mp-room-footer #mp-room-ready { min-width: 92px; }
-  #mp-room button { font-size: 15px; padding-inline: 11px; }
-}
-@media (max-width: 650px) {
-  #mp-room {
-    padding-block: max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));
-    gap: 5px;
-  }
-  .mp-room-content { grid-template-columns: minmax(0,1fr) minmax(120px,24%); gap: 8px; }
-  .mp-room-roster { padding-left: 8px; }
-  .mp-room-player-status { font-size: 10px; }
-  .mp-room-note { max-width: 150px; flex: 1; }
-  #mp-room button { min-height: 42px; padding-inline: 10px; }
-  .mp-room-my-team { font-size: 13px; }
-  .mp-room-composer { gap: 5px; }
-  .mp-room-composer button { min-width: 52px; }
-  .mp-room-message { font-size: 13px; margin-bottom: 9px; }
-  .mp-room-footer #mp-room-ready { min-width: 86px; }
-}
-@media (max-height: 360px) {
-  #mp-room { gap: 4px; }
-  .mp-room-message { margin-bottom: 7px; }
-  .mp-room-composer input { height: 36px; min-height: 36px; }
-  .mp-room-note { max-height: 30px; overflow: auto; }
-  .mp-room-options { bottom: 55px; }
-}
-/* Room-only touch policy overrides inherited game-canvas gestures. */
-html.mp-room-open,body.mp-room-open,#mp-room{touch-action:pan-y!important}
-body.mp-room-open #engine-host iframe{min-width:642px;min-height:482px}
-#mp-room button.mp-room-pressing:not(:disabled) { background: #38423a; color: #f4f4f4; transform: none; }
-#mp-room button.room-primary.mp-room-pressing:not(:disabled) { background: #8eaf85; color: #101010; }
-.mp-room-players,.mp-room-chat-log{overflow-y:auto;overflow-x:hidden;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overflow-anchor:none;scrollbar-gutter:stable}
-#mp-room[data-compact=true] { gap: 3px; padding-block: 3px; }
-#mp-room[data-compact=true] .mp-room-header,
-#mp-room[data-compact=true] .mp-room-footer { padding-block: 2px; }
-#mp-room[data-compact=true] button,
-#mp-room[data-compact=true] #room-leave { min-height: 34px; padding-block: 3px; }
-#mp-room[data-compact=true] .mp-room-counts { margin-bottom: 3px; }
-#mp-room[data-compact=true] .mp-room-composer { padding-top: 2px; }
-#mp-room[data-compact=true] .mp-room-composer input,
-#mp-room[data-compact=true] .mp-room-my-team select { height: 34px; min-height: 34px; }
-#mp-room[data-compact=true] .mp-room-footer { gap: 5px; }
-#mp-room[data-compact=true] .mp-room-note { font-size: 10px; max-height: 24px; }
-#mp-room[data-compact=true] .mp-room-map-preview { gap: 3px; }
-#mp-room-map-toggle{flex:none;min-width:52px}
-/* Cover the whole published room viewport, including its header and footer. */
-.mp-room-map-preview{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;background:#090909;border:0;border-radius:0;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:none;min-height:0;overflow:hidden}
-.mp-room-map-preview header{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;flex:none;min-width:0}.mp-room-map-preview h2{font:500 19px/1.2 Towers,Oswald,sans-serif;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.mp-room-map-preview button{flex:none;min-height:44px!important;padding:4px 12px!important}.mp-room-map-preview p{font:13px/1.4 system-ui,sans-serif;color:#bbb;margin:auto;text-align:center;overflow-wrap:anywhere}.mp-room-map-preview canvas{display:block;width:100%;height:0;min-height:0;min-width:0;max-width:100%;max-height:100%;flex:1 1 0;object-fit:contain;image-rendering:pixelated;background:#090909}
-@media (max-height: 260px) {
-  #mp-room { gap: 3px; padding-block: max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom)); }
-  #mp-room #room-leave, #mp-room button { min-height: 34px; padding-block: 3px; }
-  .mp-room-header, .mp-room-footer { padding-block: 2px; }
-  .mp-room-title h1 { font-size: 18px; }
-  .mp-room-map { font-size: 10px; }
-  .mp-room-counts { margin-bottom: 3px; }
-  .mp-room-chat-log { padding-block: 0 2px; }
-  .mp-room-message { font-size: 12px; line-height: 1.35; margin-bottom: 6px; }
-  .mp-room-composer { padding-top: 2px; }
-  .mp-room-composer input, .mp-room-my-team select { height: 34px; min-height: 34px; }
-  .mp-room-footer { gap: 5px; }
-  .mp-room-note { font-size: 10px; max-height: 24px; }
-  #mp-room-feedback { max-height: 22px; font-size: 11px; }
-  .mp-room-options { bottom: 43px; top: 39px; max-height: none; }
-  .mp-room-map-preview { gap: 3px; }
-  .mp-room-map-preview h2 { font-size: 16px; }
-}
+/* MP125: readable paper controls, with no decorative accent stripe beneath text. */
+#mp-room button{border:1px solid #9b8354;border-image:none;border-radius:4px;background:#ead7b7 url('/warzone/ui/war-table-paper.png') center/cover no-repeat;padding:5px 7px;line-height:1.2}
+#mp-room #mp-room-quick-toggle,#mp-room .mp-room-quick-tabs button[aria-pressed=true]{box-shadow:none!important}
+#mp-room .mp-room-quick-tabs button[aria-pressed=true]{background-color:#c9bd9c;outline:1px solid #776540;outline-offset:-1px}
+.mp-room-slot-control{display:flex;flex-direction:column;min-width:0;gap:3px;color:#f1e7cc;font:13px Oswald,sans-serif}
+#mp-room .mp-room-slot-control #mp-room-position{display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0;min-height:34px;width:100%;color:#27251b;text-align:left}
+#mp-room-position-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp-room-position img{width:13px;height:13px;flex:none}
+#mp-room-slots{position:absolute;right:calc(var(--mp-tools) + var(--mp-roster) + 14px);top:74px;bottom:auto;width:190px;max-width:calc(100% - var(--mp-tools) - var(--mp-roster) - 28px);max-height:calc(100% - 88px);z-index:5;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:8px solid transparent;border-image:url('/warzone/ui/war-table-paper.png') 145 fill stretch;padding:6px;background:transparent;box-shadow:0 3px 8px #0005}
+#mp-room #mp-room-slots header{flex:none;margin-bottom:4px}
+#mp-room-slot-list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;scrollbar-width:thin}
+#mp-room #mp-room-slot-list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #bda578;border-radius:0;min-height:36px;background:none;font:15px Oswald,sans-serif;padding:7px 8px}
+#mp-room #mp-room-slot-list button[aria-selected=true]{background:#c7b993;outline:1px solid #776540;outline-offset:-1px}
+@media(max-height:400px){#mp-room-slots{top:56px;max-height:calc(100% - 68px);width:160px}.mp-room-slot-control{font-size:12px;gap:2px}}

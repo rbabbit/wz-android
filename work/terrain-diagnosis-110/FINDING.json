@@ -1,0 +1,36 @@
+{
+  "finding": "Compressed terrain texture-array path renders black on this owned emulator SwiftShader backend. Uncompressed RGBA terrain renders correctly.",
+  "renderer": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+  "normalAPK": "C:/Users/punke/Downloads/Warzone-2100-Android-0.99.110-Quick-Speed-Test.apk",
+  "normalAPK_SHA256": "a3ef74d878b484f10feaddf1ce685ab04d09235305a8ee3b70baea331cc8ecc8",
+  "evidence": {
+    "baseline": "normal-compression-enabled-again.png",
+    "compressionDisabledDiagnostic": "diagnostic-compression-disabled.png",
+    "normalUploadRecord": "normal-compression-enabled.json",
+    "uncompressedUploadRecord": "uncompressed-control.json",
+    "diagnosticAssetDiff": "control-diff.json"
+  },
+  "formatNames": {
+    "37808": "COMPRESSED_RGBA_ASTC_4x4_KHR - 512x512x8 ground array",
+    "37496": "COMPRESSED_RGBA8_ETC2_EAC - 128x128x78 decal array",
+    "32856": "RGBA8 - uncompressed control"
+  },
+  "checks": [
+    "Terrain draw calls issued with no WebGL errors",
+    "Solid fragment replacement covers ground geometry",
+    "Lightmap-only fragment renders terrain lighting",
+    "Raw compressed terrain texture samples return black",
+    "Diagnostic APK changes only assets/warzone/index.html to add --notexturecompression",
+    "Diagnostic APK renders grass, roads and cliffs",
+    "Original APK with textureCompression=1 returns to black"
+  ],
+  "limits": "Underlying implementation defect inside SwiftShader/ANGLE/WebGL compressed-array handling not traced further; physical-phone behaviour not tested. No claim that every device is affected.",
+  "sourceRestored": true,
+  "deliveredAPKModified": false,
+  "diagnosticAPKDelivered": false,
+  "publication": false,
+  "fixture": "Temporary clean owned5562 only. Original110 APK restored. Attempted native config textureCompression=0 is overwritten by app startup; subsequent original-APK capture remained black with textureCompression=1. No lasting compatibility fix implemented.",
+  "additionalCause": "index.html startup removeRunDependency handler deletes and recreates native config. graphicsConfig forces terrainMode=1, terrainShadingQuality=512, textureSize=2048 but omits textureCompression, so compression defaults back to enabled each launch. Editing persistent emulator config alone does not survive this rewrite.",
+  "proposedFix": "Add a graphics compatibility fallback for affected renderer/compressed texture-array paths in startup configuration. --notexturecompression was verified in diagnostic APK; do not blindly rely on a persisted emulator config preference.",
+  "normalAPKConfigAttempt": "normal-apk-uncompressed-result.json and normal-apk-fixture-corrected.png are a FAILED settings-only control: config actually returned to1, screenshot remains black. Filename is historical, not a passing result."
+}

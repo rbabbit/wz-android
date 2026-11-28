@@ -40,7 +40,16 @@ def object_rows(raw, kind):
         else:
             row["name"] = section["name"]
         if kind in ("struct", "droid"):
-            row["startpos"] = section.getint("startpos")
+            # Neutral authored gates use player=scavenger rather than a slot.
+            # Never emit startpos:null: the native map loader skips that row.
+            if section.get("player", "").startswith("scavenger"):
+                row["player"] = section["player"]
+            elif "startpos" in section:
+                row["startpos"] = section.getint("startpos")
+            elif "player" in section:
+                row["player"] = section.getint("player")
+            else:
+                raise ValueError(f"Missing owner for {kind} {row['id']}")
         if kind == "struct":
             row["modules"] = section.getint("modules", fallback=0)
         rows.append(row)
@@ -63,6 +72,24 @@ def deploy_starters(droids, structures, width, height):
     for structure in structures:
         if structure["name"] == "A0LightFactory":
             structure["modules"] = 2
+
+
+def compatible_structures(structures, width, height):
+    """Keep authored rows the native loader can place (TOO_NEAR_EDGE=3).
+
+    The legacy archive has one neutral gate on tile x=2. The current engine
+    always rejects that border row; omit it here rather than warn at startup.
+    Do not shift gates onto adjacent authored structures or change the map.
+    """
+    result = []
+    for row in structures:
+        x, y = (coordinate // 128 for coordinate in row["position"])
+        if x < 3 or x > width - 3 or y < 3 or y > height - 3:
+            if row["name"] == "A0HardcreteMk1Gate" and row.get("player") == "scavenger":
+                continue
+            raise ValueError(f"Structure {row['id']} is outside the native placement margin")
+        result.append(row)
+    return result
 
 
 def ffa_baseline_assets():
@@ -98,6 +125,7 @@ def main():
         droids = object_rows(source.read(folder + "/droid.ini"), "droid")
         features = object_rows(source.read(folder + "/feature.ini"), "feature")
     deploy_starters(droids, structures, width, height)
+    structures = compatible_structures(structures, width, height)
     templates, native_rules = ffa_baseline_assets()
     if any(row["template"] not in templates for row in droids):
         raise ValueError("A starting unit template is missing from the bundled FFA stats.")

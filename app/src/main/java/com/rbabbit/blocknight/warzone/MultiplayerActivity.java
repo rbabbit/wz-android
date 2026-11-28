@@ -289,7 +289,7 @@ public final class MultiplayerActivity extends Activity {
     battleControls = BattleControls.attach(root, webView, script -> webView.evaluateJavascript(script, null));
     nativeLobby = new MultiplayerLobbyView(this, new MultiplayerLobbyView.Actions() {
       public void filter(boolean hide) { landingCall("setHideEmpty(" + hide + ")"); }
-      public void refresh() { landingCall("resume()"); }
+      public void refresh() { landingCall("refresh()"); }
       public boolean saveName(String base) { return saveLandingName(base); }
       public void join(String id) { landingCall("join(" + JSONObject.quote(id) + ")"); }
     }, playerNameBase(savedPlayerName));

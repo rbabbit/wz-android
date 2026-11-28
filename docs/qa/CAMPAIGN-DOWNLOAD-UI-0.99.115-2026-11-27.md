@@ -43,11 +43,3 @@ Runtime checks and actual screenshot inspection stopped at **18:59:17 UTC**, wel
 - The compact **50% progress screenshot is an explicitly diagnostic view render** on the same exact APK, not a second network transfer. The original prepared movies, UI preference, full emulator network speed and wide viewport were restored. The newly downloaded movies were retained separately.
 
 Android's UIAutomator tree returned cached old button text during transfer even while the screenshot and native view showed CANCEL DOWNLOAD. A planned label-based pause tap therefore did not occur. By the next inspection the real download had completed successfully. The transfer was not repeated merely to satisfy that helper step. Use current native view bounds for rapidly changing controls; do not mistake stale accessibility text for a product failure. Pause/resume, failure recovery and every intermediate verification/installing screen are **not newly certified** by this focused run; their unchanged backend was preserved. Failed helper attempts and the timing diagnosis are retained separately from the passing delivery checks.
-
-
-## Frozen delivery hashes
-
-- APK: `Warzone-2100-Android-0.99.115-Campaign-Download-UI-Test.apk`; SHA-256 `9f6787e3f1ef3354fd7ffd52069160b1254d15448a2d48a1e562e889d5a2dffe`.
-- Complete matching source: `Warzone-2100-Android-0.99.115-Campaign-Download-UI-Source.zip`; SHA-256 `eacedaaf888b30c96d0acdb10d350299a524cce22e03e6c19aea04f13aa7bc9a`; 3,405,385,607 bytes.
-- All product asset sizes and CRCs match 0.99.114, including native engines and media. Android's generated `assets/dexopt/baseline.prof` changes with the new Java DEX and is excluded from the product-asset comparison.
-- Normal demo-ad build and retained signing identity passed. Exact APK installed/checked, complete-source overlay verified. These are local preserved artifacts; only documentation was uploaded.

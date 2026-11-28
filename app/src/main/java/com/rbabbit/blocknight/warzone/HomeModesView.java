@@ -1,6 +1,5 @@
 package com.rbabbit.blocknight.warzone;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -21,7 +20,7 @@ final class HomeModesView extends FrameLayout {
     private final ImageView background;
     private final ScrollView scroll;
     private final Composition body,footer;
-    private final View[] bodyViews=new View[11],footerViews=new View[7];
+    private final View[] bodyViews=new View[11],footerViews=new View[5];
     private final Button campaign,settings;
     private final TextView status;
     private final HomeArt087 art;
@@ -71,17 +70,6 @@ final class HomeModesView extends FrameLayout {
         footerViews[2]=destination("About",HomeArt087.ABOUT,actions::about);
         footerViews[3]=destination("Check for updates",HomeArt087.UPDATES,actions::updates);
         settings=destination("Settings",HomeArt087.SETTINGS,actions::settings);footerViews[4]=settings;
-        footerViews[5]=destination("Exit",HomeArt087.EXIT,()->{
-            if(getContext() instanceof Activity)((Activity)getContext()).finish();
-        });
-        Button inGameUi=new Button(context);inGameUi.setText("In-game UI");inGameUi.setAllCaps(false);
-        inGameUi.setContentDescription("In-game UI");inGameUi.setTypeface(WarTable.face(context));
-        inGameUi.setTextColor(0xffefe3bc);inGameUi.setTextSize(14);inGameUi.setPadding(8,0,8,0);
-        inGameUi.setMinWidth(0);inGameUi.setMinimumWidth(0);inGameUi.setMinHeight(0);inGameUi.setMinimumHeight(0);
-        inGameUi.setAutoSizeTextTypeUniformWithConfiguration(11,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        inGameUi.setBackgroundTintList(null);inGameUi.setStateListAnimator(null);
-        inGameUi.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55ffb443),WarTable.footerPlate(context),null));
-        inGameUi.setOnClickListener(view->actions.inGameUi());footerViews[6]=inGameUi;
         for(View view:footerViews) footer.addView(view,new ViewGroup.LayoutParams(0,0));
         setOnApplyWindowInsetsListener((view,insets)->{
             if(android.os.Build.VERSION.SDK_INT>=30){

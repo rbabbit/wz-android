@@ -1,0 +1,1 @@
+(()=>{let g=document.getElementById('warzone-game-frame').contentWindow,m=g.LaunchedModule||g.Module,fs=m.FS,p=m.WZVAL_configDirPath+'/logs';return JSON.stringify(fs.readdir(p).filter(n=>n.endsWith('.log')).map(n=>({name:n,lines:fs.readFile(p+'/'+n,{encoding:'utf8'}).split('\n').filter(l=>/texture|terrain|ktx|shader|compress|error|warn/i.test(l)).slice(-90)})));})()

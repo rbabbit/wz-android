@@ -47,11 +47,3 @@ Runtime checks and actual screenshot inspection stopped at **20:02:23 UTC**, bef
 - `a_maze` was actually downloaded and installed from the normal catalog, ID `download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4`, level `FFA-cb651b59e909-T1`, 4 players, 64 × 125, by djoe, CC0-1.0. Its temporary isolated daily-access key was restored and the gated launch state observed again; no purchase or currency change was performed. Preserve this installed public map for the next test.
 
 These are focused UI/native-control checks, not full missions, all maps/bots, production/movement/steering re-certification, purchase flows or every other mode. Native engine bytes and underlying gameplay/permission handlers are retained. Curated evidence and artifact hashes accompany the full source and frozen delivery.
-
-
-## Frozen delivery hashes
-
-- APK: `Warzone-2100-Android-0.99.117-Skirmish-Campaign-UI-Test.apk`; SHA-256 `ffe5d4537024eb65e7c23f3f33ecaa69b52a14d7c176f4b21dfe04672a6c2317`.
-- Complete matching source: `Warzone-2100-Android-0.99.117-Skirmish-Campaign-UI-Source.zip`; SHA-256 `59e3ae2f9ceec1291f83f333b27dd0f0173e98b3d6df86977604f29c5e3d1365`; 3,508,594,490 bytes.
-- Normal demo-ad compilation and retained signing identity passed. Exact installed APK checked. Complete-source overlay hashes verified. Exactly the four intended wheel/CSS/FFA/Challenge launcher product assets changed versus 0.99.116; native engine and media assets are retained. Android's generated DEX profile is excluded from that product-asset comparison.
-- Only documentation was uploaded. Artifact names identify preserved local test deliveries; no APK/source binary/app-code/feed/Play publication.

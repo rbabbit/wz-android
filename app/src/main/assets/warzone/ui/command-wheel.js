@@ -55,8 +55,8 @@
     root.addEventListener('click',e=>{const b=e.target.closest('button[data-cw]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();invoke(b.dataset.cw);});
   }
   const waveCommands=()=>state.mode==='towers'||state.mode==='survival';
-  const fullCommands=()=>state.mode==='campaign'||state.mode==='skirmish'||waveCommands();
-  const inPlaceMenu=()=>state.mode==='quick'||fullCommands();
+  const fullCommands=()=>state.mode==='campaign'||state.mode==='skirmish'||state.mode==='multiplayer'||waveCommands();
+  const inPlaceMenu=()=>state.mode==='quick'||state.mode==='maze'||fullCommands();
   function show(){
     D.documentElement.dataset.cwOpen=String(state.open||state.menu);
     root.querySelector('#cw-wheel').hidden=!(state.open||inPlaceMenu()&&state.menu);root.querySelector('#cw-units').hidden=!state.units;
@@ -68,7 +68,7 @@
   function collapse(){state.open=false;state.units=false;state.menu=false;show();}
   async function leavePanels(){
     const g=game(), c=g?.__warzoneCommands;
-    if(state.mode==='quick')g?.QuickTowers?.closeCommandWheelBuild?.();
+    if(state.mode==='quick'||state.mode==='maze')g?.QuickTowers?.closeCommandWheelBuild?.();
     const t=g?.__kalaWarzoneTouch;
     if(t?.prepareHeaderMenu?.('commands')===false)return false;
     const s=c?.report?.();if(s?.buildOpen||s?.placement||s?.nativeMenu==='build'||s?.exitingBuild)await c.selectMode?.();
@@ -113,7 +113,7 @@
   function notice(text){const n=root.querySelector('#cw-notice');n.textContent=text;n.hidden=false;clearTimeout(n._timer);n._timer=setTimeout(()=>n.hidden=true,2300);}
   async function invoke(key){
     if(key==='close'&&inPlaceMenu()&&state.menu){++actionSerial;state.menu=false;state.open=true;lastMode='';update();show();return;}
-    if(key==='close'){++actionSerial;if(state.mode==='quick')game()?.QuickTowers?.closeCommandWheelBuild?.();collapse();update();return;}
+    if(key==='close'){++actionSerial;if(state.mode==='quick'||state.mode==='maze')game()?.QuickTowers?.closeCommandWheelBuild?.();collapse();update();return;}
     if(state.busy)return;
     const serial=++actionSerial;state.busy=true;
     state.actions.push({key,at:Date.now()});if(state.actions.length>40)state.actions.shift();
@@ -173,6 +173,17 @@
       close.onclick=e=>{e.preventDefault();e.stopPropagation();invoke('close');};picker.appendChild(close);
     }
   }
+  function mazeChrome(header){
+    // Reparent the real status, leaving its native handlers and updates intact.
+    const bar=root.querySelector('#cw-header');
+    if(header&&header.parentElement!==bar)bar.appendChild(header);
+    const picker=find('#quick-towers-picker');
+    if(picker&&!picker.querySelector('.cw-maze-picker-close')){
+      const close=D.createElement('button');close.type='button';close.className='cw-maze-picker-close cw-panelclose';
+      close.setAttribute('aria-label','Close build menu');close.innerHTML=img('caret-down');
+      close.onclick=e=>{e.preventDefault();e.stopPropagation();invoke('close');};picker.appendChild(close);
+    }
+  }
   function radarChrome(g){
     const frame=D.getElementById('warzone-game-frame'),box=root.querySelector('#cw-radar-frame');
     const bounds=g.__kalaWarzoneTouch?.nativeSelectionBounds?.(),radar=bounds?.radar;
@@ -181,15 +192,15 @@
     const f=frame.getBoundingClientRect(),sx=f.width/g.innerWidth,sy=f.height/g.innerHeight;
     const rect={left:f.left+radar.left*sx,top:f.top+radar.top*sy,width:(radar.right-radar.left)*sx,height:(radar.bottom-radar.top)*sy};
     if(!Object.values(rect).every(Number.isFinite)||rect.width<16||rect.height<16){box.hidden=true;state.radar=null;return;}
-    box.style.left=(rect.left-9)+'px';box.style.top=(rect.top-9)+'px';box.style.width=(rect.width+18)+'px';box.style.height=(rect.height+18)+'px';
+    box.style.left=rect.left+'px';box.style.top=rect.top+'px';box.style.width=rect.width+'px';box.style.height=rect.height+'px';
     state.radar=rect;
   }
   function update(){
     const g=game();if(!g)return;gameWindow=g;g.WarzoneCommandWheel=window.WarzoneCommandWheel;
     const quick=find('#quick-towers-header'), maze=find('#world-header');
     state.mode=g.__warzoneCampaign?'campaign':['ffa','challenge'].includes(g.__warzoneFfaConfig?.mode)?'skirmish':g.QuickTowers?.escort?'maze':quick?'quick':g.__warzoneSurvivalConfig?.mode==='survival'?'survival':g.__warzoneTowersWaves?'towers':find('#game-controls')?'multiplayer':'standard';
-    const live=Boolean(g.__kalaWarzoneTouch?.report?.().hudVisible||quick||maze||!find('#warzone-command-strip')?.hidden&&g.Module?.calledRun);
-    const ended=g.__towersHtml?.isEnded?.()||D.body.dataset.battleEnded==='true';
+    const live=state.mode==='multiplayer'?window.PcMultiplayerSession?.phase==='game':Boolean(g.__kalaWarzoneTouch?.report?.().hudVisible||quick||maze||!find('#warzone-command-strip')?.hidden&&g.Module?.calledRun);
+    const ended=(state.mode!=='multiplayer'&&g.__towersHtml?.isEnded?.())||D.body.dataset.battleEnded==='true';
     const nativeCampaign=g.__warzoneCampaign?.nativeUiActive?.()===true;
     root.hidden=!live||ended||nativeCampaign;D.documentElement.dataset.cwMode=state.mode;
     D.documentElement.dataset.cwLayout=fullCommands()?'full':state.mode;
@@ -197,6 +208,7 @@
     if(root.hidden){if(state.open||state.menu)collapse();return;}
     style(g.document,true);chrome();radarChrome(g);
     if(state.mode==='quick')quickChrome(quick);
+    if(state.mode==='maze')mazeChrome(maze);
     for(const doc of docs())for(const id of ['blocknight-combat-hud','lab-ops','wt-field-centre','wt-field-toggle']){const e=doc.getElementById(id);if(e)e.style.setProperty('display','none','important');}
     const report=g.__warzoneCommands?.report?.();
     const controls={commands:report,quick:g.QuickTowers?.commandWheelControls?.(),researchOpen:g.__blockNightResearch?.report?.().open===true};
@@ -212,16 +224,17 @@
       const art=row.querySelector('.wt-recipe-art');if(file&&art&&!art.dataset.cwArt){art.innerHTML='<img alt="" src="/warzone/research-icons/'+encodeURIComponent(file)+'">';art.dataset.cwArt='true';}
     }
     // Share Campaign's full command layout. Retain supported skirmish services.
-    const menuKeys=['save','queue','players','music','help'].filter(key=>key!=='save'||target(key));
+    const menuKeys=['save','queue','players','music','help'].filter(key=>target(key));
     if(state.mode==='skirmish'||waveCommands())for(const key of ['rewards','satellite']){
       const original=target(key);if(original&&original.style.display!=='none')menuKeys.push(key);
     }
-    const keys=fullCommands()?(state.menu?menuKeys:['menu','build','factory','patrol','units','combat','research']):state.mode==='quick'&&state.menu?['save','music','speed']:state.mode==='maze'?['build','follow','speed','intelligence','start','menu']:state.mode==='quick'?['menu','t1','t2','t3','t4','map']:['build','factory','patrol','units','combat','research'];
+    if(state.mode==='multiplayer')menuKeys.push('return');
+    const keys=fullCommands()?(state.menu?menuKeys:['menu','build','factory','patrol','units','combat','research']):state.mode==='quick'&&state.menu?['save','music','speed']:state.mode==='maze'?(state.menu?['return']:['build','follow','speed','intelligence','start','menu']):state.mode==='quick'?['menu','t1','t2','t3','t4','map']:['build','factory','patrol','units','combat','research'];
     const wheelLayout=state.mode+(inPlaceMenu()&&state.menu?'-menu':'')+':'+keys.join(',');
     if(lastMode!==wheelLayout){
       root.querySelector('#cw-sectors').innerHTML=keys.map(sector).join('');
-      const wheel=root.querySelector('#cw-wheel');wheel.classList.toggle('cw-full-commands',fullCommands());
-      if(fullCommands()){
+      const wheel=root.querySelector('#cw-wheel');wheel.classList.toggle('cw-full-commands',fullCommands()||state.mode==='maze');
+      if(fullCommands()||state.mode==='maze'){
         const step=360/keys.length;wheel.style.setProperty('--cw-step',step+'deg');wheel.style.setProperty('--cw-start',(-step/2)+'deg');
         for(const [index,b] of [...root.querySelectorAll('#cw-sectors button')].entries()){
           const angle=index*step-90,points=['50% 50%'];
@@ -269,7 +282,8 @@
     const idx=sectors.findIndex(b=>b.dataset.cw===state.active);
     const highlight=root.querySelector('#cw-active');highlight.hidden=idx<0;highlight.style.transform='rotate('+idx*60+'deg)';
     const info=find('#wt-ffa-status, #warzone-campaign-status, #mp-header-status'), wave=find('#warzone-towers-wave-hud');
-    const match=info?[...info.children].filter(e=>!e.hidden).map(e=>e.textContent.trim()).filter(Boolean).join(' · '):'';
+    const mpRoom=window.PcMultiplayerSession?.roomSummary?.();
+    const match=state.mode==='multiplayer'&&mpRoom?.mapName?mpRoom.mapName+' ['+mpRoom.maxPlayers+'P]':info?[...info.children].filter(e=>!e.hidden).map(e=>e.textContent.trim()).filter(Boolean).join(' · '):'';
     if(match!==lastStatus){root.querySelector('#cw-match').textContent=match;lastStatus=match;}
     const waveBox=root.querySelector('#cw-wave');
     waveBox.hidden=!wave?.classList.contains('visible')||state.mode==='quick'||state.mode==='maze';
@@ -290,13 +304,13 @@
   }
   function handleBack(){
     if(inPlaceMenu()&&state.menu){state.menu=false;state.open=true;lastMode='';update();show();return true;}
-    if(state.open||state.menu||state.units){if(state.mode==='quick')game()?.QuickTowers?.closeCommandWheelBuild?.();collapse();return true;}
+    if(state.open||state.menu||state.units){if(state.mode==='quick'||state.mode==='maze')game()?.QuickTowers?.closeCommandWheelBuild?.();collapse();return true;}
     const g=game(),c=g?.__warzoneCommands,tech=g?.__blockNightResearch;
     if((g?.WarzoneMusic||window.WarzoneMusic)?.closeMenu?.())return true;
     if(tech?.report?.().open||tech?.report?.().opening){tech.close();return true;}
     const help=find('#warzone-towers-help-overlay');if(help&&!help.hidden){g?.__kalaWarzoneTouch?.closeHelp?.();return true;}
     if(g?.__warzoneIntelligence?.handleBack?.())return true;
-    if(state.mode==='quick'&&g?.QuickTowers?.closeCommandWheelBuild?.())return true;
+    if((state.mode==='quick'||state.mode==='maze')&&g?.QuickTowers?.closeCommandWheelBuild?.())return true;
     if(c?.handlePanelBack?.())return true;
     const r=c?.report?.();if(r?.buildOpen||r?.placement||r?.nativeMenu==='build'){c.selectMode();return true;}
     if(c?.isOpen?.()){c.close();return true;}

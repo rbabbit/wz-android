@@ -328,21 +328,12 @@ public final class MainActivity extends Activity {
               public void playGames() { showPlayGames(); }
               @Override
               public void settings() {
-                android.app.AlertDialog.Builder dialog = new android.app.AlertDialog.Builder(MainActivity.this)
-                    .setTitle("Settings")
-                    .setMultiChoiceItems(new String[]{"Music on"}, new boolean[]{musicEnabled},
-                        (view, index, checked) -> {
-                          synchronized (musicPreferenceLock) {
-                            musicEnabled = checked;
-                            getPreferences(MODE_PRIVATE).edit().putBoolean("music_enabled", checked).apply();
-                          }
-                        })
-                    .setNeutralButton("Play Games", (view, which) -> showPlayGames())
-                    .setPositiveButton("Back", null);
-                if (BuildConfig.MONETISATION_ENABLED)
-                  dialog.setNegativeButton("Supporter Pack", (view, which) -> showSupporterPack());
-                android.app.AlertDialog shown=dialog.show();
-                if(shown.getWindow()!=null){shown.getWindow().setBackgroundDrawable(WarTable.paper(MainActivity.this));WarTable.style(shown.getWindow().getDecorView());shown.getListView().post(()->WarTable.style(shown.getWindow().getDecorView()));}
+                HomeSettingsDialog.show(MainActivity.this, musicEnabled, checked -> {
+                  synchronized (musicPreferenceLock) {
+                    musicEnabled = checked;
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("music_enabled", checked).apply();
+                  }
+                }, () -> showPlayGames(), BuildConfig.MONETISATION_ENABLED ? () -> showSupporterPack() : null);
               }
               @Override
               public void inGameUi() { InGameUiSettings.show(MainActivity.this); }

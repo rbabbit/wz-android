@@ -35,6 +35,7 @@ final class MultiplayerLobbyView extends LinearLayout {
     interface Actions { void filter(boolean hide);boolean saveName(String base);void join(String id);default void refresh(){} }
     private final Actions actions;
     private final Typeface face;
+    private Button refresh;
     private final EditText name;
     private final CheckBox hide;
     private final TextView status,empty;
@@ -96,11 +97,19 @@ final class MultiplayerLobbyView extends LinearLayout {
         scene.chrome("MULTIPLAYER",scene.button("BACK",false,()->{hideKeyboard();((android.app.Activity)context).finish();}));
         scene.parentHandlesInsets();
         scene.text(label,13,true);label.setBackground(WarTable.paper(context));label.setPadding(dp(8),0,dp(8),0);
-        Button refresh=scene.button("REFRESH",false,actions::refresh);
+        refresh=scene.button("REFRESH",false,actions::refresh);
         hide.setTextSize(14);hide.setSingleLine(true);hide.setBackground(WarTable.plate(context,false));scene.text(status,13,false);
         android.widget.ImageView photo=scene.image(ReferenceArt088.sprite(context,R.drawable.wt_reference_multiplayer_088,new android.graphics.Rect(30,250,395,650)));
         LinearLayout roomsPanel=scene.column(scene.label("JOIN LIVE GAME",20,true),status);scene.fill(roomsPanel,body);
-        scene.page(scene.split(photo,scene.panel(roomsPanel,null),.18f,.18f),profile,hide,refresh);
+        scene.page(scene.split(photo,scene.panel(roomsPanel,null),.18f,.18f));
+        // Public browser tools belong on the footer, preserving the actual handlers.
+        scene.text(label,10,true);label.setText("Player name\n12 max");
+        name.setTextSize(15);name.getLayoutParams().width=dp(112);name.getLayoutParams().height=dp(28);
+        suffix.setTextSize(15);suffix.getLayoutParams().height=dp(28);
+        label.getLayoutParams().height=dp(28);field.getLayoutParams().height=dp(28);
+        profile.setLayoutParams(new ViewGroup.LayoutParams(dp(250),dp(28)));
+        hide.setTextSize(12);hide.setMinHeight(0);hide.setLayoutParams(new ViewGroup.LayoutParams(dp(112),dp(28)));
+        scene.footerActionsWide(profile,hide,refresh);
         grid.setVerticalSpacing(dp(6));grid.setPadding(0,dp(4),0,dp(4));
         removeAllViews();setPadding(0,0,0,0);addView(scene,new LayoutParams(-1,-1));
         status.setTag("wt-notice");status.setTextColor(InGameTheme.TEXT);status.setTypeface(WarTable.regular(getContext()));
@@ -121,7 +130,7 @@ final class MultiplayerLobbyView extends LinearLayout {
     void profileError(String message) { status.setText(message);status.setVisibility(VISIBLE);name.requestFocus(); }
     String draft() { return name.getText().toString(); }
     void acceptedName(String base) { if(!name.getText().toString().equals(base)){name.setText(base);name.setSelection(name.length());} }
-    private void updateControls() { hide.setEnabled(ready&&!busy);name.setEnabled(!busy); }
+    private void updateControls() { hide.setEnabled(ready&&!busy);name.setEnabled(!busy);if(refresh!=null){refresh.setEnabled(ready&&!loading&&!busy);refresh.setText(loading?"LOADING…":"REFRESH");} }
     private void hideKeyboard(){android.view.inputmethod.InputMethodManager ime=(android.view.inputmethod.InputMethodManager)getContext().getSystemService(Context.INPUT_METHOD_SERVICE);if(ime!=null)ime.hideSoftInputFromWindow(getWindowToken(),0);}
     private TextView text(String value,int size,int color){TextView v=new TextView(getContext());v.setText(value);v.setTypeface(face);v.setTextSize(size);v.setTextColor(color);v.setGravity(Gravity.CENTER_VERTICAL);v.setIncludeFontPadding(false);return v;}
     private GradientDrawable cardBackground() {

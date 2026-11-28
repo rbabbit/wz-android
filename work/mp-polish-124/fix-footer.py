@@ -1,0 +1,2 @@
+from pathlib import Path
+p=Path('app/src/main/java/com/rbabbit/blocknight/warzone/WarTableScene.java');s=p.read_text();a='widths[i]=Math.max(dp(72),Math.min(dp(240),wanted));';b='if(wideFooter&&v.getLayoutParams()!=null&&v.getLayoutParams().width>0)wanted=Math.max(wanted,v.getLayoutParams().width);\n                widths[i]=Math.max(dp(72),Math.min(dp(wideFooter?300:240),wanted));';assert a in s;s=s.replace(a,b);p.write_text(s)

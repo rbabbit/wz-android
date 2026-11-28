@@ -1,3 +1,7 @@
+## Published 0.99.128 — 2026-11-28
+
+User confirmed exact128 works and authorized GitHub/VPS/SourceForge publication plus signed Play AAB with NO further tests. All current product source is on main/release128; stable v0.99.128 targets5ed8031 and contains ten assets. SourceForge has full ZIP/APK/README/checksums and default128 APK. VPS95000228 hash/feed and SourceForge128 website link are live;125 APK/feed backup retained. Play AAB128 is locally delivered with live ads and install-time warzone_data PAD, no Play Console upload. Publication uses transfer hashes/receipts, not new gameplay/bundle tests. See docs/releases/0.99.128-published.md and work/publication-128/PUBLICATION.json. Earlier local-only statements describe their original stages; future APK builds still require exact-build user approval.
+
 ## Authorized 0.99.128 publication — 2026-11-28
 
 User confirmed128 works on their reported mobile-data issue, then explicitly requested ALL current changes on GitHub, VPS and SourceForge plus the signed Play AAB, with NO further testing. Publish the exact128 APK/source; retain125/126/127 artifacts and saves. Prepare live-ad publisher-signed AAB128 with existing install-time PAD. No Google Play Console submission or visibility change. Publication metadata/hashes and upload receipts do not imply new runtime QA. Preserve earlier recorded limits and source. See work/publication-128/AUTHORIZATION.json.

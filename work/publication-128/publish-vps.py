@@ -109,7 +109,7 @@ with lockpath.open('a') as lock:
    shutil.copy2(backup/feedfile.name,oldfeedstage);os.chmod(oldfeedstage,0o644);syncfile(oldfeedstage);os.replace(oldfeedstage,feedfile)
    syncfolder(folder)
   raise
- record=dict(published=True,feed=feed,previousVersion=old['versionName'],backup=str(backup),previousAPKPreserved=True,previousFeedPreserved=True,stagedSHA256Verified=True,actualBytes=new['bytes'],actualSHA256=new['sha256'],atomicAPKThenFeed=True,locked=True,siteOrCaddyEdits=False,testsRun=True,emulatorUsed=True,externalHTTPVerification=False,recordedUTC=datetime.now(timezone.utc).isoformat())
+ record=dict(published=True,feed=feed,previousVersion=old['versionName'],backup=str(backup),previousAPKPreserved=True,previousFeedPreserved=True,stagedSHA256Verified=True,actualBytes=new['bytes'],actualSHA256=new['sha256'],atomicAPKThenFeed=True,locked=True,siteOrCaddyEdits=False,testsRun=False,emulatorUsed=False,userConfirmedExactAPKWorks=True,externalHTTPVerification=False,recordedUTC=datetime.now(timezone.utc).isoformat())
  with (backup/'deployment.json').open('x',encoding='utf-8') as out:
   out.write(json.dumps(record,indent=2)+'\n');out.flush();os.fsync(out.fileno())
  syncfolder(backup)

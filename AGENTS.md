@@ -239,3 +239,9 @@ User instruction recorded 2026-11-27: A request such as "test max 1 hour" alloca
 ## Published language-only release 0.99.140
 
 2026-11-29: User explicitly authorized GitHub, VPS/hash, SourceForge/notes and delivery of a signed Google Play AAB for retained language support. Release140/code95000240 restores language-only133r6, excluding the abandoned Vanilla UI project. All41 upstream catalogs are retained with English fallback for unavailable translations; Original UI and Command Wheel remain. Native engines were not rebuilt. Publication/build/hash checks only; no new gameplay/emulator tests or exhaustive translation claim. AAB delivered for manual upload, not submitted to Play Console. Preserve previous APKs/source/saves and the dirty original checkout. See docs/releases/0.99.140-published.md and work/publication-140/PUBLICATION.json.
+
+## Published VTOL controls and manufacturing142
+
+2026-11-29: User explicitly authorized exact tested142 APK/source publication to GitHub, VPS/hash and SourceForge, plus local signed Play AAB delivery. Retain shared capability-based VTOL Select/ALT Patrol/Rearm and native host-limit/body-module checks. A fresh VTOL was created through physical designer choices, saved and manufactured in private T4 MP; normal EMAG FFA verifies the off guard. See work/publication-142/PUBLICATION.json. Engines/data/language catalogs retained, Vanilla excluded. Play AAB delivered, no Play Console submission. Future builds require their own authorization.
+
+Player-facing in-app update and release notes must contain only features, bug fixes and useful player instructions. Keep user/conversation details, testing fixtures, signing/build machinery and publication history in separate verification records.

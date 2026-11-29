@@ -1,5 +1,11 @@
 # Warzone Towers
 
+## Release 0.99.142 — VTOL controls and manufacturing fixes
+
+Added VTOL selection, ALT patrol and Rearm controls. Fixed VTOL blueprint factory selection and availability checks, with clearer factory/research/module prerequisites. Existing game-language support is retained.
+
+See [release notes](work/publication-142/README.md) and [release verification](docs/releases/0.99.142.md).
+
 ## Release 0.99.140 — language support
 
 Language-only release using all41 bundled Warzone translation catalogs across shared interfaces and game modes. Missing custom translations retain English fallback. Original UI and Command Wheel remain; the abandoned Vanilla UI experiment is excluded. Small APK289.47 MB; Google Play retains its full install-time asset pack.

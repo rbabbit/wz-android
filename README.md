@@ -4,7 +4,7 @@
 
 The direct installer is now287 MB, with a verified/resumable665 MiB startup data download. The full Google Play AAB retains all assets in its base/install-time PAD pack and never uses that downloader. The approved129 multiplayer fixes are retained; Home artwork/layout is unchanged.
 
-The exact small APK passed first-run/resume/integrity/offline loading and real Arc Wave room checks. Data-only files are mirrored on VPS and SourceForge. The new APK/update feed is awaiting exact-build user approval; GitHub source publication does not mean that installer has been deployed.
+The exact small APK passed first-run/resume/integrity/offline loading and real Arc Wave room checks. Data-only files are mirrored on VPS and SourceForge. The user approved the exact small APK after its startup data download worked on their phone. The 287 MB installer, update feed and SourceForge default are now published; see docs/releases/0.99.130-published.md.
 
 See [130 changes and verification](README-SMALL-APK-0.99.130.md) and [129 multiplayer fix](README-MULTIPLAYER-LOBBY-FAMILY-0.99.129.md). Use `tools/build-normal-apk.py --small` for the direct channel and `tools/build-play-release.py` for the usual full Play bundle.
 

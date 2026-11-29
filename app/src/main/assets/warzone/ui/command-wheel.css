@@ -98,7 +98,7 @@ html[data-command-ui=wheel] #wt-command-pages .wt-factory-recipe,html[data-comma
 html[data-command-ui=wheel] #wt-build-sidebar nav{padding:8px 10px!important;border-bottom:1px solid #555!important;gap:5px!important}
 html[data-command-ui=wheel] #wt-build-sidebar nav button{min-height:34px!important;border:1px solid #555!important;border-radius:6px!important;padding:5px 7px!important}
 html[data-command-ui=wheel] #wt-build-sidebar #wt-sidebar-catalogue{padding:5px 9px!important}
-html[data-command-ui=wheel] #wt-build-sidebar .wt-build-item{border-bottom:1px solid #555!important}
+html[data-command-ui=wheel] #wt-build-sidebar .wt-build-item{border-bottom:0!important}
 html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-header{display:none!important}
 html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-main{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(180px,.9fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px 12px!important;padding:10px 12px!important}
 html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-rail{grid-column:1/-1!important}
@@ -130,7 +130,7 @@ html[data-command-ui=wheel] #cw-sectors button.cw-selected{background:transparen
 html.cw-frame[data-command-ui=wheel] body::after{content:"";position:fixed;left:27%;right:27%;bottom:0;height:15px;background:#080b0d;pointer-events:none;z-index:2147483500}
 
 html[data-command-ui=wheel] #wt-sidebar-catalogue{background:transparent!important}
-html[data-command-ui=wheel] #wt-sidebar-catalogue button{background:transparent!important;border-bottom:1px solid #555!important;border-radius:0!important}
+html[data-command-ui=wheel] #wt-sidebar-catalogue button{background:transparent!important;border-bottom:0!important;border-radius:0!important}
 html[data-command-ui=wheel] #wt-sidebar-catalogue button strong{font-size:16px!important}
 /* Selection surface and ink must win together over the flat/native skins. */
 @layer cw-build-selection {
@@ -261,7 +261,7 @@ html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button.locked
 html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button small{font:10px CommandWheel,sans-serif!important;margin-top:2px!important;color:inherit}
 html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures{position:static!important;inset:auto!important;display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0;min-height:0!important;height:100%!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#777 transparent;gap:0!important;padding:0!important}
 html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-count{display:none!important}
-html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-row{grid-template-columns:minmax(0,1fr) 40px!important;gap:0!important;border-bottom:1px solid #555;min-height:66px;flex:none!important;touch-action:pan-y!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-row{grid-template-columns:minmax(0,1fr) 40px!important;gap:0!important;border-bottom:0;min-height:66px;flex:none!important;touch-action:pan-y!important}
 html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-row button{min-height:66px!important;touch-action:pan-y!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
 html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-build{gap:8px!important;padding:5px 3px!important;font:13px/1.25 CommandWheel,sans-serif!important}
 html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-structures .defence-build img{width:54px!important;height:46px!important}

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" class="h-100" data-bs-theme="dark">
   <head>
+    <script src="/warzone/ui/quiet-errors.js"></script>
     <script>window.__warzoneCampaignMode=true;</script>
     <script src="play-games-campaign.js"></script>
     <meta charset="utf-8">
@@ -1052,19 +1053,15 @@
       modal.hide();
     }
     function wz_display_loading_error(errorStr) {
-      document.getElementById('loading-error').style.display = 'block';
-      document.getElementById('loading-error-message').innerText = errorStr;
+      window.WarzoneErrorPresentation.record('launch error', errorStr);
       document.getElementById('loading-game').style.display = 'none';
       document.getElementById('nav-options-button').disabled = false;
+      statusElement.textContent = ''; statusElement.hidden = true;
+      progressElement.hidden = true;
       wz_js_display_loading_indicator(0);
     }
     function wz_display_runtime_error(errorStr) {
-      document.getElementById('runtimeErrToastContainer').style.display = 'block';
-      let errorDetailsEl = document.getElementById('runtimeErrorDetails');
-      if (errorDetailsEl.innerHTML.trim().length == 0) { // only set this once
-        document.getElementById('runtimeErrorDetails').innerText = errorStr;
-      }
-      bootstrap.Toast.getOrCreateInstance(document.getElementById('runtimeErrToast')).show();
+      window.WarzoneErrorPresentation.record('runtime error', errorStr);
     }
     function wz_display_update_available_refresh_needed() {
       if (LaunchedModule && LaunchedModule.hasOwnProperty('pauseMainLoop')) {
@@ -1931,7 +1928,7 @@
       window.__blockNightLastWindowError = { event: String(event), source, line, column, detail };
       console.error('BLOCK NIGHT window error:', source, line, column, detail);
       progressElement.hidden = true;
-      statusElement.innerHTML = 'Exception thrown, see JavaScript console';
+      statusElement.textContent = ''; statusElement.hidden = true;
       if (LaunchedModule) {
         LaunchedModule.setStatus = function(text) {
           if (text) console.log('[post-exception status] ' + text);

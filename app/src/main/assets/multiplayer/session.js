@@ -215,7 +215,7 @@
   // Individual endpoint failures and NET_REJECTED redirects do not end a join.
   if(/(?:We have stopped joining\.|Canceling game\.\.\.)/i.test(message)){terminalJoinFailure=true;queueReturn(true);}
  };
- session.failed=reason=>{session.message(reason,true);session.returnToLobby(reason);};
+ session.failed=reason=>{session.message(reason,true);session.returnToLobby();};
  session.loading=on=>{nativeLoading=Boolean(on);if(nativeLoading){nativeUi=null;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();}record('loading',nativeLoading);if(session.active)updateMode();renderPower();};
  session.status=text=>{session.statusText=String(text||'');if(session.active&&byId('loading-cover')&&!byId('loading-cover').hidden&&byId('loading-detail'))byId('loading-detail').textContent=session.statusText||'Connecting to the room…';};
  session.engineReady=()=>{

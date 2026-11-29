@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse, getpass, os, subprocess
 from multiplayer_ipv6 import ensure_android_ipv6
+from quiet_engine_errors import ensure_quiet_errors
 
 ROOT=Path(__file__).resolve().parents[1]
 def main():
@@ -19,6 +20,7 @@ def main():
     parser.add_argument('--admob-rewarded-unit',default=os.environ.get('WZ_ADMOB_REWARDED_UNIT',''))
     args=parser.parse_args()
     ensure_android_ipv6(ROOT)
+    ensure_quiet_errors(ROOT)
     if args.live_ads and not (args.admob_app_id and args.admob_rewarded_unit):
         parser.error('--live-ads requires --admob-app-id and --admob-rewarded-unit (or WZ_ADMOB_* environment values).')
     assert Path(args.keystore).is_file()

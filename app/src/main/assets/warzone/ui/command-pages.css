@@ -214,8 +214,8 @@ body[data-command-page] #wt-field-toggle,body[data-research=true] #wt-field-togg
 @media(prefers-reduced-motion:reduce){.wt-sidebar-spinner,#wt-sidebar-catalogue button.loading:before{animation:none}}
 
 /* Keep complete catalogue rows and their full names inside the viewport. */
-#wt-sidebar-catalogue{grid-auto-rows:var(--wt-catalogue-row,86px);scroll-snap-type:y mandatory;scroll-padding:2px 0 7px}
-#wt-sidebar-catalogue>button{grid-template-rows:var(--wt-build-art,47px) minmax(min-content,1fr);scroll-snap-align:start}
+#wt-sidebar-catalogue{grid-auto-rows:var(--wt-catalogue-row,86px);scroll-snap-type:none;scroll-padding:2px 0 7px}
+#wt-sidebar-catalogue>button{grid-template-rows:var(--wt-build-art,47px) minmax(min-content,1fr);scroll-snap-align:none}
 #wt-sidebar-catalogue img{height:var(--wt-build-art,47px)}
 #wt-sidebar-catalogue strong{overflow:visible;white-space:normal;min-height:min-content}
 #wt-sidebar-queue .wt-site-number{width:24px;font-size:12px}
@@ -223,3 +223,12 @@ body[data-command-page] #wt-field-toggle,body[data-research=true] #wt-field-togg
 #wt-sidebar-queue .wt-site-row small{white-space:nowrap;font-size:8px}
 .wt-site-row .wt-site-number{width:26px}
 #wt-sidebar-catalogue{padding-bottom:0;scroll-padding-bottom:0}
+/* All modes: plain catalogue rows; keep the existing selected-item highlight. */
+@layer wt-build-plain-rows {
+  #wt-build-sidebar #wt-sidebar-catalogue>button,
+  #quick-towers-structures .defence-row{border:0!important;border-image:none!important;box-shadow:none!important}
+  #wt-build-sidebar #wt-sidebar-catalogue,
+  #quick-towers-structures{scroll-snap-type:none!important}
+  #wt-build-sidebar #wt-sidebar-catalogue>button,
+  #quick-towers-structures .defence-row{scroll-snap-align:none!important}
+}

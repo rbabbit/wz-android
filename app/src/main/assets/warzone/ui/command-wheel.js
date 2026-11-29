@@ -220,7 +220,7 @@
     }
     for(const row of D.querySelectorAll('.wt-factory-design-row')){
       const label=row.querySelector('.wt-factory-design-copy strong')?.textContent||'';
-      const file={'Heavy Gunner Cyborg':'Cyborg Heavy-Gunner.gif','Machinegunner Cyborg':'Machinegun.gif','Flamer Cyborg':'Flamer.gif'}[label];
+      const file={'Machinegunner Cyborg':'Machinegun.gif','Flamer Cyborg':'Flamer.gif'}[label];
       const art=row.querySelector('.wt-recipe-art');if(file&&art&&!art.dataset.cwArt){art.innerHTML='<img alt="" src="/warzone/research-icons/'+encodeURIComponent(file)+'">';art.dataset.cwArt='true';}
     }
     // Share Campaign's full command layout. Retain supported skirmish services.

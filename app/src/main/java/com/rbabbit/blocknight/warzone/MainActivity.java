@@ -1638,12 +1638,11 @@ public final class MainActivity extends Activity {
 
   private void showEngineFailure(String detail) {
     Log.e(TAG, "Warzone engine unavailable: " + detail);
-    if (loading == null) return;
     if (loadingSpinner != null) loadingSpinner.setVisibility(View.GONE);
-    loading.setTextColor(InGameTheme.TEXT);
-    loading.setText(
-        "WARZONE ENGINE CANNOT START\n\n"
-            + detail);
+    if (loading != null) {
+      loading.setText("");
+      loading.setVisibility(View.GONE);
+    }
   }
 
   private void installAutoLauncher() {
@@ -2339,7 +2338,6 @@ public final class MainActivity extends Activity {
       runOnUiThread(() -> {
         showEngineFailure(detail);
         if (loading != null) loading.setOnClickListener(v -> returnToMainMenu());
-        showAppNotice("Warzone engine failed: " + detail, true);
       });
     }
 

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" class="h-100" data-bs-theme="dark">
   <head>
+    <script src="/warzone/ui/quiet-errors.js"></script>
 <script>
 const survivalMaps=[{"id":"tdn2","name":"EMAG TDN2","level":"Survival-TDN2-T1","rounds":60,"prepSeconds":240,"preview":"survival/previews/tdn2.png","width":128,"height":128},{"id":"wave","name":"EMAG Wave","level":"Survival-Wave-T1","rounds":60,"prepSeconds":240,"preview":"survival/previews/wave.png","width":128,"height":128}];
 const survivalRequestedMap=new URLSearchParams(location.search).get('map');
@@ -1060,19 +1061,15 @@ window.__warzoneSurvivalMaps=survivalMaps;
       modal.hide();
     }
     function wz_display_loading_error(errorStr) {
-      document.getElementById('loading-error').style.display = 'block';
-      document.getElementById('loading-error-message').innerText = errorStr;
+      window.WarzoneErrorPresentation.record('launch error', errorStr);
       document.getElementById('loading-game').style.display = 'none';
       document.getElementById('nav-options-button').disabled = false;
+      statusElement.textContent = ''; statusElement.hidden = true;
+      progressElement.hidden = true;
       wz_js_display_loading_indicator(0);
     }
     function wz_display_runtime_error(errorStr) {
-      document.getElementById('runtimeErrToastContainer').style.display = 'block';
-      let errorDetailsEl = document.getElementById('runtimeErrorDetails');
-      if (errorDetailsEl.innerHTML.trim().length == 0) { // only set this once
-        document.getElementById('runtimeErrorDetails').innerText = errorStr;
-      }
-      bootstrap.Toast.getOrCreateInstance(document.getElementById('runtimeErrToast')).show();
+      window.WarzoneErrorPresentation.record('runtime error', errorStr);
     }
     function wz_display_update_available_refresh_needed() {
       if (LaunchedModule && LaunchedModule.hasOwnProperty('pauseMainLoop')) {
@@ -1970,7 +1967,7 @@ function prepareSurvivalModule(module, config) {
       window.__blockNightLastWindowError = { event: String(event), source, line, column, detail };
       console.error('BLOCK NIGHT window error:', source, line, column, detail);
       progressElement.hidden = true;
-      statusElement.innerHTML = 'Exception thrown, see JavaScript console';
+      statusElement.textContent = ''; statusElement.hidden = true;
       if (LaunchedModule) {
         LaunchedModule.setStatus = function(text) {
           if (text) console.log('[post-exception status] ' + text);

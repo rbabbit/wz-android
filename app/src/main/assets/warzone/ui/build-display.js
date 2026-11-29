@@ -1,9 +1,9 @@
-/* Display only: original PIE meshes and accepted construction sites. */
+/* Display only: lightweight construction outlines. PIE meshes are for picking only. */
 (() => {
   'use strict';
   if(window.WarzoneBuildDisplay)return;
   const campaign=window.__warzoneCampaignMode===true;
-  const state={models:{},sites:[],preview:null,linePreview:[],heights:new Map(),terrainRevision:null,drawn:[],frames:0,paintMs:0,maxPaintMs:0,error:'',dirty:true,key:'',owned:false,
+  const state={models:{},sites:[],siteSignature:'',siteCatalog:null,preview:null,linePreview:[],heights:new Map(),terrainRevision:null,drawn:[],frames:0,paintMs:0,maxPaintMs:0,error:'',dirty:true,key:'',owned:false,
     catalog:new Map(),activeModule:null,moduleTargets:[],parents:new Map(),geometry:new Map(),moduleDrawn:[],targetSignature:'',
     facilityTargets:[],facilityBlockers:[],demolition:{active:false,targets:[],blockers:[],hoverId:0}};
   const canvas=document.createElement('canvas');canvas.id='wt-build-models';canvas.setAttribute('aria-hidden','true');
@@ -253,21 +253,32 @@
     const validation=site.rejected?'invalid':site.validation||'pending',colour=validation==='invalid'?'#f48d7d':preview?(validation==='valid'?'#c6ed78':'#bac7cc'):moduleWork?'#d9b36a':'#72e6c0';
     const left=site.x-Math.floor(footprint.width/2),top=site.y-Math.floor(footprint.breadth/2);
     const foot=parentGeometry?.foot||[[left,top],[left+footprint.width,top],[left+footprint.width,top+footprint.breadth],[left,top+footprint.breadth]].map(([a,b])=>project(view,a*128,b*128,h+1));
-    if(foot.every(Boolean)){ctx.beginPath();foot.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.globalAlpha=preview?.15:.07;ctx.fillStyle=colour;ctx.fill();ctx.globalAlpha=preview?.95:.65;ctx.strokeStyle=colour;ctx.lineWidth=preview?1.4:1;ctx.stroke()}
-    const showModel=!moduleWork&&(preview||site.pausedPlan||!site.structureId&&!['building','demolishing','waiting-power','waiting-trucks'].includes(site.status));
-    let topY=parentGeometry?.bounds?.top??at.y,triangles=0;
-    if(model&&showModel){
-      const pts=[];for(let i=0;i<model.p.length;i+=3)pts.push(project(view,x+model.p[i],y-model.p[i+2],h+model.p[i+1]));
-      topY=Math.min(...pts.filter(Boolean).map(p=>p.y));
-      const faces=[];for(let i=0;i<model.f.length;i+=3){const f=model.f.slice(i,i+3).map(j=>pts[j]);if(f.every(Boolean))faces.push(f)}
-      faces.sort((a,b)=>(b[0].w+b[1].w+b[2].w)-(a[0].w+a[1].w+a[2].w));
-      ctx.fillStyle=colour;ctx.globalAlpha=preview?.17:.09;
-      for(const f of faces){ctx.beginPath();ctx.moveTo(f[0].x,f[0].y);ctx.lineTo(f[1].x,f[1].y);ctx.lineTo(f[2].x,f[2].y);ctx.closePath();ctx.fill();triangles++}
-      ctx.globalAlpha=preview?.95:.72;ctx.strokeStyle=colour;ctx.lineWidth=preview?1.1:.8;ctx.beginPath();
-      for(let i=0;i<model.e.length;i+=2){const a=pts[model.e[i]],b=pts[model.e[i+1]];if(a&&b){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}}ctx.stroke();
+    // Exact footprints remain visible while placing or upgrading. Waiting sites
+    // use a tiny unfilled symbol, never the full mesh/face sort/triangle fills.
+    ctx.strokeStyle=colour;ctx.lineWidth=preview?1.4:1;ctx.globalAlpha=preview?.95:.8;
+    if((preview||moduleWork)&&foot.every(Boolean))outline(foot);
+    const showOutline=!moduleWork&&(preview||site.pausedPlan||!site.structureId&&!['building','demolishing','waiting-power','waiting-trucks'].includes(site.status));
+    if(showOutline){
+      const width=foot.every(Boolean)?Math.max(...foot.map(p=>p.x))-Math.min(...foot.map(p=>p.x)):20;
+      const size=Math.max(14,Math.min(36,width*.65)),wall=['WALL','CORNER WALL','GATE'].includes(item.kind);
+      const tower=item.category==='DEFENCES'&&!wall,cx=at.x,base=at.y;
+      ctx.beginPath();
+      if(tower){
+        // Option 3: one small rectangular top and two stem lines, eight edges.
+        const top=base-size*1.35,cap=size*.36,stem=size*.15;
+        ctx.rect(cx-size/2,top,size,cap);
+        ctx.moveTo(cx-stem,top+cap);ctx.lineTo(cx-stem,base);
+        ctx.moveTo(cx+stem,top+cap);ctx.lineTo(cx+stem,base);
+        ctx.moveTo(cx-size*.3,base);ctx.lineTo(cx+size*.3,base);
+      }else{
+        // A low wall or plain building outline; no textures, fills or mesh data.
+        const height=wall?size*.35:size*.8;
+        ctx.rect(cx-size/2,base-height,size,height);
+      }
+      ctx.stroke();
     }
-    if(!preview&&!(moduleWork&&state.moduleTargets.some(t=>t.id===site.parentId))){const text='#'+site.number;ctx.font='600 11px system-ui,sans-serif';const width=ctx.measureText(text).width+10,bx=at.x-width/2,by=topY-19;ctx.globalAlpha=.9;ctx.fillStyle='#061b21';ctx.fillRect(bx,by,width,17);ctx.strokeStyle=colour;ctx.lineWidth=1;ctx.strokeRect(bx,by,width,17);ctx.globalAlpha=1;ctx.fillStyle=colour;ctx.fillText(text,bx+5,by+12)}
-    state.drawn.push({id:site.id||'preview',number:site.number,itemId:item.id,parentId:site.parentId||0,x:site.x,y:site.y,height:h,screenX:at.x,screenY:at.y,colour,validation:preview?validation:'accepted',model:showModel&&!!model,triangles});
+    if(!preview&&site.number!=null&&!(moduleWork&&state.moduleTargets.some(t=>t.id===site.parentId))){ctx.globalAlpha=1;ctx.font='600 11px system-ui,sans-serif';ctx.fillStyle=colour;ctx.textAlign='center';ctx.fillText('#'+site.number,at.x,at.y+13);ctx.textAlign='start';}
+    state.drawn.push({id:site.id||'preview',number:site.number,itemId:item.id,parentId:site.parentId||0,x:site.x,y:site.y,height:h,screenX:at.x,screenY:at.y,colour,validation:preview?validation:'accepted',model:false,outline:showOutline,previewStyle:'simple-outline',triangles:0});
   }
   function frame(){
     requestAnimationFrame(frame);
@@ -296,7 +307,13 @@
     try{for(const site of state.sites)paintSite(view,site,false);for(const entry of targetEntries(view,masks))paintModuleTarget(entry,now);if(state.preview&&state.preview.item.category!=='MODULES')paintSite(view,state.preview,true);for(const site of state.linePreview)paintSite(view,site,true);paintDemolition(view,masks);state.frames++}catch(e){state.error=String(e.message||e)}finally{ctx.restore();ctx.globalAlpha=1;state.paintMs=performance.now()-started;state.maxPaintMs=Math.max(state.maxPaintMs,state.paintMs)}
   }
   window.WarzoneBuildDisplay={
-    update(rows,catalog){const byId=new Map((catalog?.buildings||[]).map(b=>[b.id,b]));state.sites=rows.filter(r=>!['done','interrupted','cancelled'].includes(r.status)&&byId.has(r.itemId)).map(r=>({...r,item:byId.get(r.itemId)}));state.dirty=true},
+    update(rows,catalog){
+      const byId=new Map((catalog?.buildings||[]).map(b=>[b.id,b]));
+      const sites=rows.filter(r=>!['done','interrupted','cancelled'].includes(r.status)&&byId.has(r.itemId));
+      const signature=JSON.stringify(sites.map(r=>[r.id,r.number,r.itemId,r.parentId,r.x,r.y,r.structureId,r.status,Boolean(r.pausedPlan)]));
+      if(signature===state.siteSignature&&catalog===state.siteCatalog)return;
+      state.siteSignature=signature;state.siteCatalog=catalog;state.sites=sites.map(r=>({...r,item:byId.get(r.itemId)}));state.dirty=true;
+    },
     setModuleTargets(targets,catalog,activeModuleItem){
       for(const item of catalog?.buildings||[])state.catalog.set(item.id,item);
       const active=typeof activeModuleItem==='string'?state.catalog.get(activeModuleItem):activeModuleItem;
@@ -343,7 +360,7 @@
     },
     clearPreview(){if(state.preview||state.linePreview.length){state.preview=null;state.linePreview=[];state.dirty=true}},
     reject(item,x,y,parentId){if(state.preview?.item.id===item&&(parentId?state.preview.parentId===parentId:state.preview.x===x&&state.preview.y===y)){state.preview.rejected=true;state.preview.validation='invalid';state.dirty=true}},
-    reset(){state.heights.clear();state.terrainRevision=null;state.sites=[];state.preview=null;state.linePreview=[];state.moduleTargets=[];state.activeModule=null;state.parents.clear();state.geometry.clear();state.moduleDrawn=[];state.drawn=[];state.targetSignature='';state.facilityTargets=[];state.facilityBlockers=[];state.demolition={active:false,targets:[],blockers:[],hoverId:0};ctx.clearRect(0,0,innerWidth,innerHeight);state.dirty=true},
+    reset(){state.heights.clear();state.terrainRevision=null;state.sites=[];state.siteSignature='';state.siteCatalog=null;state.preview=null;state.linePreview=[];state.moduleTargets=[];state.activeModule=null;state.parents.clear();state.geometry.clear();state.moduleDrawn=[];state.drawn=[];state.targetSignature='';state.facilityTargets=[];state.facilityBlockers=[];state.demolition={active:false,targets:[],blockers:[],hoverId:0};ctx.clearRect(0,0,innerWidth,innerHeight);state.dirty=true},
     report(options={}){const view=window.WarzoneTerrain?.view(),masks=view?blockedRects(view):[],entries=view&&!hidden()?targetEntries(view,masks):state.moduleTargets.map(target=>({target,geometry:null,visible:false,label:targetLabel(target),labelRect:null}));return {models:Object.keys(state.models).length,acceptedSites:state.sites.map(s=>({id:s.id,number:s.number,itemId:s.item.id,parentId:s.parentId||0,x:s.x,y:s.y,status:s.status})),drawn:state.drawn,preview:state.preview?.item.id||'',previewParentId:state.preview?.parentId||0,previewPoint:state.preview?{x:state.preview.x,y:state.preview.y,parentId:state.preview.parentId||0}:null,moduleItem:state.activeModule?.id||'',
       moduleTargets:entries.map(({target,geometry:g,visible,label,labelRect:box})=>({...target,label,visible,bounds:g?.bounds||null,footprint:g?.foot||[],outline:g?.outline||[],labelRect:box,hitPoints:visible?hitPoints(view,masks,g):[]})),moduleDrawn:state.moduleDrawn,
       facilityTargets:facilityReport(options.facilityGeometry===true),facilityBlockerCount:state.facilityBlockers.length,linePreview:state.linePreview.map(p=>({itemId:p.item.id,x:p.x,y:p.y,validation:p.validation})),

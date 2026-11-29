@@ -143,7 +143,7 @@
       if(before&&reply.result.gameTime<before.gameTime){cancelDemolish();state.siteNumbers.clear();state.truckSelectionCache?.clear();state.modulePending?.clear();state.buildSelectionView='';window.WarzoneBuildDisplay?.reset();cancelPlacement();state.nativeToolReady=false;state.nativeItem='';renderSidebar();}
       const changed=before&&(before.buildings.map(b=>b.id).join()!==reply.result.buildings.map(b=>b.id).join()||before.parts.join()!==reply.result.parts.join()||JSON.stringify(before.factories.map(f=>[f.id,f.ready,f.modules,f.templates]))!==JSON.stringify(reply.result.factories.map(f=>[f.id,f.ready,f.modules,f.templates]))||JSON.stringify(before.templates)!==JSON.stringify(reply.result.templates));
       const designChanged=campaign&&(!before||before.hasHQ!==reply.result.hasHQ||before.parts.join()!==reply.result.parts.join()||reply.result.gameTime<before.gameTime);
-      state.snapshot=reply.result;if(designChanged)invalidateCampaignDesign(false,Boolean(before&&reply.result.gameTime<before.gameTime));reconcileModuleRequests();window.__blockNightResearch?.acceptQueues?.(reply.result.researchQueues,reply.result.gameTime,Boolean(before&&reply.result.gameTime<before.gameTime));if(before&&before.parts.join()!==reply.result.parts.join())syncDesignParts();else if(designChanged&&state.page==='design')validateDraft();updateHUD();refreshLive();if(changed&&['build','saved','factory'].includes(state.page))render();if(changed&&state.buildOpen)renderSidebar();}
+      state.snapshot=reply.result;if(designChanged)invalidateCampaignDesign(false,Boolean(before&&reply.result.gameTime<before.gameTime));reconcileModuleRequests();window.__blockNightResearch?.acceptQueues?.(reply.result.researchQueues,reply.result.gameTime,Boolean(before&&reply.result.gameTime<before.gameTime));if(before&&before.parts.join()!==reply.result.parts.join())syncDesignParts();else if(designChanged&&state.page==='design')validateDraft();updateHUD();refreshLive(false);if(changed&&['build','saved','factory'].includes(state.page))render();if(changed&&state.buildOpen)renderSidebar();}
     if(reply.action==='state'&&reply.ok&&polishedTowers)window.WarzoneBuildDisplay?.setFacilityTargets?.(reply.result.facilityTargets||[],reply.result.facilityBlockers||[],state.catalog);
     if(!reply.ok)state.rejects++;
     pending.resolve(reply);flush(true);
@@ -629,6 +629,7 @@
     for(const b of sidebar.querySelectorAll('[data-category]')){b.classList.toggle('active',b.dataset.category===state.category);b.setAttribute('aria-pressed',String(b.dataset.category===state.category));}
     updateSidebarQueue();fitCatalogueRows();updateCatalogueScroll();
   }
+  function catalogueSize(grid,name,value){const px=Math.ceil(value)+'px';if(grid.style.getPropertyValue(name)!==px)grid.style.setProperty(name,px);}
   function fitCatalogueRows(){
     const wrap=element('wt-catalogue-wrap'),grid=element('wt-sidebar-catalogue');if(!wrap?.clientHeight||!grid?.children.length)return;
     const css=host.getComputedStyle(grid),gap=parseFloat(css.rowGap)||5,padding=parseFloat(css.paddingTop)+parseFloat(css.paddingBottom);
@@ -636,12 +637,12 @@
     const available=wrap.getBoundingClientRect().height;
     if(polishedTowers){
       const height=wrap.clientHeight,towerGap=Math.max(0,parseFloat(css.rowGap)||0),minimum=Math.max(66*state.size,title+12),count=Math.max(1,Math.floor((height-padding+towerGap)/(minimum+towerGap)));
-      const row=grid.children.length<=count?minimum:Math.floor((height-padding-towerGap*(count-1))/count*100)/100;
-      grid.style.setProperty('--wt-catalogue-row',Math.max(minimum,row)+'px');grid.style.setProperty('--wt-build-art',Math.min(56*state.size,Math.max(42,row-10))+'px');return;
+      const row=grid.children.length<=count?Math.ceil(minimum):Math.max(Math.ceil(minimum),Math.floor((height-padding-towerGap*(count-1))/count));
+      catalogueSize(grid,'--wt-catalogue-row',row);catalogueSize(grid,'--wt-build-art',Math.min(56*state.size,Math.max(42,row-10)));return;
     }
     const count=Math.max(1,Math.floor((available-padding+gap)/(title+50+gap)));
-    const row=Math.floor((available-padding-gap*(count-1))/count*100)/100;
-    grid.style.setProperty('--wt-catalogue-row',row+'px');grid.style.setProperty('--wt-build-art',Math.min(47,Math.max(24,row-title-12))+'px');
+    const row=Math.floor((available-padding-gap*(count-1))/count);
+    catalogueSize(grid,'--wt-catalogue-row',row);catalogueSize(grid,'--wt-build-art',Math.min(47,Math.max(24,row-title-12)));
   }
   function updateCatalogueScroll(){const grid=element('wt-sidebar-catalogue'),track=element('wt-catalogue-track');if(!grid||!track)return;const range=grid.scrollHeight-grid.clientHeight;track.hidden=range<2;if(range>0){const thumb=track.firstElementChild,height=Math.max(22,grid.clientHeight/grid.scrollHeight*grid.clientHeight);thumb.style.height=`${height}px`;thumb.style.transform=`translateY(${grid.scrollTop/range*(grid.clientHeight-height)}px)`;}}
   function updateSidebarQueue(){
@@ -851,6 +852,8 @@
   function recipeThumbnail(d){
     if(!d)return null;
     const equipment=templateEquipment(d).map(value=>typeof value==='string'?value:value?.id||value?.name).filter(Boolean);
+    // Match the real light-cyborg recipe, never its name or a research picture.
+    if((d.body?.id||d.body)==='CyborgLightBody'&&equipment.includes('CyborgCannon'))return {src:'/warzone/unit-icons/Heavy-Gunner.gif',name:'Heavy Gunner'};
     const part=equipment.map(findPart).find(p=>p?.image||p?.group==='Construct')||[findPart(d.body),findPart(d.propulsion)].find(p=>p?.image);
     if(!part)return null;
     return {src:part.image?`/warzone/${part.image}`:'/warzone/research-icons/Engineering.gif',name:part.name||d.name||'Unit'};
@@ -1173,9 +1176,9 @@
   function builderMode(){const count=state.snapshot?.trucks.filter(t=>t.selected).length||0;return `${count?`${count} TRUCK${count===1?'':'S'} SELECTED`:'AUTO TRUCK'} · ALWAYS QUEUE`;}
   function renderMore(){return `<div class="wt-page-intro"><p>Battle controls and interface size.</p></div><div class="wt-more-grid">${button('SELECT ALL COMBAT UNITS','data-control="toggleCombatLock"')}${button('AUTO PATROL','data-control="toggleAutoFight"')}${button('BOX SELECT → DRAG ON BATTLEFIELD','data-control="toggleBoxMode"')}${polishedTowers?'':button('COMMANDERS','data-action="commanders"')}</div>
     <label class="wt-size-label">CONTROL SIZE <select id="wt-command-size">${[[1,'Standard'],[1.2,'Large'],[1.4,'Extra large']].map(([v,label])=>`<option value="${v}" ${state.size===v?'selected':''}>${label}</option>`).join('')}</select></label><p>BUILD queues automatically and selects the nearby truck group. Multiple manually selected trucks stay selected. TRUCKS selects the nearby group for normal movement.</p>`;}
-  function refreshLive(){
+  function refreshLive(updateBuild=true){
     updateProductionFeedback();
-    updateSidebarQueue();
+    if(updateBuild)updateSidebarQueue();
     if(state.page==='queue'&&element('wt-live-queue')){const target=element('wt-live-queue');if(polishedTowers)updateCompactOrders();else target.innerHTML=liveQueueRows();}
     if(element('wt-build-mode'))element('wt-build-mode').textContent=builderMode();
     if(state.page==='queue'&&element('wt-queue-list'))element('wt-queue-list').innerHTML=queueRows();

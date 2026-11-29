@@ -1,0 +1,50 @@
+{
+  "mode": "http404",
+  "expected": "Returned Error",
+  "passed": true,
+  "state": {
+    "phase": "lobby",
+    "active": false,
+    "notice": "[ip6] Error: Returned Error\n[ip4] Error: Returned Error",
+    "audit": {
+      "mode": "http404",
+      "events": [
+        {
+          "at": 1795911262025,
+          "kind": "queued",
+          "id": 811399100,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911262025,
+          "kind": "queued",
+          "id": 811399101,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911262729,
+          "kind": "delivered",
+          "id": 811399100,
+          "status": 404,
+          "accepted": true
+        },
+        {
+          "at": 1795911262729,
+          "kind": "delivered",
+          "id": 811399101,
+          "status": 404,
+          "accepted": true
+        },
+        {
+          "at": 1795911262784,
+          "kind": "native",
+          "text": "info    |00:14:22: [handleFailure:1579] Failed to join with error: [ip6] Error: Returned Error"
+        }
+      ]
+    },
+    "sockets": []
+  },
+  "controlledFixture": true
+}

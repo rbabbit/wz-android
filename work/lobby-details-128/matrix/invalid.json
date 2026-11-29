@@ -1,0 +1,54 @@
+{
+  "mode": "invalid",
+  "expected": "Invalid or unrecognized response",
+  "passed": true,
+  "state": {
+    "phase": "lobby",
+    "active": false,
+    "notice": "RESPONSE_PARSE_ERROR: Invalid or unrecognized response",
+    "audit": {
+      "mode": "invalid",
+      "events": [
+        {
+          "at": 1795911242709,
+          "kind": "queued",
+          "id": 178049886,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911242709,
+          "kind": "queued",
+          "id": 178049885,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911243265,
+          "kind": "delivered",
+          "id": 178049885,
+          "status": 200,
+          "count": 1,
+          "type": "udp:ip4",
+          "accepted": true
+        },
+        {
+          "at": 1795911243267,
+          "kind": "delivered",
+          "id": 178049886,
+          "status": 200,
+          "count": 1,
+          "type": "udp:ip4",
+          "accepted": true
+        },
+        {
+          "at": 1795911243319,
+          "kind": "native",
+          "text": "info    |00:14:03: [handleFailure:1579] Failed to join with error: RESPONSE_PARSE_ERROR: Invalid or unrecognized response"
+        }
+      ]
+    },
+    "sockets": []
+  },
+  "controlledFixture": true
+}

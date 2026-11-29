@@ -47,6 +47,7 @@ final class CronetLobbyHttp implements AutoCloseable {
   private final Map<LobbyHttpPolicy.Registry.Ticket, Job> jobs = new ConcurrentHashMap<>();
   private final AtomicBoolean closed = new AtomicBoolean();
   private CronetEngine engine;
+  private FamilyLobbyHttp familyTransport;
   private String providerVersion = "not-initialized";
 
   CronetLobbyHttp(Context context, Callback callback, Supplier<String> networkSummary) {
@@ -56,11 +57,19 @@ final class CronetLobbyHttp implements AutoCloseable {
   }
 
   void request(int id, String method, String url, String headersJson, String bodyBase64) {
+    requestInternal(id, method, url, headersJson, bodyBase64, 0);
+  }
+
+  void requestFamily(int id, String method, String url, String headersJson, String bodyBase64, int family) {
+    requestInternal(id, method, url, headersJson, bodyBase64, family == 4 || family == 6 ? family : -1);
+  }
+
+  private void requestInternal(int id, String method, String url, String headersJson, String bodyBase64, int family) {
     if (closed.get()) return;
     LobbyHttpPolicy.Registry.Ticket ticket = registry.begin(id);
     // A duplicate cannot be answered safely using an id belonging to another in-flight request.
     if (ticket == null) { Log.w(TAG, "Lobby request rejected: duplicate, invalid or busy identifier"); return; }
-    Job job = new Job(ticket);
+    Job job = new Job(ticket, family);
     jobs.put(ticket, job);
     if (closed.get()) { registry.cancel(id); jobs.remove(ticket); return; }
     submit(() -> start(job, method, url, headersJson, bodyBase64));
@@ -103,6 +112,9 @@ final class CronetLobbyHttp implements AutoCloseable {
       String method = LobbyHttpPolicy.method(suppliedMethod);
       job.method = method;
       URI url = LobbyHttpPolicy.allowedUrl(suppliedUrl);
+      if (job.family != 0 && (job.family != 4 && job.family != 6 || !method.equals("POST")
+          || !url.getPath().matches("/(lobby/)?api/v1/game/[^/]+/request-join")))
+        throw new IOException("Invalid family-specific lobby request");
       if (bodyBase64 != null && bodyBase64.length() > ((LobbyHttpPolicy.MAX_BYTES + 2L) / 3L) * 4L)
         throw new IOException("Lobby request exceeds size limit");
       byte[] body = bodyBase64 == null || bodyBase64.isEmpty() ? new byte[0] : Base64.decode(bodyBase64, Base64.DEFAULT);
@@ -111,6 +123,18 @@ final class CronetLobbyHttp implements AutoCloseable {
       JSONObject headers = new JSONObject(headersJson == null ? "{}" : headersJson);
       if (headers.length() > 64) throw new IOException("Too many lobby headers");
       job.category = url.getPath().endsWith("/request-join") ? "join" : url.getPath().endsWith("/games") ? "list" : "api";
+      if (job.family != 0) {
+        if (familyTransport == null) familyTransport = new FamilyLobbyHttp(context);
+        job.stage = "family-connecting";
+        job.familyRequest = familyTransport.start(url, headers, body, job.family,
+            Math.max(1, LobbyHttpPolicy.DEADLINE_MS - (SystemClock.elapsedRealtime() - job.started)),
+            (status, responseHeaders, response, error) -> submit(() -> {
+              job.status = status; job.responseHeaders = responseHeaders;
+              job.protocol = "family-https-ip" + job.family; job.stage = "family-complete";
+              job.finish(status, response, error, false);
+            }));
+        return;
+      }
       UrlRequest.Builder builder = engine().newUrlRequestBuilder(url.toString(), job, executor)
           .disableCache().setHttpMethod(method);
       Iterator<String> names = headers.keys();
@@ -149,18 +173,21 @@ final class CronetLobbyHttp implements AutoCloseable {
 
   private final class Job extends UrlRequest.Callback {
     final LobbyHttpPolicy.Registry.Ticket ticket;
+    final int family;
     final long started = SystemClock.elapsedRealtime();
     final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     UrlRequest request;
+    FamilyLobbyHttp.Handle familyRequest;
     ScheduledFuture<?> deadline;
     String method = "GET", category = "api", stage = "preparing", protocol = "unavailable", responseHeaders = "{}";
     int status, redirects;
 
-    Job(LobbyHttpPolicy.Registry.Ticket ticket) { this.ticket = ticket; }
+    Job(LobbyHttpPolicy.Registry.Ticket ticket, int family) { this.ticket = ticket; this.family = family; }
     boolean current() { return !closed.get() && registry.active(ticket); }
     void cancelTransport(String reason) {
       if (deadline != null) deadline.cancel(false);
       if (request != null) request.cancel();
+      if (familyRequest != null) familyRequest.cancel();
       log(reason);
     }
     void log(String result) {
@@ -168,12 +195,14 @@ final class CronetLobbyHttp implements AutoCloseable {
       try { network = networkSummary.get(); } catch (RuntimeException unavailable) { network = "unavailable"; }
       Log.i(TAG, "Lobby HTTP " + ticket.id + " " + category + " result=" + result + " stage=" + stage
           + " status=" + status + " bytes=" + bytes.size() + " protocol=" + protocol
+          + " family=" + family
           + " elapsedMs=" + (SystemClock.elapsedRealtime() - started) + " network=" + network);
     }
     void finish(int code, byte[] body, String error, boolean cancel) {
       if (!current() || !registry.terminal(ticket)) return;
       if (deadline != null) deadline.cancel(false);
       if (cancel && request != null) request.cancel();
+      if (cancel && familyRequest != null) familyRequest.cancel();
       log(error.isEmpty() ? "complete" : error);
       callback.complete(ticket.id, code, error.isEmpty() ? responseHeaders : "{}", body, error, () -> {
         boolean claimed = registry.claim(ticket);
@@ -235,6 +264,7 @@ final class CronetLobbyHttp implements AutoCloseable {
     submit(() -> {
       for (Job job : jobs.values()) job.cancelTransport("activity-closed");
       jobs.clear();
+      if (familyTransport != null) familyTransport.close();
       shutdownEngine(SystemClock.elapsedRealtime() + 2000);
     });
   }

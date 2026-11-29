@@ -229,6 +229,7 @@
  session.returnToLobby=reason=>{
   if(!session.active)return;
   const engine=child();
+  globalThis.PcLobbyHttp?.cancelFamily?.();
   engine?.WarzoneMultiplayerProgress?.poll(engine.LaunchedModule);
   nativeSessionActive(false);returning=true;cover('Leaving game','Returning to the multiplayer lobby…');
   generation++;session.active=false;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();byId('transition').hidden=false;

@@ -1,0 +1,88 @@
+{
+  "phase": "room",
+  "active": true,
+  "notice": "Connection verification complete",
+  "audit": {
+    "mode": "empty-first",
+    "events": [
+      {
+        "at": 1795916690340,
+        "kind": "native",
+        "text": "net     |01:44:50: [updateJoiningStatus:1508] Gathering connection details"
+      },
+      {
+        "at": 1795916690345,
+        "kind": "native",
+        "text": "info    |01:44:50: [requestLobbyJoin:1146] Gathering connection details (lobby gameId: 45c551da-b8cf-48aa-bbf4-808abdcae0ec) (ip4 + ip6)"
+      },
+      {
+        "at": 1795916691174,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916691174,
+        "kind": "injected-empty",
+        "response": 1
+      },
+      {
+        "at": 1795916691180,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916691184,
+        "kind": "injected-empty",
+        "response": 2
+      },
+      {
+        "at": 1795916691201,
+        "kind": "native",
+        "text": "info    |01:44:51: [handleLobbyRequestJoinResult:1288] Empty lobby reply; retrying with explicit IP-family HTTPS transport"
+      },
+      {
+        "at": 1795916691205,
+        "kind": "native",
+        "text": "net     |01:44:51: [updateJoiningStatus:1508] Gathering connection details"
+      },
+      {
+        "at": 1795916691211,
+        "kind": "native",
+        "text": "info    |01:44:51: [requestLobbyJoin:1146] Gathering connection details (lobby gameId: 45c551da-b8cf-48aa-bbf4-808abdcae0ec) (ip4 + ip6)"
+      },
+      {
+        "at": 1795916691339,
+        "kind": "fixture-error",
+        "error": "SyntaxError: Unexpected end of JSON input"
+      },
+      {
+        "at": 1795916691608,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916692925,
+        "kind": "native",
+        "text": "net     |01:44:52: [NETpromoteJoinAttemptToEstablishedConnectionToHost:4784] NET_ACCEPTED received. Accepted into the game - I'm player 0 using bsocket 0x1420520"
+      }
+    ]
+  },
+  "sockets": [
+    {
+      "id": 1904965417,
+      "received": 927
+    }
+  ]
+}

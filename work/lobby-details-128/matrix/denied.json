@@ -1,0 +1,50 @@
+{
+  "mode": "denied",
+  "expected": "Returned Error",
+  "passed": true,
+  "state": {
+    "phase": "lobby",
+    "active": false,
+    "notice": "[ip6] Error: Returned Error\n[ip4] Error: Returned Error",
+    "audit": {
+      "mode": "denied",
+      "events": [
+        {
+          "at": 1795911473484,
+          "kind": "queued",
+          "id": 864492080,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911473603,
+          "kind": "queued",
+          "id": 864492079,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911474089,
+          "kind": "delivered",
+          "id": 864492079,
+          "status": 406,
+          "accepted": true
+        },
+        {
+          "at": 1795911474089,
+          "kind": "delivered",
+          "id": 864492080,
+          "status": 406,
+          "accepted": true
+        },
+        {
+          "at": 1795911474117,
+          "kind": "native",
+          "text": "info    |00:17:54: [handleFailure:1579] Failed to join with error: [ip6] Error: Returned Error"
+        }
+      ]
+    },
+    "sockets": []
+  },
+  "controlledFixture": true
+}

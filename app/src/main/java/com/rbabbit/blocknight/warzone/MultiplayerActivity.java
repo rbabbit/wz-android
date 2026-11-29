@@ -1184,6 +1184,11 @@ public final class MultiplayerActivity extends Activity {
     public void request(int id, String method, String url, String headersJson, String bodyBase64) {
       if (!destroyed.get() && lobbyHttp != null) lobbyHttp.request(id, method, url, headersJson, bodyBase64);
     }
+
+    @JavascriptInterface
+    public void requestFamily(int id, String method, String url, String headersJson, String bodyBase64, int family) {
+      if (!destroyed.get() && lobbyHttp != null) lobbyHttp.requestFamily(id, method, url, headersJson, bodyBase64, family);
+    }
     @JavascriptInterface
     public void cancel(int id) { if (lobbyHttp != null) lobbyHttp.cancel(id); }
   }

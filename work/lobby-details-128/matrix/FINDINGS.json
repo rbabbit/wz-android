@@ -1,0 +1,93 @@
+{
+  "cases": 10,
+  "allExpectedOutcomesObserved": true,
+  "controlledNativeAPKCases": [
+    {
+      "mode": "baseline",
+      "expected": "room",
+      "passed": true
+    },
+    {
+      "mode": "empty6",
+      "expected": "room",
+      "passed": true
+    },
+    {
+      "mode": "empty4",
+      "expected": "room",
+      "passed": true
+    },
+    {
+      "mode": "gns",
+      "expected": "No supported connection details",
+      "passed": true
+    },
+    {
+      "mode": "invalid",
+      "expected": "Invalid or unrecognized response",
+      "passed": true
+    },
+    {
+      "mode": "duplicate",
+      "expected": "room",
+      "passed": true
+    },
+    {
+      "mode": "reverse",
+      "expected": "room",
+      "passed": true
+    },
+    {
+      "mode": "http404",
+      "expected": "Returned Error",
+      "passed": true
+    },
+    {
+      "mode": "missing-host",
+      "expected": "No supported connection details",
+      "passed": true
+    },
+    {
+      "mode": "denied",
+      "expected": "Returned Error",
+      "passed": true
+    }
+  ],
+  "realSecondNetwork": {
+    "network": "Owned VPS IPv4 source",
+    "results": [
+      {
+        "room": "Arc-Mw Mod v160",
+        "status": 406,
+        "error": "HOST_DISALLOWED_JOIN_SOURCE"
+      },
+      {
+        "room": "EMAG FFA [4p]",
+        "status": 200,
+        "family": 2,
+        "connections": [
+          {
+            "type": "tcp:ip4",
+            "hostPresent": true
+          }
+        ]
+      }
+    ]
+  },
+  "leadingHypothesis": "The Android HTTPS bridge loses the native requested IPv4/IPv6 selection. Both lookups can therefore use the same family, failing to obtain IPv4-only room details on an IPv6-preferred network. This is a confirmed code defect and an evidence-based hypothesis for Arc, not proof of his actual reply.",
+  "duplicateCallbackHypothesis": "Direct duplicate bridge completions were rejected; reversed unique completions also succeeded. Downgraded as explanation.",
+  "otherExactErrorInputs": [
+    "Both empty connection arrays (earlier verified fixture)",
+    "GNS-only connection entries with unsupported backend",
+    "TCP entries with blank hosts"
+  ],
+  "nonMatchingInputs": [
+    "HTTP404 missing game",
+    "HTTP406 HOST_DISALLOWED_JOIN_SOURCE",
+    "Malformed connection method",
+    "TCP refusal/timeout"
+  ],
+  "productChanges": false,
+  "newAPK": false,
+  "realInternetIPv6Test": false
+}

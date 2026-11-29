@@ -1,0 +1,64 @@
+{
+  "mode": "reverse",
+  "expected": "room",
+  "passed": true,
+  "state": {
+    "phase": "room",
+    "active": true,
+    "notice": "Controlled lobby diagnostic complete",
+    "audit": {
+      "mode": "reverse",
+      "events": [
+        {
+          "at": 1795911255606,
+          "kind": "queued",
+          "id": 458076555,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911255610,
+          "kind": "queued",
+          "id": 458076556,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911256248,
+          "kind": "delivered",
+          "id": 458076556,
+          "status": 200,
+          "count": 1,
+          "type": "tcp:ip4",
+          "accepted": true
+        },
+        {
+          "at": 1795911256249,
+          "kind": "delivered",
+          "id": 458076555,
+          "status": 200,
+          "count": 1,
+          "type": "tcp:ip4",
+          "accepted": true
+        },
+        {
+          "at": 1795911256319,
+          "kind": "native",
+          "text": "net     |00:14:16: [updateJoiningStatus:1485] Establishing connection with host"
+        },
+        {
+          "at": 1795911257263,
+          "kind": "native",
+          "text": "net     |00:14:17: [NETpromoteJoinAttemptToEstablishedConnectionToHost:4784] NET_ACCEPTED received. Accepted into the game - I'm player 0 using bsocket 0x14151e0"
+        }
+      ]
+    },
+    "sockets": [
+      {
+        "id": 1133942380,
+        "received": 864
+      }
+    ]
+  },
+  "controlledFixture": true
+}

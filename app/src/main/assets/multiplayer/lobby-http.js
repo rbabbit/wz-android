@@ -24,7 +24,8 @@
   // Never reuse one in this page: late callbacks have no new owner.
   if(nextBridge>2147483647){const event={client:command.client,id:command.id,status:0,headers:'{}',body:'',error:'Lobby request ID limit reached'};deliver(event);channel.postMessage({event});return;}
   const id=nextBridge++;routes.set(id,command);routeKeys.set(key(command),id);
-  try{AndroidLobbyHttp.request(id,command.method,command.url,JSON.stringify(command.headers),command.body);}
+  try{if(command.family)AndroidLobbyHttp.requestFamily(id,command.method,command.url,JSON.stringify(command.headers),command.body,command.family);
+   else AndroidLobbyHttp.request(id,command.method,command.url,JSON.stringify(command.headers),command.body);}
   catch(error){complete(id,0,'{}','',String(error?.message||error));}
  }
  function cancelRoute(command){
@@ -33,7 +34,13 @@
   try{AndroidLobbyHttp.cancel(id);}catch{}
  }
  function request(method,url,headers,body,done){
-  const command={client,id:++nextLocal,method,url,headers,body:encode(body)};
+  // Native-only routing metadata. Never forward this hint to the public server.
+  headers={...headers};let family=0;
+  for(const name of Object.keys(headers))if(name.toLowerCase()==='x-wz-android-join-family'){
+   const value=String(headers[name]);delete headers[name];
+   if(method==='POST'&&allowed(url)&&/^\/(?:lobby\/)?api\/v1\/game\/[^/]+\/request-join$/.test(new URL(url).pathname)&&/^[46]$/.test(value))family=Number(value);
+  }
+  const command={client,id:++nextLocal,method,url,headers,family,body:encode(body)};
   pending.set(command.id,done);
   try{if(main)relay(command);else channel.postMessage({command});}
   catch(error){deliver({client,id:command.id,status:0,headers:'{}',body:'',error:String(error?.message||error)});}
@@ -44,7 +51,7 @@
   if(data.cancel&&main)cancelRoute(data.cancel);
   if(data.event)deliver(data.event);
  };
- globalThis.PcLobbyHttp={receive:complete,report:()=>({pending:pending.size,relayed:routes.size,main})};
+ globalThis.PcLobbyHttp={receive:complete,cancelFamily(){if(main)for(const route of [...routes.values()])if(route.family){cancelRoute(route);if(route.client===client)pending.delete(route.id);}},report:()=>({pending:pending.size,relayed:routes.size,main})};
  globalThis.addEventListener?.('pagehide',()=>{
   for(const [id,done]of [...pending]){
    pending.delete(id);if(main)cancelRoute({client,id});else channel.postMessage({cancel:{client,id}});

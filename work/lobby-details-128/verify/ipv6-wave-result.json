@@ -1,0 +1,81 @@
+{
+  "passed": false,
+  "state": {
+    "phase": "lobby",
+    "active": false,
+    "audit": {
+      "events": [
+        {
+          "at": 1795909947492,
+          "kind": "target",
+          "id": "4f4fa68c-159a-4799-9648-1314f21ebda0",
+          "name": "Arc-Mw Mod v160",
+          "map": "Wave-Defense"
+        },
+        {
+          "at": 1795909950992,
+          "kind": "native",
+          "text": "net     |23:52:30: [updateJoiningStatus:1485] Gathering connection details"
+        },
+        {
+          "at": 1795909951004,
+          "kind": "native",
+          "text": "info    |23:52:31: [requestLobbyJoin:1144] Gathering connection details (lobby gameId: 4f4fa68c-159a-4799-9648-1314f21ebda0) (ip4 + ip6)"
+        },
+        {
+          "at": 1795909951878,
+          "kind": "http",
+          "status": 200,
+          "connections": [
+            {
+              "type": "tcp:ip4",
+              "host": "78.56.24.67",
+              "port": 2105
+            }
+          ]
+        },
+        {
+          "at": 1795909951895,
+          "kind": "http",
+          "status": 200,
+          "connections": [
+            {
+              "type": "tcp:ip4",
+              "host": "78.56.24.67",
+              "port": 2105
+            }
+          ]
+        },
+        {
+          "at": 1795909952531,
+          "kind": "release",
+          "count": 2
+        },
+        {
+          "at": 1795909952595,
+          "kind": "native",
+          "text": "net     |23:52:32: [updateJoiningStatus:1485] Establishing connection with host"
+        },
+        {
+          "at": 1795909963108,
+          "kind": "native",
+          "text": "net     |23:52:43: [updateJoiningStatus:1485] Establishing connection with host"
+        },
+        {
+          "at": 1795909973354,
+          "kind": "native",
+          "text": "info    |23:52:53: [handleJoinTimeoutError:1547] Failed to join with timeout, state: AwaitingInitialNetcodeHandshakeAck"
+        }
+      ],
+      "queued": 0
+    },
+    "notice": "Host did not respond before timeout. Join stage: AwaitingInitialNetcodeHandshakeAck"
+  },
+  "relay": {
+    "accepted": 1,
+    "bytes": 0
+  },
+  "fixtureErrors": [
+    "TimeoutError: timed out"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "phase": "lobby",
+  "active": false,
+  "notice": "HOST_DISALLOWED_JOIN_SOURCE: This host has disallowed joins from certain hosting providers, VPNs, and/or proxies.\nPlease try another room or disable any proxies / VPNs and try again.",
+  "audit": {
+    "mode": "denied",
+    "events": [
+      {
+        "at": 1795916547373,
+        "kind": "native",
+        "text": "net     |01:42:27: [updateJoiningStatus:1508] Gathering connection details"
+      },
+      {
+        "at": 1795916547383,
+        "kind": "native",
+        "text": "info    |01:42:27: [requestLobbyJoin:1146] Gathering connection details (lobby gameId: acfc4849-f34d-4dcb-9a40-bc23d0072bf9) (ip4 + ip6)"
+      },
+      {
+        "at": 1795916548212,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916548212,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916548307,
+        "kind": "native",
+        "text": "net     |01:42:28: [operator():1315] HOST_DISALLOWED_JOIN_SOURCE: Host disallows this source"
+      },
+      {
+        "at": 1795916548309,
+        "kind": "native",
+        "text": "info    |01:42:28: [handleFailure:1602] Failed to join with error: HOST_DISALLOWED_JOIN_SOURCE: This host has disallowed joins from certain hosting providers, VPNs, and/or proxies."
+      }
+    ]
+  },
+  "sockets": []
+}

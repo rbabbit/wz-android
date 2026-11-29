@@ -17,14 +17,15 @@ val playGamesApplicationId = playGamesConfig["gamesApplicationId"]?.toString().o
 
 android {
     namespace = "com.rbabbit.blocknight.warzone"
-    compileSdk = 36
+    // Current TLS client needs API37 at compile time; device/behavior levels stay26/36.
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.rbabbit.warzonetowers.lab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 95_000_228
-        versionName = "0.99.128"
+        versionCode = 95_000_229
+        versionName = "0.99.129"
         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())
         buildConfigField("boolean", "MONETISATION_TEST", testAds.toString())
@@ -77,6 +78,7 @@ android {
 }
 
 dependencies {
+    implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("org.chromium.net:cronet-bundled:500.1.0")
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("com.google.android.gms:play-services-games-v2:22.1.0")

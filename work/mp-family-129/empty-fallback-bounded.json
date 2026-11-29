@@ -1,0 +1,95 @@
+{
+  "phase": "lobby",
+  "active": false,
+  "notice": "Lobby returned no connection addresses for this network",
+  "audit": {
+    "mode": "empty-all",
+    "events": [
+      {
+        "at": 1795916560836,
+        "kind": "native",
+        "text": "net     |01:42:40: [updateJoiningStatus:1508] Gathering connection details"
+      },
+      {
+        "at": 1795916560848,
+        "kind": "native",
+        "text": "info    |01:42:40: [requestLobbyJoin:1146] Gathering connection details (lobby gameId: acfc4849-f34d-4dcb-9a40-bc23d0072bf9) (ip4 + ip6)"
+      },
+      {
+        "at": 1795916561604,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916561605,
+        "kind": "injected-empty",
+        "response": 1
+      },
+      {
+        "at": 1795916561672,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916561673,
+        "kind": "injected-empty",
+        "response": 2
+      },
+      {
+        "at": 1795916561733,
+        "kind": "native",
+        "text": "info    |01:42:41: [handleLobbyRequestJoinResult:1288] Empty lobby reply; retrying with explicit IP-family HTTPS transport"
+      },
+      {
+        "at": 1795916561734,
+        "kind": "native",
+        "text": "net     |01:42:41: [updateJoiningStatus:1508] Gathering connection details"
+      },
+      {
+        "at": 1795916561740,
+        "kind": "native",
+        "text": "info    |01:42:41: [requestLobbyJoin:1146] Gathering connection details (lobby gameId: acfc4849-f34d-4dcb-9a40-bc23d0072bf9) (ip4 + ip6)"
+      },
+      {
+        "at": 1795916561907,
+        "kind": "response",
+        "status": 0,
+        "count": 0,
+        "types": []
+      },
+      {
+        "at": 1795916561910,
+        "kind": "injected-empty",
+        "response": 3
+      },
+      {
+        "at": 1795916562662,
+        "kind": "response",
+        "status": 200,
+        "count": 1,
+        "types": [
+          "tcp:ip4"
+        ]
+      },
+      {
+        "at": 1795916562662,
+        "kind": "injected-empty",
+        "response": 4
+      },
+      {
+        "at": 1795916562712,
+        "kind": "native",
+        "text": "info    |01:42:42: [handleFailure:1602] Failed to join with error: Lobby returned no connection addresses for this network"
+      }
+    ]
+  },
+  "sockets": []
+}

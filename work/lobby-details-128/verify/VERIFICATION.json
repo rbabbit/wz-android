@@ -1,0 +1,178 @@
+{
+  "version": "0.99.128",
+  "versionCode": 95000228,
+  "installedAPK_SHA256": "eb1d0a512b9cefb3ee28f8da743d2c18833604f190f2ddb5bef510c87591e437",
+  "installedAPKMatchesPublished": true,
+  "productSourceChanged": false,
+  "newAPKCreated": false,
+  "checks": [
+    {
+      "name": "Installed APK matches approved published128",
+      "passed": true,
+      "detail": "eb1d0a512b9cefb3ee28f8da743d2c18833604f190f2ddb5bef510c87591e437",
+      "utc": "2026-11-28T23:56:04.000230+00:00"
+    },
+    {
+      "name": "verified-ipv6-private join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:04.476056+00:00"
+    },
+    {
+      "name": "verified-ipv6-private actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:10.825605+00:00"
+    },
+    {
+      "name": "Actual Android IPv6 TCP connection accepted",
+      "passed": true,
+      "detail": {
+        "address": "/[::1]:22127",
+        "accepted": 3
+      },
+      "utc": "2026-11-28T23:56:14.183458+00:00"
+    },
+    {
+      "name": "Native private-room IPv6 chat echo",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:14.723187+00:00"
+    },
+    {
+      "name": "verified-ipv6-private return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:15.588566+00:00"
+    },
+    {
+      "name": "verified-ipv4-private join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:15.916601+00:00"
+    },
+    {
+      "name": "verified-ipv4-private actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:20.171305+00:00"
+    },
+    {
+      "name": "verified-ipv4-private return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:24.096929+00:00"
+    },
+    {
+      "name": "Controlled empty-detail join started",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:24.364364+00:00"
+    },
+    {
+      "name": "Exact screenshot error reproduced by empty lobby replies",
+      "passed": true,
+      "detail": {
+        "phase": "lobby",
+        "active": false,
+        "notice": "No supported connection details",
+        "replies": [
+          {
+            "status": 200,
+            "originalCount": 1,
+            "injectedCount": 0
+          },
+          {
+            "status": 200,
+            "originalCount": 1,
+            "injectedCount": 0
+          }
+        ],
+        "sockets": []
+      },
+      "utc": "2026-11-28T23:56:28.471729+00:00"
+    },
+    {
+      "name": "Empty-details failure returns to usable lobby",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:56:28.472019+00:00"
+    },
+    {
+      "name": "Validated emulator cellular network active",
+      "passed": true,
+      "detail": {
+        "defaultNetwork": "101",
+        "transport": "CELLULAR",
+        "validated": true
+      },
+      "utc": "2026-11-28T23:58:23.976597+00:00"
+    },
+    {
+      "name": "verified-emulated-cellular-ipv4 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:58:24.385802+00:00"
+    },
+    {
+      "name": "verified-emulated-cellular-ipv4 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:58:28.775220+00:00"
+    },
+    {
+      "name": "verified-emulated-cellular-ipv4 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:58:32.295993+00:00"
+    },
+    {
+      "name": "verified-emulated-cellular-ipv6 join requested",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:58:32.675118+00:00"
+    },
+    {
+      "name": "verified-emulated-cellular-ipv6 actual native waiting room accepted",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:58:36.546105+00:00"
+    },
+    {
+      "name": "verified-emulated-cellular-ipv6 return and input restoration",
+      "passed": true,
+      "detail": null,
+      "utc": "2026-11-28T23:58:40.382832+00:00"
+    },
+    {
+      "name": "Original emulator network settings restored",
+      "passed": true,
+      "detail": {
+        "wifi_on": "1",
+        "mobile_data": "1"
+      },
+      "utc": "2026-11-28T23:58:40.595254+00:00"
+    }
+  ],
+  "collectorVerified": {
+    "file": "C:\\Users\\punke\\Downloads\\Warzone-join-log-20261129-000035.txt",
+    "versionCaptured": true,
+    "nativeFailureCaptured": true,
+    "IPv6EndpointCaptured": true,
+    "sizeBytes": 2092
+  },
+  "publicArcWaveIPv4Join": "Confirmed native NET_ACCEPTED in earlier wave-observed.json; no match started. Later host restarts changed ports and removed listings.",
+  "ipv6Fixture": "External Android ::1 relay to a real unlisted private desktop4.7 host. Actual AF_INET6 socket, native waiting room, native chat echo. Not Internet IPv6.",
+  "networkModes": [
+    "emulator Wi-Fi",
+    "validated emulated CELLULAR"
+  ],
+  "emptyLobbyFixture": "External observer replaced only connection arrays in two successful official replies with []; exact No supported connection details reproduced before TCP. Observer removed at session exit.",
+  "realArcPhoneFailureReproduced": false,
+  "publicInternetIPv6RoomJoinVerified": false,
+  "realCarrierVerified": false,
+  "rootCauseOnAffectedPhoneProven": false,
+  "knownCodeIssue": "Emscripten HTTPS layer does not forward the requested address family to Android Cronet. The phone-specific effect remains unconfirmed.",
+  "releaseChanges": false,
+  "recordedUTC": "2026-11-29T00:02:26.593684+00:00"
+}

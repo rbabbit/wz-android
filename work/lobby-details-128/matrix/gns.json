@@ -1,0 +1,54 @@
+{
+  "mode": "gns",
+  "expected": "No supported connection details",
+  "passed": true,
+  "state": {
+    "phase": "lobby",
+    "active": false,
+    "notice": "No supported connection details",
+    "audit": {
+      "mode": "gns",
+      "events": [
+        {
+          "at": 1795911236100,
+          "kind": "queued",
+          "id": 778110357,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911236100,
+          "kind": "queued",
+          "id": 778110358,
+          "status": 200,
+          "count": 1
+        },
+        {
+          "at": 1795911236650,
+          "kind": "delivered",
+          "id": 778110357,
+          "status": 200,
+          "count": 1,
+          "type": "gns:ip4",
+          "accepted": true
+        },
+        {
+          "at": 1795911236651,
+          "kind": "delivered",
+          "id": 778110358,
+          "status": 200,
+          "count": 1,
+          "type": "gns:ip4",
+          "accepted": true
+        },
+        {
+          "at": 1795911236677,
+          "kind": "native",
+          "text": "info    |00:13:56: [handleFailure:1579] Failed to join with error: No supported connection details"
+        }
+      ]
+    },
+    "sockets": []
+  },
+  "controlledFixture": true
+}

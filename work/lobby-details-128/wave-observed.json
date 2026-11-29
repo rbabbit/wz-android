@@ -1,0 +1,65 @@
+{
+  "phase": "room",
+  "active": true,
+  "notice": "",
+  "audit": [
+    {
+      "at": 1795908834795,
+      "kind": "target",
+      "name": "Arc-Mw Mod v160",
+      "id": "2d4bf865-0d65-40cd-8be2-655e4c383610",
+      "types": [
+        "tcp:ip4"
+      ]
+    },
+    {
+      "at": 1795908838405,
+      "kind": "native",
+      "text": "net     |23:33:58: [updateJoiningStatus:1485] Gathering connection details"
+    },
+    {
+      "at": 1795908838412,
+      "kind": "native",
+      "text": "info    |23:33:58: [requestLobbyJoin:1144] Gathering connection details (lobby gameId: 2d4bf865-0d65-40cd-8be2-655e4c383610) (ip4 + ip6)"
+    },
+    {
+      "at": 1795908839134,
+      "kind": "http",
+      "status": 200,
+      "error": "",
+      "keys": [
+        "connections",
+        "joinToken"
+      ],
+      "connections": [
+        {
+          "type": "tcp:ip4",
+          "hostPresent": true,
+          "port": 2102
+        }
+      ]
+    },
+    {
+      "at": 1795908839134,
+      "kind": "http",
+      "status": 200,
+      "error": "",
+      "keys": [
+        "connections",
+        "joinToken"
+      ],
+      "connections": [
+        {
+          "type": "tcp:ip4",
+          "hostPresent": true,
+          "port": 2102
+        }
+      ]
+    },
+    {
+      "at": 1795908839180,
+      "kind": "native",
+      "text": "net     |23:33:59: [updateJoiningStatus:1485] Establishing connection with host"
+    }
+  ]
+}

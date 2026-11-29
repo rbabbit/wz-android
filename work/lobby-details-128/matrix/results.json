@@ -1,0 +1,544 @@
+[
+  {
+    "mode": "baseline",
+    "expected": "room",
+    "passed": true,
+    "state": {
+      "phase": "room",
+      "active": true,
+      "notice": "",
+      "audit": {
+        "mode": "baseline",
+        "events": [
+          {
+            "at": 1795911217735,
+            "kind": "queued",
+            "id": 534511756,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911217736,
+            "kind": "queued",
+            "id": 534511757,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911218161,
+            "kind": "delivered",
+            "id": 534511756,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911218161,
+            "kind": "delivered",
+            "id": 534511757,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911218212,
+            "kind": "native",
+            "text": "net     |00:13:38: [updateJoiningStatus:1485] Establishing connection with host"
+          },
+          {
+            "at": 1795911219142,
+            "kind": "native",
+            "text": "net     |00:13:39: [NETpromoteJoinAttemptToEstablishedConnectionToHost:4784] NET_ACCEPTED received. Accepted into the game - I'm player 0 using bsocket 0x14ba1d0"
+          }
+        ]
+      },
+      "sockets": [
+        {
+          "id": 1525686918,
+          "received": 861
+        }
+      ]
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "empty6",
+    "expected": "room",
+    "passed": true,
+    "state": {
+      "phase": "room",
+      "active": true,
+      "notice": "Controlled lobby diagnostic complete",
+      "audit": {
+        "mode": "empty6",
+        "events": [
+          {
+            "at": 1795911223964,
+            "kind": "queued",
+            "id": 847813247,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911223965,
+            "kind": "queued",
+            "id": 847813248,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911224521,
+            "kind": "delivered",
+            "id": 847813247,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911224522,
+            "kind": "delivered",
+            "id": 847813248,
+            "status": 200,
+            "count": 0,
+            "accepted": true
+          },
+          {
+            "at": 1795911224565,
+            "kind": "native",
+            "text": "net     |00:13:44: [updateJoiningStatus:1485] Establishing connection with host"
+          },
+          {
+            "at": 1795911225499,
+            "kind": "native",
+            "text": "net     |00:13:45: [NETpromoteJoinAttemptToEstablishedConnectionToHost:4784] NET_ACCEPTED received. Accepted into the game - I'm player 0 using bsocket 0x1508f20"
+          }
+        ]
+      },
+      "sockets": [
+        {
+          "id": 1208932829,
+          "received": 864
+        }
+      ]
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "empty4",
+    "expected": "room",
+    "passed": true,
+    "state": {
+      "phase": "room",
+      "active": true,
+      "notice": "Controlled lobby diagnostic complete",
+      "audit": {
+        "mode": "empty4",
+        "events": [
+          {
+            "at": 1795911229967,
+            "kind": "queued",
+            "id": 989075728,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911229968,
+            "kind": "queued",
+            "id": 989075727,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911230550,
+            "kind": "delivered",
+            "id": 989075727,
+            "status": 200,
+            "count": 0,
+            "accepted": true
+          },
+          {
+            "at": 1795911230550,
+            "kind": "delivered",
+            "id": 989075728,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip6",
+            "accepted": true
+          },
+          {
+            "at": 1795911230600,
+            "kind": "native",
+            "text": "net     |00:13:50: [updateJoiningStatus:1485] Establishing connection with host"
+          },
+          {
+            "at": 1795911231635,
+            "kind": "native",
+            "text": "net     |00:13:51: [NETpromoteJoinAttemptToEstablishedConnectionToHost:4784] NET_ACCEPTED received. Accepted into the game - I'm player 0 using bsocket 0x155fe60"
+          }
+        ]
+      },
+      "sockets": [
+        {
+          "id": 1960709566,
+          "received": 867
+        }
+      ]
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "gns",
+    "expected": "No supported connection details",
+    "passed": true,
+    "state": {
+      "phase": "lobby",
+      "active": false,
+      "notice": "No supported connection details",
+      "audit": {
+        "mode": "gns",
+        "events": [
+          {
+            "at": 1795911236100,
+            "kind": "queued",
+            "id": 778110357,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911236100,
+            "kind": "queued",
+            "id": 778110358,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911236650,
+            "kind": "delivered",
+            "id": 778110357,
+            "status": 200,
+            "count": 1,
+            "type": "gns:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911236651,
+            "kind": "delivered",
+            "id": 778110358,
+            "status": 200,
+            "count": 1,
+            "type": "gns:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911236677,
+            "kind": "native",
+            "text": "info    |00:13:56: [handleFailure:1579] Failed to join with error: No supported connection details"
+          }
+        ]
+      },
+      "sockets": []
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "invalid",
+    "expected": "Invalid or unrecognized response",
+    "passed": true,
+    "state": {
+      "phase": "lobby",
+      "active": false,
+      "notice": "RESPONSE_PARSE_ERROR: Invalid or unrecognized response",
+      "audit": {
+        "mode": "invalid",
+        "events": [
+          {
+            "at": 1795911242709,
+            "kind": "queued",
+            "id": 178049886,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911242709,
+            "kind": "queued",
+            "id": 178049885,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911243265,
+            "kind": "delivered",
+            "id": 178049885,
+            "status": 200,
+            "count": 1,
+            "type": "udp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911243267,
+            "kind": "delivered",
+            "id": 178049886,
+            "status": 200,
+            "count": 1,
+            "type": "udp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911243319,
+            "kind": "native",
+            "text": "info    |00:14:03: [handleFailure:1579] Failed to join with error: RESPONSE_PARSE_ERROR: Invalid or unrecognized response"
+          }
+        ]
+      },
+      "sockets": []
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "duplicate",
+    "expected": "room",
+    "passed": true,
+    "state": {
+      "phase": "room",
+      "active": true,
+      "notice": "RESPONSE_PARSE_ERROR: Invalid or unrecognized response",
+      "audit": {
+        "mode": "duplicate",
+        "events": [
+          {
+            "at": 1795911249042,
+            "kind": "queued",
+            "id": 213593240,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911249042,
+            "kind": "queued",
+            "id": 213593241,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911249800,
+            "kind": "delivered",
+            "id": 213593240,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911249800,
+            "kind": "duplicate",
+            "id": 213593240,
+            "accepted": false
+          },
+          {
+            "at": 1795911249800,
+            "kind": "delivered",
+            "id": 213593241,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911249800,
+            "kind": "duplicate",
+            "id": 213593241,
+            "accepted": false
+          },
+          {
+            "at": 1795911249833,
+            "kind": "native",
+            "text": "net     |00:14:09: [updateJoiningStatus:1485] Establishing connection with host"
+          },
+          {
+            "at": 1795911250727,
+            "kind": "native",
+            "text": "net     |00:14:10: [NETpromoteJoinAttemptToEstablishedConnectionToHost:4784] NET_ACCEPTED received. Accepted into the game - I'm player 0 using bsocket 0x1425be0"
+          }
+        ]
+      },
+      "sockets": [
+        {
+          "id": 527033535,
+          "received": 903
+        }
+      ]
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "reverse",
+    "expected": "room",
+    "passed": true,
+    "state": {
+      "phase": "room",
+      "active": true,
+      "notice": "Controlled lobby diagnostic complete",
+      "audit": {
+        "mode": "reverse",
+        "events": [
+          {
+            "at": 1795911255606,
+            "kind": "queued",
+            "id": 458076555,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911255610,
+            "kind": "queued",
+            "id": 458076556,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911256248,
+            "kind": "delivered",
+            "id": 458076556,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911256249,
+            "kind": "delivered",
+            "id": 458076555,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911256319,
+            "kind": "native",
+            "text": "net     |00:14:16: [updateJoiningStatus:1485] Establishing connection with host"
+          },
+          {
+            "at": 1795911257263,
+            "kind": "native",
+            "text": "net     |00:14:17: [NETpromoteJoinAttemptToEstablishedConnectionToHost:4784] NET_ACCEPTED received. Accepted into the game - I'm player 0 using bsocket 0x14151e0"
+          }
+        ]
+      },
+      "sockets": [
+        {
+          "id": 1133942380,
+          "received": 864
+        }
+      ]
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "http404",
+    "expected": "Returned Error",
+    "passed": true,
+    "state": {
+      "phase": "lobby",
+      "active": false,
+      "notice": "[ip6] Error: Returned Error\n[ip4] Error: Returned Error",
+      "audit": {
+        "mode": "http404",
+        "events": [
+          {
+            "at": 1795911262025,
+            "kind": "queued",
+            "id": 811399100,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911262025,
+            "kind": "queued",
+            "id": 811399101,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911262729,
+            "kind": "delivered",
+            "id": 811399100,
+            "status": 404,
+            "accepted": true
+          },
+          {
+            "at": 1795911262729,
+            "kind": "delivered",
+            "id": 811399101,
+            "status": 404,
+            "accepted": true
+          },
+          {
+            "at": 1795911262784,
+            "kind": "native",
+            "text": "info    |00:14:22: [handleFailure:1579] Failed to join with error: [ip6] Error: Returned Error"
+          }
+        ]
+      },
+      "sockets": []
+    },
+    "controlledFixture": true
+  },
+  {
+    "mode": "missing-host",
+    "expected": "No supported connection details",
+    "passed": true,
+    "state": {
+      "phase": "lobby",
+      "active": false,
+      "notice": "No supported connection details",
+      "audit": {
+        "mode": "missing-host",
+        "events": [
+          {
+            "at": 1795911270920,
+            "kind": "queued",
+            "id": 426179668,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911270920,
+            "kind": "queued",
+            "id": 426179669,
+            "status": 200,
+            "count": 1
+          },
+          {
+            "at": 1795911271544,
+            "kind": "delivered",
+            "id": 426179668,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911271544,
+            "kind": "delivered",
+            "id": 426179669,
+            "status": 200,
+            "count": 1,
+            "type": "tcp:ip4",
+            "accepted": true
+          },
+          {
+            "at": 1795911271613,
+            "kind": "native",
+            "text": "info    |00:14:31: [handleFailure:1579] Failed to join with error: No supported connection details"
+          }
+        ]
+      },
+      "sockets": []
+    },
+    "controlledFixture": true
+  }
+]

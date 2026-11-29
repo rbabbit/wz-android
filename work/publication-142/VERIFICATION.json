@@ -1,0 +1,197 @@
+{
+  "version": "0.99.142",
+  "versionCode": 95000242,
+  "candidate": "C:\\timerApp\\releases\\0.99.142-local\\Warzone-2100-Android-0.99.142-VTOL-Controls-Test-r1.apk",
+  "bytes": 289474819,
+  "sha256": "db42de790cb451b723ed5a2eaee04485be69a4bca66c258bc5d54c8426c6f48c",
+  "certificateSHA256": "4499efe00477c7c724c06a1dd96f935864548665c13ab5e2bd0a9c0f83f7cb15",
+  "nativeRebuilt": false,
+  "externalGameDataUnchanged": true,
+  "published": false,
+  "verification": "focused exact-APK manufacturing checks completed",
+  "emulator": "owned5562",
+  "sourceChecks": {
+    "checks": [
+      {
+        "name": "disabled VTOL production rejects design validation and save even with researched components",
+        "passed": true
+      },
+      {
+        "name": "ground design still validates when aircraft are disabled",
+        "passed": true
+      },
+      {
+        "name": "existing VTOL factory remains usable under a zero new-factory limit",
+        "passed": true
+      },
+      {
+        "name": "allowed aircraft can be designed before a factory is completed",
+        "passed": true
+      },
+      {
+        "name": "heavy aircraft require native factory modules",
+        "passed": true
+      }
+    ],
+    "kind": "source harness, not native multiplayer host tests"
+  },
+  "actualMultiplayer": "Physical Blueprint Use selected VTOL factory160291; physical Manufacture produced native aircraft161227 in normal private T4 match. Test Blueprint seeded on phone only; aircraft normally manufactured.",
+  "actualVtolOff": {
+    "nativeGameState": {
+      "url": "https://appassets.androidplatform.net/warzone/index-ffa.html?blocknight=1&mode=ffa&bnFfaDifficulty=easy&bnFfaBotType=cobra&bnFfaMap=emag&battle_session=5a144322-0464-425a-85bf-50a3a3d8f6d5&bnProgressRunId=5a144322-0464-425a-85bf-50a3a3d8f6d5&map=emag&music=1",
+      "touch": true,
+      "vtol": {
+        "context": "vtol141:1795989376195:0",
+        "player": 0,
+        "factoryLimit": 0,
+        "propulsionAvailable": false,
+        "factoryAvailable": false,
+        "factories": [],
+        "pads": [],
+        "aircraft": []
+      }
+    },
+    "nativeValidation": {
+      "nonce": "cmd-1795989392975-6",
+      "action": "validate-design",
+      "ok": false,
+      "reason": "vtol-disabled",
+      "result": null,
+      "gameTime": 2202
+    },
+    "fixture": "normal unmodified EMAG FFA, no state masking"
+  },
+  "actualVtolOffBlueprint": {
+    "nativeRulesUnmodified": true,
+    "row": {
+      "disabled": true,
+      "text": "VTOL factory check142Viper \u00b7 VTOLVTOL production is disabled by this game\u2019s rules.EDITUSEDELETE"
+    }
+  },
+  "uiFixtures": [
+    "Baseline141 enabled Use and opened wrong factory category",
+    "142 VTOL-off row disabled with rule reason",
+    "142 missing factory row disabled with prerequisite"
+  ],
+  "uiFixtureDisclosure": "Display-only snapshot cases; native multiplayer limits and world unchanged. Native disabled-validation edge is also checked in the source harness; actual disabled runtime is normal EMAG FFA.",
+  "priorEvidence": "141 flight/selection/rearm/layout tests retained, not rerun as142 claims",
+  "parity": {
+    "unchangedNativeDataManifestAndLanguageEntries": 49,
+    "sourceAssetsMatchAPK": true
+  },
+  "designerToManufactureMP": {
+    "apkSHA256": "db42de790cb451b723ed5a2eaee04485be69a4bca66c258bc5d54c8426c6f48c",
+    "fixture": "normal private multiplayer T4, existing authored factories, no seeded blueprint/aircraft",
+    "checks": [
+      {
+        "name": "New VTOL assembled through physical designer component choices and native validation",
+        "passed": true,
+        "detail": {
+          "body": "Body1REC",
+          "propulsion": "V-Tol",
+          "weapon": "MG1-VTOL",
+          "saveDisabled": false,
+          "status": "POWER 85 \u00b7 BUILD POINTS 387"
+        }
+      },
+      {
+        "name": "Physical Save Blueprint persists the newly designed aircraft",
+        "passed": true,
+        "detail": {
+          "id": "design-1795989592380-1",
+          "name": "Design 1",
+          "body": "Body1REC",
+          "propulsion": "V-Tol",
+          "turrets": [
+            "MG1-VTOL"
+          ],
+          "cost": 85,
+          "points": 387,
+          "droidType": 0
+        }
+      },
+      {
+        "name": "New blueprint Use opens a compatible native VTOL factory",
+        "passed": true,
+        "detail": {
+          "page": "factory",
+          "factory": 160291
+        }
+      },
+      {
+        "name": "Physical Manufacture builds the newly designed VTOL in multiplayer",
+        "passed": true,
+        "detail": {
+          "air": [
+            {
+              "id": 161213,
+              "selected": false,
+              "x": 31,
+              "y": 132,
+              "order": 32,
+              "action": 34,
+              "armed": 100
+            }
+          ],
+          "history": [
+            {
+              "nonce": "cmd-1795989727718-61",
+              "action": "save-design",
+              "ok": true,
+              "reason": "",
+              "result": {
+                "id": "design-1795989592380-1",
+                "name": "Design 1",
+                "body": "Body1REC",
+                "propulsion": "V-Tol",
+                "turrets": [
+                  "MG1-VTOL"
+                ],
+                "cost": 85,
+                "points": 387,
+                "droidType": 0,
+                "native": {
+                  "fullname": "Design 1",
+                  "name": "",
+                  "id": "",
+                  "points": 387,
+                  "power": 85,
+                  "cost": 85,
+                  "droidType": 0,
+                  "body": "Body1REC",
+                  "propulsion": "V-Tol",
+                  "brain": "ZNULLBRAIN",
+                  "repair": "AutoRepair",
+                  "ecm": "ZNULLECM",
+                  "sensor": "ZNULLSENSOR",
+                  "construct": "ZNULLCONSTRUCT",
+                  "weapons": [
+                    "MG1-VTOL"
+                  ]
+                }
+              },
+              "gameTime": 33102
+            },
+            {
+              "nonce": "cmd-1795989744363-73",
+              "action": "queue-production",
+              "ok": true,
+              "reason": "queued",
+              "result": {
+                "factoryId": 160291,
+                "count": 1,
+                "repeat": {
+                  "enabled": false,
+                  "key": "",
+                  "design": null
+                }
+              },
+              "gameTime": 38302
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "publicationIntegrityChecksOnly": true
+}

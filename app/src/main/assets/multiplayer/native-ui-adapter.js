@@ -19,7 +19,7 @@
   fs.mkdirTree('/tmp');fs.mkdirTree(prefix);
   // prepare() has completed before createWZModule begins. Its continuation runs
   // before the first useful world frame; native retries bootstrap until present.
-  prepare().then(([script,catalog])=>{if(stopped)return;fs.writeFile('/tmp/mp-mobile-ui.js',script);fs.writeFile(prefix+'warzone-towers-catalog.json',catalog);}).catch(fail);
+  prepare().then(([script,catalog])=>{if(stopped)return;fs.writeFile('/tmp/mp-mobile-ui.js',window.WarzoneVtolControls.decorateNative(script));fs.writeFile(prefix+'warzone-towers-catalog.json',catalog);}).catch(fail);
  }
  function attach(value){module=value;if(!module?.FS)return;poll();}
  function read(path){try{return JSON.parse(module.FS.readFile(path,{encoding:'utf8'}));}catch{return null;}}

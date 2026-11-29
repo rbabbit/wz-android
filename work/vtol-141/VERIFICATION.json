@@ -1,0 +1,1474 @@
+{
+  "version": "0.99.141",
+  "versionCode": 95000241,
+  "candidate": "C:\\timerApp\\releases\\0.99.141-local\\Warzone-2100-Android-0.99.141-VTOL-Controls-Test-r5.apk",
+  "bytes": 289474023,
+  "sha256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8",
+  "certificateSHA256": "4499efe00477c7c724c06a1dd96f935864548665c13ab5e2bd0a9c0f83f7cb15",
+  "nativeRebuilt": false,
+  "externalGameDataUnchanged": true,
+  "published": false,
+  "verification": "focused exact-APK emulator checks completed",
+  "emulator": "owned emulator-5562",
+  "gameplayChecks": [
+    {
+      "name": "normal ground-unit production accepted alongside aircraft",
+      "passed": true,
+      "detail": {
+        "nonce": "cmd-1795987454771-27",
+        "action": "queue-production",
+        "ok": true,
+        "reason": "queued",
+        "result": {
+          "factoryId": 160299,
+          "count": 1,
+          "repeat": {
+            "enabled": false,
+            "key": "",
+            "design": null
+          }
+        },
+        "gameTime": 14102
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "two VTOLs manufactured by native factory",
+      "passed": true,
+      "detail": [
+        {
+          "id": 161221,
+          "selected": false,
+          "x": 35,
+          "y": 132,
+          "order": 32,
+          "action": 32,
+          "armed": 100
+        },
+        {
+          "id": 161209,
+          "selected": false,
+          "x": 38,
+          "y": 132,
+          "order": 0,
+          "action": 0,
+          "armed": 100
+        }
+      ],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "physical Select all VTOLs selects aircraft only and turns All Combat off",
+      "passed": true,
+      "detail": {
+        "vtol": {
+          "visible": true,
+          "open": true,
+          "armed": false,
+          "busy": false,
+          "message": "",
+          "state": {
+            "context": "vtol141:1795987419559:0",
+            "player": 0,
+            "factoryLimit": 5,
+            "propulsionAvailable": true,
+            "factoryAvailable": false,
+            "factories": [
+              160449,
+              160431,
+              160423,
+              160373,
+              160291
+            ],
+            "pads": [
+              160471,
+              160469,
+              160467,
+              160419,
+              160361,
+              160347,
+              160297,
+              160295,
+              160289,
+              160245,
+              160209,
+              160207,
+              160199,
+              160197,
+              160195,
+              160193
+            ],
+            "aircraft": [
+              {
+                "id": 161221,
+                "selected": true,
+                "x": 37,
+                "y": 132,
+                "order": 0,
+                "action": 0,
+                "armed": 100
+              },
+              {
+                "id": 161209,
+                "selected": true,
+                "x": 38,
+                "y": 132,
+                "order": 0,
+                "action": 0,
+                "armed": 100
+              }
+            ]
+          }
+        },
+        "selected": [
+          {
+            "id": 161221,
+            "x": 37,
+            "y": 132,
+            "z": 2,
+            "order": 0,
+            "constructor": false
+          },
+          {
+            "id": 161209,
+            "x": 38,
+            "y": 132,
+            "z": 1,
+            "order": 0,
+            "constructor": false
+          }
+        ],
+        "combat": false,
+        "parts": [
+          "Body10MBT",
+          "Body11ABT",
+          "Body12SUP",
+          "Body13SUP",
+          "Body14SUP",
+          "Body1REC",
+          "Body2SUP",
+          "Body3MBT",
+          "Body4ABT",
+          "Body5REC",
+          "Body6SUPP",
+          "Body7ABT",
+          "Body8MBT",
+          "Body9REC",
+          "HalfTrack",
+          "V-Tol",
+          "hover01",
+          "tracked01",
+          "wheeled01",
+          "AAGun2Mk1",
+          "AAGun2Mk1Quad",
+          "AAGunLaser",
+          "Bomb1-VTOL-LtHE",
+          "Bomb2-VTOL-HvHE",
+          "Bomb3-VTOL-LtINC",
+          "Bomb4-VTOL-HvyINC",
+          "Bomb5-VTOL-Plasmite",
+          "Bomb6-VTOL-EMP",
+          "Cannon1-VTOL",
+          "Cannon1Mk1",
+          "Cannon2A-TMk1",
+          "Cannon375mmMk1",
+          "Cannon4AUTO-VTOL",
+          "Cannon4AUTOMk1",
+          "Cannon5Vulcan-VTOL",
+          "Cannon5VulcanMk1",
+          "Cannon6TwinAslt",
+          "EMP-Cannon",
+          "Flame1Mk1",
+          "Flame2",
+          "HeavyLaser",
+          "HeavyLaser-VTOL",
+          "ParticleGun",
+          "ParticleGun-VTOL",
+          "Howitzer-Incendiary",
+          "Howitzer03-Rot",
+          "Howitzer105Mk1",
+          "Howitzer150Mk1",
+          "Laser2PULSE-VTOL",
+          "Laser2PULSEMk1",
+          "Laser3BEAM-VTOL",
+          "Laser3BEAMMk1",
+          "Laser4-PlasmaCannon",
+          "MG1-VTOL",
+          "MG1Mk1",
+          "MG2-VTOL",
+          "MG2Mk1",
+          "MG3-VTOL",
+          "MG3Mk1",
+          "MG4ROTARY-VTOL",
+          "MG4ROTARYMk1",
+          "MG5TWINROTARY",
+          "Missile-A-T",
+          "Missile-HvyArt",
+          "Missile-HvySAM",
+          "Missile-LtSAM",
+          "Missile-MdArt",
+          "Missile-VTOL-AT",
+          "Mortar-Incendiary",
+          "Mortar1Mk1",
+          "Mortar2Mk1",
+          "Mortar3ROTARYMk1",
+          "MortarEMP",
+          "PlasmaHeavy",
+          "PlasmiteFlamer",
+          "QuadMg1AAGun",
+          "QuadRotAAGun",
+          "RailGun1-VTOL",
+          "RailGun1Mk1",
+          "RailGun2-VTOL",
+          "RailGun2Mk1",
+          "RailGun3Mk1",
+          "Rocket-BB",
+          "Rocket-HvyA-T",
+          "Rocket-IDF",
+          "Rocket-LtA-T",
+          "Rocket-MRL",
+          "Rocket-MRL-Hvy",
+          "Rocket-Pod",
+          "Rocket-Sunburst",
+          "Rocket-VTOL-BB",
+          "Rocket-VTOL-HvyA-T",
+          "Rocket-VTOL-LtA-T",
+          "Rocket-VTOL-Pod",
+          "Rocket-VTOL-Sunburst",
+          "SpyTurret01",
+          "RadarDetector",
+          "Sensor-WideSpec",
+          "SensorTurret1Mk1",
+          "Sys-CBTurret01",
+          "Sys-VTOLCBTurret01",
+          "Sys-VstrikeTurret01",
+          "HeavyRepair",
+          "LightRepair1",
+          "Spade1Mk1",
+          "CommandBrain01"
+        ]
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "MP wide panel fits above native radar",
+      "passed": true,
+      "detail": {
+        "panel": {
+          "x": 1064.5,
+          "y": 116,
+          "width": 228,
+          "height": 200,
+          "top": 116,
+          "right": 1292.5,
+          "bottom": 316,
+          "left": 1064.5
+        },
+        "viewport": [
+          1302,
+          554
+        ],
+        "radar": {
+          "left": 1073,
+          "top": 259,
+          "right": 1292,
+          "bottom": 478
+        },
+        "frame": {
+          "x": 0,
+          "y": 66,
+          "width": 1302.5,
+          "height": 488,
+          "top": 66,
+          "right": 1302.5,
+          "bottom": 554,
+          "left": 0
+        },
+        "buttons": [
+          {
+            "height": 44,
+            "disabled": false,
+            "text": "Select all VTOLs",
+            "overflow": false
+          },
+          {
+            "height": 44,
+            "disabled": false,
+            "text": "ALTPatrol",
+            "overflow": false
+          },
+          {
+            "height": 44,
+            "disabled": false,
+            "text": "Rearm",
+            "overflow": false
+          }
+        ]
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "No-pad feedback blocks keyboard order (display-only fixture)",
+      "passed": true,
+      "detail": {
+        "message": "Build a VTOL rearming pad first",
+        "calls": 1
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "MP compact panel fits above native radar",
+      "passed": true,
+      "detail": {
+        "panel": {
+          "x": 1018,
+          "y": 90.1015625,
+          "width": 228,
+          "height": 225.8984375,
+          "top": 90.1015625,
+          "right": 1246,
+          "bottom": 316,
+          "left": 1018
+        },
+        "viewport": [
+          1256,
+          554
+        ],
+        "radar": {
+          "left": 1027,
+          "top": 259,
+          "right": 1246,
+          "bottom": 478
+        },
+        "frame": {
+          "x": 0,
+          "y": 66,
+          "width": 1256,
+          "height": 488,
+          "top": 66,
+          "right": 1256,
+          "bottom": 554,
+          "left": 0
+        },
+        "buttons": [
+          {
+            "height": 44,
+            "disabled": false,
+            "text": "Select all VTOLs",
+            "overflow": false
+          },
+          {
+            "height": 44,
+            "disabled": false,
+            "text": "ALTPatrol",
+            "overflow": false
+          },
+          {
+            "height": 44,
+            "disabled": false,
+            "text": "Rearm",
+            "overflow": false
+          }
+        ]
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Physical VTOL header collapses menu",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": false,
+        "armed": false,
+        "busy": false,
+        "message": "",
+        "state": {
+          "context": "vtol141:1795987419559:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161221,
+              "selected": true,
+              "x": 37,
+              "y": 132,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            },
+            {
+              "id": 161209,
+              "selected": true,
+              "x": 38,
+              "y": 132,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Physical VTOL header reopens menu",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": true,
+        "armed": false,
+        "busy": false,
+        "message": "",
+        "state": {
+          "context": "vtol141:1795987419559:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161221,
+              "selected": true,
+              "x": 37,
+              "y": 132,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            },
+            {
+              "id": 161209,
+              "selected": true,
+              "x": 38,
+              "y": 132,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "physical ALT and terrain tap issue native Patrol for selected VTOLs",
+      "passed": true,
+      "detail": {
+        "target": {
+          "x": 208.32,
+          "y": 265.92,
+          "pick": {
+            "x": 26,
+            "y": 140,
+            "worldX": 3337.859077033336,
+            "worldY": 18030.830870591577,
+            "height": 166
+          }
+        },
+        "aircraft": [
+          {
+            "id": 161221,
+            "selected": true,
+            "x": 37,
+            "y": 132,
+            "order": 31,
+            "action": 1,
+            "armed": 100
+          },
+          {
+            "id": 161209,
+            "selected": true,
+            "x": 38,
+            "y": 132,
+            "order": 31,
+            "action": 1,
+            "armed": 100
+          }
+        ]
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "VTOLs physically fly along patrol route",
+      "passed": true,
+      "detail": [
+        {
+          "id": 161221,
+          "selected": true,
+          "x": 33,
+          "y": 135,
+          "order": 31,
+          "action": 1,
+          "armed": 100
+        },
+        {
+          "id": 161209,
+          "selected": true,
+          "x": 34,
+          "y": 135,
+          "order": 31,
+          "action": 1,
+          "armed": 100
+        }
+      ],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "second ALT terrain tap retains native Patrol with a new destination",
+      "passed": true,
+      "detail": {
+        "first": {
+          "x": 208.32,
+          "y": 265.92,
+          "pick": {
+            "x": 26,
+            "y": 140,
+            "worldX": 3337.859077033336,
+            "worldY": 18030.830870591577,
+            "height": 166
+          }
+        },
+        "second": {
+          "x": 130.20000000000002,
+          "y": 177.28,
+          "pick": {
+            "x": 22,
+            "y": 137,
+            "worldX": 2912.861367008759,
+            "worldY": 17588.048793669077,
+            "height": 166.48654114048804
+          }
+        },
+        "aircraft": [
+          {
+            "id": 161221,
+            "selected": true,
+            "x": 27,
+            "y": 140,
+            "order": 31,
+            "action": 1,
+            "armed": 100
+          },
+          {
+            "id": 161209,
+            "selected": true,
+            "x": 26,
+            "y": 139,
+            "order": 31,
+            "action": 1,
+            "armed": 100
+          }
+        ]
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Alt modifier is released after the native click",
+      "passed": true,
+      "detail": [],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Final APK physical Rearm returns depleted aircraft and refills native ammunition",
+      "passed": true,
+      "detail": {
+        "before": [
+          {
+            "id": 161221,
+            "selected": true,
+            "x": 25,
+            "y": 138,
+            "order": 3,
+            "action": 23,
+            "armed": 100
+          },
+          {
+            "id": 161209,
+            "selected": true,
+            "x": 34,
+            "y": 140,
+            "order": 3,
+            "action": 36,
+            "armed": 90
+          }
+        ],
+        "actions": [
+          0,
+          34,
+          35,
+          36
+        ],
+        "after": [
+          {
+            "id": 161221,
+            "selected": true,
+            "x": 30,
+            "y": 143,
+            "order": 3,
+            "action": 36,
+            "armed": 100
+          },
+          {
+            "id": 161209,
+            "selected": true,
+            "x": 34,
+            "y": 141,
+            "order": 3,
+            "action": 36,
+            "armed": 100
+          }
+        ]
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Final APK ordinary terrain movement works after Rearm",
+      "passed": true,
+      "detail": [
+        {
+          "id": 161221,
+          "selected": true,
+          "x": 36,
+          "y": 138,
+          "order": 2,
+          "action": 1,
+          "armed": 95
+        },
+        {
+          "id": 161209,
+          "selected": true,
+          "x": 37,
+          "y": 133,
+          "order": 2,
+          "action": 1,
+          "armed": 100
+        }
+      ],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "normal ground-unit production accepted alongside aircraft",
+      "passed": true,
+      "detail": {
+        "nonce": "cmd-1795988217188-41",
+        "action": "queue-production",
+        "ok": true,
+        "reason": "queued",
+        "result": {
+          "factoryId": 160299,
+          "count": 1,
+          "repeat": {
+            "enabled": false,
+            "key": "",
+            "design": null
+          }
+        },
+        "gameTime": 18802
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "two VTOLs manufactured by native factory",
+      "passed": true,
+      "detail": [
+        {
+          "id": 161171,
+          "selected": false,
+          "x": 35,
+          "y": 132,
+          "order": 32,
+          "action": 32,
+          "armed": 100
+        },
+        {
+          "id": 161169,
+          "selected": false,
+          "x": 38,
+          "y": 132,
+          "order": 0,
+          "action": 0,
+          "armed": 100
+        }
+      ],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "physical Select all VTOLs selects aircraft only and turns All Combat off",
+      "passed": true,
+      "detail": {
+        "vtol": {
+          "visible": true,
+          "open": true,
+          "armed": false,
+          "busy": false,
+          "message": "",
+          "state": {
+            "context": "vtol141:1795988164666:0",
+            "player": 0,
+            "factoryLimit": 5,
+            "propulsionAvailable": true,
+            "factoryAvailable": false,
+            "factories": [
+              160449,
+              160431,
+              160423,
+              160373,
+              160291
+            ],
+            "pads": [
+              160471,
+              160469,
+              160467,
+              160419,
+              160361,
+              160347,
+              160297,
+              160295,
+              160289,
+              160245,
+              160209,
+              160207,
+              160199,
+              160197,
+              160195,
+              160193
+            ],
+            "aircraft": [
+              {
+                "id": 161171,
+                "selected": true,
+                "x": 37,
+                "y": 132,
+                "order": 2,
+                "action": 0,
+                "armed": 100
+              },
+              {
+                "id": 161169,
+                "selected": true,
+                "x": 38,
+                "y": 132,
+                "order": 0,
+                "action": 0,
+                "armed": 100
+              }
+            ]
+          }
+        },
+        "selected": [
+          {
+            "id": 161171,
+            "x": 37,
+            "y": 132,
+            "z": 3,
+            "order": 2,
+            "constructor": false
+          },
+          {
+            "id": 161169,
+            "x": 38,
+            "y": 132,
+            "z": 1,
+            "order": 0,
+            "constructor": false
+          }
+        ],
+        "combat": false,
+        "parts": [
+          "Body10MBT",
+          "Body11ABT",
+          "Body12SUP",
+          "Body13SUP",
+          "Body14SUP",
+          "Body1REC",
+          "Body2SUP",
+          "Body3MBT",
+          "Body4ABT",
+          "Body5REC",
+          "Body6SUPP",
+          "Body7ABT",
+          "Body8MBT",
+          "Body9REC",
+          "HalfTrack",
+          "V-Tol",
+          "hover01",
+          "tracked01",
+          "wheeled01",
+          "AAGun2Mk1",
+          "AAGun2Mk1Quad",
+          "AAGunLaser",
+          "Bomb1-VTOL-LtHE",
+          "Bomb2-VTOL-HvHE",
+          "Bomb3-VTOL-LtINC",
+          "Bomb4-VTOL-HvyINC",
+          "Bomb5-VTOL-Plasmite",
+          "Bomb6-VTOL-EMP",
+          "Cannon1-VTOL",
+          "Cannon1Mk1",
+          "Cannon2A-TMk1",
+          "Cannon375mmMk1",
+          "Cannon4AUTO-VTOL",
+          "Cannon4AUTOMk1",
+          "Cannon5Vulcan-VTOL",
+          "Cannon5VulcanMk1",
+          "Cannon6TwinAslt",
+          "EMP-Cannon",
+          "Flame1Mk1",
+          "Flame2",
+          "HeavyLaser",
+          "HeavyLaser-VTOL",
+          "ParticleGun",
+          "ParticleGun-VTOL",
+          "Howitzer-Incendiary",
+          "Howitzer03-Rot",
+          "Howitzer105Mk1",
+          "Howitzer150Mk1",
+          "Laser2PULSE-VTOL",
+          "Laser2PULSEMk1",
+          "Laser3BEAM-VTOL",
+          "Laser3BEAMMk1",
+          "Laser4-PlasmaCannon",
+          "MG1-VTOL",
+          "MG1Mk1",
+          "MG2-VTOL",
+          "MG2Mk1",
+          "MG3-VTOL",
+          "MG3Mk1",
+          "MG4ROTARY-VTOL",
+          "MG4ROTARYMk1",
+          "MG5TWINROTARY",
+          "Missile-A-T",
+          "Missile-HvyArt",
+          "Missile-HvySAM",
+          "Missile-LtSAM",
+          "Missile-MdArt",
+          "Missile-VTOL-AT",
+          "Mortar-Incendiary",
+          "Mortar1Mk1",
+          "Mortar2Mk1",
+          "Mortar3ROTARYMk1",
+          "MortarEMP",
+          "PlasmaHeavy",
+          "PlasmiteFlamer",
+          "QuadMg1AAGun",
+          "QuadRotAAGun",
+          "RailGun1-VTOL",
+          "RailGun1Mk1",
+          "RailGun2-VTOL",
+          "RailGun2Mk1",
+          "RailGun3Mk1",
+          "Rocket-BB",
+          "Rocket-HvyA-T",
+          "Rocket-IDF",
+          "Rocket-LtA-T",
+          "Rocket-MRL",
+          "Rocket-MRL-Hvy",
+          "Rocket-Pod",
+          "Rocket-Sunburst",
+          "Rocket-VTOL-BB",
+          "Rocket-VTOL-HvyA-T",
+          "Rocket-VTOL-LtA-T",
+          "Rocket-VTOL-Pod",
+          "Rocket-VTOL-Sunburst",
+          "SpyTurret01",
+          "RadarDetector",
+          "Sensor-WideSpec",
+          "SensorTurret1Mk1",
+          "Sys-CBTurret01",
+          "Sys-VTOLCBTurret01",
+          "Sys-VstrikeTurret01",
+          "HeavyRepair",
+          "LightRepair1",
+          "Spade1Mk1",
+          "CommandBrain01"
+        ]
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Offline Command Wheel physical VTOL-only selection",
+      "passed": true,
+      "detail": [
+        {
+          "id": 161171,
+          "selected": true,
+          "x": 37,
+          "y": 132,
+          "order": 0,
+          "action": 0,
+          "armed": 100
+        },
+        {
+          "id": 161169,
+          "selected": true,
+          "x": 38,
+          "y": 132,
+          "order": 0,
+          "action": 0,
+          "armed": 100
+        }
+      ],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Offline physical ALT terrain tap issues native Patrol and aircraft fly",
+      "passed": true,
+      "detail": [
+        {
+          "id": 161171,
+          "selected": true,
+          "x": 35,
+          "y": 134,
+          "order": 31,
+          "action": 1,
+          "armed": 100
+        },
+        {
+          "id": 161169,
+          "selected": true,
+          "x": 36,
+          "y": 133,
+          "order": 31,
+          "action": 1,
+          "armed": 100
+        }
+      ],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Offline physical Rearm starts native pad-return actions",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": true,
+        "armed": false,
+        "busy": false,
+        "message": "Returning to rearm",
+        "state": {
+          "context": "vtol141:1795988164666:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161171,
+              "selected": true,
+              "x": 27,
+              "y": 140,
+              "order": 31,
+              "action": 34,
+              "armed": 100
+            },
+            {
+              "id": 161169,
+              "selected": true,
+              "x": 36,
+              "y": 134,
+              "order": 31,
+              "action": 34,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Offline ordinary move restores after flight controls",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": true,
+        "armed": false,
+        "busy": false,
+        "message": "Returning to rearm",
+        "state": {
+          "context": "vtol141:1795988164666:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161171,
+              "selected": true,
+              "x": 30,
+              "y": 143,
+              "order": 2,
+              "action": 1,
+              "armed": 100
+            },
+            {
+              "id": 161169,
+              "selected": true,
+              "x": 34,
+              "y": 141,
+              "order": 2,
+              "action": 1,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Android Back cancels armed VTOL target",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": true,
+        "armed": false,
+        "busy": false,
+        "message": "",
+        "state": {
+          "context": "vtol141:1795988164666:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161171,
+              "selected": true,
+              "x": 27,
+              "y": 141,
+              "order": 2,
+              "action": 1,
+              "armed": 100
+            },
+            {
+              "id": 161169,
+              "selected": true,
+              "x": 30,
+              "y": 140,
+              "order": 2,
+              "action": 1,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Android Back collapses VTOL panel",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": false,
+        "armed": false,
+        "busy": false,
+        "message": "",
+        "state": {
+          "context": "vtol141:1795988164666:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161171,
+              "selected": true,
+              "x": 26,
+              "y": 140,
+              "order": 2,
+              "action": 1,
+              "armed": 100
+            },
+            {
+              "id": 161169,
+              "selected": true,
+              "x": 28,
+              "y": 140,
+              "order": 2,
+              "action": 1,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Offline flight controls leave no held keyboard modifiers",
+      "passed": true,
+      "detail": [],
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "VTOL panel hides while manufacturing is open",
+      "passed": true,
+      "detail": {
+        "visible": false,
+        "open": false,
+        "armed": false,
+        "busy": false,
+        "message": "",
+        "state": {
+          "context": "vtol141:1795988164666:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161171,
+              "selected": true,
+              "x": 26,
+              "y": 139,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            },
+            {
+              "id": 161169,
+              "selected": true,
+              "x": 25,
+              "y": 139,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Manufacturing Back restores flight controls",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": false,
+        "armed": false,
+        "busy": false,
+        "message": "",
+        "state": {
+          "context": "vtol141:1795988164666:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161171,
+              "selected": true,
+              "x": 26,
+              "y": 139,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            },
+            {
+              "id": 161169,
+              "selected": true,
+              "x": 25,
+              "y": 139,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    },
+    {
+      "name": "Corrected physical button coordinates activate offline Rearm",
+      "passed": true,
+      "detail": {
+        "visible": true,
+        "open": true,
+        "armed": false,
+        "busy": false,
+        "message": "Returning to rearm",
+        "state": {
+          "context": "vtol141:1795988164666:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": true,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": [
+            {
+              "id": 161171,
+              "selected": true,
+              "x": 26,
+              "y": 139,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            },
+            {
+              "id": 161169,
+              "selected": true,
+              "x": 25,
+              "y": 139,
+              "order": 0,
+              "action": 0,
+              "armed": 100
+            }
+          ]
+        }
+      },
+      "APK_SHA256": "ef81620c766e2dbb8f6c9b6053f276f2914fb7b3b681ee9243e85f2921b130a8"
+    }
+  ],
+  "fixtures": {
+    "multiplayer": "Unlisted desktop host, authored Firefight map, normal T4 option, normal aircraft/ground production; ammunition consumed using ordinary native force-fire in disposable fixture.",
+    "offline": "External observer changes only new Challenge startup techLevel to4 before native main; authored factories/pads, normal aircraft and ground production, no unit or ammunition seeding.",
+    "noPad": "Display snapshot pads masked temporarily, restored; native pads and rules unchanged."
+  },
+  "sourceOnlyChecks": [
+    "enemy/transporter exclusion",
+    "existing aircraft retained with production disabled",
+    "VTOL body/module capacity",
+    "shared launcher wiring and spectator guards"
+  ],
+  "limitations": [
+    "Original reported multiplayer production failure not reproduced on its original host/map",
+    "No exhaustive Campaign, mod/map, spectator or all-language runtime matrix",
+    "New custom strings absent from upstream catalogs retain English fallback",
+    "Manufacturing screenshot contains missing factory thumbnail images; thumbnail rendering was not changed in this task"
+  ],
+  "fixtureFailures": [
+    "Early private mutation API approach superseded by SDL flight input",
+    "Test tap coordinates used wrong frame height/stale geometry; corrected physical taps passed"
+  ],
+  "preserved": [
+    "older APKs/source",
+    "saved games/prepared states",
+    "emulator5558",
+    "emulator5560",
+    "native engines/data",
+    "language-only140 baseline"
+  ],
+  "publication": "none"
+}

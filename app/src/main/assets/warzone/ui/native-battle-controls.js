@@ -6,7 +6,7 @@
   const menuSelector = [
     '#wt-command-pages', '#wt-build-sidebar', '#wt-build-status', '#wt-status-panel', '#blocknight-research-shell',
     '#wt-map-music-menu', '#warzone-towers-help', '#wt-intelligence-panel', '#mp-intelligence',
-    '#wt-demolish-bar',
+    '#wt-demolish-bar', '#wt-vtol-controls',
   ].map(id => id + ' button').concat(
     '#wt-wave-incoming > button', '#wt-native-back', '#wt-campaign-native-back', '#wt-players-native-back',
   ).join(', ');

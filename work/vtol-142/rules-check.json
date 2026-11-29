@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "name": "disabled VTOL production rejects design validation and save even with researched components",
+      "passed": true
+    },
+    {
+      "name": "ground design still validates when aircraft are disabled",
+      "passed": true
+    },
+    {
+      "name": "existing VTOL factory remains usable under a zero new-factory limit",
+      "passed": true
+    },
+    {
+      "name": "allowed aircraft can be designed before a factory is completed",
+      "passed": true
+    },
+    {
+      "name": "heavy aircraft require native factory modules",
+      "passed": true
+    }
+  ],
+  "kind": "source harness, not native multiplayer host tests"
+}

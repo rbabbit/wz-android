@@ -1,0 +1,82 @@
+{
+  "version": "0.99.142",
+  "versionCode": 95000242,
+  "candidate": "C:\\timerApp\\releases\\0.99.142-local\\Warzone-2100-Android-0.99.142-VTOL-Controls-Test-r1.apk",
+  "bytes": 289474819,
+  "sha256": "db42de790cb451b723ed5a2eaee04485be69a4bca66c258bc5d54c8426c6f48c",
+  "certificateSHA256": "4499efe00477c7c724c06a1dd96f935864548665c13ab5e2bd0a9c0f83f7cb15",
+  "nativeRebuilt": false,
+  "externalGameDataUnchanged": true,
+  "published": false,
+  "verification": "focused exact-APK manufacturing checks completed",
+  "emulator": "owned5562",
+  "sourceChecks": {
+    "checks": [
+      {
+        "name": "disabled VTOL production rejects design validation and save even with researched components",
+        "passed": true
+      },
+      {
+        "name": "ground design still validates when aircraft are disabled",
+        "passed": true
+      },
+      {
+        "name": "existing VTOL factory remains usable under a zero new-factory limit",
+        "passed": true
+      },
+      {
+        "name": "allowed aircraft can be designed before a factory is completed",
+        "passed": true
+      },
+      {
+        "name": "heavy aircraft require native factory modules",
+        "passed": true
+      }
+    ],
+    "kind": "source harness, not native multiplayer host tests"
+  },
+  "actualMultiplayer": "Physical Blueprint Use selected VTOL factory160291; physical Manufacture produced native aircraft161227 in normal private T4 match. Test Blueprint seeded on phone only; aircraft normally manufactured.",
+  "actualVtolOff": {
+    "nativeGameState": {
+      "url": "https://appassets.androidplatform.net/warzone/index-ffa.html?blocknight=1&mode=ffa&bnFfaDifficulty=easy&bnFfaBotType=cobra&bnFfaMap=emag&battle_session=5a144322-0464-425a-85bf-50a3a3d8f6d5&bnProgressRunId=5a144322-0464-425a-85bf-50a3a3d8f6d5&map=emag&music=1",
+      "touch": true,
+      "vtol": {
+        "context": "vtol141:1795989376195:0",
+        "player": 0,
+        "factoryLimit": 0,
+        "propulsionAvailable": false,
+        "factoryAvailable": false,
+        "factories": [],
+        "pads": [],
+        "aircraft": []
+      }
+    },
+    "nativeValidation": {
+      "nonce": "cmd-1795989392975-6",
+      "action": "validate-design",
+      "ok": false,
+      "reason": "vtol-disabled",
+      "result": null,
+      "gameTime": 2202
+    },
+    "fixture": "normal unmodified EMAG FFA, no state masking"
+  },
+  "actualVtolOffBlueprint": {
+    "nativeRulesUnmodified": true,
+    "row": {
+      "disabled": true,
+      "text": "VTOL factory check142Viper \u00b7 VTOLVTOL production is disabled by this game\u2019s rules.EDITUSEDELETE"
+    }
+  },
+  "uiFixtures": [
+    "Baseline141 enabled Use and opened wrong factory category",
+    "142 VTOL-off row disabled with rule reason",
+    "142 missing factory row disabled with prerequisite"
+  ],
+  "uiFixtureDisclosure": "Display-only snapshot cases; native multiplayer limits and world unchanged. Native disabled-validation edge is also checked in the source harness; actual disabled runtime is normal EMAG FFA.",
+  "priorEvidence": "141 flight/selection/rearm/layout tests retained, not rerun as142 claims",
+  "parity": {
+    "unchangedNativeDataManifestAndLanguageEntries": 49,
+    "sourceAssetsMatchAPK": true
+  }
+}

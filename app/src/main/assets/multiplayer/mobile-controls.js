@@ -208,7 +208,7 @@
     const x=Math.max(b.left+1,Math.min(b.right-1,p.x)),y=Math.max(b.top+1,Math.min(b.bottom-1,p.y));
     const event=new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'mouse',pointerId:1,isPrimary:true,
       clientX:x,clientY:y,screenX:x,screenY:y,movementX:x-lastPoint.x,movementY:y-lastPoint.y,
-      button,buttons,pressure:buttons?0.5:0});
+      button,buttons,altKey:heldKeys.has('AltLeft'),pressure:buttons?0.5:0});
     forwarded.add(event);target.dispatchEvent(event);lastPoint={x,y};return true;
   }
   function key(value,code,number,down,modifiers={}){
@@ -270,6 +270,7 @@
         releaseMouse();mouse('pointermove',job.start||job,-1,0);await frames();
         if(!live(job,token)){finishJob(job,false);continue;}
         if(job.ctrl)key('Control','ControlLeft',17,true,{ctrlKey:true});
+        if(job.alt)key('Alt','AltLeft',18,true,{altKey:true});
         if(job.kind==='pan'||job.kind==='box'||job.kind==='radar'||job.kind==='ui-drag'){
           const button=job.kind==='pan'?1:job.kind==='radar'?2:0;
           const mask=button===1?4:button===2?2:1;
@@ -287,7 +288,7 @@
           mouse('pointerdown',job,job.button,job.button===2?2:1);heldMouse=job.button;
           if(job.button===0)lastLeftDown=performance.now();await frames();
         }
-        if(live(job,token))releaseMouse();if(job.ctrl)key('Control','ControlLeft',17,false,{});await frames();finishJob(job,live(job,token));
+        if(live(job,token))releaseMouse();if(job.ctrl)key('Control','ControlLeft',17,false,{});await frames();if(job.alt)key('Alt','AltLeft',18,false,{});finishJob(job,live(job,token));
       }
     }catch(error){lastError=String(error);finishJob(activeJob,false);console.error('Multiplayer touch:',error);releaseMouse();releaseKeys();}
     finally{activeJob=null;pumping=false;refreshCombatLock();if(enabled&&jobs.length)pump();}
@@ -434,7 +435,8 @@
       else if(!cancelled&&!ignoreUntilUp&&(ordersAllowed()||s.region==='radar')){
         const button=s.region==='radar'?2:game()&&s.region==='world'&&performance.now()-s.downAt>=HOLD_MS?2:0;
         const target = s.region==='world' && hit(s.x,s.y)==='world' && patrol.armed;
-        if (target) {
+        if (s.region==='world' && hit(s.x,s.y)==='world' && window.WarzoneVtolControls?.place(s.x,s.y)) lastAction='vtol-patrol';
+        else if (target) {
           const status = patrolState();
           if (patrol.place(s.x,s.y,bounds(),window.LaunchedModule?.FS || window.Module?.FS,
               status.available ? status.context : '')) lastAction='patrol';
@@ -455,6 +457,8 @@
     combat:{value:'a',code:'KeyA',number:65,ctrl:true},
     'all-combat':{value:'a',code:'KeyA',number:65,ctrl:true},
     'all-units':{value:'u',code:'KeyU',number:85,ctrl:true},
+    'all-vtols':{value:'v',code:'KeyV',number:86,ctrl:true},
+    'rearm-vtols':{value:'r',code:'KeyR',number:82},
     trucks:{value:'T',code:'KeyT',number:84,shift:true},
     stop:{value:'s',code:'KeyS',number:83},base:{value:'b',code:'KeyB',number:66},
     manufacturing:{value:'F1',code:'F1',number:112},research:{value:'F2',code:'F2',number:113},build:{value:'F3',code:'F3',number:114}
@@ -576,15 +580,19 @@
     const b=bounds();if(!game()||!ordersAllowed()||!b||![x,y].every(Number.isFinite)||x<b.left||x>=b.right||y<b.top||y>=b.bottom||hit(x,y)!=='world')return Promise.resolve(false);
     return new Promise(resolve=>{const job={kind:'click',x,y,button,ctrl,resolve,nonce:++facadeSerial};if(!enqueue(job))resolve(false);});
   }
+  function nativeAltClick(x,y){
+    const b=bounds();if(!game()||!ordersAllowed()||!b||![x,y].every(Number.isFinite)||hit(x,y)!=='world')return Promise.resolve(false);
+    return new Promise(resolve=>{if(!enqueue({kind:'click',x,y,button:0,ctrl:false,alt:true,resolve,nonce:++facadeSerial}))resolve(false);});
+  }
   window.__kalaWarzoneTouch={version:70,ready:true,report,releaseAll,resumeInput:pump,isGestureActive:()=>report().gestureActive,
-    nativeSelectionBounds,nativeBoxSelect,nativeWorldClick,nativeSelectVisibleTrucks,armySteeringState,nativeMenuClick:(x,y,ctrl=false)=>nativeWorldClick(x,y,ctrl),
+    nativeSelectionBounds,nativeBoxSelect,nativeWorldClick,nativeAltClick,rearmVtols:()=>{releaseAll();holdCombatSelection('vtols');return command('rearm-vtols');},nativeSelectVisibleTrucks,armySteeringState,nativeMenuClick:(x,y,ctrl=false)=>nativeWorldClick(x,y,ctrl),
     nativeUiClick:(x,y)=>nativeWorldClick(x,y),nativeClick:(x,y,button=0)=>nativeWorldClick(x,y,false,button),
     nativeSelectClick:(x,y,add=false)=>{manualSelectionRevision++;return nativeWorldClick(x,y,add);},
     queuedClick:(x,y)=>nativeWorldClick(x,y,true),nativeMove:(x,y,buttons=0)=>worldReady()&&(ordersAllowed()||buttons===0)&&mouse('pointermove',{x,y},-1,buttons),
     nativePressKey:(value,code,number,shift=false)=>enqueue({kind:'key',value,code,number,shift}),
     isBattlefieldPoint:(x,y)=>hit(x,y)==='world',setHeaderMenuState,prepareHeaderMenu,closeHelp,
     cancelFacilityNavigation:()=>{},activateFooterBuild:()=>ordersAllowed()&&prepareHeaderMenu('commands')&&window.__warzoneCommands?.toggle('build'),
-    selectAllCombat:()=>command('combat'),selectAllUnits:()=>command('all-units'),selectAllTrucks:()=>command('trucks'),
+    selectAllCombat:()=>command('combat'),selectAllUnits:()=>command('all-units'),selectAllVtols:()=>{releaseAll();resetCombatMode();holdCombatSelection('vtols');return command('all-vtols');},selectAllTrucks:()=>command('trucks'),
     stopSelected:()=>command('stop'),jumpToBase:()=>command('base'),
     toggleCombatLock,
     toggleRepairPolicy,refreshRepairPolicy,resetRepairPolicy,

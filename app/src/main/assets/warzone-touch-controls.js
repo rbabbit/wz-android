@@ -265,6 +265,7 @@
       button,
       buttons,
       ctrlKey: state.queueModifierHeld,
+      altKey: Boolean(state.altModifierHeld),
       shiftKey: false,
       pressure: buttons ? 0.5 : 0
     });
@@ -356,7 +357,14 @@
     clearTimeout(state.clickTimer); state.clickFrame = null; state.clickTimer = null;
     for(const job of [state.clickJob,...state.clickQueue])job?.resolve?.(false);
     state.clickQueue.length = 0; state.clickJob = null;
-    releaseMouse();
+    releaseMouse(); setAltModifier(false);
+  }
+
+  function setAltModifier(down) {
+    if (Boolean(state.altModifierHeld) === down) return;
+    state.altModifierHeld = down;
+    if (down) state.heldKeys.add('AltLeft'); else state.heldKeys.delete('AltLeft');
+    dispatchKey('Alt','AltLeft',18,down,false,false,1);
   }
 
   function setQueueModifier(down, force = false) {
@@ -370,7 +378,7 @@
     if (state.panRelease || state.clickJob || state.clickFrame !== null || state.clickTimer !== null) return;
     if(!state.clickQueue.length){pumpPointerQueue();return;}
     const job = state.clickJob = state.clickQueue.shift();
-    focusCanvas(); releaseMouse(); setQueueModifier(job.ctrl, job.ctrl);
+    focusCanvas(); releaseMouse(); setQueueModifier(job.ctrl, job.ctrl); setAltModifier(Boolean(job.alt));
     mouseMove(job.x, job.y, 0);
     if(job.box){
       const down=()=>{
@@ -410,7 +418,7 @@
         if (state.clickJob !== job) return;
         releaseMouse(job.x, job.y);
         if (!state.queueMode && job.ctrl) setQueueModifier(false);
-        clickStep(()=>{state.clickJob=null;job.resolve?.(true);window.dispatchEvent(new CustomEvent('warzone-native-input-finished'));pumpClicks();},job.ui?1:2);
+        clickStep(()=>{setAltModifier(false);state.clickJob=null;job.resolve?.(true);window.dispatchEvent(new CustomEvent('warzone-native-input-finished'));pumpClicks();},job.ui?1:2);
       });
     };
     // Known widget coordinates do not need a terrain-picking frame before
@@ -430,6 +438,19 @@
   function nativeWorldClick(x,y,ctrl=false,button=0){
     if(!canvas()||!state.battleActive)return Promise.resolve(false);
     return new Promise(resolve=>{state.clickQueue.push({button,x,y,ctrl,resolve});pumpClicks();});
+  }
+  function nativeAltClick(x,y) {
+    if (!canvas() || !state.battleActive || !isBattlefieldPoint(x,y)) return Promise.resolve(false);
+    return new Promise(resolve=>{state.clickQueue.push({button:0,x,y,ctrl:false,alt:true,resolve});pumpClicks();});
+  }
+  async function rearmVtols() {
+    if (!canvas() || !state.battleActive || !state.hudVisible) return false;
+    releaseAll(true); holdCombatSelection('vtols');
+    state.rearmKeyHeld = true;
+    dispatchKey('r','KeyR',82,true);
+    await new Promise(resolve=>setTimeout(resolve,80));
+    dispatchKey('r','KeyR',82,false);state.rearmKeyHeld=false;
+    return state.battleActive;
   }
 
   function nativeBoxSelect(left,top,right,bottom,add=false){
@@ -538,6 +559,7 @@
       repeat: false,
       shiftKey,
       ctrlKey,
+      altKey: Boolean(state.altModifierHeld),
       location,
       keyCode,
       which: keyCode
@@ -641,6 +663,12 @@
     const selected = ctrlShortcut("a", "KeyA", 65);
     if (selected) state.selectAlls += 1;
     return selected;
+  }
+
+  function selectAllVtols() {
+    if (!state.battleActive || !state.hudVisible) return false;
+    releaseAll(true); resetCombatMode(); holdCombatSelection('vtols');
+    return ctrlShortcut('v', 'KeyV', 86);
   }
 
   function selectAllUnits() {
@@ -3123,7 +3151,7 @@
     } else if (!canceled && !gesture.moved && window.QuickTowers?.place(gesture.x, gesture.y)) {
       state.taps += 1;
     } else if (!canceled && !gesture.moved && isBattlefieldPoint(gesture.x, gesture.y)
-        && placePatrol(gesture.x, gesture.y)) {
+        && (window.WarzoneVtolControls?.place(gesture.x, gesture.y) || placePatrol(gesture.x, gesture.y))) {
       state.taps += 1;
     } else if (!canceled && !gesture.moved && isBattlefieldPoint(gesture.x,gesture.y)
         && window.WarzoneRewards?.handleTap?.(gesture.x,gesture.y)) {
@@ -3171,6 +3199,7 @@
   }
 
   function releaseAll(clearModes = false, cancelTool = true) {
+    if(state.rearmKeyHeld){dispatchKey('r','KeyR',82,false);state.rearmKeyHeld=false;}
     cancelFacilityNavigation();
     cancelFramePan();
     window.__warzoneCommands?.cancelLinePlacement?.();
@@ -3370,7 +3399,7 @@
     tapFrontend,
     faceOpponent,
     selectAllCombat,
-    selectAllUnits,
+    selectAllUnits, selectAllVtols,
     selectAllTrucks,
     toggleCombatLock,
     toggleRepairPolicy, refreshRepairPolicy, resetRepairPolicy, bindTouchCommand, compactToolbar,
@@ -3382,7 +3411,7 @@
     jumpToBase,
     nativeClick: (x, y, button = 0) => click(button, x, y),
     nativeSelectClick: (x,y,add=false)=>{state.manualSelectionRevision += 1;cancelConstructorSelection();return click(0,x,y,add);},
-    nativeWorldClick,nativeBoxSelect,nativeSelectionBounds,nativeSelectVisibleTrucks,armySteeringState,
+    nativeWorldClick,nativeAltClick,rearmVtols,nativeBoxSelect,nativeSelectionBounds,nativeSelectVisibleTrucks,armySteeringState,
     isBattlefieldPoint,
     nativeMenuClick,
     nativeUiClick,

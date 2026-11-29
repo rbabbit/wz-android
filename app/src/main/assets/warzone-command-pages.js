@@ -57,6 +57,7 @@
     'incompatible-design':'These components are incompatible. Try another combination.',
     'factory-incompatible':'This factory cannot produce the design. Check factory type and modules.',
     'factory-missing':'Build and complete a factory first.',
+    'vtol-disabled':'VTOL production is disabled by this game’s rules.',
     'template-unavailable':'This unit is no longer available. Check its researched components.',
     'unit-capacity':'Waiting for unit capacity',
     'production-changed':polishedTowers?'Manufacturing has changed. Check the updated queue.':'Production has changed. Check the updated queue.',
@@ -141,9 +142,10 @@
     if(reply.action==='state'&&reply.ok){const before=state.snapshot;
       if(polishedTowers)reconcileManufacturingDisplay(before,reply.result);
       if(before&&reply.result.gameTime<before.gameTime){cancelDemolish();state.siteNumbers.clear();state.truckSelectionCache?.clear();state.modulePending?.clear();state.buildSelectionView='';window.WarzoneBuildDisplay?.reset();cancelPlacement();state.nativeToolReady=false;state.nativeItem='';renderSidebar();}
-      const changed=before&&(before.buildings.map(b=>b.id).join()!==reply.result.buildings.map(b=>b.id).join()||before.parts.join()!==reply.result.parts.join()||JSON.stringify(before.factories.map(f=>[f.id,f.ready,f.modules,f.templates]))!==JSON.stringify(reply.result.factories.map(f=>[f.id,f.ready,f.modules,f.templates]))||JSON.stringify(before.templates)!==JSON.stringify(reply.result.templates));
+      const vtolChanged=Boolean(before)&&JSON.stringify([before.vtol?.factoryLimit,before.vtol?.factoryAvailable,before.vtol?.propulsionAvailable,before.vtol?.factories])!==JSON.stringify([reply.result.vtol?.factoryLimit,reply.result.vtol?.factoryAvailable,reply.result.vtol?.propulsionAvailable,reply.result.vtol?.factories]);
+      const changed=before&&(vtolChanged||before.buildings.map(b=>b.id).join()!==reply.result.buildings.map(b=>b.id).join()||before.parts.join()!==reply.result.parts.join()||JSON.stringify(before.factories.map(f=>[f.id,f.ready,f.modules,f.templates]))!==JSON.stringify(reply.result.factories.map(f=>[f.id,f.ready,f.modules,f.templates]))||JSON.stringify(before.templates)!==JSON.stringify(reply.result.templates));
       const designChanged=campaign&&(!before||before.hasHQ!==reply.result.hasHQ||before.parts.join()!==reply.result.parts.join()||reply.result.gameTime<before.gameTime);
-      state.snapshot=reply.result;if(designChanged)invalidateCampaignDesign(false,Boolean(before&&reply.result.gameTime<before.gameTime));reconcileModuleRequests();window.__blockNightResearch?.acceptQueues?.(reply.result.researchQueues,reply.result.gameTime,Boolean(before&&reply.result.gameTime<before.gameTime));if(before&&before.parts.join()!==reply.result.parts.join())syncDesignParts();else if(designChanged&&state.page==='design')validateDraft();updateHUD();refreshLive(false);if(changed&&['build','saved','factory'].includes(state.page))render();if(changed&&state.buildOpen)renderSidebar();}
+      state.snapshot=reply.result;if(designChanged)invalidateCampaignDesign(false,Boolean(before&&reply.result.gameTime<before.gameTime));reconcileModuleRequests();window.__blockNightResearch?.acceptQueues?.(reply.result.researchQueues,reply.result.gameTime,Boolean(before&&reply.result.gameTime<before.gameTime));if(before&&before.parts.join()!==reply.result.parts.join())syncDesignParts();else if((designChanged||vtolChanged)&&state.page==='design')validateDraft();updateHUD();refreshLive(false);if(changed&&['build','saved','factory'].includes(state.page)||vtolChanged&&state.page==='design')render();if(changed&&state.buildOpen)renderSidebar();}
     if(reply.action==='state'&&reply.ok&&polishedTowers)window.WarzoneBuildDisplay?.setFacilityTargets?.(reply.result.facilityTargets||[],reply.result.facilityBlockers||[],state.catalog);
     if(!reply.ok)state.rejects++;
     pending.resolve(reply);flush(true);
@@ -168,6 +170,20 @@
     return (state.catalog?.buildings||[]).filter(b=>live.has(b.id)&&(!native||native.includes(b.id))).map(b=>({...b,power:live.get(b.id).power}));}
   function availableParts(group){const available=new Set(state.snapshot?.parts||[]);
     return (state.catalog?.components[group]||[]).filter(p=>available.has(p.id));}
+  function isVtolDesign(d){return Boolean(d&&(/vtol|v-tol/i.test(d.propulsion||'')||findPart(d.propulsion)?.propulsionType==='Lift'));}
+  function vtolDisabled(){const s=state.snapshot?.vtol;return Boolean(s&&s.factoryLimit===0&&!s.factories.length);}
+  function vtolManufacturingProblem(d){
+    if(!isVtolDesign(d))return '';
+    const s=state.snapshot?.vtol;if(!s)return '';
+    if(vtolDisabled())return reason('vtol-disabled');
+    if(!s.propulsionAvailable)return 'Research VTOL propulsion in this game first.';
+    if(!s.factoryAvailable&&!s.factories.length)return 'Research the VTOL factory in this game first.';
+    if(!s.factories.length)return 'Build and complete a VTOL factory. Aircraft cannot be built in vehicle factories.';
+    if(!(state.snapshot.factories||[]).some(f=>f.ready&&factoryFamily(f)==='vtol'&&designFitsFactory(d,f)))return 'Add factory modules to a VTOL factory for this aircraft body.';
+    return '';
+  }
+  function canUseBlueprint(d){return availableDesign(d)&&!vtolManufacturingProblem(d);}
+  function blueprintStatus(d){return vtolManufacturingProblem(d)||(!availableDesign(d)?'Research required this game':'');}
   function findPart(id){return Object.values(state.catalog?.components||{}).flat().find(p=>p.id===id);}
   function availableDesign(d){const parts=new Set(state.snapshot?.parts||[]);return Boolean(d.factoryTemplate&&state.snapshot?.templates?.some(t=>templateParts(t)===templateParts(d)))||[d.body,d.propulsion,...d.turrets].every(id=>parts.has(id));}
 
@@ -764,7 +780,21 @@
     }
     if(polishedTowers&&state.page==='saved'&&state.libraryReveal){const reveal=state.libraryReveal;state.libraryReveal=null;revealLibraryRow(reveal.id,reveal.focus);}
     if(polishedTowers&&state.page==='design'&&state.designRevealPart){state.designRevealPart=false;const picker=content.querySelector('.wt-design-picker .wt-parts-grid');revealPanelItem(picker?.querySelector('.wt-part.active'),picker);}
-    element('wt-command-notice').textContent=state.notice;
+    element('wt-command-notice').textContent=state.notice||vtolProductionMessage();
+  }
+  function vtolProductionMessage(){
+    const s=state.snapshot?.vtol;
+    const design=state.page==='design'?state.draft:null;
+    const factory=state.page==='factory'?state.snapshot?.factories.find(f=>f.id===state.factory):null;
+    const flying=design&&(/vtol|v-tol/i.test(design.propulsion)||findPart(design.propulsion)?.propulsionType==='Lift');
+    if(!s||!flying&&factoryFamily(factory||{kind:''})!=='vtol')return '';
+    if(vtolDisabled())return reason('vtol-disabled');
+    if(!s.propulsionAvailable)return 'Research VTOL propulsion in this game first.';
+    if(!s.factoryAvailable&&!s.factories.length)return 'Research the VTOL factory in this game first.';
+    if(!s.factories.length)return 'Build and complete a VTOL factory. Aircraft cannot be built in vehicle factories.';
+    if(design&&!state.snapshot.factories.some(f=>f.ready&&factoryFamily(f)==='vtol'&&designFitsFactory(design,f)))return 'Add factory modules to a VTOL factory for this aircraft body.';
+    if(!s.pads.length)return 'Build a VTOL rearming pad so aircraft can reload their ammunition.';
+    return '';
   }
   function renderBuild(){
     const items=availableBuildings().filter(b=>(state.category==='ALL'||b.category===state.category)&&b.name.toLowerCase().includes(state.search.toLowerCase()));
@@ -777,7 +807,7 @@
   function selectOptions(group,selected,placeholder){return `<option value="">${placeholder}</option>`+availableParts(group).map(p=>`<option value="${esc(p.id)}" ${p.id===selected?'selected':''}>${esc(p.name)}</option>`).join('');}
   function turretOptions(selected){return '<option value="">Choose weapon or system</option>'+['Weapon','Construct','Repair','Sensor','ECM','Brain'].map(g=>{
     const parts=availableParts(g);return parts.length?`<optgroup label="${g}">${parts.map(p=>`<option value="${esc(p.id)}" ${p.id===selected?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`:'';}).join('');}
-  function componentButton(p,slot){return button(`${image(p)}<strong>${esc(p.name)}</strong><small>${p.group==='Body'?`${p.hitpoints} HP · ${p.slots} SLOT${p.slots===1?'':'S'}`:p.group==='Propulsion'?esc(p.propulsionType||'MOBILITY'):`${p.power} POWER`}</small>`,`data-part="${esc(p.id)}" data-slot="${slot}"`,(slot==='body'?state.draft.body:slot==='propulsion'?state.draft.propulsion:state.draft.turrets[Number(slot)])===p.id?'wt-part active':'wt-part');}
+  function componentButton(p,slot){const blocked=slot==='propulsion'&&isVtolDesign({propulsion:p.id})&&vtolDisabled();return button(`${image(p)}<strong>${esc(p.name)}</strong><small>${blocked?esc(reason('vtol-disabled')):p.group==='Body'?`${p.hitpoints} HP · ${p.slots} SLOT${p.slots===1?'':'S'}`:p.group==='Propulsion'?esc(p.propulsionType||'MOBILITY'):`${p.power} POWER`}</small>`,`data-part="${esc(p.id)}" data-slot="${slot}"${blocked?' disabled aria-disabled="true"':''}`,(slot==='body'?state.draft.body:slot==='propulsion'?state.draft.propulsion:state.draft.turrets[Number(slot)])===p.id?'wt-part active':'wt-part');}
   function unitParts(d){const equipment=d.turrets||(d.weapons?.length?d.weapons:[d.construct,d.sensor,d.repair,d.brain,d.ecm].filter(id=>findPart(id)));return `<div class="wt-unit-parts">${[d.body,d.propulsion,...equipment].filter(Boolean).map(id=>`<span title="${esc(findPart(id)?.name||id)}">${image(findPart(id))}</span>`).join('')}</div>`;}
   function renderDesign(){
     const d=state.draft,b=findPart(d.body),slots=Math.min(3,b?.slots||1),slot=state.designStep;
@@ -795,10 +825,10 @@
     return `${state.confirmNew?`<div class="wt-draft-confirm"><span>Discard unsaved changes and start a new design?</span>${button('DISCARD CHANGES','data-action="discard-draft"')}${button('KEEP EDITING','data-action="keep-draft"','wt-primary')}</div>`:''}<div class="wt-compact-design"><nav class="wt-design-slots" aria-label="Design components">${steps.map(([key,n,label,id])=>button(`${image(findPart(id)||{group:key==='body'?'Body':key==='propulsion'?'Propulsion':'Weapon'})}<span><small>${label}</small><strong>${esc(findPart(id)?.name||'Choose component')}</strong></span><span class="wt-slot-chevron" aria-hidden="true">⌄</span>`,`data-step="${key}" aria-pressed="${active===key}"`,active===key?'wt-step active':'wt-step')).join('')}</nav><section class="wt-design-picker"><h2>Choose ${active==='body'?'body':active==='propulsion'?'propulsion':Number(active)>0?'extra weapon':'weapon / system'}</h2><div class="wt-parts-grid">${Number(active)>0?button('EMPTY SLOT',`data-part="" data-slot="${active}"`,'wt-part'):''}${parts.map(p=>button(`${image(p)}<strong>${esc(p.name)}</strong><small>${esc(p.group==='Body'?p.size||'BODY':p.group==='Propulsion'?p.propulsionType||'PROPULSION':p.group)}</small>`,`data-part="${esc(p.id)}" data-slot="${active}"`,(active==='body'?d.body:active==='propulsion'?d.propulsion:d.turrets[Number(active)])===p.id?'wt-part active':'wt-part')).join('')||'<p class="wt-empty">Research components in TECH to unlock more choices.</p>'}</div></section><div class="wt-design-summary wt-compact-save"><p id="wt-design-valid" role="status" aria-live="polite">${esc(status)}</p><form id="wt-design-form"><label for="wt-design-name-button">Unit name</label><button type="button" id="wt-design-name-button" data-action="rename-design" aria-haspopup="dialog"${busy?' disabled':''}>${esc(d.name||'Name your unit')}</button><input id="wt-design-name" type="hidden" value="${esc(d.name)}"><select id="wt-design-body" hidden tabindex="-1">${selectOptions('Body',d.body,'Choose body')}</select><select id="wt-design-propulsion" hidden tabindex="-1">${selectOptions('Propulsion',d.propulsion,'Choose propulsion')}</select>${Array.from({length:slots},(_,i)=>`<select hidden tabindex="-1" data-turret="${i}">${turretOptions(d.turrets[i]||'')}</select>`).join('')}</form><span id="wt-blueprint-name" hidden>${esc(d.name||'New design')}</span>${button(busy?'SAVING…':editing?'SAVE CHANGES':'SAVE BLUEPRINT','data-action="save-design" id="wt-save-design"'+(!state.validation?.ok||busy?' disabled':''),'wt-primary')}${editing?button('SAVE AS NEW','data-action="save-as-new" id="wt-save-as-new"'+(!state.validation?.ok||busy?' disabled':''),'wt-subtle'):''}${button('New design','data-action="new-design"','wt-subtle')}</div></div>`;
   }
   function renderCompactSaved(){
-    return `<div class="wt-compact-library"><p class="wt-library-note">Saved on this phone. Research components again in each battle.</p><div class="wt-card-grid">${state.saved.map(d=>`<article class="wt-command-card wt-library-row" data-library-id="${esc(d.id)}">${recipeArtwork(d)}<div class="wt-library-copy"><h2>${esc(d.name)}</h2><p>${esc(recipeDescription(d))}</p><small>${availableDesign(d)?powerCost(d.cost):'Research required this game'}</small></div><div class="wt-card-actions">${state.deletePending===d.id?`<span>Delete this design?</span>${button('DELETE',`data-confirm-delete="${esc(d.id)}"`)}${button('CANCEL',`data-cancel-delete="${esc(d.id)}"`,'wt-subtle')}`:`${!d.factoryTemplate||[d.body,d.propulsion,...d.turrets].every(id=>findPart(id))?button('EDIT',`data-edit="${esc(d.id)}"`,'wt-subtle'):''}${button('USE',`data-produce-design="${esc(d.id)}"`+(availableDesign(d)?'':' disabled'),'wt-primary')}${button('DELETE',`data-delete="${esc(d.id)}"`,'wt-subtle')}`}</div></article>`).join('')||'<p class="wt-empty">No saved blueprints yet. Open Design to create one.</p>'}</div></div>`;
+    return `<div class="wt-compact-library"><p class="wt-library-note">Saved on this phone. Research components again in each battle.</p><div class="wt-card-grid">${state.saved.map(d=>`<article class="wt-command-card wt-library-row" data-library-id="${esc(d.id)}">${recipeArtwork(d)}<div class="wt-library-copy"><h2>${esc(d.name)}</h2><p>${esc(recipeDescription(d))}</p><small>${blueprintStatus(d)?esc(blueprintStatus(d)):powerCost(d.cost)}</small></div><div class="wt-card-actions">${state.deletePending===d.id?`<span>Delete this design?</span>${button('DELETE',`data-confirm-delete="${esc(d.id)}"`)}${button('CANCEL',`data-cancel-delete="${esc(d.id)}"`,'wt-subtle')}`:`${!d.factoryTemplate||[d.body,d.propulsion,...d.turrets].every(id=>findPart(id))?button('EDIT',`data-edit="${esc(d.id)}"`,'wt-subtle'):''}${button('USE',`data-produce-design="${esc(d.id)}"`+(canUseBlueprint(d)?'':' disabled'),'wt-primary')}${button('DELETE',`data-delete="${esc(d.id)}"`,'wt-subtle')}`}</div></article>`).join('')||'<p class="wt-empty">No saved blueprints yet. Open Design to create one.</p>'}</div></div>`;
   }
   function renderSaved(){if(polishedTowers)return renderCompactSaved();return `<div class="wt-page-intro"><p>Your designs and factory templates stay saved on this phone between games and app restarts. Components must be researched in the current battle to produce them.</p>${button('NEW DESIGN','data-action="new-design"','wt-primary')}</div>
-    <div class="wt-card-grid">${state.saved.map(d=>`<article class="wt-command-card">${unitParts(d)}<div><h2>${esc(d.name)}</h2><p>${esc(findPart(d.body)?.name||d.body)} · ${esc(findPart(d.propulsion)?.name||d.propulsion)}</p><p>${availableDesign(d)?powerCost(d.cost):'Research required this game'}</p></div><div class="wt-card-actions">${!d.factoryTemplate||[d.body,d.propulsion,...d.turrets].every(id=>findPart(id))?button('EDIT',`data-edit="${esc(d.id)}"`):'<span>FACTORY TEMPLATE · SAVED ON PHONE</span>'}${button(d.factoryTemplate?'USE TEMPLATE':'CHOOSE FACTORY',`data-produce-design="${esc(d.id)}"`+(availableDesign(d)?'':' disabled'),'wt-primary')}${state.deletePending===d.id?'<p>Delete this saved design?</p>'+button('DELETE PERMANENTLY',`data-confirm-delete="${esc(d.id)}"`)+button('CANCEL',`data-cancel-delete="${esc(d.id)}"`):button('DELETE',`data-delete="${esc(d.id)}"`,'wt-subtle')}</div></article>`).join('')||'<p class="wt-empty">No saved designs yet. Open DESIGN to create your first blueprint.</p>'}</div>`;}
+    <div class="wt-card-grid">${state.saved.map(d=>`<article class="wt-command-card">${unitParts(d)}<div><h2>${esc(d.name)}</h2><p>${esc(findPart(d.body)?.name||d.body)} · ${esc(findPart(d.propulsion)?.name||d.propulsion)}</p><p>${blueprintStatus(d)?esc(blueprintStatus(d)):powerCost(d.cost)}</p></div><div class="wt-card-actions">${!d.factoryTemplate||[d.body,d.propulsion,...d.turrets].every(id=>findPart(id))?button('EDIT',`data-edit="${esc(d.id)}"`):'<span>FACTORY TEMPLATE · SAVED ON PHONE</span>'}${button(d.factoryTemplate?'USE TEMPLATE':'CHOOSE FACTORY',`data-produce-design="${esc(d.id)}"`+(canUseBlueprint(d)?'':' disabled'),'wt-primary')}${state.deletePending===d.id?'<p>Delete this saved design?</p>'+button('DELETE PERMANENTLY',`data-confirm-delete="${esc(d.id)}"`)+button('CANCEL',`data-cancel-delete="${esc(d.id)}"`):button('DELETE',`data-delete="${esc(d.id)}"`,'wt-subtle')}</div></article>`).join('')||'<p class="wt-empty">No saved designs yet. Open DESIGN to create your first blueprint.</p>'}</div>`;}
   function templateEquipment(d){return d.turrets?.length?d.turrets.slice():d.weapons?.length?d.weapons.slice():[d.construct,d.repair,d.brain,d.ecm,d.sensor].filter(id=>id&&!/null/i.test(id)).slice(0,1);}
   function templateParts(d){return JSON.stringify([d.body,d.propulsion,templateEquipment(d)]);}
   function saveTemplate(id){
@@ -1046,6 +1076,7 @@
     target.innerHTML=html;target._html=html;const list=target.querySelector('.wt-factory-queue-list');if(list)list.scrollTop=top;
   }
   function handlePanelBack(){
+    if(window.WarzoneVtolControls?.handleBack())return true;
     if(playersState.nativeMenu||playersState.pending){void navigatePlayers('close');return true;}
     if(state.page==='players'){void close();return true;}
     if(state.designRename){finishDesignRename(false);return true;}
@@ -1087,7 +1118,7 @@
     if(cyborg)return /cyborg/i.test(f.kind);
     if(/cyborg/i.test(f.kind)||flying!==/vtol/i.test(f.kind))return false;
     const size=['LIGHT','MEDIUM','HEAVY','SUPER HEAVY'].indexOf(findPart(d.body)?.size);
-    return /vtol/i.test(f.kind)||size<0||size<=Number(f.modules||0);
+    return size<0||size<=Number(f.modules||0)||/vtol/i.test(f.kind)&&size===3&&Number(f.modules||0)>=2;
   }
   function productionCard(d,native){
     const researched=native||!polishedTowers||availableDesign(d),compatible=(native||designFitsFactory(d,state.snapshot.factories.find(f=>f.id===state.factory)))&&researched;
@@ -1929,19 +1960,20 @@
   }
   function designStatus(){
     const r=state.validation,busy=state.saving.has(state.draft.id),label=element('wt-design-valid');
-    const campaignLocked=campaign&&state.snapshot?.hasHQ===false;
-    if(label)label.textContent=campaignLocked?reason('hq-required'):r?.ok?`POWER ${r.result.cost} · BUILD POINTS ${r.result.points}`:r?reason(r.reason):'Choose components to validate your design.';
-    for(const id of ['wt-save-design','wt-save-as-new']){const b=element(id);if(b)b.disabled=!r?.ok||busy||campaignLocked;}
+    const campaignLocked=campaign&&state.snapshot?.hasHQ===false,vtolLocked=isVtolDesign(state.draft)&&vtolDisabled();
+    if(label)label.textContent=campaignLocked?reason('hq-required'):vtolLocked?reason('vtol-disabled'):r?.ok?`POWER ${r.result.cost} · BUILD POINTS ${r.result.points}`:r?reason(r.reason):'Choose components to validate your design.';
+    for(const id of ['wt-save-design','wt-save-as-new']){const b=element(id);if(b)b.disabled=!r?.ok||busy||campaignLocked||vtolLocked;}
   }
   function payload(d){return {...d,turrets:d.turrets[0]?d.turrets.filter(Boolean):[]};}
   function validateDraft(){
     clearTimeout(validationTimer);state.validation=null;const version=++state.validationSerial,draft=payload(JSON.parse(JSON.stringify(state.draft))),context=state.designContextSerial;designStatus();
     if(campaign&&state.snapshot?.hasHQ===false){state.validation={ok:false,reason:'hq-required'};designStatus();return;}
+    if(isVtolDesign(draft)&&vtolDisabled()){state.validation={ok:false,reason:'vtol-disabled'};designStatus();return;}
     if(!draft.name.trim()||!draft.body||!draft.propulsion||!draft.turrets.length)return;
     validationTimer=setTimeout(()=>send('validate-design',{design:draft}).then(r=>{if(version!==state.validationSerial||draft.id!==state.draft.id||campaign&&(context!==state.designContextSerial||state.snapshot?.hasHQ===false))return;state.validation=r;designStatus();}),220);
   }
   function saveDesign(asNew=false){
-    readDraft();const sourceId=state.draft.id;if(state.saving.has(sourceId)||!state.validation?.ok||campaign&&state.snapshot?.hasHQ===false)return;
+    readDraft();if(isVtolDesign(state.draft)&&vtolDisabled()){notify(reason('vtol-disabled'));return;}const sourceId=state.draft.id;if(state.saving.has(sourceId)||!state.validation?.ok||campaign&&state.snapshot?.hasHQ===false)return;
     const draft=payload(JSON.parse(JSON.stringify(state.draft))),version=state.validationSerial,context=state.designContextSerial;
     if(asNew)draft.id=`design-${Date.now()}-${++state.serial}`;
     if(!state.saved.some(d=>d.id===draft.id)&&state.saved.length>=blueprintLimit){notify('The blueprint library is full. Delete a design first.');return;}
@@ -1992,7 +2024,7 @@
     else if(d.delete){state.deletePending=d.delete;if(polishedTowers)state.libraryReveal={id:d.delete,focus:'[data-cancel-delete]'};render();if(!polishedTowers){const c=element('wt-page-content'),b=c?.querySelector('[data-cancel-delete]');if(b)c.scrollTop+=Math.max(0,b.getBoundingClientRect().bottom-c.getBoundingClientRect().bottom);}}
     else if(d.cancelDelete){state.deletePending='';if(polishedTowers)state.libraryReveal={id:d.cancelDelete,focus:'[data-delete]'};render();}
     else if(d.confirmDelete){const index=state.saved.findIndex(s=>s.id===d.confirmDelete);state.deletePending='';if(!persistDesign(d.confirmDelete,null))notify('Could not delete from this device. Your design was kept.');if(polishedTowers)state.libraryReveal={id:state.saved[Math.min(index,state.saved.length-1)]?.id,focus:'[data-delete]'};render();}
-    else if(d.produceDesign){state.selected=d.produceDesign;const design=state.saved.find(s=>s.id===d.produceDesign),factories=state.snapshot.factories.filter(f=>f.ready&&designFitsFactory(design,f));if(!factories.some(f=>f.id===state.factory)&&factories.length)state.factory=factories[0].id;open('factory');}
+    else if(d.produceDesign){const design=state.saved.find(s=>s.id===d.produceDesign);if(!design)return;const problem=vtolManufacturingProblem(design);if(problem){notify(problem);return;}state.selected=d.produceDesign;const factories=state.snapshot.factories.filter(f=>f.ready&&designFitsFactory(design,f));if(!factories.some(f=>f.id===state.factory)&&factories.length)state.factory=factories[0].id;state.factorySelectionFromLibrary='';state.factoryRecipeKey=templateParts(design);open('factory');}
     else if(d.saveTemplate){saveTemplate(d.saveTemplate);}
     else if(d.produce||d.produceTemplate){
       if(polishedTowers)queueProduction(b);

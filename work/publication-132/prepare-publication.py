@@ -1,0 +1,13 @@
+from pathlib import Path
+import json,re,datetime
+R=Path.cwd();Q=R/'work/publication-132';A=json.loads((R/'work/errors-art-132/DELIVERY.json').read_text());P=json.loads((Q/'play-BUILD.json').read_text());S=json.loads((R/'work/errors-art-132/SOURCE.json').read_text())
+D={'smallAPK':A,'playAAB':P,'completeSource':S['completeSource'],'completeSourceBytes':S['bytes'],'completeSourceSHA256':S['sha256']};(Q/'DELIVERY.json').write_text(json.dumps(D,indent=2))
+(Q/'VERIFICATION.json').write_text(json.dumps({'version':'0.99.132','versionCode':95000232,'APK':A,'playBundle':P,'completeSource':S,'testsRun':False,'emulatorUsed':False,'runtimeVerified':False,'userAuthorizedExactDeliveredAPKPublication':True,'priorSigningCertificatesRetained':True,'externalDataManifestUnchanged':True},indent=2))
+s=(R/'work/publication-130/publish-approved.py').read_text();s=s.replace('work/publication-130','work/publication-132').replace('work/direct-data-130','work/publication-132').replace('099130','099132').replace('95000230','95000232').replace('0.99.130','0.99.132').replace('287381144',str(A['bytes'])).replace('6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40',A['sha256']).replace('userConfirmedExactSmallAPKDownloadedGameData','userAuthorizedExactDeliveredAPKPublication').replace('exact user-tested small130','exact user-authorized small132')
+s=s.replace('Small287 MB installer with verified resumable665 MiB startup game data. Retains multiplayer connection fixes and all game modes. Google Play uses its separate full asset-delivery bundle.','Small287.38 MB installer; simplified build previews/menu rows, log-only technical errors and corrected Heavy Gunner art. Existing startup data/network fixes retained. No new gameplay tests; full Google Play bundle supplied separately.')
+s=s.replace("# Retain the previous immutable APK", "publish=publish.replace('userConfirmedExactAPKWorks=True','userAuthorizedExactDeliveredAPKPublication=True,runtimeVerified=False')\n # Retain the previous immutable APK")
+(Q/'publish-approved.py').write_text(s)
+s=(R/'work/publication-130/publish-sf.py').read_text();s=s.replace('work/publication-130','work/publication-132').replace('work/direct-data-130','work/publication-132').replace('099130','099132').replace('0.99.130','0.99.132').replace('287381144',str(A['bytes'])).replace('6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40',A['sha256'])
+s=re.sub(r"README='''.*?'''", "README=(Q/'README.md').read_text()",s,count=1,flags=re.S)
+(Q/'publish-sf.py').write_text(s)
+print(json.dumps({'publicationMetadataPrepared':True,'APKBytes':A['bytes'],'APKHash':A['sha256'],'fullPlayAABBytes':P['bytes']}))

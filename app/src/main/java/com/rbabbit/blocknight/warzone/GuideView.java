@@ -25,6 +25,7 @@ final class GuideView extends LinearLayout {
         WarTable.install(this);
 
         browser = new WebView(context);
+        browser.addJavascriptInterface(new GameLanguage.Bridge(context), "WarzoneLanguageAndroid");
         browser.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         WebSettings settings = browser.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -57,7 +58,7 @@ final class GuideView extends LinearLayout {
         });
         android.widget.LinearLayout header=new android.widget.LinearLayout(context);
         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        android.widget.TextView heading=new android.widget.TextView(context);heading.setText("FIELD GUIDE");heading.setTextSize(22);heading.setTextColor(WarTable.INK);heading.setPadding(24,0,0,0);
+        android.widget.TextView heading=new android.widget.TextView(context);heading.setText(GameLanguage.text("FIELD GUIDE"));heading.setTextSize(22);heading.setTextColor(WarTable.INK);heading.setPadding(24,0,0,0);
         header.addView(heading,new LayoutParams(0,WarTable.dp(context,48),1));
         android.widget.Button back=RewardsView.action(context,android.graphics.Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf"),"BACK",false);
         back.setOnClickListener(v->back());header.addView(back,new LayoutParams(WarTable.dp(context,90),WarTable.dp(context,48)));

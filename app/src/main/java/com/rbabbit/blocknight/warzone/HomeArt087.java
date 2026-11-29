@@ -10,6 +10,7 @@ final class HomeArt087 {
             FFA=6,TOWERS=7,MAZE=8,PROJECT=9,GUIDE=10,HUB=11,ABOUT=12,
             UPDATES=13,SETTINGS=14,EXIT=15;
     private final Bitmap atlas,desk;
+    private final Context context;
     private static final int[][] RECTS={
         {7,23,520,301},{504,65,800,199},{12,348,460,500},{4,491,455,646},
         {466,303,805,422},{851,303,1176,422},{1234,303,1559,422},
@@ -18,6 +19,7 @@ final class HomeArt087 {
         {850,833,1202,918},{1282,833,1479,916},{1477,834,1662,916}};
 
     HomeArt087(Context context) {
+        this.context=context;
         atlas=WarTable.bitmap(context,R.drawable.home_approved_artwork);
         desk=WarTable.bitmap(context,R.drawable.home_responsive_desk_087);
     }
@@ -32,10 +34,12 @@ final class HomeArt087 {
     };}
 
     private final class Sprite extends Drawable {
+        final int id;
         final Rect source;
         final Path mask=new Path();
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         Sprite(int id) {
+            this.id=id;
             int[] b=RECTS[id];source=new Rect(b[0],b[1],b[2],b[3]);
             // These paths mask existing raster edges; they do not redraw artwork.
             float[] points=null;
@@ -60,7 +64,38 @@ final class HomeArt087 {
             canvas.translate(bounds.exactCenterX()-source.width()*scale/2,bounds.exactCenterY()-source.height()*scale/2);
             canvas.scale(scale,scale);canvas.clipPath(mask);
             canvas.drawBitmap(atlas,-source.left,-source.top,paint);
+            localize(canvas);
             canvas.restoreToCount(saved);
+        }
+        private void localize(Canvas canvas) {
+            if(GameLanguage.english()||id==BRAND||id==PROJECT||id==EXIT)return;
+            String[] labels={"Warzone 2100","Home","Single Player","Multiplayer","Campaign","Quick Game","FFA","Towers","Maze Escort","The Project","Guide","Hub","About","Check for updates","Settings","Exit"};
+            String label=GameLanguage.text(labels[id]);if(label.equals(labels[id]))return;
+            // Replace lettering only, retaining the original icons, border and hit geometry.
+            RectF area;
+            if(id==TITLE)area=new RectF(30,35,source.width()-30,source.height()-28);
+            else if(id==SINGLE)area=new RectF(172,30,365,117);
+            else if(id==MULTI)area=new RectF(162,37,403,100);
+            else if(id>=GUIDE)area=new RectF(id==UPDATES?86:id==SETTINGS?80:90,24,source.width()-8,source.height()-22);
+            else if(id==CAMPAIGN)area=new RectF(98,27,282,78);
+            else if(id==QUICK)area=new RectF(136,13,269,86);
+            else if(id==FFA)area=new RectF(133,26,239,78);
+            else if(id==TOWERS)area=new RectF(117,30,269,81);
+            else area=new RectF(152,17,291,96);
+            // Small unlettered regions of the same retained artwork provide the paper texture.
+            Rect patch=id>=GUIDE?new Rect(650,843,665,854):id==SINGLE?new Rect(186,370,200,383):new Rect(690,318,710,328);
+            canvas.drawBitmap(atlas,patch,area,paint);
+            android.text.TextPaint lettering=new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
+            lettering.setColor(id>=GUIDE?0xffeee2bf:0xff211c13);lettering.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));
+            int width=Math.max(1,(int)area.width());android.text.StaticLayout layout=null;
+            for(int size=id>=GUIDE?25:42;size>=12;size--){
+                lettering.setTextSize(size);
+                layout=android.text.StaticLayout.Builder.obtain(label,0,label.length(),lettering,width).setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setIncludePad(false).build();
+                boolean wordsFit=true;
+                for(String word:label.split("\\s+"))if(lettering.measureText(word)>width)wordsFit=false;
+                if(layout.getHeight()<=area.height()&&wordsFit&&(id<GUIDE||layout.getLineCount()==1))break;
+            }
+            int save=canvas.save();canvas.clipRect(area);canvas.translate(area.left,area.top+(area.height()-layout.getHeight())/2);layout.draw(canvas);canvas.restoreToCount(save);
         }
         public void setAlpha(int alpha){paint.setAlpha(alpha);invalidateSelf();}
         public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);invalidateSelf();}

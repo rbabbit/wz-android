@@ -69,7 +69,7 @@ final class PlayGamesView extends FrameLayout {
         status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         LinearLayout.LayoutParams statusParams=new LinearLayout.LayoutParams(-1,-2); statusParams.topMargin=dp(6);
         account.addView(status,statusParams);
-        enabled=new Switch(context); enabled.setText("Enable Play Games"); enabled.setTextSize(12);
+        enabled=new Switch(context); enabled.setText(GameLanguage.text("Enable Play Games")); enabled.setTextSize(12);
         enabled.setTextColor(INK); enabled.setMinHeight(dp(44));
         enabled.setThumbTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{MINT,INK}));
         enabled.setTrackTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{0xFFC17B20,0xFFB7A17B}));
@@ -138,10 +138,10 @@ final class PlayGamesView extends FrameLayout {
         boolean connected=controller.signedIn(),ready=controller.enabled()&&controller.configured()&&!controller.busy();
         String message=controller.status();
         boolean named=connected&&message.startsWith("Connected as ");
-        accountTitle.setText(connected?(named?message.substring(13).replaceFirst("\\.$",""):"Connected"):
-                controller.enabled()?"Not connected":"Play Games is off");
+        accountTitle.setText(GameLanguage.text(connected?(named?message.substring(13).replaceFirst("\\.$",""):"Connected"):
+                controller.enabled()?"Not connected":"Play Games is off"));
         accountTitle.setTextColor(connected?MINT:INK);
-        status.setText(named?"Achievements and rankings sync with your Google profile.":message);
+        status.setText(GameLanguage.text(named?"Achievements and rankings sync with your Google profile.":message));
         connect.setVisibility(connected?GONE:VISIBLE);connect.setEnabled(ready&&!connected);
         for(Button button:tabButtons)button.setEnabled(!controller.busy());
         if(connected!=wasConnected) {
@@ -238,7 +238,7 @@ final class PlayGamesView extends FrameLayout {
                 ProgressBar progress=new ProgressBar(getContext(),null,android.R.attr.progressBarStyleHorizontal);
                 progress.setMax(total);progress.setProgress(steps);progress.setProgressTintList(ColorStateList.valueOf(MINT));
                 progress.setProgressBackgroundTintList(ColorStateList.valueOf(LINE));
-                progress.setContentDescription(steps+" of "+total+" completed");
+                progress.setContentDescription(GameLanguage.text(steps+" of "+total+" completed"));
                 LinearLayout.LayoutParams progressParams=new LinearLayout.LayoutParams(-1,dp(4));progressParams.topMargin=dp(6);
                 copy.addView(progress,progressParams);
             }
@@ -272,7 +272,7 @@ final class PlayGamesView extends FrameLayout {
             TextView caption=text(score.isEmpty()?"View rankings and your best time":"Your best · "+score,12,MUTED);
             LinearLayout.LayoutParams captionParams=new LinearLayout.LayoutParams(-1,-2);captionParams.topMargin=dp(4);
             copy.addView(caption,captionParams);card.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
-            card.setClickable(true);card.setFocusable(true);card.setContentDescription("Open "+name);
+            card.setClickable(true);card.setFocusable(true);card.setContentDescription(GameLanguage.text("Open "+name));
             card.setOnClickListener(v->{requestSerial++;boardId=id;boardName=name;span=2;scoresData=null;renderActiveTab();});
             addCard(list,card);
         }
@@ -369,7 +369,7 @@ final class PlayGamesView extends FrameLayout {
         if(retry!=null)list.addView(button("TRY AGAIN",false,retry),new LinearLayout.LayoutParams(dp(120),dp(44)));
     }
     private Button button(String label,boolean primary,Runnable action) {
-        Button view=new Button(getContext());view.setText(label);view.setAllCaps(false);view.setTextSize(13);view.setTypeface(face);
+        Button view=new Button(getContext());view.setText(GameLanguage.text(label));view.setAllCaps(false);view.setTextSize(13);view.setTypeface(face);
         view.setMinWidth(0);view.setMinimumWidth(0);view.setMinHeight(dp(40));view.setMinimumHeight(dp(40));
         view.setPadding(dp(10),dp(5),dp(10),dp(5));style(view,primary);view.setOnClickListener(v->action.run());return view;
     }
@@ -391,7 +391,7 @@ final class PlayGamesView extends FrameLayout {
     private LinearLayout column() { LinearLayout view=new LinearLayout(getContext());view.setOrientation(LinearLayout.VERTICAL);return view; }
     private LinearLayout row() { LinearLayout view=new LinearLayout(getContext());view.setOrientation(LinearLayout.HORIZONTAL);view.setGravity(Gravity.CENTER_VERTICAL);return view; }
     private TextView text(String text,float size,int color) {
-        TextView view=new TextView(getContext());view.setText(text);view.setTextSize(size);view.setTextColor(color);view.setIncludeFontPadding(false);return view;
+        TextView view=new TextView(getContext());view.setText(GameLanguage.text(text));view.setTextSize(size);view.setTextColor(color);view.setIncludeFontPadding(false);return view;
     }
     @Override protected void onAttachedToWindow(){super.onAttachedToWindow();requestApplyInsets();}
     @Override protected void onDetachedFromWindow(){disposed=true;requestSerial++;super.onDetachedFromWindow();}

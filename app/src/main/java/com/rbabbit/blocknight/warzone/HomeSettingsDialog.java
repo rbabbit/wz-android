@@ -23,7 +23,7 @@ final class HomeSettingsDialog {
         content.setPadding(pad, 0, pad, WarTable.dp(activity, 8));
 
         Switch toggle = new Switch(activity);
-        toggle.setText("Music");
+        toggle.setText(GameLanguage.text("Music"));
         toggle.setTextSize(20);
         toggle.setMinHeight(WarTable.dp(activity, 52));
         toggle.setChecked(musicEnabled);
@@ -39,7 +39,7 @@ final class HomeSettingsDialog {
         rule.bottomMargin = WarTable.dp(activity, 12);
         content.addView(divider, rule);
         TextView heading = new TextView(activity);
-        heading.setText("IN-GAME UI");
+        heading.setText(GameLanguage.text("IN-GAME UI"));
         heading.setTextSize(18);
         heading.setTag("wt-heading");
         content.addView(heading, new LinearLayout.LayoutParams(-1, -2));
@@ -51,7 +51,7 @@ final class HomeSettingsDialog {
         for (int i = 0; i < labels.length; i++) {
             RadioButton option = new RadioButton(activity);
             option.setId(View.generateViewId());
-            option.setText(labels[i]);
+            option.setText(GameLanguage.text(labels[i]));
             option.setTextSize(18);
             option.setMinHeight(WarTable.dp(activity, 48));
             option.setButtonTintList(new ColorStateList(new int[][]{
@@ -66,11 +66,11 @@ final class HomeSettingsDialog {
         scroll.addView(content);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                .setTitle("SETTINGS").setView(scroll)
-                .setPositiveButton("Back", null)
-                .setNeutralButton("Play Games", (dialog, which) -> playGames.run());
+                .setTitle(GameLanguage.text("SETTINGS")).setView(scroll)
+                .setPositiveButton(GameLanguage.text("Back"), null)
+                .setNeutralButton(GameLanguage.text("Play Games"), (dialog, which) -> playGames.run());
         if (supporterPack != null)
-            builder.setNegativeButton("Supporter Pack", (dialog, which) -> supporterPack.run());
+            builder.setNegativeButton(GameLanguage.text("Supporter Pack"), (dialog, which) -> supporterPack.run());
         AlertDialog dialog = builder.create();
         dialog.show();
         if (dialog.getWindow() != null) {

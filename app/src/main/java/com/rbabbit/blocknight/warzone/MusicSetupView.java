@@ -50,7 +50,7 @@ final class MusicSetupView extends FrameLayout {
         LinearLayout header=new LinearLayout(context);header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title=text("MUSIC",25,INK);title.setTypeface(face);
         header.addView(title,new LinearLayout.LayoutParams(0,dp(44),1));
-        start=button("START GAME",true);start.setContentDescription("Start game");
+        start=button("START GAME",true);start.setContentDescription(GameLanguage.text("Start game"));
         start.setOnClickListener(v->tryStart());
         header.addView(start,new LinearLayout.LayoutParams(dp(126),dp(44)));panel.addView(header);
         ScrollView scroll=new ScrollView(context);scroll.setFillViewport(false);
@@ -59,14 +59,14 @@ final class MusicSetupView extends FrameLayout {
         panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         add(content,text("Choose your tracks. Nothing is selected by default.",14,INK),8,5);
         add(content,text("39 original tracks · Four albums · Original menu theme\n110 MiB · Download once from our server · Play offline",12,MUTED),0,8);
-        enabled=new CheckBox(context);enabled.setText("Music on");enabled.setTextColor(INK);
+        enabled=new CheckBox(context);enabled.setText(GameLanguage.text("Music on"));enabled.setTextColor(INK);
         enabled.setButtonTintList(ColorStateList.valueOf(CYAN));
         content.addView(enabled,new LinearLayout.LayoutParams(-1,dp(48)));
         enabled.setOnCheckedChangeListener((button,on)->{if(!updating&&cached&&!busy){actions.enabled(on);refresh();}});
         LinearLayout selectionBar=new LinearLayout(context);selectionBar.setGravity(Gravity.CENTER_VERTICAL);
         count=text("",13,CYAN);selectionBar.addView(count,new LinearLayout.LayoutParams(0,dp(44),1));
         all=button("ALL",false);clear=button("CLEAR",false);
-        all.setContentDescription("Select all music tracks");clear.setContentDescription("Clear music track selection");
+        all.setContentDescription(GameLanguage.text("Select all music tracks"));clear.setContentDescription(GameLanguage.text("Clear music track selection"));
         all.setOnClickListener(v->selectAll(true));clear.setOnClickListener(v->selectAll(false));
         selectionBar.addView(all,new LinearLayout.LayoutParams(dp(70),dp(44)));
         LinearLayout.LayoutParams clearParams=new LinearLayout.LayoutParams(dp(70),dp(44));clearParams.leftMargin=dp(8);
@@ -126,7 +126,7 @@ final class MusicSetupView extends FrameLayout {
         count.setLayoutParams(countParams);count.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout content=(LinearLayout)((ScrollView)compactPanel.getChildAt(1)).getChildAt(0);
         content.getChildAt(0).setVisibility(GONE);
-        ((TextView)content.getChildAt(1)).setText("39 original tracks · Four albums · 110 MiB offline music");
+        ((TextView)content.getChildAt(1)).setText(GameLanguage.text("39 original tracks · Four albums · 110 MiB offline music"));
         content.removeView(enabled);
         LinearLayout selectionBar=(LinearLayout)count.getParent();
         LinearLayout.LayoutParams enabledParams=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,dp(44));
@@ -195,27 +195,27 @@ final class MusicSetupView extends FrameLayout {
     private void refresh(){
         boolean usable=!busy;
         for(CheckBox c:tracks.values())c.setEnabled(usable);all.setEnabled(usable);clear.setEnabled(usable);
-        int selected=selection().size();count.setText(selected+" / 39 selected");
+        int selected=selection().size();count.setText(GameLanguage.text(selected+" / 39 selected"));
         start.setEnabled(!busy&&(!enabled.isChecked()||selected>0));
-        if(cached&&!busy){status.setText(enabled.isChecked()&&selected==0?"Select a track, or turn Music off to start.":"Saved automatically · Ready offline");status.setTextColor(MUTED);}
+        if(cached&&!busy){status.setText(GameLanguage.text(enabled.isChecked()&&selected==0?"Select a track, or turn Music off to start.":"Saved automatically · Ready offline"));status.setTextColor(MUTED);}
     }
     void setCached(boolean ready,boolean on){
         cached=ready;updating=true;enabled.setChecked(ready&&on);updating=false;
-        enabled.setEnabled(ready&&!busy);download.setText(ready?"SAVE & BACK":"DOWNLOAD MUSIC");
-        download.setContentDescription(download.getText());status.setText(ready?"Saved automatically · Ready offline":"Choose tracks, then download Music. Normal play needs no download.");refresh();
+        enabled.setEnabled(ready&&!busy);download.setText(GameLanguage.text(ready?"SAVE & BACK":"DOWNLOAD MUSIC"));
+        download.setContentDescription(download.getText());status.setText(GameLanguage.text(ready?"Saved automatically · Ready offline":"Choose tracks, then download Music. Normal play needs no download."));refresh();
     }
     void progress(long bytes,boolean verifying){
         busy=true;enabled.setEnabled(false);progress.setVisibility(VISIBLE);progress.setIndeterminate(verifying);
         progress.setProgress((int)(bytes*1000/MusicPackStore.BYTES));download.setEnabled(false);
-        download.setText("PREPARING MUSIC…");back.setText("CANCEL DOWNLOAD");back.setOnClickListener(v->{actions.cancel();paused();});refresh();
-        status.setText(verifying?"Verifying your Music download…":String.format(java.util.Locale.ROOT,"Downloading Music · %d%% · %.1f / 109.4 MiB",bytes*100/MusicPackStore.BYTES,bytes/1048576.0));
+        download.setText(GameLanguage.text("PREPARING MUSIC…"));back.setText(GameLanguage.text("CANCEL DOWNLOAD"));back.setOnClickListener(v->{actions.cancel();paused();});refresh();
+        status.setText(GameLanguage.text(verifying?"Verifying your Music download…":String.format(java.util.Locale.ROOT,"Downloading Music · %d%% · %.1f / 109.4 MiB",bytes*100/MusicPackStore.BYTES,bytes/1048576.0)));
     }
-    private void idle(){busy=false;progress.setVisibility(GONE);download.setEnabled(true);enabled.setEnabled(cached);back.setText("BACK");back.setOnClickListener(v->{actions.cancel();actions.close();});refresh();}
-    void paused(){idle();download.setText("RESUME DOWNLOAD");status.setText("Download paused. Your progress is saved.");}
+    private void idle(){busy=false;progress.setVisibility(GONE);download.setEnabled(true);enabled.setEnabled(cached);back.setText(GameLanguage.text("BACK"));back.setOnClickListener(v->{actions.cancel();actions.close();});refresh();}
+    void paused(){idle();download.setText(GameLanguage.text("RESUME DOWNLOAD"));status.setText(GameLanguage.text("Download paused. Your progress is saved."));}
     void ready(boolean on){idle();setCached(true,on);}
-    void failed(String message){idle();status.setText(message);status.setTextColor(0xFFFFAE9F);download.setText("RETRY DOWNLOAD");}
+    void failed(String message){idle();status.setText(GameLanguage.text(message));status.setTextColor(0xFFFFAE9F);download.setText(GameLanguage.text("RETRY DOWNLOAD"));}
     private void add(LinearLayout parent,TextView view,int top,int bottom){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(top);p.bottomMargin=dp(bottom);parent.addView(view,p);}
-    private TextView text(String value,int size,int color){TextView t=new TextView(getContext());t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setIncludeFontPadding(false);return t;}
-    private Button button(String value,boolean primary){Button b=new Button(getContext());b.setText(value);b.setTextColor(INK);b.setTypeface(face);b.setTextSize(14);b.setAllCaps(false);b.setPadding(dp(10),0,dp(10),0);GradientDrawable bg=new GradientDrawable();bg.setColor(primary?TowersTheme.PRIMARY:TowersTheme.CONTROL);bg.setCornerRadius(dp(5));bg.setStroke(dp(1),primary?CYAN:0xFF566C70);b.setBackground(bg);return b;}
+    private TextView text(String value,int size,int color){TextView t=new TextView(getContext());t.setText(GameLanguage.text(value));t.setTextSize(size);t.setTextColor(color);t.setIncludeFontPadding(false);return t;}
+    private Button button(String value,boolean primary){Button b=new Button(getContext());b.setText(GameLanguage.text(value));b.setTextColor(INK);b.setTypeface(face);b.setTextSize(14);b.setAllCaps(false);b.setPadding(dp(10),0,dp(10),0);GradientDrawable bg=new GradientDrawable();bg.setColor(primary?TowersTheme.PRIMARY:TowersTheme.CONTROL);bg.setCornerRadius(dp(5));bg.setStroke(dp(1),primary?CYAN:0xFF566C70);b.setBackground(bg);return b;}
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
 }

@@ -30,7 +30,7 @@ final class DirectDataBootstrap implements AutoCloseable {
   void start(){
     try {store=DirectGameData.get(activity);if(store.ready()){finish();return;}}
     catch(IOException failure){show();error(failure);return;}
-    show();running=true;download.setEnabled(false);status.setText("Checking game data…");
+    show();running=true;download.setEnabled(false);status.setText(GameLanguage.text("Checking game data…"));
     worker.execute(()->{try{store.verifyLocal(this::progress);post(()->{running=false;if(store.ready())finish();else waiting();});}
       catch(IOException failure){post(()->{running=false;error(failure);});}});
   }
@@ -49,30 +49,30 @@ final class DirectDataBootstrap implements AutoCloseable {
     pause=button("Pause",false);pause.setVisibility(View.GONE);pause.setOnClickListener(v->pause());buttons.addView(pause);
     download=button("Download data",true);download.setOnClickListener(v->download());LinearLayout.LayoutParams primarySize=new LinearLayout.LayoutParams(-2,dp(48));primarySize.leftMargin=dp(12);buttons.addView(download,primarySize);
     root.addView(screen,new FrameLayout.LayoutParams(-1,-1));
-    if(store!=null)detail.setText(String.format(Locale.ROOT,"Download %s once to finish setup. Offline modes then work without an internet connection. Downloads can use Wi-Fi or mobile data.",size(store.totalBytes)));
+    if(store!=null)detail.setText(GameLanguage.text(String.format(Locale.ROOT,"Download %s once to finish setup. Offline modes then work without an internet connection. Downloads can use Wi-Fi or mobile data.",size(store.totalBytes))));
   }
-  private TextView text(String value,int sp){TextView view=new TextView(activity);view.setText(value);view.setTextColor(TowersTheme.TEXT);view.setTextSize(sp);view.setTypeface(WarTable.face(activity));return view;}
+  private TextView text(String value,int sp){TextView view=new TextView(activity);view.setText(GameLanguage.text(value));view.setTextColor(TowersTheme.TEXT);view.setTextSize(sp);view.setTypeface(WarTable.face(activity));return view;}
   private Button button(String title,boolean primary){Button b=new Button(activity);b.setText(title);b.setAllCaps(false);b.setTextSize(19);b.setTypeface(WarTable.face(activity));b.setTextColor(TowersTheme.TEXT);b.setBackground(WarTable.plate(activity,primary));b.setPadding(dp(18),0,dp(18),0);b.setMinHeight(dp(48));return b;}
   private static String size(long bytes){return String.format(Locale.ROOT,"%.0f MiB",bytes/1048576d);}
   private int dp(int value){return Math.round(value*activity.getResources().getDisplayMetrics().density);}
   private void post(Runnable action){main.post(()->{if(!closed && !activity.isFinishing() && !activity.isDestroyed())action.run();});}
-  private void progress(long current,long total,String phase){post(()->{progress.setProgress((int)(current*1000/Math.max(1,total)));status.setText(phase+" · "+size(current)+" / "+size(total));});}
+  private void progress(long current,long total,String phase){post(()->{progress.setProgress((int)(current*1000/Math.max(1,total)));status.setText(GameLanguage.text(phase+" · "+size(current)+" / "+size(total)));});}
   private void waiting(){
     long current=store.availableBytes();progress.setProgress((int)(current*1000/store.totalBytes));
-    status.setText(current>0?"Saved progress: "+size(current)+" / "+size(store.totalBytes):"Ready to download · "+size(store.totalBytes));
-    download.setText(current>0?"Resume download":"Download data");download.setEnabled(true);pause.setVisibility(View.GONE);
+    status.setText(GameLanguage.text(current>0?"Saved progress: "+size(current)+" / "+size(store.totalBytes):"Ready to download · "+size(store.totalBytes)));
+    download.setText(GameLanguage.text(current>0?"Resume download":"Download data"));download.setEnabled(true);pause.setVisibility(View.GONE);
   }
   private void download(){
     if(running || store==null || closed)return;running=true;store.resume();download.setEnabled(false);pause.setEnabled(true);pause.setVisibility(View.VISIBLE);
-    status.setText("Connecting…");
+    status.setText(GameLanguage.text("Connecting…"));
     worker.execute(()->{try{store.download(this::progress);post(()->{running=false;finish();});}
       catch(IOException failure){post(()->{running=false;error(failure);});}});
   }
   private void error(IOException failure){
-    status.setText(failure.getMessage()==null?"Download interrupted. Your progress is saved.":failure.getMessage()+". Your progress is saved.");
-    download.setText(store!=null && store.availableBytes()>0?"Resume download":"Try again");download.setEnabled(store!=null);pause.setVisibility(View.GONE);
+    status.setText(GameLanguage.text(failure.getMessage()==null?"Download interrupted. Your progress is saved.":failure.getMessage()+". Your progress is saved."));
+    download.setText(GameLanguage.text(store!=null && store.availableBytes()>0?"Resume download":"Try again"));download.setEnabled(store!=null);pause.setVisibility(View.GONE);
   }
-  void pause(){if(running && store!=null){store.pause();pause.setEnabled(false);status.setText("Pausing… Progress will be kept.");}}
+  void pause(){if(running && store!=null){store.pause();pause.setEnabled(false);status.setText(GameLanguage.text("Pausing… Progress will be kept."));}}
   void back(){if(running)pause();else activity.finish();}
   private void finish(){
     if(closed || completed)return;completed=true;blocking=false;if(screen!=null)root.removeView(screen);worker.shutdown();complete.run();

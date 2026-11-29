@@ -38,7 +38,7 @@ final class MapMenu {
     }
 
     static void showTime(TextView label, String mode, String map, String difficulty) {
-        label.setText("");label.setVisibility(android.view.View.GONE);
+        label.setText(GameLanguage.text(""));label.setVisibility(android.view.View.GONE);
     }
 
     static FfaSetupLayout.Box timeBox(FfaSetupLayout.Box facts, FfaSetupLayout.Box start, int gap) {

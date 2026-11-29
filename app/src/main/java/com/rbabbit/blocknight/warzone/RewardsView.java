@@ -45,7 +45,7 @@ final class RewardsView extends FrameLayout {
     private final boolean inGame;
     private boolean storeOnly;
     private TextView storePolicy;
-    void storedPurchasesOnly(){storeOnly=true;if(storePolicy!=null)storePolicy.setText("Purchases are stored for Waves, Survival and Challenge.");render();}
+    void storedPurchasesOnly(){storeOnly=true;if(storePolicy!=null)storePolicy.setText(GameLanguage.text("Purchases are stored for Waves, Survival and Challenge."));render();}
     private final String profile, mapId;
     private final Typeface face;
     private final LinearLayout drawer, rows;
@@ -124,7 +124,7 @@ final class RewardsView extends FrameLayout {
 
         if (!inGame && crystalSkirmishOffer != null) {
             Button skirmish = compactAction("CRYSTAL SKIRMISH", true, 14);
-            skirmish.setContentDescription("Play Crystal Skirmish on Centerpede. " + crystalSkirmishOffer);
+            skirmish.setContentDescription(GameLanguage.text("Play Crystal Skirmish on Centerpede. " + crystalSkirmishOffer));
             skirmish.setOnClickListener(v -> { if (!busy) actions.crystalSkirmish(); });
             drawer.addView(skirmish, new LinearLayout.LayoutParams(-1, dp(38)));
             TextView offer = copy(crystalSkirmishOffer, 12, MUTED);
@@ -136,7 +136,7 @@ final class RewardsView extends FrameLayout {
         LinearLayout tabs = new LinearLayout(context);
         for (String name : CATEGORIES) {
             Button tab = compactAction(name, false, 11);
-            tab.setContentDescription("Rewards category " + name);
+            tab.setContentDescription(GameLanguage.text("Rewards category " + name));
             tab.setOnClickListener(v -> setCategory(name));
             categories.put(name, tab);
             tabs.addView(tab, new LinearLayout.LayoutParams(0, dp(32), 1));
@@ -321,7 +321,7 @@ final class RewardsView extends FrameLayout {
     private void render() {
         String amount = Integer.toString(balance);
         if (!amount.contentEquals(wallet.getText())) wallet.setText(amount);
-        wallet.setContentDescription(balance + " crystals");
+        wallet.setContentDescription(GameLanguage.text(balance + " crystals"));
         for (Map.Entry<String, Button> tab : categories.entrySet()) {
             styleTab(tab.getValue(), category.equals(tab.getKey()));
             tab.getValue().setEnabled(!busy);
@@ -343,8 +343,8 @@ final class RewardsView extends FrameLayout {
             for(RewardCatalog.Item entry:visible)if(entry.id.equals(selectedId)){selected=entry;break;}
             if(selected==null&&!visible.isEmpty())selected=visible.get(0);
             if(selected==null){
-                selectedId="";requisitionPreview.setImageDrawable(null);requisitionName.setText("");
-                requisitionCopy.setText("No rewards available in this category.");return;
+                selectedId="";requisitionPreview.setImageDrawable(null);requisitionName.setText(GameLanguage.text(""));
+                requisitionCopy.setText(GameLanguage.text("No rewards available in this category."));return;
             }
             selectedId=selected.id;
             requisitionPreview.setImageBitmap(image(selected.id));
@@ -458,7 +458,7 @@ final class RewardsView extends FrameLayout {
             String text = itemStatus(entry);
             if (pending) text += " · " + ("buy".equals(pendingKind) ? "Adding…" : "Saving…");
             else if (feedback) text += " · " + feedbackText;
-            if (!text.contentEquals(status.getText())) status.setText(text);
+            if (!text.contentEquals(status.getText())) status.setText(GameLanguage.text(text));
             status.setTextColor(themeControlText(light, pending || feedback ? INK : MUTED));
             amount.setAlpha(entry.price <= balance && maxQuantity(entry) > 0 ? 1f : .5f);
             int stored = count(inventory, entry.id), selected = count(loadout, entry.id);
@@ -504,7 +504,7 @@ final class RewardsView extends FrameLayout {
                 option.setPadding(dp(10), dp(5), dp(10), dp(5));
                 option.setSingleLine(true);
                 option.setEllipsize(TextUtils.TruncateAt.END);
-                option.setText(position == 0 ? "0 · Leave stored" : position + " selected");
+                option.setText(GameLanguage.text(position == 0 ? "0 · Leave stored" : position + " selected"));
                 boolean chosen = position == count(loadout, entry.id);
                 option.setTextColor(themeButtonText(chosen));
                 option.setBackground(themeControl(getContext(), chosen ? (inGame?InGameTheme.PRIMARY:TowersTheme.PRIMARY) : (inGame?InGameTheme.CONTROL:TowersTheme.CONTROL), 6));
@@ -683,7 +683,7 @@ final class RewardsView extends FrameLayout {
 
     private TextView copy(String value, int size, int colour) {
         TextView text = new TextView(getContext());
-        text.setText(value); text.setTextSize(size); text.setTextColor(colour); text.setIncludeFontPadding(false);
+        text.setText(GameLanguage.text(value)); text.setTextSize(size); text.setTextColor(colour); text.setIncludeFontPadding(false);
         return text;
     }
 
@@ -694,7 +694,7 @@ final class RewardsView extends FrameLayout {
     static Button action(Context context, Typeface face, String value, boolean primary) {
         Button button = new Button(context);
         button.setBackgroundTintList(null);
-        button.setText(value); button.setTextColor(TowersTheme.buttonText(primary)); button.setTypeface(face);
+        button.setText(GameLanguage.text(value)); button.setTextColor(TowersTheme.buttonText(primary)); button.setTypeface(face);
         button.setTextSize(primary ? 16 : 13); button.setAllCaps(false); button.setSingleLine(true);
         button.setEllipsize(TextUtils.TruncateAt.END); button.setIncludeFontPadding(false);
         button.setMinWidth(0); button.setMinimumWidth(0); button.setMinHeight(0); button.setMinimumHeight(0);

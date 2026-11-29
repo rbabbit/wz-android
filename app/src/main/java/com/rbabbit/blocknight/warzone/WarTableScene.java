@@ -36,14 +36,14 @@ final class WarTableScene extends ViewGroup {
         viewport=new ScrollView(context);viewport.setFillViewport(true);viewport.setOverScrollMode(OVER_SCROLL_NEVER);
         viewport.setClipToPadding(false);viewport.setFocusable(false);
         page=new PageBody(context);viewport.addView(page,new ScrollView.LayoutParams(-1,-2));addView(viewport);
-        footerBack=new Button(context);control(footerBack,14);footerBack.setText("‹ BACK");footerBack.setTag("wt-footer");
+        footerBack=new Button(context);control(footerBack,14);footerBack.setText(GameLanguage.text("‹ BACK"));footerBack.setTag("wt-footer");
         footerBack.setTextColor(0xffeee2bf);footerBack.setBackgroundTintList(null);
         footerBack.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33eee2bf),WarTable.footerPlate(context),null));
         footerBack.setPadding(dp(6),0,dp(6),0);footerBack.setSingleLine(true);
-        footerBack.setContentDescription("Back to previous page");footerBack.setOnClickListener(v->{if(backAction!=null)backAction.performClick();});
+        footerBack.setContentDescription(GameLanguage.text("Back to previous page"));footerBack.setOnClickListener(v->{if(backAction!=null)backAction.performClick();});
         FooterActionFeedback.install(footerBack);addView(footerBack);
-        footerTagline=new TextView(context);footerTagline.setText("STRATEGY BY DESIGN");footerTagline.setTag("wt-footer");
-        footerTagline.setContentDescription("Strategy by Design");footerTagline.setTextColor(0xffeee2bf);footerTagline.setTypeface(WarTable.face(context));
+        footerTagline=new TextView(context);footerTagline.setText(GameLanguage.text("STRATEGY BY DESIGN"));footerTagline.setTag("wt-footer");
+        footerTagline.setContentDescription(GameLanguage.text("Strategy by Design"));footerTagline.setTextColor(0xffeee2bf);footerTagline.setTypeface(WarTable.face(context));
         footerTagline.setGravity(Gravity.CENTER);footerTagline.setIncludeFontPadding(false);footerTagline.setSingleLine(true);footerTagline.setLetterSpacing(.035f);
         footerTagline.setAutoSizeTextTypeUniformWithConfiguration(11,14,1,TypedValue.COMPLEX_UNIT_SP);addView(footerTagline);
         setOnApplyWindowInsetsListener((v,i)->{
@@ -138,15 +138,15 @@ final class WarTableScene extends ViewGroup {
         row.addView(name,new LinearLayout.LayoutParams(dp(72),-2));detach(editor);LinearLayout.LayoutParams input=new LinearLayout.LayoutParams(0,dp(48),1);input.leftMargin=dp(6);row.addView(editor,input);
         if(extra!=null){detach(extra);if(extra instanceof Button)control((Button)extra,13);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(84),dp(48));p.leftMargin=dp(6);row.addView(extra,p);}return row;
     }
-    TextView label(String value,int size,boolean heading){TextView text=new TextView(getContext());text.setText(value);text(text,size,heading);return text;}
+    TextView label(String value,int size,boolean heading){TextView text=new TextView(getContext());text.setText(GameLanguage.text(value));text(text,size,heading);return text;}
     void text(TextView value,int size,boolean heading){
         value.setTag(heading?"wt-heading":"wt-body");value.setTypeface(heading?WarTable.face(getContext()):WarTable.body(getContext()));value.setTextColor(WarTable.INK);
         value.setTextSize(TypedValue.COMPLEX_UNIT_SP,size);value.setIncludeFontPadding(false);
         if(!(value instanceof Button)&&!(value instanceof EditText)){value.setMaxLines(Integer.MAX_VALUE);value.setEllipsize(null);}
     }
     Button button(String value,boolean primary,Runnable action){
-        Button button=new Button(getContext());button.setText(value);control(button,16);
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33e9a031),WarTable.plate(getContext(),primary),null));button.setContentDescription(value.replace("\n"," "));button.setOnClickListener(v->action.run());return button;
+        Button button=new Button(getContext());button.setText(GameLanguage.text(value));control(button,16);
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33e9a031),WarTable.plate(getContext(),primary),null));button.setContentDescription(GameLanguage.text(value.replace("\n"," ")));button.setOnClickListener(v->action.run());return button;
     }
     void control(Button value,int sp){
         value.setAllCaps(false);value.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);value.setTextSize(TypedValue.COMPLEX_UNIT_SP,sp);value.setTypeface(WarTable.face(getContext()));

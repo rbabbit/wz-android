@@ -95,8 +95,8 @@ final class HomeModesView extends FrameLayout {
     }
     private Button destination(String label,int sprite,Runnable action) {
         Button button=new Button(getContext());button.setId(View.generateViewId());
-        button.setText(label);button.setAllCaps(false);button.setTextColor(Color.TRANSPARENT);
-        button.setContentDescription(label);button.setPadding(0,0,0,0);
+        button.setText(GameLanguage.text(label));button.setAllCaps(false);button.setTextColor(Color.TRANSPARENT);
+        button.setContentDescription(GameLanguage.text(label));button.setPadding(0,0,0,0);
         button.setMinimumWidth(0);button.setMinWidth(0);button.setMinimumHeight(0);button.setMinHeight(0);
         button.setStateListAnimator(null);button.setElevation(0);button.setBackgroundTintList(null);
         int[][] states={{android.R.attr.state_focused},{android.R.attr.state_pressed},{}};
@@ -155,7 +155,7 @@ final class HomeModesView extends FrameLayout {
 
     void setRewardBalance(int amount){}void setSelectedMap(MapLevelCatalog.Level map){}
     void setCampaignBusy(boolean busy){campaign.setEnabled(!busy);campaign.setAlpha(busy?.5f:1f);}
-    void showStatus(String message,boolean error){status.setText(message);status.setVisibility(error&&message!=null&&!message.trim().isEmpty()?VISIBLE:GONE);}
+    void showStatus(String message,boolean error){status.setText(GameLanguage.text(message));status.setVisibility(error&&message!=null&&!message.trim().isEmpty()?VISIBLE:GONE);}
     void setArtworkVisible(boolean visible){background.setVisibility(visible?VISIBLE:INVISIBLE);}
     void focusPlayGames(){settings.requestFocus();}
 }

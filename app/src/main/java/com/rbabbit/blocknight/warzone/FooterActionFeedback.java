@@ -89,7 +89,7 @@ final class FooterActionFeedback implements View.OnTouchListener {
     if(pending){suppressed++;return;}
     if(!button.isEnabled()||!button.isClickable()||!button.isAttachedToWindow()){release();return;}
     pending=true;accepted++;acceptedAt=SystemClock.uptimeMillis();originalText=button.getText();press();
-    busyText=busyLabel(originalText.toString());if(busyText!=null)button.setText(busyText);tick(button.getContext());
+    busyText=GameLanguage.text(busyLabel(originalText.toString()));if(busyText!=null)button.setText(busyText);tick(button.getContext());
     // Paint acknowledgement before launch/ad/download callbacks occupy the UI thread.
     button.postOnAnimation(()->button.postOnAnimation(()->{
       if(!pending)return;
@@ -103,7 +103,7 @@ final class FooterActionFeedback implements View.OnTouchListener {
     pending=false;busyText=null;originalText=null;
   }
   private static String busyLabel(String text){
-    String s=text.trim().toUpperCase(Locale.ROOT);
+    String s=GameLanguage.sourceText(text).trim().toUpperCase(Locale.ROOT);
     if(s.startsWith("WATCH AD"))return "Opening ad…";
     if(s.startsWith("DOWNLOAD"))return "Downloading…";
     if(s.startsWith("PLAY")||s.startsWith("START")||s.startsWith("NEW CAMPAIGN")||s.startsWith("REPLAY")||s.equals("CRYSTAL SKIRMISH"))return "Starting…";

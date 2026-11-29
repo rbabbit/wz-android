@@ -124,7 +124,7 @@ final class WarzoneSplashView extends FrameLayout {
         logo = new ImageView(context);
         logo.setImageResource(R.drawable.warzone_official_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        logo.setContentDescription("Warzone 2100");
+        logo.setContentDescription(GameLanguage.text("Warzone 2100"));
         addView(logo, new LayoutParams(1, 1, Gravity.TOP | Gravity.END));
     }
 

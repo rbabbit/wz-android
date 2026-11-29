@@ -48,7 +48,7 @@ final class BattleBriefingView extends FrameLayout {
         addView(image, new LayoutParams(-1, -1));
         caption = new TextView(context);
         if (destroyed) caption.setTag("wt-notice");
-        caption.setText(destroyed ? "Your Command Centre was Destroyed" : "Protect Your Command Centre");
+        caption.setText(GameLanguage.text(destroyed ? "Your Command Centre was Destroyed" : "Protect Your Command Centre"));
         caption.setTextColor(destroyed ? InGameTheme.TEXT : TowersTheme.TEXT);
         caption.setBackgroundColor(destroyed ? InGameTheme.PANEL : TowersTheme.PANEL);
         caption.setTypeface(WarTable.regular(getContext()));

@@ -168,6 +168,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onCreate(Bundle state) {
     super.onCreate(state);
+    GameLanguage.initialize(this);
     if (Build.VERSION.SDK_INT >= 33) {
       getOnBackInvokedDispatcher()
           .registerOnBackInvokedCallback(
@@ -212,7 +213,7 @@ public final class MainActivity extends Activity {
     catch (Exception error) {
       Log.e(TAG, "Local cloud-backup recovery could not finish", error);
       TextView recovery = new TextView(this);
-      recovery.setText("Saved progress recovery could not finish. Your local recovery copy is retained. Close the app and retry.");
+      recovery.setText(GameLanguage.text("Saved progress recovery could not finish. Your local recovery copy is retained. Close the app and retry."));
       recovery.setTextColor(Color.WHITE); recovery.setTextSize(18); recovery.setPadding(dp(24), dp(24), dp(24), dp(24));
       root.addView(recovery, new FrameLayout.LayoutParams(-1, -1));
       return;
@@ -1359,6 +1360,7 @@ public final class MainActivity extends Activity {
     settings.setMediaPlaybackRequiresUserGesture(false);
     settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
+    webView.addJavascriptInterface(new GameLanguage.Bridge(this), "WarzoneLanguageAndroid");
     webView.addJavascriptInterface(new EngineBridge(), "BlockNightAndroid");
     GameAssets guideAssets = new GameAssets(this);
     assetLoader =
@@ -1572,7 +1574,7 @@ public final class MainActivity extends Activity {
   }
 
   private void updateLoadingStatus(String detail) {
-    if (loading != null) loading.setText(detail);
+    if (loading != null) loading.setText(GameLanguage.text(detail));
   }
 
   private void hideLoadingPanel() {
@@ -1640,7 +1642,7 @@ public final class MainActivity extends Activity {
     Log.e(TAG, "Warzone engine unavailable: " + detail);
     if (loadingSpinner != null) loadingSpinner.setVisibility(View.GONE);
     if (loading != null) {
-      loading.setText("");
+      loading.setText(GameLanguage.text(""));
       loading.setVisibility(View.GONE);
     }
   }
@@ -2392,17 +2394,17 @@ public final class MainActivity extends Activity {
     TextView title = new TextView(this);
     String question = isMazeEscortBattle() ? "Return to Maze Escort?"
         : isQuickTowersBattle() ? "Return to Quick Game?" : "Return to main menu?";
-    title.setText(question);
+    title.setText(GameLanguage.text(question));
     title.setTextColor(isDuelBattle() ? Color.WHITE : InGameTheme.TEXT);
     title.setTextSize(18);
     title.setTypeface(dialogFace);
     title.setPadding(dp(20), dp(18), dp(20), dp(14));
     AlertDialog dialog =
         new AlertDialog.Builder(this)
-            .setTitle(question)
+            .setTitle(GameLanguage.text(question))
             .setCustomTitle(title)
-            .setNegativeButton("Cancel", (ignored, which) -> cancelMainMenuReturn(session))
-            .setPositiveButton("Return", (ignored, which) -> {
+            .setNegativeButton(GameLanguage.text("Cancel"), (ignored, which) -> cancelMainMenuReturn(session))
+            .setPositiveButton(GameLanguage.text("Return"), (ignored, which) -> {
               if (webView == null || !battleSession.equals(session)) return;
               mainMenuReturnPending = true;
               rewardInventoryFreshSession = "";
@@ -2595,8 +2597,8 @@ public final class MainActivity extends Activity {
     hideLoadingPanel();
     TextView exit = new TextView(this);
     replayPanel = exit;
-    exit.setText((isDuelBattle() ? "WARZONE 1v1" : "TOWERS")
-        + "\n\nBATTLE ENDED\n\nTap to return to the start screen");
+    exit.setText(GameLanguage.text((isDuelBattle() ? "WARZONE 1v1" : "TOWERS")
+        + "\n\nBATTLE ENDED\n\nTap to return to the start screen"));
     exit.setTextColor(isDuelBattle() ? 0xFFE2ECE8 : InGameTheme.TEXT);
     exit.setTextSize(22);
     exit.setGravity(Gravity.CENTER);
@@ -2623,14 +2625,14 @@ public final class MainActivity extends Activity {
     if (replayPanel != null) {
       if (won && !replayWon) {
         replayWon = true;
-        replayPanel.setText(replayText(true));
+        replayPanel.setText(GameLanguage.text(replayText(true)));
       }
       return;
     }
     replayWon = won;
     TextView replay = new TextView(this);
     replayPanel = replay;
-    replay.setText(replayText(won));
+    replay.setText(GameLanguage.text(replayText(won)));
     replay.setTextColor(InGameTheme.TEXT);
     replay.setTextSize(22);
     replay.setGravity(Gravity.CENTER);
@@ -3193,7 +3195,7 @@ public final class MainActivity extends Activity {
     params.leftMargin = dp(12);
     params.rightMargin = dp(12);
     root.addView(notice, params);
-    notice.setText(message);
+    notice.setText(GameLanguage.text(message));
     root.postDelayed(dismissAppNotice, longer ? 3500 : 2000);
   }
 

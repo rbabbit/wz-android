@@ -75,10 +75,10 @@ final class FfaSetupView extends FrameLayout {
         WarTable.install(this);
         setClickable(true);
 
-        back = action("BACK", false);back.setContentDescription("Back to game modes");
-        saves = action("FFA SAVES", false);saves.setContentDescription("Open FFA saved games on this phone");
-        challenge = action("CHALLENGE", false);challenge.setContentDescription("Open single-player Challenge maps");
-        mapBrowser = action("MAPS", false);mapBrowser.setContentDescription("Select Game Map and bots");
+        back = action("BACK", false);back.setContentDescription(GameLanguage.text("Back to game modes"));
+        saves = action("FFA SAVES", false);saves.setContentDescription(GameLanguage.text("Open FFA saved games on this phone"));
+        challenge = action("CHALLENGE", false);challenge.setContentDescription(GameLanguage.text("Open single-player Challenge maps"));
+        mapBrowser = action("MAPS", false);mapBrowser.setContentDescription(GameLanguage.text("Select Game Map and bots"));
         start = action("START FFA", true);
         screenTitle=copy("FFA",20,TowersTheme.TEXT);screenTitle.setTypeface(face);
         screenTitle.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -95,7 +95,7 @@ final class FfaSetupView extends FrameLayout {
         easy.setOnClickListener(v -> selectDifficulty("Easy"));
         medium.setOnClickListener(v -> selectDifficulty("Medium"));
         hard.setOnClickListener(v -> selectDifficulty("Hard"));
-        choices=new CompactRow(context);choices.setContentDescription("Cobra bot difficulty");
+        choices=new CompactRow(context);choices.setContentDescription(GameLanguage.text("Cobra bot difficulty"));
         choices.addView(easy);choices.addView(medium);choices.addView(hard);
         selectDifficulty(selectedDifficulty);
 
@@ -111,7 +111,7 @@ final class FfaSetupView extends FrameLayout {
         bestTime = MapMenu.timeLabel(context);
         start.setAutoSizeTextTypeUniformWithConfiguration(10, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         facts=new ScrollView(context);facts.setOverScrollMode(OVER_SCROLL_NEVER);facts.setFillViewport(false);
-        facts.setContentDescription("Selected FFA map details; scroll for more information when needed");
+        facts.setContentDescription(GameLanguage.text("Selected FFA map details; scroll for more information when needed"));
         facts.addView(factsContent,new ScrollView.LayoutParams(-1,-2));
         position=copy("",14,TowersTheme.SECONDARY);position.setTypeface(face);position.setGravity(android.view.Gravity.CENTER);
         position.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -170,11 +170,11 @@ final class FfaSetupView extends FrameLayout {
         maps.showGroup();chooseMap(catalog.map(browser.selectedId()));updateDetails();decorateGroups();
     }
     private void decorateGroups() {
-        if(previewTitle!=null)previewTitle.setText(browser.group()==FfaMapBrowserState.ORIGINALS?"ORIGINAL MAPS":browser.group()+" PLAYER MAPS");
+        if(previewTitle!=null)previewTitle.setText(GameLanguage.text(browser.group()==FfaMapBrowserState.ORIGINALS?"ORIGINAL MAPS":browser.group()+" PLAYER MAPS"));
         for(int i=0;i<groupKeys.length;i++) {
             boolean selected=browser.group()==groupKeys[i];groupButtons[i].setSelected(selected);
-            groupButtons[i].setContentDescription((groupKeys[i]==FfaMapBrowserState.ORIGINALS ? "Original FFA maps" : groupKeys[i]+" player FFA maps")
-                    +(selected?", selected group":", choose group"));
+            groupButtons[i].setContentDescription(GameLanguage.text((groupKeys[i]==FfaMapBrowserState.ORIGINALS ? "Original FFA maps" : groupKeys[i]+" player FFA maps")
+                    +(selected?", selected group":", choose group")));
         }
     }
     private void updateDetails() {
@@ -182,14 +182,14 @@ final class FfaSetupView extends FrameLayout {
         title.setText(map.name.toUpperCase(Locale.ROOT));compactTitle.setText(title.getText());
         String summary=map.players+" players · "+map.width+" × "+map.height+" · VTOL OFF";
         meta.setText(summary);compactMeta.setText(summary);
-        bots.setText("You + "+map.bots+(map.bots==1?" Cobra bot":" independent Cobra bots"));
+        bots.setText(GameLanguage.text("You + "+map.bots+(map.bots==1?" Cobra bot":" independent Cobra bots")));
         String text=map.description,prefix=map.width+" × "+map.height+". ";
         boolean locked = MapMenu.locked(getContext(), "ffa", map.id);
         MapMenu.showTime(bestTime, "ffa", map.id, difficulty);
         description.setText(text.startsWith(prefix)?text.substring(prefix.length()):text);
-        position.setText((browser.selectedIndex()+1)+" / "+browser.size());
+        position.setText(GameLanguage.text((browser.selectedIndex()+1)+" / "+browser.size()));
         previous.setEnabled(browser.selectedIndex()>0);next.setEnabled(browser.selectedIndex()<browser.size()-1);
-        start.setText(locked ? "WATCH AD TO PLAY TODAY" : "START FFA");
+        start.setText(GameLanguage.text(locked ? "WATCH AD TO PLAY TODAY" : "START FFA"));
         start.setContentDescription(locked ? "Watch ad to play " + map.name + " today"
                 : "Start "+map.name+", "+difficulty+", you and "+map.bots+" Cobra bots, VTOL off");
     }
@@ -201,7 +201,7 @@ final class FfaSetupView extends FrameLayout {
     }
     private void select(Button button,String value) {
         boolean selected=value.equals(difficulty);button.setSelected(selected);
-        button.setContentDescription("Bot difficulty: "+value+(selected?", selected":""));
+        button.setContentDescription(GameLanguage.text("Bot difficulty: "+value+(selected?", selected":"")));
     }
     private Button action(String label,boolean primary) {
         Button button=RewardsView.action(getContext(),face,label,primary);
@@ -210,7 +210,7 @@ final class FfaSetupView extends FrameLayout {
         button.setTextSize(primary?16:13);button.setSingleLine(true);return button;
     }
     private TextView copy(String value,int size,int colour) {
-        TextView text=new TextView(getContext());text.setText(value);text.setTextSize(size);text.setTextColor(colour);
+        TextView text=new TextView(getContext());text.setText(GameLanguage.text(value));text.setTextSize(size);text.setTextColor(colour);
         text.setIncludeFontPadding(false);return text;
     }
     private TextView mapTitle() {
@@ -487,7 +487,7 @@ final class FfaSetupView extends FrameLayout {
 
         @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(info);
-            info.setContentDescription("FFA map selection, " + (selectedIndex + 1) + " of " + cards.size());
+            info.setContentDescription(GameLanguage.text("FFA map selection, " + (selectedIndex + 1) + " of " + cards.size()));
             info.setScrollable(cards.size() > 1);
         }
         @Override public boolean performAccessibilityAction(int action, Bundle arguments) {

@@ -54,13 +54,14 @@ final class HubView extends FrameLayout {
         setFocusableInTouchMode(true);
         Typeface face = Typeface.createFromAsset(context.getAssets(), "warzone/ui/Oswald.ttf");
         Button back = RewardsView.action(context, face, "BACK", false);
-        back.setTextSize(14); back.setContentDescription("Back within Game Hub, then return home");
+        back.setTextSize(14); back.setContentDescription(GameLanguage.text("Back within Game Hub, then return home"));
         InsetDrawable control = new InsetDrawable(TowersTheme.control(context, TowersTheme.CONTROL, 6),
                 0, dp(8), 0, dp(8));
         back.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE), control, null));
         back.setOnClickListener(view -> back());
 
-        browser = new WebView(context); browser.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        browser = new WebView(context);
+        browser.addJavascriptInterface(new GameLanguage.Bridge(context), "WarzoneLanguageAndroid"); browser.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         browser.setOverScrollMode(OVER_SCROLL_NEVER);
         WebSettings settings = browser.getSettings();
         settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true); settings.setDatabaseEnabled(true);
@@ -147,6 +148,7 @@ final class HubView extends FrameLayout {
                 && (uri.getPort()==-1||uri.getPort()==443) && uri.getUserInfo()==null;
     }
     private static boolean allowedAssetPath(String path) {
+        if ("warzone/ui/language.js".equals(path) || path.matches("warzone/ui/locales/[A-Za-z_]+\\.json")) return true;
         return "hub/index.html".equals(path) || "hub/hub.css".equals(path) || "hub/hub.js".equals(path)
                 || "hub/hub-worker.js".equals(path) || "hub/hub-data.js".equals(path)
                 || WarTableWeb088.allowed(path) || replayAssetPath(path);

@@ -16,9 +16,9 @@ final class InGameUiSettings {
     static void show(Activity activity) {
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle("In-game UI")
-                .setSingleChoiceItems(new String[]{"Original UI", "Command Wheel"}, commandWheel(activity) ? 1 : 0,
+                .setSingleChoiceItems(new String[]{GameLanguage.text("Original UI"), GameLanguage.text("Command Wheel")}, commandWheel(activity) ? 1 : 0,
                         (view, which) -> setCommandWheel(activity, which == 1))
-                .setPositiveButton("Back", null).create();
+                .setPositiveButton(GameLanguage.text("Back"), null).create();
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(WarTable.paper(activity));

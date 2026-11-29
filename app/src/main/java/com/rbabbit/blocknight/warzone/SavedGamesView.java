@@ -71,14 +71,14 @@ final class SavedGamesView extends FrameLayout {
         title.setEllipsize(TextUtils.TruncateAt.END);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         Button close = new Button(context);
-        close.setText("BACK"); close.setTypeface(face); close.setTextColor(INK);
+        close.setText(GameLanguage.text("BACK")); close.setTypeface(face); close.setTextColor(INK);
         
         
         close.setBackgroundTintList(null);
         close.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
                 TowersTheme.control(context, TowersTheme.CONTROL, 5), null));
         close.setPadding(dp(12), dp(12), dp(12), dp(12));
-        close.setContentDescription("Back from saved games");
+        close.setContentDescription(GameLanguage.text("Back from saved games"));
         close.setOnClickListener(v -> actions.close());
         header.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
         panel.addView(header, new LinearLayout.LayoutParams(-1, dp(48)));
@@ -117,14 +117,14 @@ final class SavedGamesView extends FrameLayout {
         confirming = "";
         busyId = "";
         status.setTextColor(MUTED);
-        status.setText(saves.length() == 0 ? "" : saves.length() + (saves.length() == 1 ? " saved match" : " saved matches"));
+        status.setText(GameLanguage.text(saves.length() == 0 ? "" : saves.length() + (saves.length() == 1 ? " saved match" : " saved matches")));
         render();
     }
 
     void showError(String message) {
         busyId = "";
         status.setTextColor(INK);
-        status.setText(message == null ? "The saved game could not be opened." : message);
+        status.setText(GameLanguage.text(message == null ? "The saved game could not be opened." : message));
         render();
     }
 
@@ -184,19 +184,19 @@ final class SavedGamesView extends FrameLayout {
             final android.graphics.Bitmap preview=WarTable.savedPreview(getContext(),save.optString("mode"),save.optString("mapId"));
             thumbnail.setImageBitmap(preview);row.addView(thumbnail,new LinearLayout.LayoutParams(dp(52),dp(52)));
             final String selectedName=name,selectedCopy=detail;
-            Runnable select=()->{selectedId=id;selectedPreview.setImageBitmap(preview);selectedDetail.setText(selectedName+"\n\n"+selectedCopy+"\nContinue your saved match.");for(int index=0;index<rows.getChildCount();index++){android.view.View item=rows.getChildAt(index);item.setBackground(WarTable.row(getContext(),id.equals(item.getTag())));}};
+            Runnable select=()->{selectedId=id;selectedPreview.setImageBitmap(preview);selectedDetail.setText(GameLanguage.text(selectedName+"\n\n"+selectedCopy+"\nContinue your saved match."));for(int index=0;index<rows.getChildCount();index++){android.view.View item=rows.getChildAt(index);item.setBackground(WarTable.row(getContext(),id.equals(item.getTag())));}};
             row.setOnClickListener(v->select.run());if(selectedId.isEmpty()||selectedId.equals(id))select.run();
             row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
             Button load = RewardsView.action(getContext(), face, ask ? "KEEP" : "LOAD", !ask);
             load.setTextSize(13);
             load.setEnabled(!busy);
-            load.setContentDescription(ask ? "Keep saved match " + name : "Load " + name + ", " + detail);
+            load.setContentDescription(GameLanguage.text(ask ? "Keep saved match " + name : "Load " + name + ", " + detail));
             load.setOnClickListener(v -> {
                 if (!busyId.isEmpty()) return;
                 if (id.equals(confirming)) { confirming = ""; render(); return; }
                 busyId = id;
                 status.setTextColor(MUTED);
-                status.setText("Loading saved match…");
+                status.setText(GameLanguage.text("Loading saved match…"));
                 render();
                 actions.load(id);
             });
@@ -206,13 +206,13 @@ final class SavedGamesView extends FrameLayout {
             Button delete = RewardsView.action(getContext(), face, "DELETE", ask);
             delete.setTextSize(12);
             delete.setEnabled(!busy);
-            delete.setContentDescription((ask ? "Confirm deletion of " : "Delete ") + name + " saved match");
+            delete.setContentDescription(GameLanguage.text((ask ? "Confirm deletion of " : "Delete ") + name + " saved match"));
             delete.setOnClickListener(v -> {
                 if (!busyId.isEmpty()) return;
                 if (!id.equals(confirming)) { confirming = id; render(); return; }
                 busyId = id;
                 status.setTextColor(MUTED);
-                status.setText("Deleting saved match…");
+                status.setText(GameLanguage.text("Deleting saved match…"));
                 render();
                 actions.delete(id);
             });
@@ -256,7 +256,7 @@ final class SavedGamesView extends FrameLayout {
 
     private TextView copy(String value, int size, int colour) {
         TextView text = new TextView(getContext());
-        text.setText(value); text.setTextSize(size); text.setTextColor(colour); text.setIncludeFontPadding(false);
+        text.setText(GameLanguage.text(value)); text.setTextSize(size); text.setTextColor(colour); text.setIncludeFontPadding(false);
         return text;
     }
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }

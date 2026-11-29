@@ -154,6 +154,7 @@ public final class MultiplayerActivity extends Activity {
   @Override
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    GameLanguage.initialize(this);
     if (BuildConfig.DIRECT_DATA_DOWNLOAD && !BuildConfig.PLAY_STORE_BUILD) {
       boolean ready;
       try { ready = DirectGameData.get(this).ready(); } catch (IOException error) { ready = false; }
@@ -195,6 +196,7 @@ public final class MultiplayerActivity extends Activity {
     settings.setMediaPlaybackRequiresUserGesture(false);
     settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
     settings.setJavaScriptCanOpenWindowsAutomatically(false);
+    webView.addJavascriptInterface(new GameLanguage.Bridge(this), "WarzoneLanguageAndroid");
     webView.addJavascriptInterface(new SocketBridge(), "AndroidSocketBridge");
     lobbyHttp = new CronetLobbyHttp(getApplicationContext(), (id, status, headers, body, error, claim) ->
         httpCallback(id, status, headers, Base64.encodeToString(body, Base64.NO_WRAP), error, claim),
@@ -891,15 +893,15 @@ public final class MultiplayerActivity extends Activity {
       if (!sessionActive) { if(nativeLobby!=null&&nativeLobby.getVisibility()==View.VISIBLE)saveLandingName(nativeLobby.draft());finish(); return; }
       Typeface face = Typeface.createFromAsset(getAssets(), "warzone/ui/Oswald.ttf");
       TextView title = new TextView(this);
-      title.setText("Return to multiplayer lobby?");
+      title.setText(GameLanguage.text("Return to multiplayer lobby?"));
       title.setTextColor(InGameTheme.TEXT);
       title.setTextSize(18);
       title.setTypeface(face);
       title.setPadding(dp(20), dp(18), dp(20), dp(14));
       AlertDialog dialog = new AlertDialog.Builder(this)
           .setCustomTitle(title)
-          .setNegativeButton("Stay", null)
-          .setPositiveButton("Return", (ignored, which) -> {
+          .setNegativeButton(GameLanguage.text("Stay"), null)
+          .setPositiveButton(GameLanguage.text("Return"), (ignored, which) -> {
             returnToLobbyNative();
           }).create();
       leaveDialog = dialog;

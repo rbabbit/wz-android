@@ -73,9 +73,9 @@ final class ChallengeSetupView extends FrameLayout {
         WarTable.install(this);
         setClickable(true);
 
-        back = action("BACK", false);back.setContentDescription("Back to FFA");
-        saves = action("SAVES", false);saves.setContentDescription("Open Challenge saved games on this phone");
-        rewards = action("REWARDS", false);rewards.setContentDescription("Open Challenge crystal rewards");
+        back = action("BACK", false);back.setContentDescription(GameLanguage.text("Back to FFA"));
+        saves = action("SAVES", false);saves.setContentDescription(GameLanguage.text("Open Challenge saved games on this phone"));
+        rewards = action("REWARDS", false);rewards.setContentDescription(GameLanguage.text("Open Challenge crystal rewards"));
         start = action("START CHALLENGE", true);
         screenTitle=copy("CHALLENGE",20,TowersTheme.TEXT);screenTitle.setTypeface(face);
         screenTitle.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -92,7 +92,7 @@ final class ChallengeSetupView extends FrameLayout {
         easy.setOnClickListener(v -> selectDifficulty("Easy"));
         medium.setOnClickListener(v -> selectDifficulty("Medium"));
         hard.setOnClickListener(v -> selectDifficulty("Hard"));
-        choices=new CompactRow(context);choices.setContentDescription("Challenge difficulty");
+        choices=new CompactRow(context);choices.setContentDescription(GameLanguage.text("Challenge difficulty"));
         choices.addView(easy);choices.addView(medium);choices.addView(hard);
         selectDifficulty(selectedDifficulty);
 
@@ -108,7 +108,7 @@ final class ChallengeSetupView extends FrameLayout {
         bestTime = MapMenu.timeLabel(context);
         start.setAutoSizeTextTypeUniformWithConfiguration(10, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         facts=new ScrollView(context);facts.setOverScrollMode(OVER_SCROLL_NEVER);facts.setFillViewport(false);
-        facts.setContentDescription("Selected Challenge map details; scroll for more information when needed");
+        facts.setContentDescription(GameLanguage.text("Selected Challenge map details; scroll for more information when needed"));
         facts.addView(factsContent,new ScrollView.LayoutParams(-1,-2));
         position=copy("",14,TowersTheme.SECONDARY);position.setTypeface(face);position.setGravity(android.view.Gravity.CENTER);
         position.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -155,7 +155,7 @@ final class ChallengeSetupView extends FrameLayout {
     String selectedMapId() { maps.settleSelection(); return mapId; }
     String selectedDifficulty() { return difficulty; }
     String selectedMap() { return selectedMapId(); }
-    void setRewardBalance(int balance) { rewards.setText("REWARDS " + balance); rewards.setContentDescription("Challenge rewards, " + balance + " crystals"); requestLayout(); }
+    void setRewardBalance(int balance) { rewards.setText(GameLanguage.text("REWARDS " + balance)); rewards.setContentDescription(GameLanguage.text("Challenge rewards, " + balance + " crystals")); requestLayout(); }
 
     private void chooseMap(ChallengeMapCatalog.MapInfo map) {
         if (map.id.equals(mapId)) return;
@@ -168,8 +168,8 @@ final class ChallengeSetupView extends FrameLayout {
     private void decorateGroups() {
         for(int i=0;i<groupKeys.length;i++) {
             boolean selected=browser.group()==groupKeys[i];groupButtons[i].setSelected(selected);
-            groupButtons[i].setContentDescription((groupKeys[i]==FfaMapBrowserState.ORIGINALS ? "Challenge maps" : groupKeys[i]+" player Challenge maps")
-                    +(selected?", selected group":", choose group"));
+            groupButtons[i].setContentDescription(GameLanguage.text((groupKeys[i]==FfaMapBrowserState.ORIGINALS ? "Challenge maps" : groupKeys[i]+" player Challenge maps")
+                    +(selected?", selected group":", choose group")));
         }
     }
     private void updateDetails() {
@@ -177,14 +177,14 @@ final class ChallengeSetupView extends FrameLayout {
         title.setText(map.name.toUpperCase(Locale.ROOT));compactTitle.setText(title.getText());
         String summary=map.players+" players · "+map.width+" × "+map.height+" · VTOL ON";
         meta.setText(summary);compactMeta.setText(summary);
-        bots.setText("You + Dumbot25a · Random cannon or rockets");
+        bots.setText(GameLanguage.text("You + Dumbot25a · Random cannon or rockets"));
         String text=map.description,prefix=map.width+" × "+map.height+". ";
         boolean locked = MapMenu.locked(getContext(), "challenge", map.id);
         MapMenu.showTime(bestTime, "challenge", map.id, difficulty);
-        description.setText("");description.setVisibility(GONE);
-        position.setText((browser.selectedIndex()+1)+" / "+browser.size());
+        description.setText(GameLanguage.text(""));description.setVisibility(GONE);
+        position.setText(GameLanguage.text((browser.selectedIndex()+1)+" / "+browser.size()));
         previous.setEnabled(browser.selectedIndex()>0);next.setEnabled(browser.selectedIndex()<browser.size()-1);
-        start.setText(locked ? "WATCH AD TO PLAY TODAY" : "PLAY CHALLENGE");
+        start.setText(GameLanguage.text(locked ? "WATCH AD TO PLAY TODAY" : "PLAY CHALLENGE"));
         start.setContentDescription(locked ? "Watch ad to play " + map.name + " today"
                 : "Start "+map.name+", "+difficulty+", you and "+map.bots+" Dumbot25a, VTOL on");
     }
@@ -196,7 +196,7 @@ final class ChallengeSetupView extends FrameLayout {
     }
     private void select(Button button,String value) {
         boolean selected=value.equals(difficulty);button.setSelected(selected);
-        button.setContentDescription("Bot difficulty: "+value+(selected?", selected":""));
+        button.setContentDescription(GameLanguage.text("Bot difficulty: "+value+(selected?", selected":"")));
     }
     private Button action(String label,boolean primary) {
         Button button=RewardsView.action(getContext(),face,label,primary);
@@ -205,7 +205,7 @@ final class ChallengeSetupView extends FrameLayout {
         button.setTextSize(primary?16:13);button.setSingleLine(true);return button;
     }
     private TextView copy(String value,int size,int colour) {
-        TextView text=new TextView(getContext());text.setText(value);text.setTextSize(size);text.setTextColor(colour);
+        TextView text=new TextView(getContext());text.setText(GameLanguage.text(value));text.setTextSize(size);text.setTextColor(colour);
         text.setIncludeFontPadding(false);return text;
     }
     private TextView mapTitle() {
@@ -441,7 +441,7 @@ final class ChallengeSetupView extends FrameLayout {
 
         @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(info);
-            info.setContentDescription("Challenge map selection, " + (selectedIndex + 1) + " of " + cards.size());
+            info.setContentDescription(GameLanguage.text("Challenge map selection, " + (selectedIndex + 1) + " of " + cards.size()));
             info.setScrollable(cards.size() > 1);
         }
         @Override public boolean performAccessibilityAction(int action, Bundle arguments) {

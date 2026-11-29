@@ -41,7 +41,7 @@ final class SurvivalSetupView extends FrameLayout {
         maps = new MapPreviewPager(context, face, level -> acceptMap(level.id)); maps.setPreviewOnly(true);
         header = new LinearLayout(context); header.setGravity(Gravity.CENTER_VERTICAL);
         Button back = button("BACK", false); back.setOnClickListener(v -> actions.back());
-        back.setContentDescription("Back to Towers maps");
+        back.setContentDescription(GameLanguage.text("Back to Towers maps"));
         header.addView(back, new LinearLayout.LayoutParams(dp(70), -1));
         View space = new View(context); header.addView(space, new LinearLayout.LayoutParams(0, 1, 1));
         rewards = button("REWARDS 0", false); rewards.setOnClickListener(v -> { maps.settleSelection(); actions.rewards(); });
@@ -59,7 +59,7 @@ final class SurvivalSetupView extends FrameLayout {
         choices.addView(second, secondParams); addView(choices);
         maps.showLevels(SurvivalMapCatalog.levels(), selected); addView(maps);
         previous = button("‹", false); next = button("›", false);
-        previous.setContentDescription("Previous Survival map"); next.setContentDescription("Next Survival map");
+        previous.setContentDescription(GameLanguage.text("Previous Survival map")); next.setContentDescription(GameLanguage.text("Next Survival map"));
         previous.setOnClickListener(v -> maps.browseBy(-1)); next.setOnClickListener(v -> maps.browseBy(1));
         position = text("", 14, TowersTheme.SECONDARY); position.setGravity(Gravity.CENTER);
         addView(previous); addView(position); addView(next);
@@ -79,7 +79,7 @@ final class SurvivalSetupView extends FrameLayout {
         bestTime = MapMenu.timeLabel(context);
         addView(bestTime);
         scene=new WarTableScene(context);scene.chrome("SURVIVAL",back);
-        back.setText("BACK TO TOWERS");
+        back.setText(GameLanguage.text("BACK TO TOWERS"));
         scene.text(name,10,true);scene.text(meta,12,false);scene.text(description,12,false);scene.text(error,12,false);
         LinearLayout previewColumn=scene.column();scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
         LinearLayout information=scene.column(scene.unscroll(facts));
@@ -104,20 +104,20 @@ final class SurvivalSetupView extends FrameLayout {
     private void refresh() {
         MapLevelCatalog.Level level=SurvivalMapCatalog.get(selected);
         name.setText(level.name.toUpperCase(Locale.ROOT));
-        meta.setText("60 waves · 4 min preparation\n" + MapMenu.waves(getContext(), "survival", level.id, level.rounds));
+        meta.setText(GameLanguage.text("60 waves · 4 min preparation\n" + MapMenu.waves(getContext(), "survival", level.id, level.rounds)));
         MapMenu.showTime(bestTime, "survival", level.id, level.difficulty);
         description.setText(level.description);
         first.setSelected("tdn2".equals(selected)); second.setSelected("wave".equals(selected));
         first.setTextColor(TowersTheme.buttonText(first.isSelected())); second.setTextColor(TowersTheme.buttonText(second.isSelected()));
-        first.setContentDescription("TDN2, " + (first.isSelected()?"selected":"not selected")); second.setContentDescription("Wave, " + (second.isSelected()?"selected":"not selected"));
-        previous.setEnabled(!"tdn2".equals(selected)); next.setEnabled(!"wave".equals(selected)); position.setText("tdn2".equals(selected)?"1 / 2":"2 / 2");
+        first.setContentDescription(GameLanguage.text("TDN2, " + (first.isSelected()?"selected":"not selected"))); second.setContentDescription(GameLanguage.text("Wave, " + (second.isSelected()?"selected":"not selected")));
+        previous.setEnabled(!"tdn2".equals(selected)); next.setEnabled(!"wave".equals(selected)); position.setText(GameLanguage.text("tdn2".equals(selected)?"1 / 2":"2 / 2"));
     }
     String selectedMap() { maps.settleSelection(); return selected; }
-    void setRewardBalance(int amount) { rewards.setText("REWARDS " + Math.max(0, amount)); }
-    void showError(String message) { error.setText(message); error.setVisibility(VISIBLE); }
-    private TextView text(String value,int size,int colour) { TextView v=new TextView(getContext());v.setText(value);v.setTextSize(size);v.setTextColor(colour);v.setIncludeFontPadding(false);return v; }
+    void setRewardBalance(int amount) { rewards.setText(GameLanguage.text("REWARDS " + Math.max(0, amount))); }
+    void showError(String message) { error.setText(GameLanguage.text(message)); error.setVisibility(VISIBLE); }
+    private TextView text(String value,int size,int colour) { TextView v=new TextView(getContext());v.setText(GameLanguage.text(value));v.setTextSize(size);v.setTextColor(colour);v.setIncludeFontPadding(false);return v; }
     private Button button(String value,boolean primary) {
-        Button b=new Button(getContext());b.setText(value);b.setAllCaps(false);b.setTypeface(face);b.setTextSize(primary?18:13);
+        Button b=new Button(getContext());b.setText(GameLanguage.text(value));b.setAllCaps(false);b.setTypeface(face);b.setTextSize(primary?18:13);
         b.setTextColor(TowersTheme.buttonText(primary));b.setBackgroundTintList(null);b.setMinWidth(0);b.setMinimumWidth(0);b.setMinHeight(0);b.setMinimumHeight(0);
         b.setPadding(dp(8),0,dp(8),0);b.setSingleLine(true);b.setIncludeFontPadding(false);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),TowersTheme.control(getContext(),primary?TowersTheme.PRIMARY:TowersTheme.CONTROL,6),null));return b;

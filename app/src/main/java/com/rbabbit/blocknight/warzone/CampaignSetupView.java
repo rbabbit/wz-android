@@ -99,11 +99,11 @@ final class CampaignSetupView extends FrameLayout {
  void update(boolean ready,boolean working,long bytes,String phase,String error){
   busy=working;start.setEnabled(ready&&!working);saves.setEnabled(ready&&!working);
   downloadHeader.setVisibility(ready?GONE:VISIBLE);status.setVisibility(ready?GONE:VISIBLE);
-  download.setVisibility(ready?GONE:VISIBLE);download.setEnabled(!"checking".equals(phase));download.setText(working?"CANCEL DOWNLOAD":"DOWNLOAD VIDEOS · 205 MB");
+  download.setVisibility(ready?GONE:VISIBLE);download.setEnabled(!"checking".equals(phase));download.setText(GameLanguage.text(working?"CANCEL DOWNLOAD":"DOWNLOAD VIDEOS · 205 MB"));
   long received=Math.min(CampaignVideoStore.ARCHIVE_BYTES,Math.max(0,bytes));
   progress.setVisibility(!ready&&(working||"checking".equals(phase))?VISIBLE:GONE);progress.setIndeterminate("checking".equals(phase)||"verifying".equals(phase)||"installing".equals(phase));progress.setProgress((int)(received*1000/CampaignVideoStore.ARCHIVE_BYTES));
   String detail="checking".equals(phase)?"Checking campaign videos…":"verifying".equals(phase)?"Verifying download…":"installing".equals(phase)?"Installing campaign videos…":working?String.format(java.util.Locale.ROOT,"Downloading · %d%% (%.1f / %.1f MB)",received*100/CampaignVideoStore.ARCHIVE_BYTES,received/1048576.0,CampaignVideoStore.ARCHIVE_BYTES/1048576.0):"";
   if(error!=null&&!error.isEmpty())detail=error;
-  status.setText("Please Download Video first to Play"+(detail.isEmpty()?"":"\n"+detail));
+  status.setText(GameLanguage.text("Please Download Video first to Play"+(detail.isEmpty()?"":"\n"+detail)));
  }
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html><head><script src="/warzone/ui/language.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="/warzone/ui/towers-shell.css"><link rel="stylesheet" href="/warzone/ui/towers-monochrome.css"><link rel="stylesheet" href="/warzone/ui/towers-game-controls.css">
 <style>@font-face{font-family:Towers;src:url(Oswald.ttf);font-weight:200 700;font-display:swap}html,body{position:fixed;inset:0;margin:0;width:100%;height:100%;overflow:hidden;background:black;overscroll-behavior:none}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}#blocknight-research-shell{z-index:160}</style></head>
 <script src="/warzone/ui/quiet-errors.js"></script>
@@ -28,6 +28,7 @@ function nativeMessage(message){
  parent.PcMultiplayerSession.message(text);console.warn(message);
 }
 async function boot(){
+ await window.WarzoneI18n.ready;
  try{await window.PcMultiplayerNativeUI?.prepare?.();}catch(error){nativeMessage(error?.stack||String(error));parent.PcMultiplayerSession.failed('The multiplayer interface could not load.');return;}
  const canvas=document.getElementById('canvas');canvas.width=innerWidth;canvas.height=innerHeight;
  // Match the existing launchers' narrow software-renderer terrain fallback.
@@ -38,7 +39,7 @@ async function boot(){
 
  Module={canvas,arguments:[...parent.PcMultiplayerSession.arguments,...graphicsArguments,'--configdir='+wz_js_get_config_dir_path(),'--debug=net','--debug=info','--debug=warning','--flush-debug-stderr','--gamelog-output=log','--gamelog-outputkey=playerindex','--gamelog-outputnaming=default','--gamelog-frameinterval=0'],locateFile:p=>p,print:s=>console.log(s),printErr:nativeMessage,
   preRun:window.WarzoneNotices ? [window.WarzoneNotices.prepare] : [],
-  setStatus:s=>parent.PcMultiplayerSession.status(s),onRuntimeInitialized:()=>{PcLobbyConfig.apply(Module.FS,wz_js_get_config_dir_path(),parent.PcMultiplayerSession.playerName());window.PcMultiplayerNativeUI?.initialize?.(Module);},onAbort:s=>nativeMessage('Engine error: '+s)};
+  setStatus:s=>parent.PcMultiplayerSession.status(s),onRuntimeInitialized:()=>{PcLobbyConfig.apply(Module.FS,wz_js_get_config_dir_path(),parent.PcMultiplayerSession.playerName());window.WarzoneI18n.prepare(Module);window.PcMultiplayerNativeUI?.initialize?.(Module);},onAbort:s=>nativeMessage('Engine error: '+s)};
  try{LaunchedModule=await createWZModule(Module);window.PcMultiplayerNativeUI?.attach?.(LaunchedModule);PcMultiplayerControls.enable();parent.PcMultiplayerSession.engineReady();canvas.focus();}catch(error){nativeMessage(error?.stack||String(error));parent.PcMultiplayerSession.failed('The game could not start.');}
 }
 window.addEventListener('error',event=>nativeMessage(event.error?.stack||event.message));window.addEventListener('unhandledrejection',event=>nativeMessage(event.reason?.stack||String(event.reason)));

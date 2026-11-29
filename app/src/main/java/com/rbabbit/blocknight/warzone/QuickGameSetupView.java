@@ -51,7 +51,7 @@ final class QuickGameSetupView extends LinearLayout {
         LinearLayout header = new LinearLayout(context);
         header.setGravity(Gravity.CENTER_VERTICAL);
         Button back = button("BACK", false);
-        back.setContentDescription("Back to Home");
+        back.setContentDescription(GameLanguage.text("Back to Home"));
         back.setOnClickListener(v -> actions.back());
         header.addView(back, new LayoutParams(dp(70), dp(48)));
         TextView title = text("QUICK GAME", 23, TowersTheme.TEXT);
@@ -88,10 +88,10 @@ final class QuickGameSetupView extends LinearLayout {
         LinearLayout browse = new LinearLayout(context);
         browse.setGravity(Gravity.CENTER);
         previous = button("‹", false);
-        previous.setContentDescription("Previous map");
+        previous.setContentDescription(GameLanguage.text("Previous map"));
         previous.setOnClickListener(v -> maps.browseBy(-1));
         next = button("›", false);
-        next.setContentDescription("Next map");
+        next.setContentDescription(GameLanguage.text("Next map"));
         next.setOnClickListener(v -> maps.browseBy(1));
         position = text("", 13, TowersTheme.SECONDARY);
         position.setGravity(Gravity.CENTER);
@@ -180,10 +180,10 @@ final class QuickGameSetupView extends LinearLayout {
         int first = QuickTowersProgress.firstLevel(selectedMap), last = first + levels.length - 1;
         int playable = levelToPlay();
         int mapCompleted = Math.max(0, Math.min(levels.length, completed - first + 1));
-        overall.setText(completed + " / " + QuickTowersProgress.LAST_LEVEL + " levels completed");
+        overall.setText(GameLanguage.text(completed + " / " + QuickTowersProgress.LAST_LEVEL + " levels completed"));
         mapName.setText(MapLevelCatalog.get(getContext()).level(selectedMap).name);
-        mapProgress.setText("Levels " + first + "–" + last + " · " + mapCompleted + " / " + levels.length
-                + " complete · " + QuickTowersProgress.wavesForMap(selectedMap) + " waves per level");
+        mapProgress.setText(GameLanguage.text("Levels " + first + "–" + last + " · " + mapCompleted + " / " + levels.length
+                + " complete · " + QuickTowersProgress.wavesForMap(selectedMap) + " waves per level"));
         for (int i = 0; i < levels.length; i++) {
             int level = first + i;
             boolean done = level <= completed, upcoming = level == nextLevel && !done;
@@ -191,7 +191,7 @@ final class QuickGameSetupView extends LinearLayout {
             boolean selected = level == playable;
             TextView cell = levels[i];
             cell.setText(levelLabel(level, !unlocked));
-            cell.setContentDescription("Level " + level + (done ? ", completed" : upcoming ? ", next level" : ", locked"));
+            cell.setContentDescription(GameLanguage.text("Level " + level + (done ? ", completed" : upcoming ? ", next level" : ", locked")));
             cell.setEnabled(unlocked);
             cell.setSelected(selected);
             cell.setTextColor(selected ? TowersTheme.ON_PRIMARY : done ? COMPLETE : upcoming ? TowersTheme.TEXT : TowersTheme.DISABLED);
@@ -210,12 +210,12 @@ final class QuickGameSetupView extends LinearLayout {
         int index = maps.selectedIndex();
         previous.setEnabled(index > 0);
         next.setEnabled(index + 1 < maps.pageCount());
-        position.setText("Map " + (index + 1) + " / " + maps.pageCount());
+        position.setText(GameLanguage.text("Map " + (index + 1) + " / " + maps.pageCount()));
 
         start.setEnabled(playable > 0);
-        start.setText(playable == 0 ? "MAP LOCKED"
-                : (playable <= completed ? "REPLAY LEVEL " : "PLAY LEVEL ") + playable);
-        access.setText(playable == 0 ? "Complete level " + (first - 1) + " to unlock this map." : "");
+        start.setText(GameLanguage.text(playable == 0 ? "MAP LOCKED"
+                : (playable <= completed ? "REPLAY LEVEL " : "PLAY LEVEL ") + playable));
+        access.setText(GameLanguage.text(playable == 0 ? "Complete level " + (first - 1) + " to unlock this map." : ""));
         access.setVisibility(playable == 0 ? VISIBLE : GONE);
     }
 
@@ -245,7 +245,7 @@ final class QuickGameSetupView extends LinearLayout {
 
     private TextView text(String label, int size, int color) {
         TextView text = new TextView(getContext());
-        text.setText(label);
+        text.setText(GameLanguage.text(label));
         text.setTextSize(size);
         text.setTextColor(color);
         text.setIncludeFontPadding(false);
@@ -254,7 +254,7 @@ final class QuickGameSetupView extends LinearLayout {
 
     private Button button(String label, boolean primary) {
         Button button = new Button(getContext());
-        button.setText(label);
+        button.setText(GameLanguage.text(label));
         button.setAllCaps(false);
         button.setTypeface(face);
         button.setTextSize(primary ? 16 : 14);

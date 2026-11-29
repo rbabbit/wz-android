@@ -103,7 +103,7 @@ final class RewardReceiptView extends FrameLayout {
         footer.addView(wallet, new LinearLayout.LayoutParams(won ? -1 : 0, -2, won ? 0 : 1));
         Button button = new Button(context);
         button.setTag("wt-notice");
-        button.setText(won ? "CONTINUE" : "OK");
+        button.setText(GameLanguage.text(won ? "CONTINUE" : "OK"));
         button.setTypeface(face);
         button.setTextColor(InGameTheme.buttonText(true));
         button.setBackgroundTintList(null);
@@ -145,7 +145,7 @@ final class RewardReceiptView extends FrameLayout {
     private TextView copy(String value, int size, int colour) {
         TextView text = new TextView(getContext());
         text.setTag("wt-notice");
-        text.setText(value);
+        text.setText(GameLanguage.text(value));
         text.setTextSize(size);
         text.setTextColor(colour);
         text.setIncludeFontPadding(false);

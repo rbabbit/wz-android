@@ -152,12 +152,12 @@ final class GraphicsSetupView extends FrameLayout {
         LinearLayout.LayoutParams completionParams=new LinearLayout.LayoutParams(-1,-2);completionParams.topMargin=dp(8);
         factsContent.addView(mapCompletion,completionParams);
         mapFacts=new ScrollView(context);mapFacts.setFillViewport(false);mapFacts.setOverScrollMode(OVER_SCROLL_NEVER);
-        mapFacts.setContentDescription("Selected Towers map details; scroll for more information when needed");
+        mapFacts.setContentDescription(GameLanguage.text("Selected Towers map details; scroll for more information when needed"));
         mapFacts.addView(factsContent,new ScrollView.LayoutParams(-1,-2));
         previous=button("\u2039",false);next=button("\u203a",false);
         previous.setTextSize(28);next.setTextSize(28);
-        previous.setContentDescription("Previous Towers map, or swipe right");
-        next.setContentDescription("Next Towers map, or swipe left");
+        previous.setContentDescription(GameLanguage.text("Previous Towers map, or swipe right"));
+        next.setContentDescription(GameLanguage.text("Next Towers map, or swipe left"));
         previous.setOnClickListener(v -> maps.browseBy(-1));next.setOnClickListener(v -> maps.browseBy(1));
         mapPosition=text("",14,MUTED);mapPosition.setTypeface(face);mapPosition.setGravity(Gravity.CENTER);
         mapPosition.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -184,7 +184,7 @@ final class GraphicsSetupView extends FrameLayout {
         savedGames = button("SAVED GAMES", false);
         savedGames.setTextSize(13);
         savedGames.setSingleLine(true);
-        savedGames.setContentDescription("Open saved games on this phone");
+        savedGames.setContentDescription(GameLanguage.text("Open saved games on this phone"));
         savedGames.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
                 new InsetDrawable(TowersTheme.control(context, TowersTheme.CONTROL, 7), 0, dp(4), 0, dp(4)), null));
         savedGames.setPadding(dp(10), 0, dp(10), 0);
@@ -200,14 +200,14 @@ final class GraphicsSetupView extends FrameLayout {
         homeBack.setBackground(new RippleDrawable(ColorStateList.valueOf(TowersTheme.RIPPLE),
                 new InsetDrawable(TowersTheme.control(context, TowersTheme.CONTROL, 7), 0, dp(4), 0, dp(4)), null));
         homeBack.setPadding(dp(10), 0, dp(10), 0);
-        homeBack.setContentDescription("Back to Campaign and Towers");
+        homeBack.setContentDescription(GameLanguage.text("Back to Campaign and Towers"));
         homeBack.setOnClickListener(v -> handleHomeBack());
         homeActions.addView(homeBack, new LinearLayout.LayoutParams(-2, dp(48)));
         screenTitle=text("TOWERS",20,INK);screenTitle.setTypeface(face);screenTitle.setGravity(Gravity.CENTER_VERTICAL);
         homeActions.addView(screenTitle,new LinearLayout.LayoutParams(-2,dp(48)));
         survival = button("PLAY SURVIVAL", false);
         survival.setTextSize(13); survival.setSingleLine(true); survival.setPadding(dp(10), 0, dp(10), 0);
-        survival.setContentDescription("Play Survival, choose a map");
+        survival.setContentDescription(GameLanguage.text("Play Survival, choose a map"));
         survival.setOnClickListener(v -> { maps.settleSelection(); actions.survival(); });
         homeActions.addView(survival, new LinearLayout.LayoutParams(-2, dp(48)));
         LinearLayout.LayoutParams rewardsParams = new LinearLayout.LayoutParams(-2, dp(48));
@@ -221,7 +221,7 @@ final class GraphicsSetupView extends FrameLayout {
         homeParams.topMargin = dp(8);
         addView(homeActions, homeParams);
         version = text("rbabbit v" + appVersion(context), 11, MUTED);
-        version.setContentDescription("rbabbit, Warzone 2100 version " + appVersion(context));
+        version.setContentDescription(GameLanguage.text("rbabbit, Warzone 2100 version " + appVersion(context)));
         LayoutParams versionParams = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END);
         versionParams.rightMargin = dp(14);
         versionParams.bottomMargin = dp(8);
@@ -322,7 +322,7 @@ final class GraphicsSetupView extends FrameLayout {
         b.setSelected(selected);
         b.setEnabled(true);
         b.setAlpha(1f);
-        b.setContentDescription(description + ", " + (selected ? "selected" : "not selected"));
+        b.setContentDescription(GameLanguage.text(description + ", " + (selected ? "selected" : "not selected")));
     }
 
     private void chooseMatch(String value) {
@@ -381,12 +381,12 @@ final class GraphicsSetupView extends FrameLayout {
         previous.setVisibility(botMatch?GONE:VISIBLE);next.setVisibility(botMatch?GONE:VISIBLE);
         mapPosition.setVisibility(botMatch?GONE:VISIBLE);
         detail.setVisibility(botMatch ? VISIBLE : GONE);
-        detail.setText("You: " + ("cannon".equals(duelWeapon)
-                ? "Cannon  ·  Bot: Rockets" : "Rockets  ·  Bot: Cannon"));
+        detail.setText(GameLanguage.text("You: " + ("cannon".equals(duelWeapon)
+                ? "Cannon  ·  Bot: Rockets" : "Rockets  ·  Bot: Cannon")));
         bestTime.setVisibility(botMatch ? GONE : VISIBLE);
         if (botMatch) {
-            start.setText("PLAY 1v1");
-            start.setContentDescription("Start game, 1v1 vs Bot");
+            start.setText(GameLanguage.text("PLAY 1v1"));
+            start.setContentDescription(GameLanguage.text("Start game, 1v1 vs Bot"));
         } else updateMapDetails();
         start.setEnabled(true);
         start.setAlpha(start.isEnabled() ? 1f : .45f);
@@ -401,15 +401,15 @@ final class GraphicsSetupView extends FrameLayout {
         MapLevelCatalog.Level level=catalog.level(map);
         boolean locked = MapMenu.locked(getContext(), "towers", level.id);
         mapTitle.setText(level.name.toUpperCase(Locale.ROOT));
-        mapMeta.setText(level.rounds+" waves · "+level.preparationSeconds+"s prep\n"
-                + MapMenu.waves(getContext(), "towers", level.id, level.rounds));
-        mapDescription.setText(level.description + "\n\nBlue: your base · Gold: uplink");
+        mapMeta.setText(GameLanguage.text(level.rounds+" waves · "+level.preparationSeconds+"s prep\n"
+                + MapMenu.waves(getContext(), "towers", level.id, level.rounds)));
+        mapDescription.setText(GameLanguage.text(level.description + "\n\nBlue: your base · Gold: uplink"));
         MapMenu.showTime(bestTime, "towers", level.id, level.difficulty);
-        start.setText(locked ? "WATCH AD TO PLAY TODAY" : "PLAY");
+        start.setText(GameLanguage.text(locked ? "WATCH AD TO PLAY TODAY" : "PLAY"));
         start.setContentDescription(locked ? "Watch ad to play " + level.name + " today" : "Start game, " + level.name);
         mapCompletion.setVisibility(maps.isCompleted(map)?VISIBLE:GONE);
         mapCompletion.setContentDescription(level.name+", Complete");
-        mapPosition.setText((maps.selectedIndex()+1)+" / "+maps.pageCount());
+        mapPosition.setText(GameLanguage.text((maps.selectedIndex()+1)+" / "+maps.pageCount()));
         previous.setEnabled(maps.selectedIndex()>0);next.setEnabled(maps.selectedIndex()<maps.pageCount()-1);
     }
 
@@ -457,8 +457,8 @@ final class GraphicsSetupView extends FrameLayout {
     String selectedDuelWeapon() { return duelWeapon; }
 
     void setRewardBalance(int balance) {
-        rewards.setText("REWARDS " + Math.max(0, balance));
-        rewards.setContentDescription("Rewards, " + Math.max(0, balance) + " crystals");
+        rewards.setText(GameLanguage.text("REWARDS " + Math.max(0, balance)));
+        rewards.setContentDescription(GameLanguage.text("Rewards, " + Math.max(0, balance) + " crystals"));
         homeModes.setRewardBalance(balance);
         requestLayout();
     }
@@ -506,7 +506,7 @@ final class GraphicsSetupView extends FrameLayout {
     void showError(String value) { showStatus(value, true); }
 
     void showStatus(String value, boolean error) {
-        status.setText(value);
+        status.setText(GameLanguage.text(value));
         status.setTextColor(error ? INK : MUTED);
         message.setVisibility(VISIBLE);
         homeModes.showStatus(value, error);
@@ -523,7 +523,7 @@ final class GraphicsSetupView extends FrameLayout {
 
     private TextView text(String value, int size, int colour) {
         TextView text = new TextView(getContext());
-        text.setText(value);
+        text.setText(GameLanguage.text(value));
         text.setTextSize(size);
         text.setTextColor(colour);
         text.setIncludeFontPadding(false);
@@ -533,7 +533,7 @@ final class GraphicsSetupView extends FrameLayout {
     private Button button(String value, boolean primary) {
         Button button = new Button(getContext());
         button.setBackgroundTintList(null);
-        button.setText(value);
+        button.setText(GameLanguage.text(value));
         button.setTextColor(TowersTheme.buttonText(primary));
         button.setTextSize(primary ? 18 : 13);
         button.setTypeface(face);

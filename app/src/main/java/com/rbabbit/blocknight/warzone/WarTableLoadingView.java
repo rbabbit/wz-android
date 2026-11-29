@@ -35,7 +35,7 @@ final class WarTableLoadingView extends FrameLayout {
         picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         addView(picture,new LayoutParams(-1,-1));
         status=new TextView(context);
-        status.setText("PREPARING THE BATTLEFIELD…");
+        status.setText(GameLanguage.text("PREPARING THE BATTLEFIELD…"));
         status.setTextColor(0xffeee2bf);
         status.setTypeface(WarTable.face(context));
         status.setGravity(Gravity.CENTER);

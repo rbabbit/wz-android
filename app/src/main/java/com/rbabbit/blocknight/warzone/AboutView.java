@@ -67,8 +67,8 @@ final class AboutView extends FrameLayout {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(12), dp(6), dp(20), dp(6));
         Button back = new Button(context);
-        back.setText("\u2039 Back");
-        back.setContentDescription("Back");
+        back.setText(GameLanguage.text("\u2039 Back"));
+        back.setContentDescription(GameLanguage.text("Back"));
         back.setAllCaps(false);
         back.setTypeface(WarTable.regular(getContext()));
         back.setTextSize(15);
@@ -92,7 +92,7 @@ final class AboutView extends FrameLayout {
         header.addView(title, titleParams);
         if (adPrivacy != null) {
             Button privacy = new Button(context);
-            privacy.setText("Ad Privacy");
+            privacy.setText(GameLanguage.text("Ad Privacy"));
             privacy.setAllCaps(false);
             privacy.setOnClickListener(v -> adPrivacy.run());
             header.addView(privacy, new LinearLayout.LayoutParams(-2, dp(48)));
@@ -137,7 +137,7 @@ final class AboutView extends FrameLayout {
         String[] urls={"https://wz2100.net/","https://github.com/Warzone2100/warzone2100","https://github.com/rbabbit/wz-android"};
         for(int n=0;n<linkLabels.length;n++){
             final String url=urls[n];Button entry=landing.button(linkLabels[n],false,()->openBrowser(httpsUri(url)));
-            entry.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);entry.setContentDescription(linkLabels[n]+(n==2?", private repository access required":"")+". Long press to copy link.");
+            entry.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);entry.setContentDescription(GameLanguage.text(linkLabels[n]+(n==2?", private repository access required":"")+". Long press to copy link."));
             entry.setOnLongClickListener(v->{ClipboardManager clipboard=(ClipboardManager)getContext().getSystemService(Context.CLIPBOARD_SERVICE);if(clipboard!=null)clipboard.setPrimaryClip(ClipData.newPlainText("Project link",url));Toast.makeText(getContext(),"Link copied",Toast.LENGTH_SHORT).show();return true;});
             landing.add(information,entry,48);
         }
@@ -198,7 +198,7 @@ final class AboutView extends FrameLayout {
                 String label = link.getString("label"), url = link.getString("url");
                 Uri uri = httpsUri(url);
                 TextView entry = action(label, url);
-                entry.setContentDescription("Open " + label + ". " + url + ". Long press to copy link.");
+                entry.setContentDescription(GameLanguage.text("Open " + label + ". " + url + ". Long press to copy link."));
                 entry.setOnClickListener(v -> openBrowser(uri));
                 entry.setOnLongClickListener(v -> {
                     ClipboardManager clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
@@ -215,7 +215,7 @@ final class AboutView extends FrameLayout {
                 requireRelativePath(path);
                 documentPaths.add(path);
                 TextView entry = action(label, "Read full text \u00b7 available offline");
-                entry.setContentDescription("Read " + label + ", available offline");
+                entry.setContentDescription(GameLanguage.text("Read " + label + ", available offline"));
                 entry.setOnClickListener(v -> openDocument(label, path, entry));
                 overviewContent.addView(entry, new LinearLayout.LayoutParams(-1, -2));
             }
@@ -226,7 +226,7 @@ final class AboutView extends FrameLayout {
         SpannableString value = new SpannableString(label + "\n" + detail);
         value.setSpan(new UnderlineSpan(), 0, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         TextView view = text("", 15, LINK);
-        view.setText(value);
+        view.setText(GameLanguage.text(value));
         view.setMinHeight(dp(48));
         view.setPadding(0, dp(9), dp(8), dp(9));
         view.setFocusable(true);
@@ -257,7 +257,7 @@ final class AboutView extends FrameLayout {
         reading = true;
         overview.setVisibility(GONE);
         reader.setVisibility(VISIBLE);
-        title.setText(label);
+        title.setText(GameLanguage.text(label));
         reader.scrollTo(0, 0);
         reader.requestFocus();
         announceForAccessibility(label);
@@ -356,7 +356,7 @@ final class AboutView extends FrameLayout {
 
     private TextView text(String value, int size, int colour) {
         TextView view = new TextView(getContext());
-        view.setText(value);
+        view.setText(GameLanguage.text(value));
         view.setTextColor(colour);
         view.setTextSize(size);
         view.setTypeface(WarTable.regular(getContext()));

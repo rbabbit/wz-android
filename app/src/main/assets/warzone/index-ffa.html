@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" class="h-100" data-bs-theme="dark">
-  <head>
+  <head><script src="/warzone/ui/language.js"></script>
     <script src="/warzone/ui/quiet-errors.js"></script>
   <script src="downloaded-maps-stock.js"></script>
   <script src="downloaded-maps.js"></script>
@@ -1408,6 +1408,7 @@ function prepareFfaModule(module, config) {
             try { Module.FS_unlink(configPath); } catch (_) {}
             Module.FS_createDataFile(configDir, 'config',
               new TextEncoder().encode(touchConfig + graphicsConfig + musicConfig), true, true, true);
+            window.WarzoneI18n.prepare(Module, previousConfig);
             window.WarzoneNativeNotifications.prepare(Module, configDir);
             // Apply startup choices after IDBFS restores saved preferences and
             // before the official playlist loads. No battle-menu navigation.
@@ -1502,7 +1503,7 @@ function prepareFfaModule(module, config) {
             localStorage.setItem('lastRun_Details', JSON.stringify({ maxMem: maximumMemory, success: 0, time: (new Date()).getTime() }));
           }
           
-          createWZModule(Module).then(function(ResultModule) {
+          window.WarzoneI18n.ready.then(() => createWZModule(Module)).then(function(ResultModule) {
             // this is reached when everything is ready, and you can call methods on ResultModule
             
             // Store the launched module in a global

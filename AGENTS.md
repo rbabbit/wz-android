@@ -234,3 +234,8 @@ remain outside source, archives, logs and GitHub. No game or Google account setu
 ## Test time limits are ceilings, not targets
 
 User instruction recorded 2026-11-27: A request such as "test max 1 hour" allocates up to that amount of time. It does not require testing for the full hour. Run only the focused checks needed for the requested change and stop as soon as those checks are complete. Do not pad testing, repeat passing checks without a new reason, or keep working merely to consume the allowance. Count test setup and recovery against the limit. If essential verification remains blocked or incomplete at the cap, stop, report exactly what remains unverified, and obtain explicit permission before extending testing. Never treat an unanswered extension request as approval.
+
+
+## Published language-only release 0.99.140
+
+2026-11-29: User explicitly authorized GitHub, VPS/hash, SourceForge/notes and delivery of a signed Google Play AAB for retained language support. Release140/code95000240 restores language-only133r6, excluding the abandoned Vanilla UI project. All41 upstream catalogs are retained with English fallback for unavailable translations; Original UI and Command Wheel remain. Native engines were not rebuilt. Publication/build/hash checks only; no new gameplay/emulator tests or exhaustive translation claim. AAB delivered for manual upload, not submitted to Play Console. Preserve previous APKs/source/saves and the dirty original checkout. See docs/releases/0.99.140-published.md and work/publication-140/PUBLICATION.json.

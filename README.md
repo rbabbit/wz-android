@@ -1,5 +1,11 @@
 # Warzone Towers
 
+## Release 0.99.143 — Startup callback repair
+
+Fixed a shared loading callback failure affecting Campaign and Towers, plus the Command Wheel fallback for removed or invalid interface settings. VTOL controls, manufacturing fixes and Warzone language support are retained.
+
+See [release notes](work/publication-143/README.md) and [verification limits](docs/releases/0.99.143.md).
+
 ## Release 0.99.142 — VTOL controls and manufacturing fixes
 
 Added VTOL selection, ALT patrol and Rearm controls. Fixed VTOL blueprint factory selection and availability checks, with clearer factory/research/module prerequisites. Existing game-language support is retained.

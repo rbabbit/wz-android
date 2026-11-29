@@ -1,0 +1,290 @@
+{
+  "version": "0.99.130",
+  "smallAPK": {
+    "version": "0.99.130",
+    "versionCode": 95000230,
+    "mode": "small",
+    "file": "C:\\timerApp\\releases\\0.99.130-local\\Warzone-2100-Android-0.99.130-Small.apk",
+    "delivery": "C:\\Users\\punke\\Downloads\\Warzone-2100-Android-0.99.130-Small.apk",
+    "bytes": 287381144,
+    "sha256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+    "certificateSHA256": "4499efe00477c7c724c06a1dd96f935864548665c13ab5e2bd0a9c0f83f7cb15",
+    "signed": true,
+    "published": false,
+    "externalGameData": true,
+    "installTimePAD": false
+  },
+  "playAAB": {
+    "version": "0.99.130",
+    "versionCode": 95000230,
+    "mode": "play",
+    "file": "C:\\timerApp\\releases\\0.99.130-local\\Warzone-2100-Android-0.99.130-GooglePlay.aab",
+    "delivery": "C:\\Users\\punke\\Downloads\\Warzone-2100-Android-0.99.130-GooglePlay.aab",
+    "bytes": 721500364,
+    "sha256": "780341f916a8bb93e262181ac365bcc2bbaf242f71b097f4d87baca9755c4fba",
+    "certificateSHA256": "d169ef74377cf79554407b0d538473d0760326c0c6b39428a4b6672e741a44de",
+    "signed": true,
+    "published": false,
+    "externalGameData": false,
+    "installTimePAD": true
+  },
+  "checks": [
+    {
+      "name": "Fresh small APK requires data setup",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:13:22.541141+00:00"
+    },
+    {
+      "name": "Installed small APK matches delivery hash",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:13:22.825686+00:00"
+    },
+    {
+      "name": "Restart retains interrupted download",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:17:24.131424+00:00"
+    },
+    {
+      "name": "All nine game-data files verified",
+      "passed": true,
+      "detail": {
+        "ready": true,
+        "files": [
+          {
+            "path": "multiplayer/warzone2100.data",
+            "expected": 64424618,
+            "bytes": 64424618,
+            "partial": 0
+          },
+          {
+            "path": "warzone/escort/warzone2100.data",
+            "expected": 72469500,
+            "bytes": 72469500,
+            "partial": 0
+          },
+          {
+            "path": "warzone/music/music.data",
+            "expected": 114721578,
+            "bytes": 114721578,
+            "partial": 0
+          },
+          {
+            "path": "warzone/warzone2100-campaign.data",
+            "expected": 79002086,
+            "bytes": 79002086,
+            "partial": 0
+          },
+          {
+            "path": "warzone/warzone2100-challenge.data",
+            "expected": 66011109,
+            "bytes": 66011109,
+            "partial": 0
+          },
+          {
+            "path": "warzone/warzone2100-duel.data",
+            "expected": 65093279,
+            "bytes": 65093279,
+            "partial": 0
+          },
+          {
+            "path": "warzone/warzone2100-ffa.data",
+            "expected": 75103384,
+            "bytes": 75103384,
+            "partial": 0
+          },
+          {
+            "path": "warzone/warzone2100-survival.data",
+            "expected": 79417523,
+            "bytes": 79417523,
+            "partial": 0
+          },
+          {
+            "path": "warzone/warzone2100.data",
+            "expected": 80718537,
+            "bytes": 80718537,
+            "partial": 0
+          }
+        ]
+      },
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:18:20.988779+00:00"
+    },
+    {
+      "name": "Restart resumes with an actual HTTP206 range",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:18:27.278055+00:00"
+    },
+    {
+      "name": "Home appears only after data setup",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:18:27.278429+00:00"
+    },
+    {
+      "name": "Pause preserves partial data",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:18:27.285335+00:00"
+    },
+    {
+      "name": "Cached game data starts offline without download gate",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:19:59.369134+00:00"
+    },
+    {
+      "name": "small-wave-verified room currently listed",
+      "passed": true,
+      "detail": {
+        "id": "07814a29-5cce-4a4d-8948-920582564969",
+        "name": "Arc-Mw Mod v160",
+        "map": "Wave-Defense",
+        "connections": [
+          "tcp:ip4"
+        ]
+      },
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:27:44.997730+00:00"
+    },
+    {
+      "name": "small-wave-verified native lobby join requested",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:27:45.464349+00:00"
+    },
+    {
+      "name": "small-wave-verified native room accepted",
+      "passed": true,
+      "detail": "",
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:27:51.365472+00:00"
+    },
+    {
+      "name": "small-wave-verified native snapshot ready",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:27:52.624510+00:00"
+    },
+    {
+      "name": "small-wave-verified native map/mod download completed",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:27:55.266782+00:00"
+    },
+    {
+      "name": "small-wave-verified successful primary did not invoke fallback",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:27:58.690359+00:00"
+    },
+    {
+      "name": "small-wave-verified returned to usable lobby",
+      "passed": true,
+      "detail": null,
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40",
+      "utc": "2026-11-29T06:27:59.901446+00:00"
+    },
+    {
+      "name": "Offline Quick Game rendered",
+      "passed": true,
+      "detail": {
+        "screenshot": "engine-current.png",
+        "fullGameplayTest": false
+      },
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40"
+    },
+    {
+      "name": "Offline Maze world/intro rendered",
+      "passed": true,
+      "detail": {
+        "screenshot": "offline-maze.png",
+        "fullGameplayTest": false
+      },
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40"
+    },
+    {
+      "name": "Modified downloaded cache detected and repaired",
+      "passed": true,
+      "detail": {
+        "fixture": "corruption-fixture.json",
+        "before": "corruption-detected.json",
+        "after": "corruption-repaired.json"
+      },
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40"
+    },
+    {
+      "name": "APK16KiB zip alignment and retained certificate",
+      "passed": true,
+      "detail": {
+        "certificateSHA256": "4499efe00477c7c724c06a1dd96f935864548665c13ab5e2bd0a9c0f83f7cb15"
+      },
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40"
+    },
+    {
+      "name": "Full Play assets/PAD verified",
+      "passed": true,
+      "detail": {
+        "allDataAndRuntimeAssetsMatchApproved129": true,
+        "matchingAssets": 2465,
+        "installTimePAD": true,
+        "externalManifestAbsent": true,
+        "fullDataBytes": 696961614
+      },
+      "apkSHA256": "6c85fbb7396224393a23090585d768b9a008abb3688e4546643646601b193c40"
+    }
+  ],
+  "allRecordedChecksPassed": true,
+  "assetIntegrity": {
+    "matchingBundledAssets": 2456,
+    "allOriginalNonDataRuntimeAssetsMatch129": true,
+    "downloadManifestMatchesAPK": true,
+    "noBundledDataFiles": true
+  },
+  "vpsData": {
+    "dataPublished": true,
+    "files": 9,
+    "bytes": 696961614,
+    "allServerHashesVerified": true,
+    "APKFeedUntouched": true,
+    "stage": "/srv/wz2100/.update-staging/data130-4bfc561b43524062bc501fa838efe166"
+  },
+  "sourceforgeData": {
+    "dataMirrored": true,
+    "files": 9,
+    "bytes": 696961614,
+    "rsyncChecksumsVerified": true,
+    "APKFeedAndDefaultDownloadUntouched": true
+  },
+  "startupDataBytes": 696961614,
+  "exactSmallAPKInstalledAndTested": true,
+  "originalHomeRetained": true,
+  "publishedAPK": false,
+  "publicFeedVersionUnchanged": "0.99.128",
+  "PlayConsoleUploaded": false,
+  "PlayBundleRuntimeTested": false,
+  "physicalCarrierAndInternetIPv6Verified": false,
+  "qaFixtures": [
+    "External observer only; no observer shipped",
+    "One downloaded cache byte/timestamp modified then repaired; no save/progression seeding"
+  ],
+  "fixtureLimits": [
+    "UIAutomator returned stale progress tree; screenshot coordinates used",
+    "Old Quick report lookup did not expose that engine; rendered world inspected"
+  ],
+  "recordedUTC": "2026-11-29T06:34:40.270378+00:00"
+}

@@ -11,6 +11,7 @@ def main():
     parser.add_argument('--java-home',required=True)
     parser.add_argument('--android-sdk',required=True)
     parser.add_argument('--online',action='store_true')
+    parser.add_argument('--small',action='store_true',help='Build the direct APK with verified startup data downloads; never used for Play.')
     ads=parser.add_mutually_exclusive_group()
     ads.add_argument('--test-ads',action='store_true',help='Enable map gates with Google demo ad IDs.')
     ads.add_argument('--live-ads',action='store_true',help='Enable live ads without changing the normal APK/update channel.')
@@ -29,7 +30,7 @@ def main():
     env['WZ_RELEASE_STORE_PASSWORD']=env.get('WZ_RELEASE_STORE_PASSWORD') or getpass.getpass('Keystore password: ')
     env['WZ_RELEASE_KEY_PASSWORD']=env.get('WZ_RELEASE_KEY_PASSWORD') or env['WZ_RELEASE_STORE_PASSWORD']
     env['PATH']=str(Path(args.java_home)/'bin')+os.pathsep+env.get('PATH','')
-    command=[str(ROOT/'gradlew.bat'),':app:clean',':app:assembleRelease','-PplayStoreBuild=false',
+    command=[str(ROOT/'gradlew.bat'),':app:clean',':app:assembleRelease','-PplayStoreBuild=false','-PdirectDataDownload='+str(args.small).lower(),
              '-PwarzoneMonetisationTest='+str(args.test_ads).lower(),
              '-PwarzoneMonetisationLive='+str(args.live_ads).lower(),'--no-daemon','--console=plain',
              '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:-HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8']

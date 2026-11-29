@@ -154,6 +154,15 @@ public final class MultiplayerActivity extends Activity {
   @Override
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    if (BuildConfig.DIRECT_DATA_DOWNLOAD && !BuildConfig.PLAY_STORE_BUILD) {
+      boolean ready;
+      try { ready = DirectGameData.get(this).ready(); } catch (IOException error) { ready = false; }
+      if (!ready) {
+        startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
+        finish();
+        return;
+      }
+    }
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     playerPreferences = getSharedPreferences(PLAYER_PROFILE, MODE_PRIVATE);
@@ -194,8 +203,7 @@ public final class MultiplayerActivity extends Activity {
     webView.addJavascriptInterface(new Navigation(), "AndroidMultiplayer");
     webView.addJavascriptInterface(new MultiplayerMusic(), "AndroidMultiplayerMusic");
 
-    WebViewAssetLoader.AssetsPathHandler assets =
-        new WebViewAssetLoader.AssetsPathHandler(this);
+    GameAssets assets = new GameAssets(this);
     WebViewAssetLoader loader =
         new WebViewAssetLoader.Builder()
             .addPathHandler(

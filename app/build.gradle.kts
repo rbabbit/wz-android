@@ -3,6 +3,7 @@ plugins {
 }
 
 val playStoreBuild = providers.gradleProperty("playStoreBuild").map(String::toBoolean).orElse(false).get()
+val directDataDownload = !playStoreBuild && providers.gradleProperty("directDataDownload").map(String::toBoolean).orElse(false).get()
 val testAds = providers.gradleProperty("warzoneMonetisationTest").map(String::toBoolean).orElse(false).get()
 val liveAdApp = providers.gradleProperty("warzoneAdMobAppId").orNull.orEmpty()
 val liveAdUnit = providers.gradleProperty("warzoneAdMobRewardedUnit").orNull.orEmpty()
@@ -24,8 +25,9 @@ android {
         applicationId = "com.rbabbit.warzonetowers.lab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 95_000_229
-        versionName = "0.99.129"
+        versionCode = 95_000_230
+        versionName = "0.99.130"
+        buildConfigField("boolean", "DIRECT_DATA_DOWNLOAD", directDataDownload.toString())
         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())
         buildConfigField("boolean", "MONETISATION_TEST", testAds.toString())
@@ -42,7 +44,9 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("wasm", "data", "ogg")
+        noCompress += if (directDataDownload) listOf("data", "ogg") else listOf("wasm", "data", "ogg")
+        if (directDataDownload) ignoreAssetsPatterns += "*.data"
+        if (playStoreBuild) ignoreAssetsPatterns += "direct-game-data.json"
     }
 
     // Keep private signing inputs outside the project, archives and command line.
@@ -70,6 +74,9 @@ android {
                 java.directories.add("src/playRelease/java")
             }
         }
+    } else if (directDataDownload) {
+        // Native executable/loader files stay in the APK; only immutable data is downloaded.
+        sourceSets.getByName("main").assets.directories.add("../warzone-data/src/main/assets")
     } else {
         // Direct APKs retain the full game data inside the APK. Google Play receives
         // the same files through the install-time warzone-data asset pack instead.

@@ -35,7 +35,7 @@ def main():
     env['WZ_RELEASE_KEY_PASSWORD'] = env.get('WZ_RELEASE_KEY_PASSWORD') or env['WZ_RELEASE_STORE_PASSWORD']
     env['PATH'] = str(Path(args.java_home)/'bin') + os.pathsep + env.get('PATH', '')
     command = [str(ROOT/'gradlew.bat'), ':app:bundleRelease',
-               '-PplayStoreBuild=true', '-PwarzoneMonetisationTest='+str(args.test_ads).lower(),
+               '-PplayStoreBuild=true', '-PdirectDataDownload=false', '-PwarzoneMonetisationTest='+str(args.test_ads).lower(),
                '-PwarzoneMonetisationLive='+str(not args.test_ads).lower(),
                '--no-daemon', '--console=plain',
                '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:-HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8']

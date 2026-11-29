@@ -67,6 +67,7 @@ public final class MainActivity extends Activity {
   private static final float COMMAND_STRIP_CSS_HEIGHT = 72f;
 
   private FrameLayout root;
+  private DirectDataBootstrap dataBootstrap;
   private WebView webView;
   private BattleControls battleControls;
   private String battleSession = "";
@@ -184,6 +185,13 @@ public final class MainActivity extends Activity {
     root = new FrameLayout(this);
     root.setBackgroundColor(InGameTheme.BACKGROUND);
     setContentView(root);
+    if (BuildConfig.DIRECT_DATA_DOWNLOAD && !BuildConfig.PLAY_STORE_BUILD) {
+      dataBootstrap = new DirectDataBootstrap(this, root, this::initializeApp);
+      dataBootstrap.start();
+    } else initializeApp();
+  }
+
+  private void initializeApp() {
     mapRecords = new MapRecords(this);
     quickGameProgress = new QuickTowersProgress(this);
     quickSaves = new SaveGameStore(this,"quick");
@@ -1352,7 +1360,7 @@ public final class MainActivity extends Activity {
     settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
     webView.addJavascriptInterface(new EngineBridge(), "BlockNightAndroid");
-    WebViewAssetLoader.AssetsPathHandler guideAssets = new WebViewAssetLoader.AssetsPathHandler(this);
+    GameAssets guideAssets = new GameAssets(this);
     assetLoader =
         new WebViewAssetLoader.Builder()
             .addPathHandler("/warzone/", new WarzoneAssetHandler())
@@ -3047,7 +3055,7 @@ public final class MainActivity extends Activity {
             || path.endsWith("blocknight-scenario.js")) {
           Log.i(TAG, "Serving packaged engine asset: " + path);
         }
-        InputStream stream = getAssets().open("warzone/" + path);
+        InputStream stream = GameAssets.open(MainActivity.this, "warzone/" + path);
         Map<String, String> headers = isolationHeaders();
         if ("index.html".equals(path) || "mobile.html".equals(path)
             || "index-duel.html".equals(path) || "mobile-duel.html".equals(path)
@@ -3238,6 +3246,7 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onPause() {
+    if (dataBootstrap != null && dataBootstrap.blocking()) dataBootstrap.pause();
     if (mazeNarration != null) mazeNarration.activityPaused(true);
     if (hubView != null) hubView.pause();
     cancelCampaignHomeCheck();
@@ -3267,6 +3276,7 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onDestroy() {
+    if (dataBootstrap != null) dataBootstrap.close();
     if (mazeNarration != null) mazeNarration.close();
     if (monetisation != null) monetisation.close();
     if (isFinishing()) gameTotals.finish(false);
@@ -3366,6 +3376,7 @@ public final class MainActivity extends Activity {
 
   @Override
   public void onBackPressed() {
+    if (dataBootstrap != null && dataBootstrap.blocking()) { dataBootstrap.back(); return; }
     if (playGamesView != null) { if (!playGamesView.back()) closePlayGames(); return; }
     if (aboutView != null) {
       aboutView.back();

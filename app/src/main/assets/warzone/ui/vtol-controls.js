@@ -28,9 +28,15 @@
   }
   function prepare(module) {
     const monitor = module.monitorRunDependencies;
-    module.monitorRunDependencies = count => { if (count === 0) installNative(module); monitor?.(count); };
+    module.monitorRunDependencies = function(...args) {
+      if (args[0] === 0) installNative(module);
+      return monitor?.apply(module, args);
+    };
     const initialized = module.onRuntimeInitialized;
-    module.onRuntimeInitialized = () => { installNative(module); initialized?.(); };
+    module.onRuntimeInitialized = function(...args) {
+      installNative(module);
+      return initialized?.apply(module, args);
+    };
     module.preRun ||= [];
     module.preRun.push(installNative);
   }

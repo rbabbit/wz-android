@@ -7,7 +7,12 @@ import android.content.Context;
 /** Shared by single-player and multiplayer; explicit player choices remain saved. */
 final class InGameUiSettings {
     static boolean commandWheel(Context context) {
-        return "command-wheel".equals(context.getSharedPreferences("in_game_ui", Context.MODE_PRIVATE).getString("style", "command-wheel"));
+        android.content.SharedPreferences preferences = context.getSharedPreferences("in_game_ui", Context.MODE_PRIVATE);
+        String style = preferences.getString("style", "command-wheel");
+        if ("original".equals(style)) return false;
+        // Removed/unknown styles use the default, including old Vanilla test installs.
+        if (!"command-wheel".equals(style)) preferences.edit().putString("style", "command-wheel").apply();
+        return true;
     }
     static void setCommandWheel(Context context, boolean enabled) {
         context.getSharedPreferences("in_game_ui", Context.MODE_PRIVATE).edit()

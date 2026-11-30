@@ -319,7 +319,7 @@ function quickTowersEmit(enemies = []) {
     quickTowersTiers.forEach(tier => tier.structures.forEach(structure => {
         buildsLeft[structure] = quickTowersBuildsLeft(structure, tier.wave);
     }));
-    const line = 'BNQUICK:' + JSON.stringify({mode:'quick-towers', session:quickTowersSession, phase:state.phase, wave:state.wave,
+    const line = 'BNQUICK:' + JSON.stringify({mode:'quick-towers', session:quickTowersSession, loadToken:quickTowersLoadToken, phase:state.phase, wave:state.wave,
         level:quickTowersLevel, preview:state.plan.preview, enemiesLeft:state.left + enemies.length,
         lastEnemy:last ? {x:last.x, y:last.y, name:last.name} : null,
         rounds:quickTowersRounds, prepSeconds:state.phase === 'build' ? Math.max(0, Math.ceil((state.prepUntil - gameTime) / 1000)) : 0,
@@ -336,8 +336,11 @@ function quickTowersEmit(enemies = []) {
 }
 
 // A native QuickSave restores the actual world, timers and free-build quotas.
+var quickTowersLoadToken = '';
 function quickTowers_eventGameLoaded() {
-    quickTowersSession = includeJSON('quick-towers-session.json').session;
+    const restored = includeJSON('quick-towers-session.json');
+    quickTowersSession = restored.session;
+    quickTowersLoadToken = String(restored.restoreToken || '');
     quickTowerState.lastEmitAt = 0;
     hideInterface();
     setMiniMap(Boolean(quickTowerState.mapView));

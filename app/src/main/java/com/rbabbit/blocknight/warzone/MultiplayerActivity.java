@@ -239,6 +239,16 @@ public final class MultiplayerActivity extends Activity {
             .build();
     webView.setWebViewClient(
         new WebViewClient() {
+          @Override public boolean onRenderProcessGone(WebView failed, android.webkit.RenderProcessGoneDetail detail) {
+            if (failed != webView) return true;
+            destroyed.set(true); sessionActive = false; syncSessionProtection();
+            if (battleControls != null) { battleControls.detach(root); battleControls = null; }
+            root.removeView(failed); webView = null; failed.destroy();
+            for (Connection connection : connections.values()) connection.finish(null);
+            android.widget.Toast.makeText(MultiplayerActivity.this,
+                GameLanguage.text("The game closed unexpectedly. Reopen Multiplayer to reconnect."), android.widget.Toast.LENGTH_LONG).show();
+            finish(); return true;
+          }
           @Override
           public WebResourceResponse shouldInterceptRequest(
               WebView view, WebResourceRequest request) {

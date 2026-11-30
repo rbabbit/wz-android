@@ -5,7 +5,8 @@
   const host = window.parent?.WarzoneHost ? window.parent : window, doc = host.document;
   let nativeSource = '', panel = null, open = true, armed = false, busy = false, message = '', context = '', serial = 0;
   const paths = ['/data/mp/tests/warzone-towers-commands.js', '/data/mp/tests/ffa-commands.js',
-    '/data/mp/tests/challenge-commands.js', '/data/mp/tests/duel-commands.js'];
+    '/data/mp/tests/challenge-commands.js', '/data/mp/tests/duel-commands.js',
+    '/data/base/script/campaign/mobile/campaign-bridge.js'];
   const marker = '/* WZ_MOBILE_VTOL_141 */';
   const ready = fetch('/warzone/ui/vtol-native.js').then(r => {
     if (!r.ok) throw Error('Aircraft controls could not load');

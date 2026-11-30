@@ -4,7 +4,7 @@
   if (window.WarzoneI18n) return;
   const base='/warzone/ui/locales/', bridge=window.WarzoneLanguageAndroid;
   const protectedContent='[translate="no"],[data-wz-raw],[contenteditable="true"],script,style,code,pre,canvas,'+
-    '.wt-factory-design-copy strong,.wt-design-name,.wt-saved-name,#wt-intelligence-name,'+
+    '.wt-factory-design-copy strong,.wt-design-name,.wt-saved-name,#wt-design-name-button,.wt-library-copy h2,#wt-blueprint-name,#wt-intelligence-name,'+
     '.room-details h2,.room-map,.mp-room-player-name,#mp-room-chat-log,#mp-room-map,#mp-room-title,'+
     '#mp-room-preview-name,.wt-player-name,[data-player-name]';
   let locale='en',selection='',initialized=false,catalog={},aliases={},folded=new Map(),codes=[],nativeLanguages=[],generation=0;

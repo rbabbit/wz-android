@@ -38,7 +38,7 @@
           entry.onsuccess = () => {
             const data = entry.result?.contents;
             if (data && data.byteLength <= maxBytes) {
-              try { bridge.importNativeTemplates(decoder.decode(data)); }
+              try { if (bridge.importNativeTemplates(decoder.decode(data)) !== true) ok = false; }
               catch (_) { /* Keep unreadable source files as-is. */ }
             }
             cursor.continue();

@@ -90,7 +90,7 @@
     const geometry={key,id:target.id,modelId,foot:foot.every(Boolean)?foot:[],faces,outline,at,bounds,height:h};
     state.geometry.set(target.id,geometry);return geometry;
   }
-  function targetLabel(target){
+  function rawTargetLabel(target){
     const maximum=Number(target.maximum)||1,used=Math.min(maximum,Number(target.modules||0)+Number(target.reserved||0));
     if(target.eligible)return ['queued','upgrading'].includes(target.status)?`QUEUE ${Math.min(maximum,used+1)}/${maximum}`:`UPGRADE ${target.modules||0}/${maximum}`;
     if(target.status==='upgrading')return `UPGRADING ${used}/${maximum}`;
@@ -98,6 +98,7 @@
     if(target.status==='full'||target.statusReason==='module-limit')return `FULL ${used}/${maximum}`;
     return target.status==='unfinished'?'BUILD FIRST':'UNAVAILABLE';
   }
+  function targetLabel(target){const label=rawTargetLabel(target);return (window.WarzoneI18n||window.parent?.WarzoneI18n)?.text?.(label)||label;}
   function labelRect(view,masks,geometry,label){
     ctx.font='600 11px system-ui,sans-serif';const width=Math.ceil(ctx.measureText(label).width)+12,height=18,b=geometry.bounds;
     const candidates=[{x:geometry.at.x-width/2,y:b.top-height-5},{x:b.right+5,y:b.top+2},{x:geometry.at.x-width/2,y:b.bottom+5}];

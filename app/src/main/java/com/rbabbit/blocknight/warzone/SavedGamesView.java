@@ -116,6 +116,12 @@ final class SavedGamesView extends FrameLayout {
         catch (JSONException invalid) { showError("The saved games list could not be read."); return; }
         confirming = "";
         busyId = "";
+        boolean selectedExists = false;
+        for (int i = 0; i < saves.length(); i++) {
+            JSONObject row = saves.optJSONObject(i);
+            if (row != null && selectedId.equals(row.optString("id"))) selectedExists = true;
+        }
+        if (!selectedExists) selectedId = "";
         status.setTextColor(MUTED);
         status.setText(GameLanguage.text(saves.length() == 0 ? "" : saves.length() + (saves.length() == 1 ? " saved match" : " saved matches")));
         render();

@@ -1,0 +1,199 @@
+﻿path,lines,review_status,scope
+app/build.gradle.kts,109,scoped flow review,Build channel / permissions / install-time asset-pack declarations
+app/src/main/AndroidManifest.xml,64,scoped flow review,Build channel / permissions / install-time asset-pack declarations
+app/src/main/assets/guide/guide.js,325,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/guide/index.html,42,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/guide/practical-data.js,548,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/guide/research-data.js,2,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/guide/screenshots-data.js,845,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/hub-data.js,125,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/hub-worker.js,62,scoped flow review,Stream/cache/generation state
+app/src/main/assets/hub/hub.js,422,scoped flow review,Hub worker/results/replay lifetime
+app/src/main/assets/hub/index.html,45,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/hub/replay/index.html,401,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/hub/replay/mapmaker/js/droidGroup.js,266,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/mapmaker/js/pie.js,193,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/mapmaker/js/sensors.js,22,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/mapmaker/js/structureGroup.js,340,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/mapmaker/js/structure_turrets.js,132,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/mapmaker/js/three.module.js,50184,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/mapmaker/js/unitModels.js,78,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/mapmaker/js/unitTextures.js,43,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/hub/replay/renderer.js,7032,scoped flow review,Selected disposal/request paths only
+app/src/main/assets/hub/replay/stats/replay-telemetry.js,230,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/hub/replay/viewer-layout.js,51,scoped flow review,Replay layout/status integration
+app/src/main/assets/multiplayer/background-frames.js,29,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/multiplayer/engine.html,47,scoped flow review,MP initialization
+app/src/main/assets/multiplayer/index.html,53,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/multiplayer/intelligence.js,106,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/multiplayer/lobby-config.js,87,scoped flow review,Lobby config/language preservation
+app/src/main/assets/multiplayer/lobby-http.js,157,scoped flow review,HTTP routing identity/cancellation
+app/src/main/assets/multiplayer/lobby-ui.js,251,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/multiplayer/mobile-controls.js,601,scoped flow review,"MP touch, ownership and cancellation"
+app/src/main/assets/multiplayer/mobile-ui-runtime.js,1831,scoped flow review,"Selected template/capability/mailbox paths, not full script"
+app/src/main/assets/multiplayer/music.js,409,scoped flow review,MP music lifetime
+app/src/main/assets/multiplayer/native-landing.js,25,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/multiplayer/native-ui-adapter.js,222,scoped flow review,Native UI state/command ownership
+app/src/main/assets/multiplayer/play-games-progress.js,51,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/multiplayer/room-ui.js,207,scoped flow review,"Room request, slot, Back and input state"
+app/src/main/assets/multiplayer/session.js,406,scoped flow review,"Session ownership, loading and HUD routes"
+app/src/main/assets/multiplayer/socket-bridge.js,33,scoped flow review,Raw TCP routing
+app/src/main/assets/multiplayer/terrain.js,199,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/multiplayer/warzone2100.js,30,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone-campaign-hud.js,214,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone-challenge-hud.js,76,scoped flow review,Challenge native result handling
+app/src/main/assets/warzone-command-pages.js,2117,scoped flow review,"Shared command, manufacturing, Build, blueprint paths"
+app/src/main/assets/warzone-duel-ui.js,123,scoped flow review,Duel native result handling
+app/src/main/assets/warzone-ffa-hud.js,101,scoped flow review,FFA native result handling
+app/src/main/assets/warzone-html-session.js,160,scoped flow review,Mode lifecycle and native result/session routing
+app/src/main/assets/warzone-intelligence.js,414,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone-mobile-research.js,1226,scoped flow review,Research opening/closing and queue synchronization
+app/src/main/assets/warzone-terrain-picker.js,232,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone-touch-controls.js,3546,scoped flow review,"Touch cancellation, selection, queue, gesture routes"
+app/src/main/assets/warzone-towers-notices.js,156,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone-towers-wave-hud.js,341,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/blocknight-scenario.js,175,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/blueprint-recovery.js,70,scoped flow review,Legacy/native import result propagation
+app/src/main/assets/warzone/briefing.js,56,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/challenge-saved-games.js,258,scoped flow review,Challenge save/load adapter
+app/src/main/assets/warzone/crystal-skirmish-map.js,2,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/crystal-skirmish.js,33,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/downloaded-maps-stock.js,2,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/downloaded-maps.js,136,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/index-campaign.html,1970,scoped flow review,Launcher callback/config/initialization paths
+app/src/main/assets/warzone/index-challenge.html,2029,scoped flow review,Launcher callback/config/initialization paths
+app/src/main/assets/warzone/index-duel.html,1941,scoped flow review,Launcher callback/config/initialization paths
+app/src/main/assets/warzone/index-ffa.html,2037,scoped flow review,Launcher callback/config/initialization paths
+app/src/main/assets/warzone/index-survival.html,2009,scoped flow review,Launcher callback/config/initialization paths
+app/src/main/assets/warzone/index.html,1997,scoped flow review,Launcher callback/config/initialization paths
+app/src/main/assets/warzone/levels/runtime.js,2,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/mobile-campaign.html,72,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/mobile-challenge.html,85,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/mobile-duel.html,72,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/mobile-ffa.html,90,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/mobile-survival.html,80,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/mobile.html,71,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/music-catalog.js,2,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/music-loader.js,488,scoped flow review,"Music loading, cancellation and disposal"
+app/src/main/assets/warzone/native-notification-prefs.js,19,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/play-games-campaign.js,82,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/quick-towers-rules.js,345,scoped flow review,Quick Game rules and restored state
+app/src/main/assets/warzone/quick-towers.js,630,scoped flow review,"Quick Game UI, save/load and command identity"
+app/src/main/assets/warzone/rewards.js,213,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/saved-games.js,577,scoped flow review,Native save/load/identity adapter
+app/src/main/assets/warzone/ui/build-display.js,377,scoped flow review,Custom construction canvas and picking integration
+app/src/main/assets/warzone/ui/command-wheel.js,321,scoped flow review,"Wheel actions/state, art and spectator presentation"
+app/src/main/assets/warzone/ui/lab-ui.js,121,scoped flow review,Activity dock integration
+app/src/main/assets/warzone/ui/language.js,136,scoped flow review,Locale/config flow and protected user content
+app/src/main/assets/warzone/ui/mobile-patrol.js,80,scoped flow review,Patrol request and cancellation
+app/src/main/assets/warzone/ui/native-battle-controls.js,465,scoped flow review,Native control mirroring and forwarding
+app/src/main/assets/warzone/ui/quiet-errors.js,18,scoped flow review,Error presentation and launch-failure interaction
+app/src/main/assets/warzone/ui/research-art.js,52,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/ui/towers-feedback.js,130,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/ui/towers-status.js,203,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/ui/vtol-controls.js,169,scoped flow review,VTOL callback/controls lifecycle
+app/src/main/assets/warzone/ui/vtol-native.js,48,scoped flow review,VTOL native rule and capability checks
+app/src/main/assets/warzone/vendor/bootstrap.bundle.min.js,7,not reviewed in depth,No in-depth flow claim
+app/src/main/assets/warzone/warzone2100-campaign.js,29,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/warzone2100-challenge.js,29,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/warzone2100-duel.js,29,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/warzone2100-ffa.js,29,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/warzone2100-survival.js,29,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/warzone2100-towers-052.js,29,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/warzone2100.js,29,excluded from deep review,"Generated/frozen engine, vendor, or generated data; no complete review"
+app/src/main/assets/warzone/world-build.js,944,scoped flow review,Maze/world UI integration (not complete native scenario audit)
+app/src/main/java/com/rbabbit/blocknight/warzone/AboutView.java,380,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/AppUpdateController.java,401,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/AppUpdatePolicy.java,65,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/AppUpdateProvider.java,52,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/AppUpdateTransfer.java,45,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/ArmySteeringPad.java,165,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/BattleBriefingView.java,97,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/BattleControls.java,960,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/BattleLaunchSpec.java,105,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/BlueprintStore.java,206,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/CampaignLandingLayout.java,65,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/CampaignSetupView.java,109,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/CampaignVideoStore.java,692,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/ChallengeMapCatalog.java,104,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/ChallengeSetupLayout.java,83,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/ChallengeSetupView.java,487,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/CronetLobbyHttp.java,285,scoped flow review,Network / multiplayer
+app/src/main/java/com/rbabbit/blocknight/warzone/DirectDataBootstrap.java,81,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/DirectGameData.java,148,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/FamilyLobbyHttp.java,162,scoped flow review,Network / multiplayer
+app/src/main/java/com/rbabbit/blocknight/warzone/FfaMapBrowserState.java,74,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/FfaMapCatalog.java,130,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/FfaSetupLayout.java,83,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/FfaSetupView.java,533,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/FooterActionFeedback.java,124,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/GameAssets.java,26,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/GameLanguage.java,98,scoped flow review,Localization / presentation
+app/src/main/java/com/rbabbit/blocknight/warzone/GameModeTotals.java,142,scoped flow review,Rewards / results
+app/src/main/java/com/rbabbit/blocknight/warzone/GraphicsSetupView.java,700,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/GuideView.java,89,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/HomeArt087.java,104,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/HomeLayout087.java,88,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/HomeMenuLayout.java,120,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/HomeModesView.java,161,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/HomeOrientationPolicy.java,11,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/HomeSettingsDialog.java,82,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/HubView.java,324,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/InGameControlDrawable.java,164,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/InGameTheme.java,37,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/InGameUiSettings.java,35,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/LegacyBlueprintImport.java,102,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/LobbyHttpPolicy.java,89,scoped flow review,Network / multiplayer
+app/src/main/java/com/rbabbit/blocknight/warzone/MainActivity.java,3427,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/MapLevelCatalog.java,112,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/MapMenu.java,48,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/MapMonetisation.java,265,scoped flow review,Rewards / results
+app/src/main/java/com/rbabbit/blocknight/warzone/MapMusicIndex.java,130,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/MapPreviewPager.java,508,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/MapRecords.java,90,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/MapsBotCatalog.java,67,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/MapsSetupView.java,445,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/MapsStore.java,254,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/MapsTeamSetup.java,57,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/MazeEscortCampaign.java,43,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/MazeEscortMenu.java,40,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/MazeNarrationPlayer.java,130,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/MultiplayerActivity.java,1341,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/MultiplayerLobbyModel.java,56,scoped flow review,Network / multiplayer
+app/src/main/java/com/rbabbit/blocknight/warzone/MultiplayerLobbyView.java,253,scoped flow review,Network / multiplayer
+app/src/main/java/com/rbabbit/blocknight/warzone/MultiplayerSessionService.java,59,scoped flow review,Network / multiplayer
+app/src/main/java/com/rbabbit/blocknight/warzone/MusicPackStore.java,43,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/MusicSetupView.java,221,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/MusicTrackCatalog.java,55,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/MusicTrackResponse.java,117,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/OptionalPackStore.java,138,scoped flow review,Downloads / installation / media
+app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesBackupStore.java,441,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesConfig.java,90,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesController.java,625,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesProgressStore.java,287,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesView.java,399,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/PortraitHomeLayout.java,74,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/QuickGameSetupView.java,277,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/QuickTowersProgress.java,63,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/ReferenceArt088.java,61,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/RewardArt.java,49,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/RewardCatalog.java,136,scoped flow review,Rewards / results
+app/src/main/java/com/rbabbit/blocknight/warzone/RewardLedger.java,509,scoped flow review,Rewards / results
+app/src/main/java/com/rbabbit/blocknight/warzone/RewardReceiptView.java,162,scoped flow review,Rewards / results
+app/src/main/java/com/rbabbit/blocknight/warzone/RewardStore.java,543,scoped flow review,Rewards / results
+app/src/main/java/com/rbabbit/blocknight/warzone/RewardsView.java,715,scoped flow review,Rewards / results
+app/src/main/java/com/rbabbit/blocknight/warzone/SaveGameStore.java,436,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/SavedGamesView.java,263,scoped flow review,Persistence / progress / cloud
+app/src/main/java/com/rbabbit/blocknight/warzone/SurvivalMapCatalog.java,32,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/SurvivalSetupView.java,137,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/TowersControlDrawable.java,14,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/TowersSetupLayout.java,39,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/TowersTheme.java,37,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/WarTable.java,81,scoped flow review,Localization / presentation
+app/src/main/java/com/rbabbit/blocknight/warzone/WarTableLoadingView.java,84,scoped flow review,Startup / navigation / controls
+app/src/main/java/com/rbabbit/blocknight/warzone/WarTableScene.java,286,scoped flow review,Mode selection / screen state
+app/src/main/java/com/rbabbit/blocknight/warzone/WarTableWeb088.java,47,not reviewed in depth,No in-depth flow claim
+app/src/main/java/com/rbabbit/blocknight/warzone/WarzoneSplashView.java,150,not reviewed in depth,No in-depth flow claim
+app/src/playRelease/AndroidManifest.xml,10,scoped flow review,Build channel / permissions / install-time asset-pack declarations
+app/src/playRelease/java/com/rbabbit/blocknight/warzone/AppUpdateController.java,191,scoped flow review,Downloads / installation / media
+warzone-data/build.gradle.kts,10,scoped flow review,Build channel / permissions / install-time asset-pack declarations

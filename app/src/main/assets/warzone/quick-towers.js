@@ -90,7 +90,9 @@
     'Emplacement-ParticleGun':'Pulse Laser.gif'
   };
   let snapshot = null, hud, summary, preview, hint, start, mapButton, picker, structureList, radarPing;
-  let healthPercent, healthBar, saving=false, restoreOffered=false, restoring=false;
+  let healthPercent, healthBar, saving=false, restoreOffered=false, restoring=false, restorePayload=null;
+  try { restorePayload=JSON.parse(window.BlockNightAndroid?.quickSavePayload?.(session)||'{}');restoring=Boolean(restorePayload.metadata); }
+  catch (_) { startupFailed=true;startup='The saved game could not be read.'; }
   const checkpointKey='warzone-quick-checkpoint-v108';
   let gameSpeed = 1, speedBusy = false;
   let selectedTier = 0, selectedStructure, catalogueFailed = false, buildMenuOpen = true;
@@ -444,9 +446,9 @@
 
   function send(action, extra = {}) {
     const fs = (window.LaunchedModule || window.Module)?.FS;
-    if (!fs || !snapshot || !['build','active'].includes(snapshot.phase) || window.__warzoneIntelligence?.isOpen()) return false;
+    if (!fs || !snapshot || restoring || startupFailed || !['build','active'].includes(snapshot.phase) || window.__warzoneIntelligence?.isOpen()) return false;
     if (pending && Date.now() - sentAt < 2500) return false;
-    const nonce = String(++serial);
+    const nonce = session+'-'+Date.now()+'-'+(++serial);
     try {
       fs.writeFile(commandPath + '.tmp', JSON.stringify({action, nonce, ...extra}));
       fs.rename(commandPath + '.tmp', commandPath);
@@ -494,11 +496,21 @@
       fs.mkdirTree(root);for(const [name,bytes]of decoded){const file=root+'/'+name;fs.mkdirTree(file.slice(0,file.lastIndexOf('/')));fs.writeFile(file,bytes);}
       fs.writeFile(commandPath,JSON.stringify({nonce:''}));
       await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Save storage did not respond.')),5000);fs.syncfs(false,e=>{clearTimeout(timer);e?reject(e):resolve();});});
+      const restoreToken='restore-'+Date.now()+'-'+(++serial);
+      const sessionPath='/data/mp/multiplay/script/rules/quick-towers-session.json';
+      const sessionConfig=JSON.parse(fs.readFile(sessionPath,{encoding:'utf8'}));
+      fs.writeFile(sessionPath,JSON.stringify({...sessionConfig,restoreToken}));
       pending='';window.__kalaWarzoneTouch?.releaseAll?.(true);
       if(window.__kalaWarzoneTouch?.nativePressKey?.('F8','F8',119)===false)throw Error('Load command is unavailable.');
-      window.BlockNightAndroid?.quickSaveLoaded?.(session);updateHud('Loading saved game…');
+      const deadline=Date.now()+60000;startup='Loading saved game…';updateHud(startup);
+      while(snapshot?.loadToken!==restoreToken||snapshot?.level!==meta.level||snapshot.gameTime<meta.gameTime){
+        if(window.__towersHtml?.isEnded?.())throw Error('The saved game was cancelled.');
+        if(Date.now()>=deadline)throw Error('The native game did not restore this save.');
+        await new Promise(resolve=>setTimeout(resolve,75));
+      }
+      window.BlockNightAndroid?.quickSaveLoaded?.(session);updateHud('Game loaded');
       return true;
-    }catch(e){window.BlockNightAndroid?.showNotice?.('Load failed: '+String(e.message||e));updateHud('Load failed: '+String(e.message||e));return false;}
+    }catch(e){console.error('Quick Game restore:',e);startupFailed=true;startup='The saved game could not load. Tap to return Home.';window.BlockNightAndroid?.engineFailed?.(startup);updateHud(startup);return false;}
     finally{restoring=false;}
   }
   async function saveCheckpoint() {
@@ -529,7 +541,7 @@
   }
   function offerCheckpoint(){
     if(restoreOffered)return;restoreOffered=true;
-    try{const payload=JSON.parse(window.BlockNightAndroid?.quickSavePayload?.(session)||'{}');if(payload.metadata)loadArchivedCheckpoint(payload);}
+    try{if(restorePayload?.metadata)void loadArchivedCheckpoint(restorePayload);}
     catch(e){window.BlockNightAndroid?.showNotice?.('The saved game could not be read.');}
   }
   function commandWheelControls() {
@@ -596,7 +608,8 @@
   }
 
   function accept(value) {
-    if (!value || value.mode !== 'quick-towers' || value.level !== scenario.level || value.gameTime === snapshot?.gameTime) return;
+    if (!value || value.mode !== 'quick-towers' || value.level !== scenario.level
+        || value.gameTime === snapshot?.gameTime && value.loadToken === snapshot?.loadToken) return;
     const previousPhase = snapshot?.phase;
     snapshot = value;
     mount();
@@ -626,5 +639,5 @@
   }, {once:true});
   window.QuickTowers = {accept, place, intelligenceDetails, radarZoom, radarBounds,
     commandWheelControls, commandWheelAction, closeCommandWheelBuild, saveCheckpoint, loadArchivedCheckpoint,
-    report:() => ({snapshot, startup, startupFailed, selectedTier, selectedStructure, buildMenuOpen})};
+    report:() => ({snapshot, startup, startupFailed, restoring, selectedTier, selectedStructure, buildMenuOpen})};
 })();

@@ -1378,6 +1378,20 @@ public final class MainActivity extends Activity {
 
     webView.setWebViewClient(
         new WebViewClient() {
+          @Override public boolean onRenderProcessGone(WebView failed, android.webkit.RenderProcessGoneDetail detail) {
+            if (failed != webView) return true;
+            Log.e(TAG, "Game renderer ended; returning Home");
+            if (battleControls != null) { battleControls.detach(root); battleControls = null; }
+            if (viewportListener != null) { root.removeOnLayoutChangeListener(viewportListener); viewportListener = null; }
+            root.removeView(failed); webView = null; failed.destroy();
+            root.post(() -> {
+              if (isFinishing() || isDestroyed()) return;
+              createWebView(); returnToMainMenu();
+              if (graphicsSetup != null) graphicsSetup.bringToFront();
+              showAppNotice("The game closed unexpectedly. Your saved games are still available.", true);
+            });
+            return true;
+          }
           @Override
           public WebResourceResponse shouldInterceptRequest(
               WebView view, WebResourceRequest request) {
@@ -1640,11 +1654,20 @@ public final class MainActivity extends Activity {
 
   private void showEngineFailure(String detail) {
     Log.e(TAG, "Warzone engine unavailable: " + detail);
+    if (isFinishing() || isDestroyed() || graphicsSetup != null) return;
+    if (loadingOverlay == null) {
+      WarTableLoadingView panel = new WarTableLoadingView(this);
+      loadingOverlay = panel; loading = panel.status; loadingSpinner = panel.progress;
+      root.addView(panel, new FrameLayout.LayoutParams(-1, -1));
+    }
     if (loadingSpinner != null) loadingSpinner.setVisibility(View.GONE);
     if (loading != null) {
-      loading.setText(GameLanguage.text(""));
-      loading.setVisibility(View.GONE);
+      loading.setText(GameLanguage.text("The game could not continue. Tap to return Home."));
+      loading.setVisibility(View.VISIBLE);
+      loading.setOnClickListener(v -> returnToMainMenu());
     }
+    loadingOverlay.setOnClickListener(v -> returnToMainMenu());
+    loadingOverlay.bringToFront();
   }
 
   private void installAutoLauncher() {
@@ -2277,6 +2300,7 @@ public final class MainActivity extends Activity {
     @JavascriptInterface
     public void engineReady() {
       runOnUiThread(() -> {
+        if (webView == null || graphicsSetup != null || isFinishing() || isDestroyed()) return;
         if (getIntent().getBooleanExtra("engine_debug", false)) hideLoadingPanel();
         updateLoadingStatus(isCampaignBattle() ? "OPENING THE CAMPAIGN…" : isDuelBattle() ? "PREPARING YOUR MATCH…" : "PREPARING YOUR DEFENCES…");
         webView.requestFocus();
@@ -2804,7 +2828,7 @@ public final class MainActivity extends Activity {
   private void awaitQuickTowers(int attempt, String session, String previousStage) {
     if (webView == null || isFinishing() || !session.equals(battleSession) || loadingOverlay == null) return;
     webView.evaluateJavascript("(()=>{const r=window.QuickTowers?.report();return r?{"
-        + "ready:r.snapshot?.mode==='quick-towers'&&!!document.getElementById('canvas'),"
+        + "ready:r.snapshot?.mode==='quick-towers'&&!r.restoring&&!r.startupFailed&&!!document.getElementById('canvas'),"
         + "stage:r.startup,failed:r.startupFailed}:null;})()", result -> {
       if (!session.equals(battleSession) || graphicsSetup != null || loadingOverlay == null) return;
       String stage = isMazeEscortBattle() ? "The Maze Escort interface did not initialize."
@@ -2819,7 +2843,7 @@ public final class MainActivity extends Activity {
         stage = status.optString("stage", stage);
         failed = status.optBoolean("failed");
       } catch (org.json.JSONException ignored) { }
-      if (failed || attempt >= (isMazeEscortBattle() ? 180 : 80)) {
+      if (failed || attempt >= (isMazeEscortBattle() || quickLoadingSave != null ? 180 : 80)) {
         showEngineFailure(stage + "\nTap to return Home.");
         if (loading != null) loading.setOnClickListener(v -> returnToMainMenu());
         return;

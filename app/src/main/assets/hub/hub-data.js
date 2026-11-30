@@ -68,11 +68,11 @@
     let highest=-Infinity;for(const[name,count]of names)if(count>highest){account.name=name;highest=count;}}
    for(const name of Array.from(account.names.keys()))if(name!==account.name&&(['Player','Player_2','Alpha','Beta'].includes(name)||name.toLowerCase().includes('test'))){account.names.set(account.name,account.names.get(account.name)+account.names.get(name));account.names.delete(name);}
   }
-  const games=all.filter(game=>boardAccept(game,board)),seen=new Set(games.map(g=>g.startDate));
+  const games=all.filter(game=>boardAccept(game,board)),seen=new Set(games);
   for(const game of games){for(const team of game.teams){const kinds=new Set(team.players.map(p=>p.userType));team.userType=kinds.size===1?kinds.values().next().value:null;}
    if(!game.timeout){const live=game.teams.filter(t=>t.userType==='contender');if(live.length===1){live[0].userType='winner';for(const p of live[0].players)p.userType='winner';}}
   }
-  for(const[id,a]of accounts){a.games=a.games.filter(g=>seen.has(g.startDate));if(!a.games.length)accounts.delete(id);else if(!a.discounted)a.discounted=a.games.length<DEFAULTS.minimumGames;}
+  for(const[id,a]of accounts){a.games=a.games.filter(g=>seen.has(g));if(!a.games.length)accounts.delete(id);else if(!a.discounted)a.discounted=a.games.length<DEFAULTS.minimumGames;}
   if(complete)for(const game of games)rate(game);
   for(const a of accounts.values()){
    let sum=0,count=0,quit=0,known=0;for(const game of a.games)if(game.ratingWeight!==undefined){const p=game.players.find(p=>p.account===a);if(p){sum+=p.researchRatio;quit+=p.quitRatio;count++;if(p.researchKnown)known++;}}

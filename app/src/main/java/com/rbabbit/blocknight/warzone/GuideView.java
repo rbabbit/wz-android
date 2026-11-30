@@ -37,6 +37,11 @@ final class GuideView extends LinearLayout {
         WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(context)).build();
         browser.setWebViewClient(new WebViewClient() {
+            @Override public boolean onRenderProcessGone(WebView failed, android.webkit.RenderProcessGoneDetail detail) {
+                disposed = true;
+                if (failed.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)failed.getParent()).removeView(failed);
+                failed.destroy(); post(close); return true;
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if ("https".equals(uri.getScheme()) && "appassets.androidplatform.net".equals(uri.getHost())) {
@@ -71,6 +76,7 @@ final class GuideView extends LinearLayout {
     }
 
     void back() {
+        if (disposed) { close.run(); return; }
         browser.evaluateJavascript("(() => {const editor=document.activeElement;"
             + "if(editor?.matches('input,textarea,[contenteditable=true]')){editor.blur();return 'keyboard';}"
             + "return window.WarzoneGuide?.back() ? 'handled' : 'close';})()", handled -> {
@@ -83,6 +89,7 @@ final class GuideView extends LinearLayout {
     }
 
     void dispose() {
+        if (disposed) return;
         disposed = true;
         browser.stopLoading();if(browser.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)browser.getParent()).removeView(browser);browser.destroy();
     }

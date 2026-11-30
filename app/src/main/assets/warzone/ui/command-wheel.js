@@ -196,7 +196,7 @@
     state.radar=rect;
   }
   function update(){
-    const g=game();if(!g)return;gameWindow=g;g.WarzoneCommandWheel=window.WarzoneCommandWheel;
+    const g=game();if(!g)return;const spectator=state.mode==='multiplayer'&&(g.PcMultiplayerState?.spectator===true||g.PcMultiplayerState?.canIssueOrders===false);gameWindow=g;g.WarzoneCommandWheel=window.WarzoneCommandWheel;
     const quick=find('#quick-towers-header'), maze=find('#world-header');
     state.mode=g.__warzoneCampaign?'campaign':['ffa','challenge'].includes(g.__warzoneFfaConfig?.mode)?'skirmish':g.QuickTowers?.escort?'maze':quick?'quick':g.__warzoneSurvivalConfig?.mode==='survival'?'survival':g.__warzoneTowersWaves?'towers':find('#game-controls')?'multiplayer':'standard';
     const live=state.mode==='multiplayer'?window.PcMultiplayerSession?.phase==='game':Boolean(g.__kalaWarzoneTouch?.report?.().hudVisible||quick||maze||!find('#warzone-command-strip')?.hidden&&g.Module?.calledRun);
@@ -217,11 +217,6 @@
     if(helpFrame?.src){
       const url=new URL(helpFrame.src,location.href);
       if(url.searchParams.get('inGameUi')!=='command-wheel'){url.searchParams.set('inGameUi','command-wheel');helpFrame.src=url.href;}
-    }
-    for(const row of D.querySelectorAll('.wt-factory-design-row')){
-      const label=row.querySelector('.wt-factory-design-copy strong')?.textContent||'';
-      const file={'Machinegunner Cyborg':'Machinegun.gif','Flamer Cyborg':'Flamer.gif'}[label];
-      const art=row.querySelector('.wt-recipe-art');if(file&&art&&!art.dataset.cwArt){art.innerHTML='<img alt="" src="/warzone/research-icons/'+encodeURIComponent(file)+'">';art.dataset.cwArt='true';}
     }
     // Share Campaign's full command layout. Retain supported skirmish services.
     const menuKeys=['save','queue','players','music','help'].filter(key=>target(key));
@@ -255,7 +250,7 @@
       const key=b.dataset.cw, original=target(key);
       const control=controlState(key,controls);
       if(['save','rewards','satellite','help','players','queue','music'].includes(key))b.hidden=!(state.mode==='quick'&&['save','music','speed'].includes(key))&&!original||key==='satellite'&&original.style.display==='none';
-      if(['base','stop'].includes(key))b.hidden=!original;
+      if(['base','stop'].includes(key))b.hidden=spectator||!original;
       if(b.closest('#cw-units'))b.hidden=!original;
       b.disabled=!control.enabled||(state.busy&&key!=='close');
       const active=Boolean(control.active);
@@ -294,12 +289,12 @@
       waveBox.querySelector('button span').textContent=target('nextWave')?.textContent||'Skip wave';
     }
     const raw=snapshot?.power??Number(find('#mp-power-value')?.textContent?.replace(/[^\d.-]/g,'')),power=Number(raw);
-    const p=root.querySelector('#cw-power');p.hidden=!Number.isFinite(power)||state.mode==='maze'||state.mode==='quick';
+    const p=root.querySelector('#cw-power');p.hidden=spectator||!Number.isFinite(power)||state.mode==='maze'||state.mode==='quick';
     if(!p.hidden&&String(Math.floor(power))!==lastPower){p.querySelector('span').textContent=Math.floor(power).toLocaleString();p.querySelector('progress').value=Math.min(100,Math.max(0,power/50));lastPower=String(Math.floor(power));}
     const touch=g.__kalaWarzoneTouch?.report?.(), demolish=g.__warzoneCommands?.isDemolishing?.(),armed=touch?.autoFight;
     const t=root.querySelector('#cw-target');t.hidden=!demolish&&!armed;
     if(!t.hidden)t.querySelector('span').textContent=demolish?'DEMOLISH · Tap one of your structures':'PATROL · Tap a destination';
-    root.querySelector('#cw-flags').hidden=state.mode==='maze'||state.mode==='quick'||anyPanel;
+    root.querySelector('#cw-flags').hidden=spectator||state.mode==='maze'||state.mode==='quick'||anyPanel;
     for(const key of ['combat','repair']){const b=root.querySelector('#cw-flags [data-cw="'+key+'"]');const on=target(key)?.getAttribute('aria-pressed')==='true';if(b)b.textContent=(key==='combat'?'All Combat':'Repair')+' '+(on?'ON':'OFF');}
   }
   function handleBack(){

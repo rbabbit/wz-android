@@ -39,8 +39,9 @@ final class PlayGamesBackupStore {
     private static final String FORMAT = "warzone-single-player-backup", WALLET = "prefs/towers_rewards.json";
     private static final String BLUEPRINTS = "prefs/tank_blueprints.json";
     private static final String QUICK_GAME = "prefs/quick_towers_progress.txt";
+    private static final String LOCAL_PROGRESS = "prefs/local_progress_v1.json";
     private static final int BLUEPRINT_BYTES = BlueprintStore.MAX_DOCUMENT * 3;
-    private static final List<String> MODES = Arrays.asList("towers", "campaign", "ffa", "survival", "challenge");
+    private static final List<String> MODES = Arrays.asList("towers", "campaign", "ffa", "survival", "challenge", "quick");
     private final Context context;
     private final File root, backups, journal;
     private final SharedPreferences rewards;
@@ -145,6 +146,16 @@ final class PlayGamesBackupStore {
         entries.put(WALLET, wallet.toString().getBytes(StandardCharsets.UTF_8));
         entries.put(BLUEPRINTS, blueprints.load().getBytes(StandardCharsets.UTF_8));
         entries.put(QUICK_GAME, Integer.toString(quickGameProgress.completedLevel()).getBytes(StandardCharsets.UTF_8));
+        JSONObject progress = new JSONObject().put("mazeCompleted", context.getSharedPreferences("maze_escort_campaign", Context.MODE_PRIVATE).getInt("completed", 0));
+        JSONObject records = new JSONObject();
+        for (Map.Entry<String, ?> item : context.getSharedPreferences("warzone_map_records", Context.MODE_PRIVATE).getAll().entrySet()) {
+            Object value = item.getValue();
+            String type = value instanceof Integer ? "int" : value instanceof Long ? "long"
+                : value instanceof Boolean ? "boolean" : value instanceof String ? "string" : "";
+            if (type.isEmpty()) throw new IOException("Unsupported map progress value.");
+            records.put(item.getKey(), new JSONObject().put("type", type).put("value", value));
+        }
+        entries.put(LOCAL_PROGRESS, progress.put("records", records).toString().getBytes(StandardCharsets.UTF_8));
         checkBounds(entries);
         return entries;
     }
@@ -294,7 +305,8 @@ final class PlayGamesBackupStore {
             }
             finally { Files.deleteIfExists(temporary.toPath()); }
         }
-        for (String name : ownedFiles()) if (!incoming.contains(name)) {
+        for (String name : ownedFiles()) if (!incoming.contains(name)
+                && (!name.startsWith("quick-saved-games/") || entries.containsKey(LOCAL_PROGRESS))) {
             requireAllowed(stillAllowed); Files.delete(target(name).toPath());
         }
         JSONObject wallet = new JSONObject(new String(entries.get(WALLET), StandardCharsets.UTF_8));
@@ -309,6 +321,23 @@ final class PlayGamesBackupStore {
         requireAllowed(stillAllowed);
         if (entries.containsKey(QUICK_GAME) && !quickGameProgress.setCompletedLevel(quickGameLevel(entries))) {
             throw new IOException("Quick Game progress could not be saved.");
+        }
+        if (entries.containsKey(LOCAL_PROGRESS)) {
+            JSONObject progress = localProgress(entries), records = progress.getJSONObject("records");
+            SharedPreferences.Editor recordEditor = context.getSharedPreferences("warzone_map_records", Context.MODE_PRIVATE).edit().clear();
+            for (java.util.Iterator<String> keys = records.keys(); keys.hasNext();) {
+                String key = keys.next(); JSONObject item = records.getJSONObject(key);
+                switch (item.getString("type")) {
+                    case "int": recordEditor.putInt(key, item.getInt("value")); break;
+                    case "long": recordEditor.putLong(key, item.getLong("value")); break;
+                    case "boolean": recordEditor.putBoolean(key, item.getBoolean("value")); break;
+                    case "string": recordEditor.putString(key, item.getString("value")); break;
+                }
+            }
+            requireAllowed(stillAllowed);
+            if (!recordEditor.commit() || !context.getSharedPreferences("maze_escort_campaign", Context.MODE_PRIVATE).edit()
+                    .putInt("completed", progress.getInt("mazeCompleted")).commit())
+                throw new IOException("Map and Maze progress could not be saved.");
         }
         requireAllowed(stillAllowed);
     }
@@ -364,7 +393,7 @@ final class PlayGamesBackupStore {
     }
 
     private static boolean allowed(String name) {
-        if (WALLET.equals(name) || BLUEPRINTS.equals(name) || QUICK_GAME.equals(name)) return true;
+        if (WALLET.equals(name) || BLUEPRINTS.equals(name) || QUICK_GAME.equals(name) || LOCAL_PROGRESS.equals(name)) return true;
         for (String mode : MODES) if (name.matches("files/" + mode + "-saved-games/wt_[a-f0-9]{32}\\.zip")) return true;
         return name.matches("files/downloaded-maps/(?:download-[a-f0-9]{64}\\.wz|[a-f0-9]{64}\\.entry\\.json)");
     }
@@ -379,9 +408,11 @@ final class PlayGamesBackupStore {
         }
         if (size > EXPANDED_LIMIT) throw tooLarge();
         if (entries.containsKey(QUICK_GAME)) quickGameLevel(entries);
+        if (entries.containsKey(LOCAL_PROGRESS)) localProgress(entries);
     }
 
     private static int entryLimit(String name) {
+        if (LOCAL_PROGRESS.equals(name)) return 2 * 1024 * 1024;
         if (QUICK_GAME.equals(name)) return Integer.toString(QuickTowersProgress.LAST_LEVEL).length();
         return BLUEPRINTS.equals(name) ? BLUEPRINT_BYTES : ENTRY_LIMIT;
     }
@@ -392,6 +423,33 @@ final class PlayGamesBackupStore {
         int level = Integer.parseInt(value);
         if (level > QuickTowersProgress.LAST_LEVEL) throw new IOException("Invalid Quick Game progress in the backup.");
         return level;
+    }
+
+    private static JSONObject localProgress(Map<String, byte[]> entries) throws Exception {
+        JSONObject progress = new JSONObject(new String(entries.get(LOCAL_PROGRESS), StandardCharsets.UTF_8));
+        int completed = progress.getInt("mazeCompleted");
+        if (completed < 0 || completed > 15) throw new IOException("Invalid Maze progress.");
+        JSONObject records = progress.getJSONObject("records");
+        if (records.length() > 20000) throw new IOException("Too many map records.");
+        for (java.util.Iterator<String> keys = records.keys(); keys.hasNext();) {
+            String key = keys.next();
+            if (key.length() > 300 || !key.matches("[A-Za-z0-9_.:-]+")) throw new IOException("Invalid map record key.");
+            JSONObject item = records.getJSONObject(key); Object value = item.get("value");
+            switch (item.getString("type")) {
+                case "int":
+                    if (!(value instanceof Number) || item.getLong("value") < 0 || item.getLong("value") > Integer.MAX_VALUE
+                            || item.getDouble("value") != item.getLong("value")) throw new IOException("Invalid map count.");
+                    break;
+                case "long":
+                    if (!(value instanceof Number) || item.getLong("value") < 0
+                            || item.getDouble("value") != item.getLong("value")) throw new IOException("Invalid map time.");
+                    break;
+                case "boolean": if (!(value instanceof Boolean)) throw new IOException("Invalid map completion."); break;
+                case "string": if (!(value instanceof String) || ((String)value).length() > 160) throw new IOException("Invalid map progress text."); break;
+                default: throw new IOException("Invalid map progress type.");
+            }
+        }
+        return progress;
     }
 
     private static void requireRegular(File file) throws Exception {

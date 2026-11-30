@@ -89,6 +89,11 @@ final class HubView extends FrameLayout {
             return response;
         }).build();
         browser.setWebViewClient(new WebViewClient() {
+            @Override public boolean onRenderProcessGone(WebView failed, android.webkit.RenderProcessGoneDetail detail) {
+                disposed=true;paused=true;backGeneration++;clearBack();cancelReplayRequests();
+                if (failed.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)failed.getParent()).removeView(failed);
+                failed.destroy(); post(close); return true;
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (trusted(uri, APP_HOST) && REPLAY_PROXY.equals(uri.getPath())) {

@@ -249,3 +249,23 @@ Player-facing in-app update and release notes must contain only features, bug fi
 ## Published startup repair143
 
 2026-11-29: User explicitly authorized143 VPS/feed/hash, SourceForge APK/source/notes, GitHub source/new stable release and local signed Play AAB. Exact143 APK4de70346... is published; Play code95000243 and signer retained. Callback receiver/arguments/returns fixed for shared Campaign/Towers startup; removed/invalid UI settings fall back to Command Wheel while explicit Original remains. Seven source checks passed. Native Towers gameplay snapshot and HUD reported active, but last screenshot still showed preparing-first-wave. Visible battlefield clearance, Campaign runtime and other launcher runtimes remain unverified. Do not claim these passed. User curtailed runtime work for delivery and authorized publication with limits disclosed. Engines/data/languages, older artifacts and saves preserved. No Play Console submission. See work/publication-143/PUBLICATION.json. Future builds require authorization.
+
+## Pending source audit fixes
+
+User requested retaining the four findings and a second source-only audit. Before implementing follow-ups, read `docs/qa/SOURCE-AUDIT-FOLLOWUPS-2026-11-29.md`: Quick saved games and Maze progress missing from cloud backup; custom blueprint name translation; missing VTOL factory icon; English-name cyborg artwork lookup. Audit authorization permits documentation only, not app changes, builds, tests or publication.
+
+Second pass extends the cloud-backup finding: permanent `warzone_map_records` wins/waves/best times are also omitted, which can lose won-map access exemptions on another device. See the same audit record for evidence and scope; this remains pending implementation.
+
+Passes3–8 are retained in the same record. Additional pending source findings: hidden launch-failure Home/retry target (showEngineFailure hides the status TextView that owns the listener), custom canvas build labels bypass localization, and native blueprint recovery ignores a false persistence result. Previously requested spectator UI cleanup is still pending; preserve all existing spectator command restrictions. Prioritize usable launch recovery and save/backup correctness. Audit-only authorization still permits documentation changes only; no implementation, tests, builds or publication.
+
+User rejected the excessive overlap in the earlier audits. Read `docs/qa/SOURCE-AUDIT-FRESH-COVERAGE-2026-11-29.md` as well: new pending findings are Quick Game command nonce reuse after loading, stale selected-save details after deletion, and conditional Hub board membership collisions from matching start timestamps instead of match IDs. Future audits must track new coverage explicitly, trace callers before reporting defects, separate new findings from old backlog confirmations, and avoid presenting repeated pass numbers as comprehensive coverage. These remain source-only findings, with no implementation/testing/publication authorization.
+
+
+## Implemented local audit fixes144
+
+2026-11-30: User authorized fixing retained audit findings, short focused testing within30 minutes and local signed Play AAB/test APK delivery. Pending audit-only restrictions above describe the earlier stage; implemented follow-ups are recorded in README-AUDIT-FIXES-0.99.144.md and work/audit-fixes-144/VERIFICATION.json. Exact r4 reached Campaign Alpha and Towers Greenhaven visible battlefields; Quick native save/load/first new command, renderer recovery, isolated backup roundtrip and package checks passed. No long mission/wave certification, live cloud transfer or live multiplayer renderer-failure claim. Formerly circled native spectator icon remains unidentified. Version95000244; only r4 artifacts are current. No publication/commits/uploads authorized. Preserve prior artifacts/data.
+
+
+## Authorized publication144
+
+2026-11-30: User explicitly authorized updating GitHub source/stable release, VPS APK/feed/hash, SourceForge and website links for the exact tested r4 0.99.144 APK (fa2f0311...). This supersedes the prior local-only stage for this build. Preserve earlier artifacts/saves and retain player-facing notes only in app/feed/release descriptions. Signed Play AAB95000244 delivered for manual upload; no Play Console submission.

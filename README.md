@@ -1,5 +1,11 @@
 # Warzone Towers
 
+## Release 0.99.144 — Loading, save and recovery fixes
+
+Improved loading-failure recovery, Quick Game restoration and commands after loading, renderer recovery, cloud save/progress coverage, Campaign VTOL controls and blueprint/manufacturing UI fixes.
+
+See [release notes](work/publication-144/README.md), [verification](work/publication-144/VERIFICATION.json) and [publication receipt](work/publication-144/PUBLICATION.json).
+
 ## Release 0.99.143 — Startup callback repair
 
 Fixed a shared loading callback failure affecting Campaign and Towers, plus the Command Wheel fallback for removed or invalid interface settings. VTOL controls, manufacturing fixes and Warzone language support are retained.

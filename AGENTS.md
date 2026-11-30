@@ -269,3 +269,8 @@ User rejected the excessive overlap in the earlier audits. Read `docs/qa/SOURCE-
 ## Authorized publication144
 
 2026-11-30: User explicitly authorized updating GitHub source/stable release, VPS APK/feed/hash, SourceForge and website links for the exact tested r4 0.99.144 APK (fa2f0311...). This supersedes the prior local-only stage for this build. Preserve earlier artifacts/saves and retain player-facing notes only in app/feed/release descriptions. Signed Play AAB95000244 delivered for manual upload; no Play Console submission.
+
+
+## Published audit fixes144
+
+2026-11-30: Exact approved144 r4 APKfa2f0311... published to VPS/feed/hash, SourceForge/default and GitHub Latest. Main and release branch contain the app changes; tag v0.99.144 points to matching app commit. Website SourceForge link/hash/size/source link updated. Matching complete source archive uploaded and checksum verified; older releases/saves preserved. Signed Play AAB95000244 remains local for manual upload, no Play Console submission. Focused Campaign/Towers visible battlefield, Quick restore/command, renderer recovery and isolated backup checks passed; long mission/wave/live cloud checks were not run. Formerly circled native spectator icon remains unidentified. See work/publication-144/PUBLICATION.json. Future builds need their own authorization.

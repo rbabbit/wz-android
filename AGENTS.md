@@ -1,4 +1,6 @@
-## Authorized publication0.99.156 — 2026-12-01
+## Authorized publication 0.99.156 — 2026-12-01
+
+Publication completed: GitHub main/release branch and v0.99.156 Latest release, VPS canonical APK/feed/hash/website, and SourceForge six assets/default download. Exact public APK full HTTP readback matched the approved SHA-256. Read docs/releases/0.99.156-publication.md and work/publication-156/PUBLICATION.json for evidence. No huge source ZIP or Play upload was made. The tag stays on matching application commit 46930decec7e83f2d4d688cf79406d592f436fab; later receipt commits change documentation only.
 
 The user explicitly approved committing the accumulated source, a new GitHub release, the exact signed156 r4 APK on the VPS/feed/hash and SourceForge, with links to GitHub instead of uploading the huge source ZIP. Approved APK SHA-256:46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72,294177606 bytes,code95000265. See work/publication-156 for the publication receipt. Preserve previous releases/data. No APK rebuild, new gameplay verification claim, huge source ZIP upload or Play Console submission is authorized by this publication request. Source links must point to the matching156 tag/commit; retain the documented MP and test limits.
 

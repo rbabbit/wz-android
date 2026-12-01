@@ -1,10 +1,12 @@
 # Warzone Towers
 
-## Release0.99.156 — Construction and interface improvements
+## Release 0.99.156 — Construction and interface improvements
 
-Fixed construction lines, building spacing and automatic Build-menu return. Includes saved1–10 picture sizes, Settings and native preview/control improvements.
+Fixed construction lines, building spacing and automatic Build-menu return. Includes saved 1–10 picture sizes, Settings and native preview/control improvements.
 
 [Release and signed APK](https://github.com/rbabbit/wz-android/releases/tag/v0.99.156) · [Source at this version](https://github.com/rbabbit/wz-android/tree/v0.99.156) · [Release notes](work/publication-156/README.md) · [Verification](work/line-build-156/VERIFICATION.json). Live MP verification remains incomplete; see the notes.
+
+Published to GitHub, VPS and SourceForge on 2026-12-01. See the [publication receipt](docs/releases/0.99.156-publication.md). SourceForge links to GitHub source; the large source ZIP was not uploaded.
 
 ## Release 0.99.144 — Loading, save and recovery fixes
 

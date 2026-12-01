@@ -88,7 +88,7 @@
   const pending=guardedInput;if(!pending||pending.current()!==false)return;
   guardedInput=null;
   try{const path='/tmp/mp-mobile-input.json',request=read(path);
-   if(request?.nonce===pending.nonce&&request.action===pending.action&&['select-visible-trucks','stop-selected'].includes(request.action))module.FS.writeFile(path,JSON.stringify({nonce:pending.nonce+'-cancel',action:'cancel'}));
+   if(request?.nonce===pending.nonce&&request.action===pending.action&&['select-visible-trucks','select-combat-tanks','select-combat-borgs','stop-selected'].includes(request.action))module.FS.writeFile(path,JSON.stringify({nonce:pending.nonce+'-cancel',action:'cancel'}));
   }catch(error){fail(error);}
  }
  function command(action,data={},current=()=>true,timeout=2500){
@@ -100,7 +100,7 @@
    let expired=false;
    try{
     module.FS.writeFile('/tmp/mp-mobile-input.json',JSON.stringify(request));
-    if(['select-visible-trucks','stop-selected'].includes(action))guardedInput={nonce,action,current:()=>!expired&&current()};
+    if(['select-visible-trucks','select-combat-tanks','select-combat-borgs','stop-selected'].includes(action))guardedInput={nonce,action,current:()=>!expired&&current()};
     if(action==='stop-selected')native.combatStopIntent=Object.freeze(request);
    }catch(error){fail(error);resolve({ok:false,reason:'native-unavailable'});return;}
    const start=performance.now();

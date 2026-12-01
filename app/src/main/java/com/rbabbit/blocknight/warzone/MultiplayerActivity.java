@@ -221,6 +221,12 @@ public final class MultiplayerActivity extends Activity {
                   }
                   return response;
                 })
+            .addPathHandler("/assets/guide/", path -> {
+              if (!"research-data.js".equals(path)) return blockedResponse(403, "Non-UI asset blocked");
+              WebResourceResponse response = assets.handle("guide/research-data.js");
+              if (response != null) response.setResponseHeaders(isolationHeaders());
+              return response;
+            })
             .addPathHandler("/warzone/", path -> {
               if (!sharedUiAsset(path)) return blockedResponse(403, "Non-UI asset blocked");
               WebResourceResponse response = assets.handle("warzone/" + path);
@@ -397,7 +403,7 @@ public final class MultiplayerActivity extends Activity {
     if ("ui/game-controls/click.ogg".equals(path)) return true;
     if ("command-catalog.json".equals(path) || "build-ghost-models.json".equals(path)
         || "music-catalog.js".equals(path)) return true;
-    return (path.startsWith("ui/") || path.startsWith("research-icons/") || path.startsWith("build-icons/"))
+    return (path.startsWith("ui/") || path.startsWith("research-icons/") || path.startsWith("build-icons/") || path.startsWith("unit-icons/"))
         && path.matches(".*\\.(?:js|css|json|png|gif|jpg|jpeg|webp|svg|ttf|woff|woff2)$");
   }
 

@@ -78,3 +78,7 @@ body.wt-towers-polished #lab-ops[data-collapsed=true] #lab-ops-toggle {min-width
 body.wt-towers-polished #lab-ops .wt-status-selected {background:var(--towers-selected,#f4f4f4);color:var(--towers-ink,#101010);box-shadow:none}
 body.wt-towers-polished #lab-ops .wt-status-selected b,
 body.wt-towers-polished #lab-ops .wt-status-selected small {color:var(--towers-ink,#101010)}
+
+.wt-status-native-preview{display:grid;place-items:center;width:66px;height:51px;font:10px/1.2 sans-serif;text-align:center;color:#aaa}
+.wt-status-native-preview[hidden]{display:none}
+.wt-status-native-preview img{display:block;width:100%;height:100%;object-fit:contain}

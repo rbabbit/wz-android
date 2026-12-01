@@ -142,12 +142,28 @@
     finally{state.busy=false;update();}
   }
   function panelChrome(doc,id,title,close){
-    const p=doc.getElementById(id);if(!p||p.querySelector(':scope > .cw-panelbar'))return;
+    const p=doc.getElementById(id);if(!p)return;
+    const page=game()?.__warzoneCommands?.report?.().page;
+    const compact=id==='blocknight-research-shell'&&p.classList.contains('wt-towers-research')||id==='wt-build-sidebar'||id==='wt-command-pages'&&page==='factory';
+    const target=id==='blocknight-research-shell'?p.querySelector('.bn-tech-rail'):id==='wt-build-sidebar'?p.querySelector('nav'):p;
+    if(compact){
+      p.querySelector(':scope > .cw-panelbar')?.remove();
+      if(!target)return;
+      let button=p.querySelector('.cw-inline-close');
+      if(!button){button=doc.createElement('button');button.type='button';button.className='cw-inline-close cw-panelclose';button.innerHTML=img('caret-down');button.onclick=e=>{e.preventDefault();e.stopPropagation();close();};}
+      button.classList.toggle('cw-factory-close',id==='wt-command-pages');
+      button.setAttribute('aria-label','Close '+title);
+      if(button.parentElement!==target)target.appendChild(button);
+      return;
+    }
+    p.querySelector('.cw-inline-close')?.remove();
+    if(p.querySelector(':scope > .cw-panelbar'))return;
     const bar=doc.createElement('header');bar.className='cw-panelbar';
     bar.innerHTML='<strong></strong><button type="button" class="cw-panelclose" aria-label="Close '+title+'">'+img('caret-down')+'</button>';
     bar.querySelector('strong').textContent=title;bar.querySelector('.cw-panelclose').onclick=e=>{e.stopPropagation();close();};
     p.prepend(bar);
   }
+
   function chrome(){
     const g=game();for(const doc of docs()){
       panelChrome(doc,'wt-command-pages','MANUFACTURING',()=>g?.__warzoneCommands?.close?.());

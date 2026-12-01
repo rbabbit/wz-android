@@ -16,6 +16,7 @@
   const ids = new WeakMap();
   const replaced = new Map();
   const observedDocuments = new WeakSet();
+  const readyPreviews = new Set();
   let sequence = 0, candidates = new Map(), scrollers = new Map(), previous = '', sampleFrame = 0;
   let buildScroll = null, buildSettleTimer = 0;
   let steeringTarget = null, steeringSerial = 0;
@@ -25,11 +26,24 @@
   const rect = (box, x = 0, y = 0) =>
     [box.left - x, box.top - y, box.right - x, box.bottom - y].map(v => Math.round(v * 100) / 100);
   const cssOf = (element, pseudo) => element.ownerDocument.defaultView.getComputedStyle(element, pseudo);
+  const opacitySignature = button => [button.disabled,button.className,button.getAttribute('aria-disabled'),button.getAttribute('aria-pressed')].join('|');
+  function paintOpacity(button, css) {
+    const entry=replaced.get(ids.get(button));
+    if(!entry?.opacityPaint)return Number(css.opacity);
+    const signature=opacitySignature(button);
+    if(signature!==entry.opacitySignature){
+      if(entry.opacity)button.style.setProperty('opacity',entry.opacity,entry.opacityPriority);
+      else button.style.removeProperty('opacity');
+      entry.logicalOpacity=Number(cssOf(button).opacity);entry.opacitySignature=signature;
+      button.style.setProperty('opacity','0','important');
+    }
+    return entry.logicalOpacity;
+  }
 
   function visible(button, box) {
     if (!(box.width > 0 && box.height > 0)) return false;
     const css = cssOf(button);
-    return !button.closest('[hidden],[inert]') && css.visibility === 'visible' && Number(css.opacity) > 0;
+    return !button.closest('[hidden],[inert]') && css.visibility === 'visible' && paintOpacity(button,css) > 0;
   }
 
   function contextFor(doc, frame = null) {
@@ -88,7 +102,7 @@
       const x = left + (right - left) * fraction;
       return [top + (bottom - top) * 0.1, top + (bottom - top) * 0.9].every(y =>
         (!context.frame || document.elementFromPoint(x, y) === context.frame) &&
-        button.contains(context.doc.elementFromPoint(x - context.x, y - context.y)));
+        (()=>{const hit=context.doc.elementFromPoint(x-context.x,y-context.y);return button.contains(hit)||button.matches('.defence-build')&&hit?.closest('.defence-info')?.parentElement===button.parentElement;})());
     });
   }
 
@@ -167,15 +181,18 @@
 
   function iconParts(button, box, menu) {
     return [...button.querySelectorAll('img, svg')].flatMap(icon => {
-      const bounds = icon.getBoundingClientRect(), css = cssOf(icon);
+      const nativePreview = icon.dataset.nativeBuildPreview === 'true' && icon.closest('#wt-sidebar-catalogue,#quick-towers-structures');
+      const bounds = (nativePreview ? icon.parentElement : icon).getBoundingClientRect(), css = cssOf(icon);
       if (!bounds.width || !bounds.height || css.visibility !== 'visible') return [];
       const item = {box:rect(bounds, box.left, box.top), filter:css.filter, opacity:Number(css.opacity)};
       if (icon.localName === 'img') {
         if (!icon.complete || !icon.naturalWidth) return menu ? [null] : [];
         const src = new URL(icon.currentSrc || icon.src, location.href);
-        if (src.origin !== location.origin ||
+        const preview = nativePreview && icon.dataset.nativePreviewKey;
+        const inlinePreview = preview && src.href.startsWith('data:image/png;base64,') && src.href.length <= 1500000;
+        if (!inlinePreview && (src.origin !== location.origin ||
             !/^\/warzone\/(ui|build-icons|research-icons)\/.+\.(svg|png|webp|gif|jpe?g)$/i.test(src.pathname))
-          return menu ? [null] : [];
+          ) return menu ? [null] : [];
         if (menu && ['contain', 'scale-down', 'cover'].includes(css.objectFit)) {
           const xRatio = bounds.width / icon.naturalWidth, yRatio = bounds.height / icon.naturalHeight;
           const scale = css.objectFit === 'cover' ? Math.max(xRatio, yRatio)
@@ -186,7 +203,7 @@
           item.clip = item.box;
           item.box = [x, y, x + width, y + height];
         }
-        return [{...item, asset:src.pathname.slice(1)}];
+        return [{...item, ...(inlinePreview ? {preview,...(readyPreviews.has(preview)?{}:{png:src.href.slice(22)})} : {asset:src.pathname.slice(1)})}];
       }
       const viewBox = icon.viewBox.baseVal;
       const shapes = [...icon.children];
@@ -244,6 +261,9 @@
         context.doc.addEventListener('scroll', onBuildScroll, {capture:true, passive:true});
       }
       for (const button of context.doc.querySelectorAll(query)) {
+        // Tiered games keep their picker and defence report in one browser paint.
+        // Mixing a native overlay with their preview surface blanks the report.
+        if (button.closest('#wt-intelligence-panel') && ['quick','maze'].includes(document.documentElement.dataset.cwMode)) continue;
         if (button.matches('[data-action="rename-design"]')) continue;
         const menu = guide || button.matches(menuSelector);
         const bounds = button.getBoundingClientRect();
@@ -253,7 +273,8 @@
         const {clip, opacity, scrollX, scrollY} = clipping(button, context);
         if (!opacity || !exposed(button, bounds, clip, context)) continue;
         const horizontal = scrollId(scrollX), vertical = scrollId(scrollY);
-        if (buildScroll?.node.contains(button)) continue;
+        const nativePreview = Boolean(button.querySelector('[data-native-build-preview]'));
+        if (buildScroll?.node.contains(button) && !nativePreview) continue;
         let id = ids.get(button);
         if (!id) ids.set(button, id = ++sequence);
         const css = cssOf(button);
@@ -273,11 +294,12 @@
         const item = {id, box:rect(bounds, -context.x, -context.y), clip, label, note, icons, texts, badges,
           background:css.backgroundColor, gradient:css.backgroundImage, edge,
           radius:n(css.borderTopLeftRadius), border:n(css.borderTopWidth) || (css.boxShadow !== 'none' ? 1 : 0),
-          opacity:opacity * Number(css.opacity),
+          opacity:opacity * paintOpacity(button,css),
           enabled:!button.disabled && button.getAttribute('aria-disabled') !== 'true',
           selected:button.matches('[aria-pressed="true"],[aria-expanded="true"],[aria-selected="true"],.active,.selected'),
+          above:button.matches('#quick-towers-picker .defence-info') ? ids.get(button.previousElementSibling)||0 : 0,
           scrollX:horizontal, scrollY:vertical,
-          browserBuildScroll:Boolean(scrollX?.closest(buildMenu) || scrollY?.closest(buildMenu))};
+          browserBuildScroll:!nativePreview && Boolean(scrollX?.closest(buildMenu) || scrollY?.closest(buildMenu))};
         next.set(id, {button, frame:context.frame});
         visibleButtons.push(item);
       }
@@ -298,8 +320,14 @@
       id, node.scrollLeft, node.scrollWidth - node.clientWidth,
       node.scrollTop, node.scrollHeight - node.clientHeight,
     ]);
+    // Native pictures cover the cards. Their gaps need the same scroll target,
+    // otherwise a drag starting between cards falls through to the battlefield.
+    const buildScrollRegions=Array.from(scrollers,([id,node])=>{
+      if(node.ownerDocument!==document||!node.matches('#wt-sidebar-catalogue'))return null;
+      const box=node.getBoundingClientRect();return visible(node,box)?{id,box:rect(box)}:null;
+    }).filter(Boolean);
     const payload = JSON.stringify({generation, width:innerWidth, height:innerHeight,
-      buttons:visibleButtons, scrollBounds, steering:steeringLayout()});
+      buttons:visibleButtons, scrollBounds, buildScrollRegions, steering:steeringLayout()});
     if (payload === previous) return;
     previous = payload;
     AndroidBattleControls.postMessage(payload);
@@ -309,8 +337,11 @@
     const accepted = new Set(active);
     for (const [id, entry] of replaced) {
       if (accepted.has(id) && candidates.get(id)?.button === entry.button &&
-          !buildScroll?.node.contains(entry.button)) continue;
-      if (entry.filter) entry.button.style.setProperty('filter', entry.filter, entry.priority);
+          (!buildScroll?.node.contains(entry.button)||entry.button.querySelector('[data-native-build-preview]'))) continue;
+      if(entry.opacityPaint){
+        if(entry.opacity)entry.button.style.setProperty('opacity',entry.opacity,entry.opacityPriority);
+        else entry.button.style.removeProperty('opacity');
+      }else if (entry.filter) entry.button.style.setProperty('filter', entry.filter, entry.priority);
       else entry.button.style.removeProperty('filter');
       if (entry.aria === null) entry.button.removeAttribute('aria-hidden');
       else entry.button.setAttribute('aria-hidden', entry.aria);
@@ -320,10 +351,15 @@
     }
     for (const id of accepted) {
       const button = candidates.get(id)?.button;
-      if (!button || replaced.has(id) || buildScroll?.node.contains(button)) continue;
+      if (!button || replaced.has(id) || buildScroll?.node.contains(button)&&!button.querySelector('[data-native-build-preview]')) continue;
+      const opacityPaint=Boolean(button.closest('#wt-sidebar-catalogue,#quick-towers-picker'));
       replaced.set(id, {button, aria:button.getAttribute('aria-hidden'), tab:button.getAttribute('tabindex'),
-        filter:button.style.getPropertyValue('filter'), priority:button.style.getPropertyPriority('filter')});
-      button.style.setProperty('filter', 'opacity(0)', 'important');
+        filter:button.style.getPropertyValue('filter'), priority:button.style.getPropertyPriority('filter'),
+        opacityPaint,opacity:button.style.getPropertyValue('opacity'),opacityPriority:button.style.getPropertyPriority('opacity'),
+        logicalOpacity:Number(cssOf(button).opacity),opacitySignature:opacitySignature(button)});
+      // Filter opacity creates an offscreen image surface and blanks the game on Android.
+      // Ordinary opacity preserves hit testing and skips the duplicate Build paint.
+      button.style.setProperty(opacityPaint?'opacity':'filter',opacityPaint?'0':'opacity(0)','important');
       button.setAttribute('aria-hidden', 'true');
       button.tabIndex = -1;
     }
@@ -455,6 +491,8 @@
 
   window.NativeBattleControls = {
     apply, press:id => activate(id, true), click:id => activate(id, false), scroll, beginBuildScroll, endBuildScroll,
+    previewsReady:keys=>{for(const key of keys)readyPreviews.add(key);scheduleSample();},
+    previewsMissing:keys=>{for(const key of keys)readyPreviews.delete(key);scheduleSample();},
     steer, stopSteering,
   };
   document.addEventListener('visibilitychange', sample);

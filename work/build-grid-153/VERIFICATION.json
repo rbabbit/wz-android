@@ -1,0 +1,144 @@
+{
+  "dateUTC": "2026-12-01T02:28:07.379331+00:00",
+  "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab",
+  "versionCode": 95000262,
+  "device": "owned emulator-5562",
+  "viewportsPhysicalPixels": [
+    [
+      2400,
+      1080
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "modes": {
+    "maze": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab"
+    },
+    "ffa": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab"
+    },
+    "challenge": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab"
+    },
+    "survival": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab",
+      "fixtureRecovery": "Original grid/scroll checks retained; physical Back/wheel return checked on the same retained session after complete native Build-exit acknowledgement."
+    },
+    "campaign": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab"
+    },
+    "crystal": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab"
+    },
+    "maps": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab",
+      "fixtureRecovery": "Grid/scroll retained from preceding same-APK session. Focused Back/wheel/Build return repeated with explicit initial closed-wheel state in a new normal downloaded-map session."
+    },
+    "quick": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab"
+    },
+    "towers": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab"
+    },
+    "mp": {
+      "scriptPassed": true,
+      "apkSha256": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab",
+      "fixtureRecovery": "Focused resize/Back return; construction and grid already passed on the same APK in the preceding private session."
+    }
+  },
+  "passedAssertions": 120,
+  "knownBaselineRenderingFailures": [],
+  "renderingObservations": [
+    {
+      "name": "delivery-quick-build",
+      "candidate": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab",
+      "visibleBattlefield": false,
+      "distinctColours": 1,
+      "baseline": "Same flat-grey Quick battlefield reproduced on preserved152 code/assets; BASELINE-RENDERING.json",
+      "status": "Unfixed pre-existing emulator/rendering limitation; not a passing visual battlefield check"
+    },
+    {
+      "name": "delivery-quick-reopened",
+      "candidate": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab",
+      "visibleBattlefield": false,
+      "distinctColours": 1,
+      "baseline": "Same flat-grey Quick battlefield reproduced on preserved152 code/assets; BASELINE-RENDERING.json",
+      "status": "Unfixed pre-existing emulator/rendering limitation; not a passing visual battlefield check"
+    }
+  ],
+  "nativeModels": {
+    "count": 171,
+    "auditCandidate": "b8900b2a57b84b2bf08f709bffbb9176855c01b81c82fc1915b6d6d92bac55fd",
+    "unchangedNativeBinaryVerified": true
+  },
+  "fixture": {
+    "seededUnitsOrDefences": false,
+    "mp": "Unlisted local desktop host, Firefight, T1 advanced bases and one AI; no public room",
+    "maps": {
+      "map": "download-cb651b59e909e850d6a4f52cdba0c7f4754569d79a95e8e530f8da8baacdb1b4",
+      "name": "a_maze",
+      "adAccessFixture": true,
+      "previousQaBackupPreserved": "/sdcard/Android/data/com.rbabbit.warzonetowers.lab/files/map-access-before117.json.retained153-1796091892648190100",
+      "restored": true
+    },
+    "observer": "Separate external instrumentation, excluded from game APK"
+  },
+  "limits": [
+    "Quick Game\u2019s large emulator viewport still shows the pre-existing flat-grey battlefield reproduced on preserved152 code/assets. The smaller-phone viewport showed textured terrain. The large-viewport symptom remains unfixed and is not a passing visual battlefield check.",
+    "Focused Build journeys, not complete games or every map/mission.",
+    "Smaller viewport used in emulator; no physical phone or public internet MP certification.",
+    "Quick/Maze Info uses a cached native building picture, with native report text and requests retained. Other Intelligence flows unchanged; audio playback not separately certified.",
+    "An initial wheel return tap did not open the wheel in Survival and Maps. Focused return checks subsequently passed with explicit initial/exit state; the intermittent tap cause was not established and robust repeated-tap behavior is not certified."
+  ],
+  "published": false,
+  "resolvedEarlierFixtureChecks": [
+    "Maze Intelligence return retains selection and scroll",
+    "final-mp-before-build battlefield region contains detail",
+    "final-mp-restored-battlefield battlefield region contains detail"
+  ],
+  "fixtureResolutions": [
+    {
+      "case": "Info thumbnail readiness wait",
+      "cause": "External eval serializes a DOM element as an empty JSON object, which Python treated as false despite the image being ready.",
+      "resolution": "Request an explicit boolean; actual per-building ID and screenshot picture colours checked independently."
+    },
+    {
+      "case": "Maze Intelligence return retains selection and scroll",
+      "candidate": "23609ebc93774ab7e16f4c7f356be47356bab87c32c5d5c9d72c12262075f7ab",
+      "cause": "Tap helper intentionally scrolled the target Info button into view after the test captured its expected scroll. Selected defence was preserved;275.5\u2192204 was target preparation.",
+      "resolution": "Expose target first and record the scroll at the point of opening. Preserve failed history and require a fresh passing check."
+    },
+    {
+      "case": "MP first physical presentation",
+      "cause": "A native snapshot and HUD flags arrived while the physical MP window was still entirely black during startup.",
+      "resolution": "Wait for the game phase, hidden loading cover and actual detailed battlefield capture before starting Build checks. Black capture retained as a failed historical check; a subsequent visible capture is required."
+    },
+    {
+      "case": "MP restored viewport presentation",
+      "cause": "The physical window was black immediately after changing the emulator display size; logical viewport and Build-close flags arrived before Android presented the resized surface.",
+      "resolution": "Require game phase, order permission and an actual detailed battlefield capture after the resize/Back. Focused return check passed on the same APK; prior normal construction result retained."
+    },
+    {
+      "case": "Survival return tap readiness",
+      "observation": "A reopening tap immediately after Build close did not produce a wheel action. A later tap on the settled retained screen worked; the exact low-level cause was not established.",
+      "resolution": "Wait for exitingBuild, nativeClosing, sidebarOpening, selectingTrucks and headerRequest to finish before the physical return path. Retained-session Back/wheel/Build reopening and visible battlefield checks passed without rebuilding the APK or producing new units."
+    },
+    {
+      "case": "Downloaded Maps return tap",
+      "observation": "Grid and scroll passed. The first return tap did not open the wheel. Low-level cause was not established.",
+      "resolution": "Retained same-APK grid/scroll results; a new normal map session explicitly closed the initial wheel, waited for complete Build exit, then passed physical Back/wheel/Build reopening. This focused result does not certify robust repeated-tap behavior."
+    }
+  ]
+}

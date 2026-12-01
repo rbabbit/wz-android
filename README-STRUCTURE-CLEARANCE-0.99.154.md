@@ -1,0 +1,11 @@
+# Native structure clearance 0.99.154 — local test update
+
+Enlarged combat defences now reserve placement clearance derived from Warzone's loaded original PIE model bounds and the same scale constant used by the world renderer. No building-size lookup table or guessed per-building padding is used. Q16 arithmetic and native integer rotation keep matching builds deterministic. Native footprint margins and repair-facility spacing are retained around the enlarged geometry. Walls, corners, gates and expansion modules retain their native connection/upgrade rules.
+
+The shared native validator checks completed structures and foundations; native planned blueprints use the corresponding pair check. The app FIFO consumes rectangles published by that same native geometry calculation. Its existing acceptance order, native plans and retry handling remain. Quick Game and Maze Escort interactive placement now use the native placement validator before consuming stock. Authored initial layouts and save restoration retain their existing path.
+
+Applied to the four engine families that carry the retained 2x defence rendering: shared FFA/Challenge/Maps, Towers/Survival/Quick, Maze and MP. The separately retained stock Campaign engine has no 2x defence rendering and remains unchanged. Stats, prices, weapons, occupied/collision tiles, unit size and movement rules are unchanged. The fix affects new placements and queued-site validation; it does not relocate existing buildings in saves or authored maps. MP participants should use matching test builds; public internet and mixed-version interoperability are not certified.
+
+The native FIFO rule override is applied before script evaluation in the existing engine loaders. The cached data payloads and their package tables are unchanged. The native JSON geometry file is generated from current loaded native stats, rather than a separately maintained model parser. Renderer/compression/WebView changes from earlier investigations are not included.
+
+Runtime evidence, installed APK identity and remaining verification limits are recorded under work/structure-clearance-154. The preserved153 APK and complete source remain available. Local delivery only; no publication, VPS/feed, GitHub or Google Play update.

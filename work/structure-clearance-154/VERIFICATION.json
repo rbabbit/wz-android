@@ -1,0 +1,4115 @@
+{
+  "dateUTC": "2026-12-01T08:09:07.804168+00:00",
+  "apkSha256": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e",
+  "versionCode": 95000263,
+  "device": "owned emulator-5562",
+  "modes": {
+    "towers": {
+      "passed": true,
+      "apkSha256": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc",
+      "fixture": "Retained normal native session; public truck selection retried after initial startup acknowledgement timeout, no units seeded."
+    },
+    "maze": {
+      "passed": true,
+      "apkSha256": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    "quick": {
+      "passed": true,
+      "apkSha256": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    "mp": {
+      "passed": true,
+      "apkSha256": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    "mp-return": {
+      "passed": false,
+      "apkSha256": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e",
+      "status": "Unverified: immediate black post-close capture rejected; focused return attempt stalled at native startup before a world snapshot. No further setup repetition."
+    }
+  },
+  "assetLineage": {
+    "finalCandidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e",
+    "previousCandidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc",
+    "changedEntries": [
+      "assets/multiplayer/mobile-ui-runtime.js",
+      "assets/multiplayer/warzone2100.js",
+      "assets/multiplayer/warzone2100.wasm"
+    ],
+    "allNonMPAssetsUnchanged": true,
+    "verifiedUnchangedAssetCount": 2509,
+    "singlePlayerEvidence": "Towers/Quick evidence on r2 has identical loaded assets and native binaries in r3; final r3 also receives the focused Maze position and MP checks."
+  },
+  "passedAssertions": 34,
+  "checks": [
+    {
+      "name": "towers-final existing selected truck fixture",
+      "passed": true,
+      "details": [
+        {
+          "id": 160007,
+          "x": 34,
+          "y": 64,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        },
+        {
+          "id": 160005,
+          "x": 32,
+          "y": 64,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        },
+        {
+          "id": 160003,
+          "x": 30,
+          "y": 64,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        },
+        {
+          "id": 160001,
+          "x": 28,
+          "y": 64,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final observed projected sites outside controls",
+      "passed": true,
+      "details": [
+        {
+          "x": 37,
+          "y": 62,
+          "screen": {
+            "x": 853.86214101621,
+            "y": 290.8132690827975
+          }
+        },
+        {
+          "x": 37,
+          "y": 60,
+          "screen": {
+            "x": 838.8195318155148,
+            "y": 232.27319409068753
+          }
+        },
+        {
+          "x": 37,
+          "y": 66,
+          "screen": {
+            "x": 890.9553102831098,
+            "y": 435.16568039711944
+          }
+        },
+        {
+          "x": 31,
+          "y": 62,
+          "screen": {
+            "x": 593.2852528521288,
+            "y": 290.8132690827975
+          }
+        },
+        {
+          "x": 31,
+          "y": 60,
+          "screen": {
+            "x": 594.6527632235999,
+            "y": 232.27319409068753
+          }
+        },
+        {
+          "x": 31,
+          "y": 66,
+          "screen": {
+            "x": 589.9131454599568,
+            "y": 435.16568039711944
+          }
+        },
+        {
+          "x": 39,
+          "y": 62,
+          "screen": {
+            "x": 940.7211037375705,
+            "y": 290.8132690827975
+          }
+        },
+        {
+          "x": 39,
+          "y": 60,
+          "screen": {
+            "x": 920.2084546794865,
+            "y": 232.27319409068753
+          }
+        },
+        {
+          "x": 39,
+          "y": 66,
+          "screen": {
+            "x": 991.3026985574942,
+            "y": 435.16568039711944
+          }
+        },
+        {
+          "x": 29,
+          "y": 62,
+          "screen": {
+            "x": 506.4262901307684,
+            "y": 290.8132690827975
+          }
+        },
+        {
+          "x": 29,
+          "y": 60,
+          "screen": {
+            "x": 513.2638403596281,
+            "y": 232.27319409068753
+          }
+        },
+        {
+          "x": 29,
+          "y": 66,
+          "screen": {
+            "x": 489.5657571855725,
+            "y": 435.16568039711944
+          }
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final physical placement reaches native queue",
+      "passed": true,
+      "details": {
+        "site": {
+          "x": 37,
+          "y": 62,
+          "screen": {
+            "x": 853.86214101621,
+            "y": 290.8132690827975
+          }
+        },
+        "job": {
+          "id": "cmd-1796109723904-148",
+          "itemId": "PillBox1",
+          "x": 37,
+          "y": 62,
+          "workers": [
+            160007,
+            160005,
+            160003,
+            160001
+          ],
+          "automatic": false,
+          "status": "working",
+          "created": 32602,
+          "attempts": {
+            "160001": 1,
+            "160003": 1,
+            "160005": 1,
+            "160007": 1
+          },
+          "issued": {
+            "160001": 32602,
+            "160003": 32602,
+            "160005": 32602,
+            "160007": 32602
+          },
+          "parentId": 0,
+          "targetModules": 0,
+          "reason": "",
+          "buildSession": "build-1796109558965-20",
+          "originalWorkers": [
+            160001,
+            160003,
+            160005,
+            160007
+          ],
+          "recoveryGroup": "[\"build-1796109558965-20\",[160001,160003,160005,160007]]"
+        },
+        "trucks": [
+          {
+            "id": 160007,
+            "x": 35,
+            "y": 64,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          },
+          {
+            "id": 160005,
+            "x": 33,
+            "y": 64,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          },
+          {
+            "id": 160003,
+            "x": 31,
+            "y": 64,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          },
+          {
+            "id": 160001,
+            "x": 29,
+            "y": 64,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          }
+        ]
+      },
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final queued enlarged neighbours rejected",
+      "passed": true,
+      "details": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796109744646-160",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 37402
+          }
+        },
+        {
+          "dx": -1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796109748904-165",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 38002
+          }
+        },
+        {
+          "dx": 0,
+          "dy": 1,
+          "reply": {
+            "nonce": "cmd-1796109753484-170",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 39002
+          }
+        },
+        {
+          "dx": 0,
+          "dy": -1,
+          "reply": {
+            "nonce": "cmd-1796109757698-175",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 39802
+          }
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final native PIE geometry published and walls exempt",
+      "passed": true,
+      "details": {
+        "exempt": false,
+        "rect": [
+          -6815744,
+          -6488064,
+          6815744,
+          6488064
+        ],
+        "scaled": true
+      },
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final normal native construction completes",
+      "passed": true,
+      "details": {
+        "version": 1,
+        "gameTime": 48802,
+        "player": 0,
+        "power": 2534,
+        "rewards": {
+          "version": 3,
+          "profile": "towers",
+          "map": "beginner",
+          "moreFortressEffects": {
+            "atgmDesign": {
+              "paid": false,
+              "available": false,
+              "allowed": false
+            },
+            "fortressSensor": {
+              "paid": false,
+              "id": "FortressSensor",
+              "base": 1536,
+              "current": 1536,
+              "bonus": 0
+            },
+            "concrete": {
+              "tiers": [],
+              "percentOfBase": 0,
+              "targetCount": 146,
+              "samples": [
+                {
+                  "id": "A0BaBaMortarPit",
+                  "base": 500,
+                  "current": 800,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-Tower-HVCan",
+                  "base": 300,
+                  "current": 480,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-Tower-HvATRkt",
+                  "base": 300,
+                  "current": 480,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-Tower-HvFlame",
+                  "base": 300,
+                  "current": 480,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-Tower-LtATRkt",
+                  "base": 300,
+                  "current": 480,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-Tower-MG3",
+                  "base": 300,
+                  "current": 480,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-Tower-MdCan",
+                  "base": 300,
+                  "current": 480,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-Tower-RotMG",
+                  "base": 300,
+                  "current": 480,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-WallTower-HvCan",
+                  "base": 400,
+                  "current": 640,
+                  "bonus": 0
+                },
+                {
+                  "id": "CO-WallTower-RotCan",
+                  "base": 400,
+                  "current": 640,
+                  "bonus": 0
+                },
+                {
+                  "id": "CoolingTower",
+                  "base": 700,
+                  "current": 1120,
+                  "bonus": 0
+                },
+                {
+                  "id": "NX-Emp-MedArtMiss-Pit",
+                  "base": 200,
+                  "current": 320,
+                  "bonus": 0
+                }
+              ],
+              "passiveHealing": false
+            }
+          },
+          "ok": true,
+          "session": "a8e39abc-3561-448f-a85e-8d14b7926315",
+          "applied": true,
+          "error": "",
+          "items": {},
+          "remaining": {},
+          "reserved": {},
+          "natural": {},
+          "nativeItems": {},
+          "lasSats": [],
+          "research": false,
+          "supply": false,
+          "researchMultiplier": 1,
+          "baseConfig": {
+            "items": {},
+            "research": false,
+            "supply": false,
+            "profile": "towers",
+            "map": "beginner"
+          },
+          "transactions": [],
+          "pendingTransactions": [],
+          "supplyPower": 0,
+          "fortress": false,
+          "fortressType": "X-Super-Cannon",
+          "fortressUsed": false,
+          "fortressReserved": false,
+          "fortressNatural": false
+        },
+        "facilityTargets": [
+          {
+            "id": 160041,
+            "kind": "research",
+            "itemId": "A0ResearchFacility",
+            "x": 23,
+            "y": 66,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "A0ResearchModule1",
+            "width": 2,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160043,
+            "kind": "research",
+            "itemId": "A0ResearchFacility",
+            "x": 23,
+            "y": 70,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "A0ResearchModule1",
+            "width": 2,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160045,
+            "kind": "factory",
+            "itemId": "A0LightFactory",
+            "x": 42,
+            "y": 65,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160047,
+            "kind": "factory",
+            "itemId": "A0LightFactory",
+            "x": 48,
+            "y": 65,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160049,
+            "kind": "cyborg",
+            "itemId": "A0CyborgFactory",
+            "x": 43,
+            "y": 72,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "",
+            "width": 1,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          }
+        ],
+        "facilityBlockers": [
+          {
+            "id": 160005,
+            "x": 37,
+            "y": 63,
+            "z": 1,
+            "bodySize": 1
+          }
+        ],
+        "mapWidth": 64,
+        "mapHeight": 80,
+        "alwaysQueue": true,
+        "researchQueues": [
+          {
+            "labId": 160043,
+            "topicIds": []
+          },
+          {
+            "labId": 160041,
+            "topicIds": []
+          }
+        ],
+        "hasHQ": true,
+        "selectedUnits": [
+          {
+            "id": 160007,
+            "x": 36,
+            "y": 63,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160005,
+            "x": 37,
+            "y": 63,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160003,
+            "x": 36,
+            "y": 63,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160001,
+            "x": 36,
+            "y": 62,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "construction": [],
+        "constructionSites": [
+          {
+            "id": "cmd-1796109723904-148",
+            "itemId": "PillBox1",
+            "x": 37,
+            "y": 62,
+            "workers": [
+              160007,
+              160005,
+              160003,
+              160001
+            ],
+            "automatic": false,
+            "status": "done",
+            "created": 32602,
+            "attempts": {
+              "160001": 1,
+              "160003": 1,
+              "160005": 1,
+              "160007": 1
+            },
+            "issued": {
+              "160001": 32602,
+              "160003": 32602,
+              "160005": 32602,
+              "160007": 32602
+            },
+            "parentId": 0,
+            "targetModules": 0,
+            "reason": "",
+            "buildSession": "build-1796109558965-20",
+            "originalWorkers": [
+              160001,
+              160003,
+              160005,
+              160007
+            ],
+            "recoveryGroup": "[\"build-1796109558965-20\",[160001,160003,160005,160007]]",
+            "knownStructures": [],
+            "idleAt": null,
+            "remaining": null,
+            "structureId": 160067,
+            "nativeX": 37,
+            "nativeY": 62,
+            "observed": true,
+            "progress": 0.9888888888888889,
+            "workersActive": 4,
+            "completed": 48202
+          }
+        ],
+        "nativeBuildOptions": [
+          "A0ADemolishStructure",
+          "A0ComDroidControl",
+          "A0CyborgFactory",
+          "A0FacMod1",
+          "A0HardcreteMk1Gate",
+          "A0HardcreteMk1Wall",
+          "A0LightFactory",
+          "A0PowMod1",
+          "A0PowerGenerator",
+          "A0ResearchFacility",
+          "A0ResearchModule1",
+          "A0ResourceExtractor",
+          "A0TankTrap",
+          "GuardTower1",
+          "GuardTower6",
+          "PillBox1",
+          "PillBox4",
+          "PillBox5",
+          "Sys-SensoTower01",
+          "Sys-SensoTower02",
+          "WallTower02"
+        ],
+        "moduleTargets": [
+          {
+            "id": 160039,
+            "itemId": "A0PowerGenerator",
+            "name": "Power Generator",
+            "kind": "POWER GENERATOR",
+            "moduleId": "A0PowMod1",
+            "x": 15,
+            "y": 61,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 0,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "eligible",
+            "eligible": true,
+            "statusReason": ""
+          },
+          {
+            "id": 160041,
+            "itemId": "A0ResearchFacility",
+            "name": "Research Facility",
+            "kind": "RESEARCH",
+            "moduleId": "A0ResearchModule1",
+            "x": 23,
+            "y": 66,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 0,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "eligible",
+            "eligible": true,
+            "statusReason": ""
+          },
+          {
+            "id": 160043,
+            "itemId": "A0ResearchFacility",
+            "name": "Research Facility",
+            "kind": "RESEARCH",
+            "moduleId": "A0ResearchModule1",
+            "x": 23,
+            "y": 70,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 0,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "eligible",
+            "eligible": true,
+            "statusReason": ""
+          },
+          {
+            "id": 160045,
+            "itemId": "A0LightFactory",
+            "name": "Factory",
+            "kind": "FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 42,
+            "y": 65,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 0,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "eligible",
+            "eligible": true,
+            "statusReason": ""
+          },
+          {
+            "id": 160047,
+            "itemId": "A0LightFactory",
+            "name": "Factory",
+            "kind": "FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 48,
+            "y": 65,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 0,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "eligible",
+            "eligible": true,
+            "statusReason": ""
+          }
+        ],
+        "buildings": [
+          {
+            "id": "A0ComDroidControl",
+            "power": 100
+          },
+          {
+            "id": "A0CyborgFactory",
+            "power": 100
+          },
+          {
+            "id": "A0FacMod1",
+            "power": 100
+          },
+          {
+            "id": "A0HardcreteMk1CWall",
+            "power": 25
+          },
+          {
+            "id": "A0HardcreteMk1Gate",
+            "power": 50
+          },
+          {
+            "id": "A0HardcreteMk1Wall",
+            "power": 25
+          },
+          {
+            "id": "A0LightFactory",
+            "power": 100
+          },
+          {
+            "id": "A0PowMod1",
+            "power": 0
+          },
+          {
+            "id": "A0PowerGenerator",
+            "power": 50
+          },
+          {
+            "id": "A0ResearchFacility",
+            "power": 100
+          },
+          {
+            "id": "A0ResearchModule1",
+            "power": 100
+          },
+          {
+            "id": "A0ResourceExtractor",
+            "power": 0
+          },
+          {
+            "id": "A0TankTrap",
+            "power": 15
+          },
+          {
+            "id": "GuardTower1",
+            "power": 100
+          },
+          {
+            "id": "GuardTower6",
+            "power": 100
+          },
+          {
+            "id": "PillBox1",
+            "power": 100
+          },
+          {
+            "id": "PillBox4",
+            "power": 100
+          },
+          {
+            "id": "PillBox5",
+            "power": 100
+          },
+          {
+            "id": "Sys-SensoTower01",
+            "power": 50
+          },
+          {
+            "id": "Sys-SensoTower02",
+            "power": 100
+          },
+          {
+            "id": "WallTower02",
+            "power": 100
+          }
+        ],
+        "parts": [
+          "Body1REC",
+          "HalfTrack",
+          "wheeled01",
+          "Cannon1-VTOL",
+          "Cannon1Mk1",
+          "Flame1Mk1",
+          "MG1-VTOL",
+          "MG1Mk1",
+          "MG2-VTOL",
+          "MG2Mk1",
+          "Mortar1Mk1",
+          "Rocket-Pod",
+          "Rocket-VTOL-Pod",
+          "SensorTurret1Mk1",
+          "LightRepair1",
+          "Spade1Mk1",
+          "CommandBrain01"
+        ],
+        "trucks": [
+          {
+            "id": 160007,
+            "x": 36,
+            "y": 63,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          },
+          {
+            "id": 160005,
+            "x": 37,
+            "y": 63,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          },
+          {
+            "id": 160003,
+            "x": 36,
+            "y": 63,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          },
+          {
+            "id": 160001,
+            "x": 36,
+            "y": 62,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          }
+        ],
+        "jobs": [],
+        "factories": [
+          {
+            "id": 160045,
+            "number": 1,
+            "x": 42,
+            "y": 65,
+            "type": 1,
+            "kind": "Factory",
+            "templates": [
+              "ConstructionDroid"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160047,
+            "number": 2,
+            "x": 48,
+            "y": 65,
+            "type": 1,
+            "kind": "Factory",
+            "templates": [
+              "ConstructionDroid"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160049,
+            "number": 3,
+            "x": 43,
+            "y": 72,
+            "type": 16,
+            "kind": "Cyborg factory",
+            "templates": [
+              "Cyb-Cannon-GROUND",
+              "Cyb-Chain-GROUND",
+              "Cyb-ComEng",
+              "Cyb-Flamer-GROUND",
+              "Cyb-Gren",
+              "Cyb-Mechanic"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          }
+        ],
+        "nativeMenu": "",
+        "recoveryContext": "2-1796109519057",
+        "templates": [
+          {
+            "fullname": "Truck Viper Wheels",
+            "name": "ConstructionDroid",
+            "id": "ConstructionDroid",
+            "points": 310,
+            "power": 62,
+            "cost": 62,
+            "droidType": 3,
+            "body": "Body1REC",
+            "propulsion": "wheeled01",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "Spade1Mk1",
+            "weapons": []
+          },
+          {
+            "fullname": "Heavy Gunner Cyborg",
+            "name": "Cyb-Cannon-GROUND",
+            "id": "Cyb-Cannon-GROUND",
+            "points": 382,
+            "power": 87,
+            "cost": 87,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "CyborgCannon"
+            ]
+          },
+          {
+            "fullname": "Machinegunner Cyborg",
+            "name": "Cyb-Chain-GROUND",
+            "id": "Cyb-Chain-GROUND",
+            "points": 302,
+            "power": 67,
+            "cost": 67,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "CyborgChaingun"
+            ]
+          },
+          {
+            "fullname": "Combat Engineer Cyborg",
+            "name": "Cyb-ComEng",
+            "id": "Cyb-ComEng",
+            "points": 207,
+            "power": 37,
+            "cost": 37,
+            "droidType": 10,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "CyborgSpade",
+            "weapons": []
+          },
+          {
+            "fullname": "Flamer Cyborg",
+            "name": "Cyb-Flamer-GROUND",
+            "id": "Cyb-Flamer-GROUND",
+            "points": 342,
+            "power": 82,
+            "cost": 82,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "CyborgFlamer01"
+            ]
+          },
+          {
+            "fullname": "Grenadier Cyborg",
+            "name": "Cyb-Gren",
+            "id": "Cyb-Gren",
+            "points": 462,
+            "power": 107,
+            "cost": 107,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "Cyb-Wpn-Grenade"
+            ]
+          },
+          {
+            "fullname": "Mechanic Cyborg",
+            "name": "Cyb-Mechanic",
+            "id": "Cyb-Mechanic",
+            "points": 242,
+            "power": 62,
+            "cost": 62,
+            "droidType": 11,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "CyborgRepair",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": []
+          }
+        ],
+        "finishedUnits": [],
+        "finishedBuilds": [
+          {
+            "id": "cmd-1796109723904-148",
+            "itemId": "PillBox1",
+            "x": 37,
+            "y": 62,
+            "workers": [
+              160007,
+              160005,
+              160003,
+              160001
+            ],
+            "gameTime": 48202
+          }
+        ],
+        "vtol": {
+          "context": "vtol141:1796109514550:0",
+          "player": 0,
+          "factoryLimit": 0,
+          "propulsionAvailable": false,
+          "factoryAvailable": false,
+          "factories": [],
+          "pads": [],
+          "aircraft": []
+        }
+      },
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final completed enlarged neighbours rejected",
+      "passed": true,
+      "details": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796109821878-225",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 49402
+          }
+        },
+        {
+          "dx": -1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796109827158-228",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 50202
+          }
+        },
+        {
+          "dx": 0,
+          "dy": 1,
+          "reply": {
+            "nonce": "cmd-1796109832575-231",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 51202
+          }
+        },
+        {
+          "dx": 0,
+          "dy": -1,
+          "reply": {
+            "nonce": "cmd-1796109837023-236",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 52002
+          }
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final separated model footprint accepted",
+      "passed": true,
+      "details": [
+        {
+          "dx": 2,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796109841422-240",
+            "action": "preview-build",
+            "ok": true,
+            "reason": "",
+            "result": {
+              "id": "cmd-1796109841422-240",
+              "itemId": "PillBox1",
+              "x": 39,
+              "y": 62,
+              "workers": [
+                160005,
+                160001,
+                160003,
+                160007
+              ],
+              "automatic": false,
+              "status": "queued",
+              "created": 52802,
+              "attempts": {},
+              "issued": {},
+              "parentId": 0,
+              "targetModules": 0,
+              "reason": "",
+              "buildSession": "build-1796109558965-20",
+              "originalWorkers": [
+                160001,
+                160003,
+                160005,
+                160007
+              ],
+              "recoveryGroup": "[\"build-1796109558965-20\",[160001,160003,160005,160007]]"
+            },
+            "gameTime": 52802
+          }
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "towers-final separated second structure completes",
+      "passed": true,
+      "details": {
+        "id": "cmd-1796109890886-275",
+        "itemId": "PillBox1",
+        "x": 39,
+        "y": 62,
+        "workers": [
+          160005,
+          160001,
+          160003,
+          160007
+        ],
+        "automatic": false,
+        "status": "working",
+        "created": 60202,
+        "attempts": {
+          "160001": 1,
+          "160003": 1,
+          "160005": 1,
+          "160007": 1
+        },
+        "issued": {
+          "160001": 60202,
+          "160003": 60202,
+          "160005": 60202,
+          "160007": 60202
+        },
+        "parentId": 0,
+        "targetModules": 0,
+        "reason": "",
+        "buildSession": "build-1796109881593-268",
+        "originalWorkers": [
+          160001,
+          160003,
+          160005,
+          160007
+        ],
+        "recoveryGroup": "[\"build-1796109881593-268\",[160001,160003,160005,160007]]"
+      },
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "maze observed native ground available",
+      "passed": true,
+      "details": [
+        {
+          "screen": {
+            "x": 584.6500000000001,
+            "y": 277
+          },
+          "tile": {
+            "x": 46,
+            "y": 351
+          },
+          "height": 123.00000000000001
+        },
+        {
+          "screen": {
+            "x": 624.6500000000001,
+            "y": 277
+          },
+          "tile": {
+            "x": 44,
+            "y": 351
+          },
+          "height": 122.93015375428234
+        },
+        {
+          "screen": {
+            "x": 664.6500000000001,
+            "y": 277
+          },
+          "tile": {
+            "x": 43,
+            "y": 351
+          },
+          "height": 122.49299740813254
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze physical placement creates first native defence",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 624.6500000000001,
+            "y": 277
+          },
+          "tile": {
+            "x": 44,
+            "y": 351
+          },
+          "height": 122.93015375428234
+        },
+        "snapshot": {
+          "mode": "quick-towers",
+          "phase": "escort-ready",
+          "level": 1,
+          "session": "0dd015a3-b52d-4e2f-af73-21f95b62a565",
+          "width": 400,
+          "height": 400,
+          "gameTime": 16702,
+          "nonce": "4",
+          "mapView": false,
+          "message": "Heavy Machinegun Guard Tower placed at 44, 351.",
+          "placement": null,
+          "siege": null,
+          "escort": {
+            "health": 100,
+            "total": 4,
+            "convoy": [
+              {
+                "id": 160001,
+                "tile": [
+                  47,
+                  347
+                ],
+                "health": 100,
+                "order": 25,
+                "next": 1
+              },
+              {
+                "id": 160003,
+                "tile": [
+                  46,
+                  352
+                ],
+                "health": 100,
+                "order": 25,
+                "next": 1
+              },
+              {
+                "id": 160005,
+                "tile": [
+                  48,
+                  356
+                ],
+                "health": 100,
+                "order": 25,
+                "next": 1
+              },
+              {
+                "id": 160007,
+                "tile": [
+                  47,
+                  360
+                ],
+                "health": 100,
+                "order": 25,
+                "next": 1
+              }
+            ],
+            "tile": [
+              47,
+              347
+            ],
+            "leg": 1,
+            "legs": 11,
+            "wave": 1,
+            "waves": 5,
+            "buildLimit": 2,
+            "builds": {
+              "GuardTower1": 1
+            },
+            "tier": 1,
+            "tierWaves": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "radio": null,
+            "pace": 1,
+            "effectivePace": 1,
+            "slowing": false,
+            "following": false,
+            "cameraNonce": "2",
+            "nextAmbush": {
+              "number": 1,
+              "x": 47,
+              "y": 278
+            },
+            "prep": 8,
+            "enemies": 0
+          },
+          "_qaCommand": {
+            "nonce": "4",
+            "action": "place",
+            "structure": "GuardTower1",
+            "x": 44,
+            "y": 351
+          }
+        }
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze adjacent physical placement retains stock 1",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 604.5722129232732,
+            "y": 275.5116963665262
+          },
+          "tile": {
+            "x": 45,
+            "y": 351
+          }
+        },
+        "actual": {
+          "nonce": "5",
+          "action": "place",
+          "structure": "GuardTower1",
+          "x": 45,
+          "y": 351
+        },
+        "count": 1,
+        "message": "Keep the paved escort lane clear. Build beside it."
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze adjacent physical placement retains stock 2",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 678.0861843579828,
+            "y": 275.7890378959578
+          },
+          "tile": {
+            "x": 43,
+            "y": 351
+          }
+        },
+        "actual": {
+          "nonce": "6",
+          "action": "place",
+          "structure": "GuardTower1",
+          "x": 43,
+          "y": 351
+        },
+        "count": 1,
+        "message": "Choose clear ground with enough room for the building."
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze native model clearance rejects adjacent site",
+      "passed": true,
+      "details": [
+        {
+          "point": {
+            "screen": {
+              "x": 604.5722129232732,
+              "y": 275.5116963665262
+            },
+            "tile": {
+              "x": 45,
+              "y": 351
+            }
+          },
+          "actual": {
+            "nonce": "5",
+            "action": "place",
+            "structure": "GuardTower1",
+            "x": 45,
+            "y": 351
+          },
+          "count": 1,
+          "message": "Keep the paved escort lane clear. Build beside it."
+        },
+        {
+          "point": {
+            "screen": {
+              "x": 678.0861843579828,
+              "y": 275.7890378959578
+            },
+            "tile": {
+              "x": 43,
+              "y": 351
+            }
+          },
+          "actual": {
+            "nonce": "6",
+            "action": "place",
+            "structure": "GuardTower1",
+            "x": 43,
+            "y": 351
+          },
+          "count": 1,
+          "message": "Choose clear ground with enough room for the building."
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze separated physical placement consumes next stock",
+      "passed": true,
+      "details": [
+        {
+          "point": {
+            "screen": {
+              "x": 567.8108262193157,
+              "y": 275.50942272758056
+            },
+            "tile": {
+              "x": 46,
+              "y": 351
+            }
+          },
+          "actual": {
+            "nonce": "7",
+            "action": "place",
+            "structure": "GuardTower1",
+            "x": 46,
+            "y": 351
+          },
+          "count": 1,
+          "message": "Keep the paved escort lane clear. Build beside it."
+        },
+        {
+          "point": {
+            "screen": {
+              "x": 633.9241671714339,
+              "y": 253.5690203775663
+            },
+            "tile": {
+              "x": 44,
+              "y": 353
+            }
+          },
+          "actual": {
+            "nonce": "8",
+            "action": "place",
+            "structure": "GuardTower1",
+            "x": 44,
+            "y": 353
+          },
+          "count": 2,
+          "message": "Heavy Machinegun Guard Tower placed at 44, 353."
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "quick observed native ground available",
+      "passed": true,
+      "details": [
+        {
+          "screen": {
+            "x": 514.25,
+            "y": 241
+          },
+          "tile": {
+            "x": 29,
+            "y": 58
+          },
+          "height": 128
+        },
+        {
+          "screen": {
+            "x": 554.25,
+            "y": 241
+          },
+          "tile": {
+            "x": 30,
+            "y": 58
+          },
+          "height": 128
+        },
+        {
+          "screen": {
+            "x": 594.25,
+            "y": 241
+          },
+          "tile": {
+            "x": 31,
+            "y": 58
+          },
+          "height": 128
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "quick physical placement creates first native defence",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 514.25,
+            "y": 241
+          },
+          "tile": {
+            "x": 29,
+            "y": 58
+          },
+          "height": 128
+        },
+        "snapshot": {
+          "mode": "quick-towers",
+          "session": "d5dae2b0-341c-4aa7-a187-1e1b17f6bc59",
+          "loadToken": "",
+          "phase": "build",
+          "wave": 1,
+          "level": 1,
+          "preview": {
+            "tier": 1,
+            "finale": "",
+            "groups": {
+              "MG scout": 5
+            }
+          },
+          "enemiesLeft": 0,
+          "lastEnemy": null,
+          "rounds": 10,
+          "prepSeconds": 16,
+          "health": 100,
+          "buildsLeft": {
+            "GuardTower1": 1,
+            "PillBox1": 2,
+            "WallTower01": 2,
+            "GuardTower2": 2,
+            "PillBox5": 2,
+            "GuardTower4": 2,
+            "GuardTower6": 2,
+            "PillBox4": 2,
+            "WallTower02": 2,
+            "Emplacement-MortarPit01": 2,
+            "WallTower03": 0,
+            "WallTower-HPVcannon": 0,
+            "GuardTower5": 0,
+            "WallTower06": 0,
+            "Emplacement-MortarPit02": 0,
+            "Emplacement-RotMor": 0,
+            "Emplacement-MortarPit-Incendiary": 0,
+            "Tower-Projector": 0,
+            "Pillbox-RotMG": 0,
+            "Wall-VulcanCan": 0,
+            "WallTower04": 0,
+            "Emplacement-MRLHvy-pit": 0,
+            "Emplacement-HvyATrocket": 0,
+            "PillBox-Cannon6": 0,
+            "WallTower-TwinAssaultGun": 0,
+            "Emplacement-Howitzer105": 0,
+            "Emplacement-Howitzer-Incendiary": 0,
+            "Emplacement-PrisLas": 0,
+            "GuardTower-Rail1": 0,
+            "Plasmite-flamer-bunker": 0,
+            "Emplacement-Rail2": 0,
+            "WallTower-Rail2": 0,
+            "Emplacement-MdART-pit": 0,
+            "GuardTower-BeamLas": 0,
+            "Emplacement-PulseLaser": 0,
+            "Emplacement-HeavyPlasmaLauncher": 0,
+            "Emplacement-ParticleGun": 0,
+            "GuardTower-ATMiss": 0,
+            "Emplacement-PlasmaCannon": 0,
+            "Sys-SpyTower": 0
+          },
+          "gameTime": 14502,
+          "nonce": "d5dae2b0-341c-4aa7-a187-1e1b17f6bc59-1796110288019-1",
+          "message": "Heavy Machinegun Guard Tower placed.",
+          "tiers": [
+            {
+              "wave": 1,
+              "structures": [
+                "GuardTower1",
+                "PillBox1",
+                "WallTower01",
+                "GuardTower2",
+                "PillBox5",
+                "GuardTower4",
+                "GuardTower6",
+                "PillBox4",
+                "WallTower02",
+                "Emplacement-MortarPit01"
+              ]
+            },
+            {
+              "wave": 3,
+              "structures": [
+                "WallTower03",
+                "WallTower-HPVcannon",
+                "GuardTower5",
+                "WallTower06",
+                "Emplacement-MortarPit02",
+                "Emplacement-RotMor",
+                "Emplacement-MortarPit-Incendiary",
+                "Tower-Projector",
+                "Pillbox-RotMG",
+                "Wall-VulcanCan"
+              ]
+            },
+            {
+              "wave": 5,
+              "structures": [
+                "WallTower04",
+                "Emplacement-MRLHvy-pit",
+                "Emplacement-HvyATrocket",
+                "PillBox-Cannon6",
+                "WallTower-TwinAssaultGun",
+                "Emplacement-Howitzer105",
+                "Emplacement-Howitzer-Incendiary",
+                "Emplacement-PrisLas",
+                "GuardTower-Rail1",
+                "Plasmite-flamer-bunker"
+              ]
+            },
+            {
+              "wave": 8,
+              "structures": [
+                "Emplacement-Rail2",
+                "WallTower-Rail2",
+                "Emplacement-MdART-pit",
+                "GuardTower-BeamLas",
+                "Emplacement-PulseLaser",
+                "Emplacement-HeavyPlasmaLauncher",
+                "Emplacement-ParticleGun",
+                "GuardTower-ATMiss",
+                "Emplacement-PlasmaCannon",
+                "Sys-SpyTower"
+              ]
+            }
+          ],
+          "mapView": false,
+          "radarArea": null
+        }
+      },
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "quick adjacent physical placement retains stock 1",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 566.6015459485319,
+            "y": 252.43630025759867
+          },
+          "tile": {
+            "x": 30,
+            "y": 58
+          }
+        },
+        "count": 1,
+        "message": "Choose open, buildable ground."
+      },
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "quick native model clearance rejects adjacent site",
+      "passed": true,
+      "details": [
+        {
+          "point": {
+            "screen": {
+              "x": 566.6015459485319,
+              "y": 252.43630025759867
+            },
+            "tile": {
+              "x": 30,
+              "y": 58
+            }
+          },
+          "count": 1,
+          "message": "Choose open, buildable ground."
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "quick separated physical placement consumes next stock",
+      "passed": true,
+      "details": [
+        {
+          "point": {
+            "screen": {
+              "x": 606.4421601260675,
+              "y": 252.43630025759867
+            },
+            "tile": {
+              "x": 31,
+              "y": 58
+            }
+          },
+          "count": 2,
+          "message": "Heavy Machinegun Guard Tower placed."
+        }
+      ],
+      "candidate": "115f2d4700a079484f3a012be3b2388d2e16d038cc76a77ae4a98037c82877bc"
+    },
+    {
+      "name": "mp-final existing selected truck fixture",
+      "passed": true,
+      "details": [
+        {
+          "id": 160015,
+          "x": 35,
+          "y": 143,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        },
+        {
+          "id": 160013,
+          "x": 38,
+          "y": 143,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        },
+        {
+          "id": 160007,
+          "x": 38,
+          "y": 142,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        },
+        {
+          "id": 160005,
+          "x": 35,
+          "y": 142,
+          "z": 1,
+          "selected": true,
+          "order": 0,
+          "action": 0,
+          "rate": 9,
+          "building": false,
+          "queued": 0
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final observed projected sites outside controls",
+      "passed": true,
+      "details": [
+        {
+          "x": 38,
+          "y": 141,
+          "screen": {
+            "x": 715.0749302159657,
+            "y": 287.3253071509072
+          }
+        },
+        {
+          "x": 38,
+          "y": 139,
+          "screen": {
+            "x": 711.101866092122,
+            "y": 229.90279561531435
+          }
+        },
+        {
+          "x": 38,
+          "y": 145,
+          "screen": {
+            "x": 724.7817238050034,
+            "y": 429.122098912561
+          }
+        },
+        {
+          "x": 40,
+          "y": 141,
+          "screen": {
+            "x": 800.508204520637,
+            "y": 287.3253071509072
+          }
+        },
+        {
+          "x": 40,
+          "y": 139,
+          "screen": {
+            "x": 791.2377194557432,
+            "y": 229.90279561531435
+          }
+        },
+        {
+          "x": 40,
+          "y": 145,
+          "screen": {
+            "x": 823.1573947149615,
+            "y": 429.122098912561
+          }
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final physical placement reaches native queue",
+      "passed": true,
+      "details": {
+        "site": {
+          "x": 38,
+          "y": 145,
+          "screen": {
+            "x": 724.7817238050034,
+            "y": 429.122098912561
+          }
+        },
+        "job": {
+          "id": "cmd-1796111492176-84",
+          "itemId": "PillBox1",
+          "x": 38,
+          "y": 145,
+          "workers": [
+            160013,
+            160007,
+            160015,
+            160005
+          ],
+          "automatic": false,
+          "status": "working",
+          "created": 13102,
+          "attempts": {
+            "160005": 1,
+            "160007": 1,
+            "160013": 1,
+            "160015": 1
+          },
+          "issued": {
+            "160005": 13102,
+            "160007": 13102,
+            "160013": 13102,
+            "160015": 13102
+          },
+          "parentId": 0,
+          "targetModules": 0,
+          "reason": "",
+          "buildSession": "build-1796111469952-27",
+          "originalWorkers": [
+            160005,
+            160007,
+            160013,
+            160015
+          ],
+          "recoveryGroup": "[\"build-1796111469952-27\",[160005,160007,160013,160015]]"
+        },
+        "trucks": [
+          {
+            "id": 160015,
+            "x": 35,
+            "y": 143,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          },
+          {
+            "id": 160013,
+            "x": 38,
+            "y": 143,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          },
+          {
+            "id": 160007,
+            "x": 38,
+            "y": 142,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          },
+          {
+            "id": 160005,
+            "x": 35,
+            "y": 142,
+            "z": 1,
+            "selected": true,
+            "order": 4,
+            "action": 18,
+            "rate": 9,
+            "building": true,
+            "queued": 1
+          }
+        ]
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final queued enlarged neighbours rejected",
+      "passed": true,
+      "details": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796111508122-106",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 15902
+          }
+        },
+        {
+          "dx": -1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796111513714-115",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 16702
+          }
+        },
+        {
+          "dx": 0,
+          "dy": 1,
+          "reply": {
+            "nonce": "cmd-1796111518799-124",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 17502
+          }
+        },
+        {
+          "dx": 0,
+          "dy": -1,
+          "reply": {
+            "nonce": "cmd-1796111523135-133",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "site-too-close",
+            "result": null,
+            "gameTime": 18302
+          }
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final-presentation-ready battlefield region contains detail",
+      "passed": true,
+      "details": {
+        "distinctColours": 68189,
+        "region": "43\u201390% width, 16\u201360% height; screenshot also inspected"
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final native PIE geometry published and walls exempt",
+      "passed": true,
+      "details": {
+        "exempt": false,
+        "rect": [
+          -6815744,
+          -6488064,
+          6815744,
+          6488064
+        ],
+        "scaled": true
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final normal native construction completes",
+      "passed": true,
+      "details": {
+        "version": 1,
+        "gameTime": 26602,
+        "player": 0,
+        "power": 2916,
+        "rewards": null,
+        "facilityTargets": [
+          {
+            "id": 160215,
+            "kind": "cyborg",
+            "itemId": "A0CyborgFactory",
+            "x": 29,
+            "y": 138,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "",
+            "width": 1,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160249,
+            "kind": "research",
+            "itemId": "A0ResearchFacility",
+            "x": 48,
+            "y": 143,
+            "z": 1,
+            "modules": 1,
+            "moduleId": "A0ResearchModule1",
+            "width": 2,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160255,
+            "kind": "research",
+            "itemId": "A0ResearchFacility",
+            "x": 48,
+            "y": 140,
+            "z": 1,
+            "modules": 1,
+            "moduleId": "A0ResearchModule1",
+            "width": 2,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160259,
+            "kind": "research",
+            "itemId": "A0ResearchFacility",
+            "x": 51,
+            "y": 143,
+            "z": 1,
+            "modules": 1,
+            "moduleId": "A0ResearchModule1",
+            "width": 2,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160267,
+            "kind": "cyborg",
+            "itemId": "A0CyborgFactory",
+            "x": 35,
+            "y": 138,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "",
+            "width": 1,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160283,
+            "kind": "research",
+            "itemId": "A0ResearchFacility",
+            "x": 48,
+            "y": 137,
+            "z": 1,
+            "modules": 1,
+            "moduleId": "A0ResearchModule1",
+            "width": 2,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160291,
+            "kind": "vtol",
+            "itemId": "A0VTolFactory1",
+            "x": 32,
+            "y": 130,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160299,
+            "kind": "factory",
+            "itemId": "A0LightFactory",
+            "x": 44,
+            "y": 129,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160305,
+            "kind": "cyborg",
+            "itemId": "A0CyborgFactory",
+            "x": 33,
+            "y": 138,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "",
+            "width": 1,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160349,
+            "kind": "factory",
+            "itemId": "A0LightFactory",
+            "x": 40,
+            "y": 137,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160371,
+            "kind": "factory",
+            "itemId": "A0LightFactory",
+            "x": 44,
+            "y": 133,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160373,
+            "kind": "vtol",
+            "itemId": "A0VTolFactory1",
+            "x": 32,
+            "y": 134,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160375,
+            "kind": "factory",
+            "itemId": "A0LightFactory",
+            "x": 40,
+            "y": 133,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160377,
+            "kind": "research",
+            "itemId": "A0ResearchFacility",
+            "x": 51,
+            "y": 140,
+            "z": 1,
+            "modules": 1,
+            "moduleId": "A0ResearchModule1",
+            "width": 2,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160423,
+            "kind": "vtol",
+            "itemId": "A0VTolFactory1",
+            "x": 28,
+            "y": 134,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160431,
+            "kind": "vtol",
+            "itemId": "A0VTolFactory1",
+            "x": 36,
+            "y": 134,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160437,
+            "kind": "factory",
+            "itemId": "A0LightFactory",
+            "x": 44,
+            "y": 137,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160447,
+            "kind": "cyborg",
+            "itemId": "A0CyborgFactory",
+            "x": 37,
+            "y": 138,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "",
+            "width": 1,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160449,
+            "kind": "vtol",
+            "itemId": "A0VTolFactory1",
+            "x": 36,
+            "y": 130,
+            "z": 1,
+            "modules": 2,
+            "moduleId": "A0FacMod1",
+            "width": 3,
+            "breadth": 3,
+            "ready": true,
+            "nativeStatus": 1
+          },
+          {
+            "id": 160451,
+            "kind": "cyborg",
+            "itemId": "A0CyborgFactory",
+            "x": 31,
+            "y": 138,
+            "z": 1,
+            "modules": 0,
+            "moduleId": "",
+            "width": 1,
+            "breadth": 2,
+            "ready": true,
+            "nativeStatus": 1
+          }
+        ],
+        "facilityBlockers": [],
+        "mapWidth": 79,
+        "mapHeight": 149,
+        "alwaysQueue": true,
+        "researchQueues": [
+          {
+            "labId": 160377,
+            "topicIds": []
+          },
+          {
+            "labId": 160283,
+            "topicIds": []
+          },
+          {
+            "labId": 160259,
+            "topicIds": []
+          },
+          {
+            "labId": 160255,
+            "topicIds": []
+          },
+          {
+            "labId": 160249,
+            "topicIds": []
+          }
+        ],
+        "hasHQ": true,
+        "selectedUnits": [
+          {
+            "id": 160015,
+            "x": 37,
+            "y": 145,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160013,
+            "x": 38,
+            "y": 144,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160007,
+            "x": 39,
+            "y": 144,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          },
+          {
+            "id": 160005,
+            "x": 37,
+            "y": 144,
+            "z": 1,
+            "order": 0,
+            "constructor": true
+          }
+        ],
+        "construction": [],
+        "constructionSites": [
+          {
+            "id": "cmd-1796111492176-84",
+            "itemId": "PillBox1",
+            "x": 38,
+            "y": 145,
+            "workers": [
+              160013,
+              160007,
+              160015,
+              160005
+            ],
+            "automatic": false,
+            "status": "done",
+            "created": 13102,
+            "attempts": {
+              "160005": 1,
+              "160007": 1,
+              "160013": 1,
+              "160015": 1
+            },
+            "issued": {
+              "160005": 13102,
+              "160007": 13102,
+              "160013": 13102,
+              "160015": 13102
+            },
+            "parentId": 0,
+            "targetModules": 0,
+            "reason": "",
+            "buildSession": "build-1796111469952-27",
+            "originalWorkers": [
+              160005,
+              160007,
+              160013,
+              160015
+            ],
+            "recoveryGroup": "[\"build-1796111469952-27\",[160005,160007,160013,160015]]",
+            "knownStructures": [],
+            "idleAt": null,
+            "remaining": null,
+            "structureId": 161199,
+            "nativeX": 38,
+            "nativeY": 145,
+            "observed": true,
+            "progress": 0.9888888888888889,
+            "workersActive": 4,
+            "completed": 25702
+          }
+        ],
+        "nativeBuildOptions": [
+          "A0ADemolishStructure",
+          "A0ComDroidControl",
+          "A0HardcreteMk1Gate",
+          "A0HardcreteMk1Wall",
+          "A0PowMod1",
+          "A0PowerGenerator",
+          "A0ResourceExtractor",
+          "A0TankTrap",
+          "GuardTower1",
+          "GuardTower6",
+          "PillBox1",
+          "PillBox4",
+          "PillBox5",
+          "Sys-SensoTower01",
+          "Sys-SensoTower02",
+          "WallTower02"
+        ],
+        "moduleTargets": [
+          {
+            "id": 160219,
+            "itemId": "A0PowerGenerator",
+            "name": "Power Generator",
+            "kind": "POWER GENERATOR",
+            "moduleId": "A0PowMod1",
+            "x": 45,
+            "y": 141,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160243,
+            "itemId": "A0PowerGenerator",
+            "name": "Power Generator",
+            "kind": "POWER GENERATOR",
+            "moduleId": "A0PowMod1",
+            "x": 41,
+            "y": 141,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160249,
+            "itemId": "A0ResearchFacility",
+            "name": "Research Facility",
+            "kind": "RESEARCH",
+            "moduleId": "A0ResearchModule1",
+            "x": 48,
+            "y": 143,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160255,
+            "itemId": "A0ResearchFacility",
+            "name": "Research Facility",
+            "kind": "RESEARCH",
+            "moduleId": "A0ResearchModule1",
+            "x": 48,
+            "y": 140,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160259,
+            "itemId": "A0ResearchFacility",
+            "name": "Research Facility",
+            "kind": "RESEARCH",
+            "moduleId": "A0ResearchModule1",
+            "x": 51,
+            "y": 143,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160283,
+            "itemId": "A0ResearchFacility",
+            "name": "Research Facility",
+            "kind": "RESEARCH",
+            "moduleId": "A0ResearchModule1",
+            "x": 48,
+            "y": 137,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160287,
+            "itemId": "A0PowerGenerator",
+            "name": "Power Generator",
+            "kind": "POWER GENERATOR",
+            "moduleId": "A0PowMod1",
+            "x": 33,
+            "y": 141,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160291,
+            "itemId": "A0VTolFactory1",
+            "name": "VTOL Factory",
+            "kind": "VTOL FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 32,
+            "y": 130,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160299,
+            "itemId": "A0LightFactory",
+            "name": "Factory",
+            "kind": "FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 44,
+            "y": 129,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160349,
+            "itemId": "A0LightFactory",
+            "name": "Factory",
+            "kind": "FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 40,
+            "y": 137,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160371,
+            "itemId": "A0LightFactory",
+            "name": "Factory",
+            "kind": "FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 44,
+            "y": 133,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160373,
+            "itemId": "A0VTolFactory1",
+            "name": "VTOL Factory",
+            "kind": "VTOL FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 32,
+            "y": 134,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160375,
+            "itemId": "A0LightFactory",
+            "name": "Factory",
+            "kind": "FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 40,
+            "y": 133,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160377,
+            "itemId": "A0ResearchFacility",
+            "name": "Research Facility",
+            "kind": "RESEARCH",
+            "moduleId": "A0ResearchModule1",
+            "x": 51,
+            "y": 140,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160421,
+            "itemId": "A0PowerGenerator",
+            "name": "Power Generator",
+            "kind": "POWER GENERATOR",
+            "moduleId": "A0PowMod1",
+            "x": 29,
+            "y": 141,
+            "z": 1,
+            "width": 2,
+            "breadth": 2,
+            "modules": 1,
+            "maximum": 1,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160423,
+            "itemId": "A0VTolFactory1",
+            "name": "VTOL Factory",
+            "kind": "VTOL FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 28,
+            "y": 134,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160431,
+            "itemId": "A0VTolFactory1",
+            "name": "VTOL Factory",
+            "kind": "VTOL FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 36,
+            "y": 134,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160437,
+            "itemId": "A0LightFactory",
+            "name": "Factory",
+            "kind": "FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 44,
+            "y": 137,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          },
+          {
+            "id": 160449,
+            "itemId": "A0VTolFactory1",
+            "name": "VTOL Factory",
+            "kind": "VTOL FACTORY",
+            "moduleId": "A0FacMod1",
+            "x": 36,
+            "y": 130,
+            "z": 1,
+            "width": 3,
+            "breadth": 3,
+            "modules": 2,
+            "maximum": 2,
+            "reserved": 0,
+            "nativeStatus": 1,
+            "status": "full",
+            "eligible": false,
+            "statusReason": "module-limit"
+          }
+        ],
+        "buildings": [
+          {
+            "id": "A0ComDroidControl",
+            "power": 100
+          },
+          {
+            "id": "A0FacMod1",
+            "power": 100
+          },
+          {
+            "id": "A0HardcreteMk1CWall",
+            "power": 25
+          },
+          {
+            "id": "A0HardcreteMk1Gate",
+            "power": 50
+          },
+          {
+            "id": "A0HardcreteMk1Wall",
+            "power": 25
+          },
+          {
+            "id": "A0PowMod1",
+            "power": 0
+          },
+          {
+            "id": "A0PowerGenerator",
+            "power": 50
+          },
+          {
+            "id": "A0ResearchModule1",
+            "power": 100
+          },
+          {
+            "id": "A0ResourceExtractor",
+            "power": 0
+          },
+          {
+            "id": "A0TankTrap",
+            "power": 15
+          },
+          {
+            "id": "GuardTower1",
+            "power": 100
+          },
+          {
+            "id": "GuardTower6",
+            "power": 100
+          },
+          {
+            "id": "PillBox1",
+            "power": 100
+          },
+          {
+            "id": "PillBox4",
+            "power": 100
+          },
+          {
+            "id": "PillBox5",
+            "power": 100
+          },
+          {
+            "id": "Sys-SensoTower01",
+            "power": 50
+          },
+          {
+            "id": "Sys-SensoTower02",
+            "power": 100
+          },
+          {
+            "id": "WallTower02",
+            "power": 100
+          }
+        ],
+        "parts": [
+          "Body1REC",
+          "HalfTrack",
+          "wheeled01",
+          "Cannon1-VTOL",
+          "Cannon1Mk1",
+          "Flame1Mk1",
+          "MG1-VTOL",
+          "MG1Mk1",
+          "MG2-VTOL",
+          "MG2Mk1",
+          "Mortar1Mk1",
+          "Rocket-Pod",
+          "Rocket-VTOL-Pod",
+          "SensorTurret1Mk1",
+          "LightRepair1",
+          "Spade1Mk1",
+          "CommandBrain01"
+        ],
+        "trucks": [
+          {
+            "id": 160015,
+            "x": 37,
+            "y": 145,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          },
+          {
+            "id": 160013,
+            "x": 38,
+            "y": 144,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          },
+          {
+            "id": 160007,
+            "x": 39,
+            "y": 144,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          },
+          {
+            "id": 160005,
+            "x": 37,
+            "y": 144,
+            "z": 1,
+            "selected": true,
+            "order": 0,
+            "action": 0,
+            "rate": 9,
+            "building": false,
+            "queued": 0
+          }
+        ],
+        "jobs": [],
+        "factories": [
+          {
+            "id": 160215,
+            "number": 1,
+            "x": 29,
+            "y": 138,
+            "type": 16,
+            "kind": "Cyborg factory",
+            "templates": [
+              "Cyb-Cannon-GROUND",
+              "Cyb-Chain-GROUND",
+              "Cyb-ComEng",
+              "Cyb-Flamer-GROUND",
+              "Cyb-Gren",
+              "Cyb-Mechanic"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160267,
+            "number": 2,
+            "x": 35,
+            "y": 138,
+            "type": 16,
+            "kind": "Cyborg factory",
+            "templates": [
+              "Cyb-Cannon-GROUND",
+              "Cyb-Chain-GROUND",
+              "Cyb-ComEng",
+              "Cyb-Flamer-GROUND",
+              "Cyb-Gren",
+              "Cyb-Mechanic"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160291,
+            "number": 3,
+            "x": 32,
+            "y": 130,
+            "type": 17,
+            "kind": "VTOL factory",
+            "templates": [],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160299,
+            "number": 4,
+            "x": 44,
+            "y": 129,
+            "type": 1,
+            "kind": "Factory",
+            "templates": [
+              "ConstructionDroid"
+            ],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160305,
+            "number": 5,
+            "x": 33,
+            "y": 138,
+            "type": 16,
+            "kind": "Cyborg factory",
+            "templates": [
+              "Cyb-Cannon-GROUND",
+              "Cyb-Chain-GROUND",
+              "Cyb-ComEng",
+              "Cyb-Flamer-GROUND",
+              "Cyb-Gren",
+              "Cyb-Mechanic"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160349,
+            "number": 6,
+            "x": 40,
+            "y": 137,
+            "type": 1,
+            "kind": "Factory",
+            "templates": [
+              "ConstructionDroid"
+            ],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160371,
+            "number": 7,
+            "x": 44,
+            "y": 133,
+            "type": 1,
+            "kind": "Factory",
+            "templates": [
+              "ConstructionDroid"
+            ],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160373,
+            "number": 8,
+            "x": 32,
+            "y": 134,
+            "type": 17,
+            "kind": "VTOL factory",
+            "templates": [],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160375,
+            "number": 9,
+            "x": 40,
+            "y": 133,
+            "type": 1,
+            "kind": "Factory",
+            "templates": [
+              "ConstructionDroid"
+            ],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160423,
+            "number": 10,
+            "x": 28,
+            "y": 134,
+            "type": 17,
+            "kind": "VTOL factory",
+            "templates": [],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160431,
+            "number": 11,
+            "x": 36,
+            "y": 134,
+            "type": 17,
+            "kind": "VTOL factory",
+            "templates": [],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160437,
+            "number": 12,
+            "x": 44,
+            "y": 137,
+            "type": 1,
+            "kind": "Factory",
+            "templates": [
+              "ConstructionDroid"
+            ],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160447,
+            "number": 13,
+            "x": 37,
+            "y": 138,
+            "type": 16,
+            "kind": "Cyborg factory",
+            "templates": [
+              "Cyb-Cannon-GROUND",
+              "Cyb-Chain-GROUND",
+              "Cyb-ComEng",
+              "Cyb-Flamer-GROUND",
+              "Cyb-Gren",
+              "Cyb-Mechanic"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160449,
+            "number": 14,
+            "x": 36,
+            "y": 130,
+            "type": 17,
+            "kind": "VTOL factory",
+            "templates": [],
+            "modules": 2,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          },
+          {
+            "id": 160451,
+            "number": 15,
+            "x": 31,
+            "y": 138,
+            "type": 16,
+            "kind": "Cyborg factory",
+            "templates": [
+              "Cyb-Cannon-GROUND",
+              "Cyb-Chain-GROUND",
+              "Cyb-ComEng",
+              "Cyb-Flamer-GROUND",
+              "Cyb-Gren",
+              "Cyb-Mechanic"
+            ],
+            "modules": 0,
+            "ready": true,
+            "idle": true,
+            "active": null,
+            "currentProduction": null,
+            "progress": {
+              "available": false,
+              "currentId": "",
+              "currentName": "",
+              "templateId": null,
+              "completedBuildPoints": null,
+              "totalBuildPoints": null,
+              "ratio": null,
+              "state": "idle"
+            },
+            "queueKnown": true,
+            "repeat": {
+              "enabled": false,
+              "key": "",
+              "design": null
+            },
+            "waitingReason": null,
+            "queue": []
+          }
+        ],
+        "nativeMenu": "",
+        "recoveryContext": "",
+        "templates": [
+          {
+            "fullname": "Truck Viper Wheels",
+            "name": "ConstructionDroid",
+            "id": "ConstructionDroid",
+            "points": 310,
+            "power": 62,
+            "cost": 62,
+            "droidType": 3,
+            "body": "Body1REC",
+            "propulsion": "wheeled01",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "Spade1Mk1",
+            "weapons": []
+          },
+          {
+            "fullname": "Heavy Gunner Cyborg",
+            "name": "Cyb-Cannon-GROUND",
+            "id": "Cyb-Cannon-GROUND",
+            "points": 382,
+            "power": 87,
+            "cost": 87,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "CyborgCannon"
+            ]
+          },
+          {
+            "fullname": "Machinegunner Cyborg",
+            "name": "Cyb-Chain-GROUND",
+            "id": "Cyb-Chain-GROUND",
+            "points": 302,
+            "power": 67,
+            "cost": 67,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "CyborgChaingun"
+            ]
+          },
+          {
+            "fullname": "Combat Engineer Cyborg",
+            "name": "Cyb-ComEng",
+            "id": "Cyb-ComEng",
+            "points": 207,
+            "power": 37,
+            "cost": 37,
+            "droidType": 10,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "CyborgSpade",
+            "weapons": []
+          },
+          {
+            "fullname": "Flamer Cyborg",
+            "name": "Cyb-Flamer-GROUND",
+            "id": "Cyb-Flamer-GROUND",
+            "points": 342,
+            "power": 82,
+            "cost": 82,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "CyborgFlamer01"
+            ]
+          },
+          {
+            "fullname": "Grenadier Cyborg",
+            "name": "Cyb-Gren",
+            "id": "Cyb-Gren",
+            "points": 462,
+            "power": 107,
+            "cost": 107,
+            "droidType": 5,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "ZNULLREPAIR",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": [
+              "Cyb-Wpn-Grenade"
+            ]
+          },
+          {
+            "fullname": "Mechanic Cyborg",
+            "name": "Cyb-Mechanic",
+            "id": "Cyb-Mechanic",
+            "points": 242,
+            "power": 62,
+            "cost": 62,
+            "droidType": 11,
+            "body": "CyborgLightBody",
+            "propulsion": "CyborgLegs",
+            "brain": "ZNULLBRAIN",
+            "repair": "CyborgRepair",
+            "ecm": "ZNULLECM",
+            "sensor": "ZNULLSENSOR",
+            "construct": "ZNULLCONSTRUCT",
+            "weapons": []
+          }
+        ],
+        "finishedUnits": [],
+        "finishedBuilds": [
+          {
+            "id": "cmd-1796111492176-84",
+            "itemId": "PillBox1",
+            "x": 38,
+            "y": 145,
+            "workers": [
+              160013,
+              160007,
+              160015,
+              160005
+            ],
+            "gameTime": 25702
+          }
+        ],
+        "vtol": {
+          "context": "vtol141:1796111430669:0",
+          "player": 0,
+          "factoryLimit": 5,
+          "propulsionAvailable": false,
+          "factoryAvailable": false,
+          "factories": [
+            160449,
+            160431,
+            160423,
+            160373,
+            160291
+          ],
+          "pads": [
+            160471,
+            160469,
+            160467,
+            160419,
+            160361,
+            160347,
+            160297,
+            160295,
+            160289,
+            160245,
+            160209,
+            160207,
+            160199,
+            160197,
+            160195,
+            160193
+          ],
+          "aircraft": []
+        }
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final completed enlarged neighbours rejected",
+      "passed": true,
+      "details": [
+        {
+          "dx": 1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796111576626-221",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 27202
+          }
+        },
+        {
+          "dx": -1,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796111581267-225",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 28002
+          }
+        },
+        {
+          "dx": 0,
+          "dy": 1,
+          "reply": {
+            "nonce": "cmd-1796111585815-230",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 28802
+          }
+        },
+        {
+          "dx": 0,
+          "dy": -1,
+          "reply": {
+            "nonce": "cmd-1796111590567-235",
+            "action": "preview-build",
+            "ok": false,
+            "reason": "invalid-site",
+            "result": null,
+            "gameTime": 29602
+          }
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "mp-final separated model footprint accepted",
+      "passed": true,
+      "details": [
+        {
+          "dx": 2,
+          "dy": 0,
+          "reply": {
+            "nonce": "cmd-1796111595122-239",
+            "action": "preview-build",
+            "ok": true,
+            "reason": "",
+            "result": {
+              "id": "cmd-1796111595122-239",
+              "itemId": "PillBox1",
+              "x": 40,
+              "y": 145,
+              "workers": [
+                160007,
+                160013,
+                160015,
+                160005
+              ],
+              "automatic": false,
+              "status": "queued",
+              "created": 30402,
+              "attempts": {},
+              "issued": {},
+              "parentId": 0,
+              "targetModules": 0,
+              "reason": "",
+              "buildSession": "build-1796111469952-27",
+              "originalWorkers": [
+                160005,
+                160007,
+                160013,
+                160015
+              ],
+              "recoveryGroup": "[\"build-1796111469952-27\",[160005,160007,160013,160015]]"
+            },
+            "gameTime": 30402
+          }
+        }
+      ],
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze first native coordinates match observed tile",
+      "passed": true,
+      "details": {
+        "requested": {
+          "screen": {
+            "x": 624.6500000000001,
+            "y": 277
+          },
+          "tile": {
+            "x": 44,
+            "y": 351
+          },
+          "height": 122.93015375428234
+        },
+        "actual": {
+          "nonce": "4",
+          "action": "place",
+          "structure": "GuardTower1",
+          "x": 44,
+          "y": 351
+        }
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze adjacent native coordinates match tile 1",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 604.5722129232732,
+            "y": 275.5116963665262
+          },
+          "tile": {
+            "x": 45,
+            "y": 351
+          }
+        },
+        "actual": {
+          "nonce": "5",
+          "action": "place",
+          "structure": "GuardTower1",
+          "x": 45,
+          "y": 351
+        },
+        "count": 1,
+        "message": "Keep the paved escort lane clear. Build beside it."
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze adjacent native coordinates match tile 2",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 678.0861843579828,
+            "y": 275.7890378959578
+          },
+          "tile": {
+            "x": 43,
+            "y": 351
+          }
+        },
+        "actual": {
+          "nonce": "6",
+          "action": "place",
+          "structure": "GuardTower1",
+          "x": 43,
+          "y": 351
+        },
+        "count": 1,
+        "message": "Choose clear ground with enough room for the building."
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze separated native coordinates match tile 1",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 567.8108262193157,
+            "y": 275.50942272758056
+          },
+          "tile": {
+            "x": 46,
+            "y": 351
+          }
+        },
+        "actual": {
+          "nonce": "7",
+          "action": "place",
+          "structure": "GuardTower1",
+          "x": 46,
+          "y": 351
+        },
+        "count": 1,
+        "message": "Keep the paved escort lane clear. Build beside it."
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    },
+    {
+      "name": "maze separated native coordinates match tile 2",
+      "passed": true,
+      "details": {
+        "point": {
+          "screen": {
+            "x": 633.9241671714339,
+            "y": 253.5690203775663
+          },
+          "tile": {
+            "x": 44,
+            "y": 353
+          }
+        },
+        "actual": {
+          "nonce": "8",
+          "action": "place",
+          "structure": "GuardTower1",
+          "x": 44,
+          "y": 353
+        },
+        "count": 2,
+        "message": "Heavy Machinegun Guard Tower placed at 44, 353."
+      },
+      "candidate": "8e8dd7b367d6bf0ae2cf5eb4ec5c07403912419eefe9b9db848cabcdbc11b29e"
+    }
+  ],
+  "fixture": {
+    "seededUnits": false,
+    "mp": "Unlisted local desktop4.7 host, Firefight, T1 advanced bases and one AI. No public room.",
+    "maze": "Normal retained campaign mission, existing Free camera mode used to stabilize position checks."
+  },
+  "iterations": {
+    "fixed": "MP uses a separate private UI runtime: its queued-site branch and restricted native geometry mailbox reader were added in r3.",
+    "selection": "Initial native truck-selection acknowledgements timed out during startup. Existing selected units were retained; public retry and the established MP phase/cover/physical-presentation readiness barrier were used. No input timing fix is claimed.",
+    "camera": "The initial Maze test spent stock correctly but its following camera changed projected coordinates; superseded by Free camera plus exact actual-command tile checks.",
+    "presentation": "Immediate MP post-close black capture rejected. A focused return attempt then stalled during native startup before obtaining a world snapshot; no further setup loop was repeated. Settled MP post-close visibility remains unverified."
+  },
+  "limits": [
+    "New-placement and queued-site clearance only: existing buildings in saves/authored layouts are not moved.",
+    "Occupied/collision tiles, units and movement rules remain unchanged.",
+    "Focused placement checks across engine paths, not every map/mission or complete games. No physical-phone, public-internet or mixed-build MP certification. MP participants should use matching builds.",
+    "Towers and Quick observations are r2; every non-MP asset/native binary is byte-identical in final r3. Maze position checks and MP queue/construction/returns ran on installed final r3.",
+    "The prior large-viewport Quick emulator rendering limitation was not addressed or recertified by this placement fix.",
+    "MP construction/placement was visibly captured and native completion passed, but the immediate post-close image was black. A separate settled return check was blocked by emulator startup. Do not treat it as a passing visual return or a renderer repair."
+  ],
+  "published": false
+}

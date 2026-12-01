@@ -1002,6 +1002,7 @@ function wtcmd_tooClose(a, b)
 {
     const aw=wtcmd_buildings[a.itemId],bw=wtcmd_buildings[b.itemId];
     if(!aw||!bw||a.parentId||b.parentId)return false;
+    if(wtcmd_modelTooClose154(a,b,aw,bw))return true;
     const ax=a.x-Math.floor(aw.width/2),ay=a.y-Math.floor(aw.breadth/2);
     const bx=b.x-Math.floor(bw.width/2),by=b.y-Math.floor(bw.breadth/2);
     const gap=Math.max(bx-ax-aw.width,ax-bx-bw.width,by-ay-aw.breadth,ay-by-bw.breadth);
@@ -1828,4 +1829,23 @@ function wtcmd_eventSelectionChanged()
 function wtcmd_eventMenuBuildSelected()
 {
     if(wtcmd_started)dump("WTCMD:"+JSON.stringify({nonce:"build-ready",action:"build-ready",ok:true,generation:wtcmd_buildGeneration,gameTime:gameTime}));
+}
+
+// Loaded into the existing native command script before its first evaluation.
+// Rectangle coordinates are Q16 world units published by the same native model code.
+var wtcmd_modelRects154 = null;
+function wtcmd_modelTooClose154(a,b,aw,bw) {
+    if(aw.kind!=="DEFENSE"&&bw.kind!=="DEFENSE")return false;
+    if(!wtcmd_modelRects154) {
+        structureCanFit(a.itemId,a.x,a.y);
+        wtcmd_modelRects154=includeJSON("structure-model-clearance-154.json");
+    }
+    const ar=wtcmd_modelRects154[a.itemId],br=wtcmd_modelRects154[b.itemId];
+    if(!ar||!br||ar.exempt||br.exempt)return false;
+    const q=65536,unit=128*q;
+    const ax=(a.x*128+aw.width%2*64)*q,ay=(a.y*128+aw.breadth%2*64)*q;
+    const bx=(b.x*128+bw.width%2*64)*q,by=(b.y*128+bw.breadth%2*64)*q;
+    const gap=wtcmd_buildPackability(aw)+wtcmd_buildPackability(bw)<=3?0:unit;
+    return ax+ar.rect[0]<bx+br.rect[2]+gap&&bx+br.rect[0]<ax+ar.rect[2]+gap
+        &&ay+ar.rect[1]<by+br.rect[3]+gap&&by+br.rect[1]<ay+ar.rect[3]+gap;
 }

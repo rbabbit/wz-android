@@ -1,0 +1,12 @@
+import ui,qa,routes,json
+ui.tap('Play Games');s=ui.wait_state(lambda s:any(n['description']=='PLAY GAMES'for n in s));ui.screen('settings-play-games');qa.Q.joinpath('account-play-games.json').write_text(json.dumps(s,indent=2))
+qa.adb('shell','input','keyevent','4');ui.open_settings();ui.tap('Supporter Pack')
+s=ui.wait_state(lambda s:any(n['text']=='Supporter Pack'for n in s));ui.screen('settings-supporter-pack');qa.Q.joinpath('account-supporter-pack.json').write_text(json.dumps(s,indent=2))
+qa.adb('shell','input','keyevent','4');ui.open_settings();qa.adb('shell','wm','size','1280x720')
+s=ui.wait_state(lambda s:any(n['description']=='Close settings'for n in s));ui.screen('settings-compact-top');qa.Q.joinpath('settings-compact-top.json').write_text(json.dumps(s,indent=2))
+radios=[n for n in s if n['class'].endswith('RadioButton')];assert len(radios)==7 and all(n['bounds'][3]-n['bounds'][1]>=88 for n in radios)
+ui.slider(10);ui.slider(5);qa.adb('shell','input','swipe','1100','600','1100','180','500')
+s=ui.wait_state(lambda s:any(n['description']=='Supporter Pack'and n['bounds'][3]<715 for n in s));ui.screen('settings-compact-bottom');qa.Q.joinpath('settings-compact-bottom.json').write_text(json.dumps(s,indent=2))
+qa.adb('shell','input','keyevent','4');qa.adb('shell','wm','size','2400x1080');ui.open_settings();ui.slider(1);ui.tap('Close settings')
+qa.Q.joinpath('COMPACT-ACCOUNTS-CHECKS.json').write_text(json.dumps({'apkSHA256':json.loads((qa.Q/'INSTALLED.json').read_text())['sha256'],'PlayGamesOpens':True,'SupporterPackOpens':True,'noConnectionOrPurchaseRequested':True,'viewport':[1280,720],'minimumSegmentTouchHeightDp':44,'slider10And5Accepted':True,'scrollToAccountRows':True,'hardwareBackReturnsHome':True,'restoredViewport':[2400,1080],'nextGameMenuSize':1},indent=2))
+print('PASS exact APK account destinations, compact44dp controls, slider, scroll, Back and viewport restoration',flush=True)

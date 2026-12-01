@@ -445,3 +445,12 @@ body[data-command-page="saved"] #wt-command-pages .wt-card-actions {
 @media (prefers-reduced-motion: reduce) {
   #wt-command-pages *, #wt-command-pages *::before, #wt-command-pages *::after { scroll-behavior: auto; }
 }
+
+/* Whole-unit previews are native composite renders. Component chooser icons remain components. */
+#wt-command-pages .wt-native-unit-preview{display:grid;place-items:center;overflow:hidden;font:12px/1.25 sans-serif;text-align:center;color:#aaa}
+#wt-command-pages .wt-native-unit-preview img{display:block;width:100%;height:100%;object-fit:contain}
+#wt-command-pages .wt-unit-parts.wt-composite-preview{display:block;flex:none;min-width:0}
+#wt-command-pages .wt-unit-parts.wt-composite-preview>.wt-native-unit-preview{display:grid;width:100px;height:80px;max-width:100%}
+#wt-command-pages .wt-design-summary .wt-unit-parts.wt-composite-preview>.wt-native-unit-preview{width:180px;height:135px;margin:0 auto}
+#wt-command-pages .wt-factory-queue-list .wt-unit-parts.wt-composite-preview>.wt-native-unit-preview{width:64px;height:52px}
+#wt-command-pages .wt-factory-queue-list .wt-unit-parts.wt-composite-preview img{width:100%;height:100%}

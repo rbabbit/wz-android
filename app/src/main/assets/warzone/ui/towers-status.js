@@ -86,16 +86,14 @@
   const toggle = kind => state.kind === (kind === 'factory' ? 'production' : kind) ? close() : open(kind);
 
   function componentIds(design) {
-    if (!design) return [];
-    const equipment = design.turrets?.length ? design.turrets : design.weapons?.length ? design.weapons :
-      [design.construct,design.repair,design.brain,design.ecm,design.sensor].filter(id => id && !/null/i.test(id)).slice(0,1);
-    return [design.body,design.propulsion,...equipment].filter(Boolean).map(part => typeof part === 'string' ? part : part.id || part.name).filter(Boolean);
+    const parts = design && game()?.WarzoneUnitPreviews?.descriptor?.(design);
+    return parts ? [parts.body,parts.propulsion,...parts.turrets].filter(Boolean) : [];
   }
   function setText(element,text) { if (element.textContent !== text) element.textContent = text; }
   function makeRow(id) {
     const row = document.createElement('section'); row.dataset.statusRow = String(id); row.className = 'wt-status-row';
-    row.innerHTML = '<img class="wt-status-image" alt=""><div class="wt-status-copy"><small class="wt-status-label"></small><strong class="wt-status-current"></strong><small class="wt-status-activity"></small><small class="wt-status-units" hidden></small><div class="wt-status-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>';
-    row._parts = {image:row.querySelector('.wt-status-image'),
+    row.innerHTML = '<img class="wt-status-image" alt=""><span class="wt-status-native-preview" role="img" hidden></span><div class="wt-status-copy"><small class="wt-status-label"></small><strong class="wt-status-current"></strong><small class="wt-status-activity"></small><small class="wt-status-units" hidden></small><div class="wt-status-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>';
+    row._parts = {image:row.querySelector('.wt-status-image'), native:row.querySelector('.wt-status-native-preview'),
       label:row.querySelector('.wt-status-label'), name:row.querySelector('.wt-status-current'),
       activity:row.querySelector('.wt-status-activity'), units:row.querySelector('.wt-status-units'), progress:row.querySelector('.wt-status-progress'), bar:row.querySelector('.wt-status-progress i')};
     return row;
@@ -111,10 +109,14 @@
       const isResearch = state.kind === 'research';
       const source = isResearch ? item.image : item.thumbnail?.src || '';
       const failed = !isResearch && source && p.image.dataset.failedSource === source;
-      p.image.hidden = !source || Boolean(failed);
+      const design = !isResearch && item.active && item.design ? game()?.WarzoneUnitPreviews?.descriptor?.(item.design) : null;
+      p.native.hidden = !design;
+      if (design) { p.native.dataset.wzUnitPreview = JSON.stringify(design); p.native.setAttribute('aria-label',item.name); }
+      else { delete p.native.dataset.wzUnitPreview; p.native.replaceChildren(); delete p.native.dataset.previewReady; }
+      p.image.hidden = !isResearch || !source || Boolean(failed);
       p.image.classList.toggle('wt-status-unit-image',!isResearch);
       p.image.alt = isResearch ? '' : item.name;
-      row.classList.toggle('wt-status-no-art',!isResearch && (!source || Boolean(failed)));
+      row.classList.toggle('wt-status-no-art',!isResearch && !design);
       if (source && p.image.getAttribute('src') !== source) {
         delete p.image.dataset.failedSource;
         p.image.setAttribute('src',source);

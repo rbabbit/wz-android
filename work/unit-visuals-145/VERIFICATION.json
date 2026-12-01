@@ -1,0 +1,24 @@
+{
+  "apkSHA256": "2a12fdf0c39365d6043c59d1ef1db010ecb56213ca9da486e4b9e68aaaa6d2c8",
+  "device": "owned emulator-5562 only",
+  "preparedFixture": "Retained installed 0.99.144 app/cache updated in place; normal new EMAG FFA. No seeded units or research.",
+  "passed": [
+    "Four native engine variants compiled/linked",
+    "Maze retained engine reconstructed byte-for-byte before renderer changes",
+    "Native package tables and Module exports preserved",
+    "Android release build and retained direct signing certificate",
+    "Language/settings bridge JS syntax",
+    "Exact delivered APK installed over retained real app",
+    "Settings shows 1x\u20135x with 3x selected by default",
+    "Normal EMAG FFA reached visible textured battlefield with enlarged starting units and ordinary structures"
+  ],
+  "limited": [
+    "Campaign reached its original introduction video; full mission not checked",
+    "A physical FFA unit tap did not establish selection or a visible health bar; compact health bars remain visually unverified",
+    "Other size choices have source/build coverage; no all-scale gameplay comparison",
+    "Towers/Quick/Survival, Maze, MP, Maps, Challenge and Duel have native/package integration coverage, not new live gameplay checks",
+    "No production, movement, combat or multiplayer regression certification"
+  ],
+  "published": false,
+  "phoneAndOtherEmulatorsTouched": false
+}

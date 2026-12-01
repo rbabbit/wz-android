@@ -28,6 +28,8 @@
     const source=String(value);if(locale==='en'||depth>4||!source.trim())return source;
     const key=source.trim(),direct=exact(key),alias=aliases[key.toLowerCase()];
     let translated=direct||(alias&&exact(alias));
+    const compound={'all tanks':['All','Tanks'],'all borgs':['All','Cyborgs'],'cancel all':['Cancel','All']};
+    if(!translated&&compound[key.toLowerCase()])translated=compound[key.toLowerCase()].map(part=>text(part,depth+1)).join(' ');
     if(!translated){const decorated=key.match(/^([‹›«»←→↑↓]+\s*)(.+)$/u);if(decorated)translated=decorated[1]+text(decorated[2],depth+1);}
     if(!translated){
       const parts=key.split(/(\s*\n\s*|\s+·\s+|\s+\/\s+|:\s+)/);
@@ -93,8 +95,26 @@
     }return null;
   }
   let preparedModule=null,configPath='',writtenLanguage=null,lastConfig='';
+  const healthBridge=()=>window.WarzoneLanguageAndroid||window.parent?.WarzoneLanguageAndroid;
+  let alwaysHealth=false;
+  function healthAlways(){try{const android=healthBridge();if(typeof android?.alwaysHealthBars==='function')alwaysHealth=Boolean(android.alwaysHealthBars());}catch{}return alwaysHealth;}
+  function writeHealth(){if(preparedModule?.FS)preparedModule.FS.writeFile('/tmp/warzone-health-bars-always',healthAlways()?'1':'0');}
+  window.WarzoneHealthBars={always:healthAlways,setAlways(value){
+    alwaysHealth=Boolean(value);try{healthBridge()?.setAlwaysHealthBars?.(alwaysHealth);}catch{}
+    writeHealth();return alwaysHealth;
+  }};
   function prepare(module,previousConfig){
     if(!module?.FS)return;preparedModule=module;
+    // One local render setting for every native engine, including MP's iframe.
+    let unitScale=2;
+    try {
+      const android=window.WarzoneLanguageAndroid||window.parent?.WarzoneLanguageAndroid;
+      const selected=Number(android?.unitVisualScale?.());
+      if(Number.isInteger(selected)&&selected>=1&&selected<=5)unitScale=selected;
+    } catch (_) {}
+    module.FS.mkdirTree('/tmp');
+    module.FS.writeFile('/tmp/warzone-unit-visual-scale',String(unitScale));
+    writeHealth();
     const dir=module.WZVAL_configDirPath||(typeof window.wz_js_get_config_dir_path==='function'?window.wz_js_get_config_dir_path():null);if(!dir)return;
     configPath=dir+'/config';let existing='';try{existing=module.FS.readFile(configPath,{encoding:'utf8'});}catch{}
     const previous=languageSetting(previousConfig??existing),stored=readStorage();

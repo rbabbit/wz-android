@@ -1,0 +1,17 @@
+from checks import *
+ready='(()=>{const r=__warzoneCommands.report();return !r.buildOpen&&!r.exitingBuild&&!r.nativeClosing&&!r.sidebarOpening&&!r.selectingTrucks&&!r.headerRequest})()'
+qa.wait('parent.PcMultiplayerSession.phase==="game"&&parent.document.querySelector("#loading-cover").hidden',60)
+qa.wait('PcMultiplayerNative.state.canIssueOrders&&PcMultiplayerNative.state.worldReady',30)
+presented_capture('mp-return-before');battlefield_check('mp-return-before')
+qa.evaluate('void parent.WarzoneCommandWheel.invoke("close")')
+qa.evaluate('__warzoneCommands.open("build")');qa.wait('__warzoneCommands.report().buildOpen&&!__warzoneCommands.report().sidebarOpening&&!__warzoneCommands.report().selectingTrucks')
+qa.adb('shell','input','keyevent','4');qa.wait(ready,30)
+presented_capture('mp-return-after-back');battlefield_check('mp-return-after-back')
+qa.tap('#cw-shortcuts [data-cw=wheel]',True);qa.wait('parent.document.documentElement.dataset.cwOpen==="true"',15)
+qa.tap('#cw-sectors [data-cw=build]',True);qa.wait('__warzoneCommands.report().buildOpen&&!__warzoneCommands.report().sidebarOpening&&!__warzoneCommands.report().selectingTrucks')
+qa.tap('#wt-build-sidebar .cw-inline-close',True);qa.wait(ready,30)
+qa.wait('PcMultiplayerNative.state.canIssueOrders&&PcMultiplayerNative.state.worldReady',20)
+presented_capture('mp-return-visible');battlefield_check('mp-return-visible')
+save('mp-return-native','({commands:__warzoneCommands.report(),touch:__kalaWarzoneTouch.report(),native:PcMultiplayerNative.state})')
+check('MP Back wheel Build and panel close restore visible input',qa.evaluate('!__kalaWarzoneTouch.report().gestureActive&&PcMultiplayerNative.state.canIssueOrders'))
+print('MP RETURN VISIBLE AND ORDER PERMISSION RESTORED',flush=True)

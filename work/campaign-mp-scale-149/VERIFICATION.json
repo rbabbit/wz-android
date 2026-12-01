@@ -1,0 +1,34 @@
+{
+  "apkSHA256": "6e7c9f466a9435bdf562d3efdef2661e6af5fca25190d765d6fd02650b053f60",
+  "versionCode": 95000258,
+  "device": "owned emulator-5562 only",
+  "campaign": {
+    "exactSignedDeliveryAPK": true,
+    "freshAlphaBattlefieldVisible": true,
+    "originalSizeUnitsVisible": true,
+    "screenshot": "campaign-release-after-intro.png",
+    "nativeRuntime": "retained 0.99.144 r4, isolated Campaign loader and WASM",
+    "nativeDebugObservationBeforeReleaseInstall": {"nativeLevel":"CAM_1A","worldSafe":true,"mission":"cam1a"},
+    "loadingFailureOriginalCause": "not isolated; requested Campaign rollback verified instead",
+    "limits": "fresh Alpha launch only; no later missions or save/load regression run"
+  },
+  "multiplayer": {
+    "build": "0.99.149 diagnostic debug APK, same native JS/WASM assets as signed release",
+    "fixture": "private unlisted retained T4 firefight room, spectator PC host, native client player and Cobra bot; no public-room join or chat",
+    "phase": "game",
+    "worldReady": true,
+    "rendered": true,
+    "scalePreference": 3,
+    "nativeScaleFile": "3",
+    "cameraDistance": 2600,
+    "nativeCameraMaximum": 8500,
+    "enlargedUnitsVisible": true,
+    "screenshot": "mp-first-world.png",
+    "reportedNormalSizeCaseReproduced": false,
+    "productFixAdded": false,
+    "limits": "reported room/map and setting not known; no claim that the user's affected room is fixed"
+  },
+  "defenceScale": {"sourceScope": "REF_DEFENSE renderer only, fixed 2x", "liveVisualVerification": false},
+  "settingsMockImplemented": false,
+  "published": false
+}

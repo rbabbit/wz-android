@@ -217,7 +217,7 @@ function quickTowersReceive(hq) {
         state.message = 'No builds left for this defence.';
         return;
     }
-    if (!quickTowersBuildable(x, y)) {
+    if (!quickTowersBuildable(x, y) || !structureCanFit(structure, x, y)) {
         state.message = 'Choose open, buildable ground.';
         return;
     }

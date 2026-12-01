@@ -26,12 +26,13 @@
   Object.assign(state,{productionRepeatDrafts:new Map(),productionRepeatRequests:new Map(),productionAllDrafts:new Map(),manufacturingEpoch:0});
   Object.assign(state,{constructionResuming:null});
   Object.assign(state,{designContextSerial:0,designRename:null});
+  Object.assign(state,{buildGeometry:null,buildGeometryPending:null});
   const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const element = id => doc.getElementById(id);
   const module = () => window.LaunchedModule?.FS ? window.LaunchedModule : window.Module;
   const reason = code => ({'invalid-site':'This tile is blocked. Choose an open, level site.',
     occupied:'A completed structure already occupies this site.','already-queued':'A build is already queued here.',
-    'site-too-close':'Leave one clear tile between base buildings. Choose another site.',
+    'site-too-close':'Leave enough room between structures. Choose another site.',
     unavailable:'This structure is not available yet.',unreachable:'No assigned truck can reach that site.',
     'fortress-used':'Your purchased fortress has already been used this match.',
     'fortress-reserved':'Your purchased fortress is already queued.',
@@ -415,7 +416,7 @@
     hud.innerHTML=`<span id="wt-power">POWER —</span>${button('SELECTION','data-action="select-mode" id="wt-field-status"')}<span id="wt-placement-label"></span><span id="wt-builder-summary"></span>${button('CHANGE','data-page="build"')}${button('DONE','data-action="cancel-placement"')}`;
     hud.addEventListener('click',onClick);doc.body.appendChild(hud);
     const sidebar=doc.createElement('section');sidebar.id='wt-build-sidebar';sidebar.hidden=true;sidebar.setAttribute('aria-label','Construction');
-    sidebar.innerHTML=`<header><span id="wt-sidebar-power"></span><span id="wt-sidebar-builders"></span><span class="wt-sidebar-spinner" aria-hidden="true"></span></header><nav aria-label="Structure category">${[['DEFENCES','DEFENCE'],['STRUCTURES','BASE'],['MODULES','MODULES'],['ALL','ALL']].map(([id,label])=>button(label,`data-category="${id}"`)).join('')}</nav><div id="wt-module-guidance" role="status" aria-live="polite" hidden></div><div id="wt-sidebar-notice" role="status" hidden></div><div id="wt-catalogue-wrap"><div id="wt-sidebar-catalogue" tabindex="0" aria-label="Available structures; scroll for more"></div><span id="wt-catalogue-track" aria-hidden="true"><i></i></span></div><section id="wt-sidebar-queue" aria-label="${polishedTowers?'Current construction':'Live construction queue'}"${polishedTowers?' hidden':''}></section>${polishedTowers?'':button('EXIT · KEEP ORDERS','data-action="select-mode"','wt-sidebar-exit')}`;
+    sidebar.innerHTML=`<header><span id="wt-sidebar-power"></span><span id="wt-sidebar-builders"></span><span class="wt-sidebar-spinner" aria-hidden="true"></span></header><nav aria-label="Structure category">${[['DEFENCES','DEFENCE'],['STRUCTURES','BASE'],['MODULES','MODULES']].map(([id,label])=>button(label,`data-category="${id}"`)).join('')}</nav><div id="wt-module-guidance" role="status" aria-live="polite" hidden></div><div id="wt-sidebar-notice" role="status" hidden></div><div id="wt-catalogue-wrap"><div id="wt-sidebar-catalogue" tabindex="0" aria-label="Available structures; scroll for more"></div><span id="wt-catalogue-track" aria-hidden="true"><i></i></span></div><section id="wt-sidebar-queue" aria-label="${polishedTowers?'Current construction':'Live construction queue'}"${polishedTowers?' hidden':''}></section>${polishedTowers?'':button('EXIT · KEEP ORDERS','data-action="select-mode"','wt-sidebar-exit')}`;
     sidebar.addEventListener('click',onClick);doc.body.appendChild(sidebar);
     element('wt-sidebar-catalogue').addEventListener('scroll',updateCatalogueScroll,{passive:true});
     if(host.ResizeObserver)new host.ResizeObserver(()=>{fitCatalogueRows();updateCatalogueScroll();}).observe(element('wt-catalogue-wrap'));
@@ -640,7 +641,7 @@
     // Keep cards/images/focus/scroll alive while the native picker changes.
     // Only a different catalogue needs new nodes, not busy/selection replies.
     const signature=JSON.stringify([state.category,items.map(b=>[b.id,b.name,b.image])]);
-    if(grid.dataset.signature!==signature){const scroll=grid.dataset.category===state.category?grid.scrollTop:state.scroll['sidebar-'+state.category]||0;grid.innerHTML=items.map(b=>button(`${b.image?image(b):`<span class="wt-native-art-label">${b.width} × ${b.breadth}<small>FOOTPRINT</small></span>`}<strong>${esc(b.name)}</strong><small>${powerSymbol} ${Math.round(b.power)}</small>`,`data-build="${esc(b.id)}" aria-pressed="${active===b.id}" ${busy?'disabled':''}`,`${active===b.id?'active ':''}${state.pendingItem===b.id?'loading':''}`)).join('')||'<p class="wt-empty">No available structures. Unlock more in TECH.</p>';grid.dataset.signature=signature;grid.dataset.category=state.category;grid.scrollTop=scroll;}
+    if(grid.dataset.signature!==signature){const scroll=grid.dataset.category===state.category?grid.scrollTop:state.scroll['sidebar-'+state.category]||0;grid.innerHTML=items.map(b=>button(`<span class="wt-building-preview" data-wz-unit-preview="${esc(JSON.stringify({structure:b.id}))}"></span><strong>${esc(b.name)}</strong><small>${powerSymbol} ${Math.round(b.power)}</small>`,`data-build="${esc(b.id)}" aria-pressed="${active===b.id}" ${busy?'disabled':''}`,`${active===b.id?'active ':''}${state.pendingItem===b.id?'loading':''}`)).join('')||'<p class="wt-empty">No available structures. Unlock more in TECH.</p>';grid.dataset.signature=signature;grid.dataset.category=state.category;grid.scrollTop=scroll;}
     for(const b of grid.querySelectorAll('[data-build]')){const chosen=b.dataset.build===active;b.classList.toggle('active',chosen);b.classList.toggle('loading',b.dataset.build===state.pendingItem);b.setAttribute('aria-pressed',String(chosen));b.disabled=busy;const item=items.find(i=>i.id===b.dataset.build),cost=b.querySelector(':scope > small');if(cost&&item)cost.textContent=`${powerSymbol} ${Math.round(item.power)}`;}
     for(const b of sidebar.querySelectorAll('[data-category]')){b.classList.toggle('active',b.dataset.category===state.category);b.setAttribute('aria-pressed',String(b.dataset.category===state.category));}
     updateSidebarQueue();fitCatalogueRows();updateCatalogueScroll();
@@ -648,22 +649,23 @@
   function catalogueSize(grid,name,value){const px=Math.ceil(value)+'px';if(grid.style.getPropertyValue(name)!==px)grid.style.setProperty(name,px);}
   function fitCatalogueRows(){
     const wrap=element('wt-catalogue-wrap'),grid=element('wt-sidebar-catalogue');if(!wrap?.clientHeight||!grid?.children.length)return;
-    const css=host.getComputedStyle(grid),gap=parseFloat(css.rowGap)||5,padding=parseFloat(css.paddingTop)+parseFloat(css.paddingBottom);
-    const title=Math.max(23,...Array.from(grid.querySelectorAll('strong')).map(e=>e.scrollHeight));
-    const available=wrap.getBoundingClientRect().height;
-    if(polishedTowers){
-      const height=wrap.clientHeight,towerGap=Math.max(0,parseFloat(css.rowGap)||0),minimum=Math.max(66*state.size,title+12),count=Math.max(1,Math.floor((height-padding+towerGap)/(minimum+towerGap)));
-      const row=grid.children.length<=count?Math.ceil(minimum):Math.max(Math.ceil(minimum),Math.floor((height-padding-towerGap*(count-1))/count));
-      catalogueSize(grid,'--wt-catalogue-row',row);catalogueSize(grid,'--wt-build-art',Math.min(56*state.size,Math.max(42,row-10)));return;
-    }
-    const count=Math.max(1,Math.floor((available-padding+gap)/(title+50+gap)));
-    const row=Math.floor((available-padding-gap*(count-1))/count);
-    catalogueSize(grid,'--wt-catalogue-row',row);catalogueSize(grid,'--wt-build-art',Math.min(47,Math.max(24,row-title-12)));
+    // Preference-sized rows; selection/state replies never change the geometry.
+    const gap=6,height=wrap.clientHeight;
+    const geometry=window.WarzoneUnitPreviews?.sizeBuildGrid(grid,height);
+    catalogueSize(grid,'--wt-catalogue-row',geometry?.row??Math.floor((height-gap)/2));
   }
-  function updateCatalogueScroll(){const grid=element('wt-sidebar-catalogue'),track=element('wt-catalogue-track');if(!grid||!track)return;const range=grid.scrollHeight-grid.clientHeight;track.hidden=range<2;if(range>0){const thumb=track.firstElementChild,height=Math.max(22,grid.clientHeight/grid.scrollHeight*grid.clientHeight);thumb.style.height=`${height}px`;thumb.style.transform=`translateY(${grid.scrollTop/range*(grid.clientHeight-height)}px)`;}}
+  let catalogueScrollFrame=0;
+  function updateCatalogueScroll(){
+    if(catalogueScrollFrame)return;
+    catalogueScrollFrame=host.requestAnimationFrame(()=>{
+      catalogueScrollFrame=0;const grid=element('wt-sidebar-catalogue'),track=element('wt-catalogue-track');if(!grid||!track||!grid.clientHeight)return;
+      const range=grid.scrollHeight-grid.clientHeight;track.hidden=range<2;
+      if(range>0){const thumb=track.firstElementChild,height=Math.max(22,grid.clientHeight/grid.scrollHeight*grid.clientHeight);thumb.style.height=`${height}px`;thumb.style.transform=`translateY(${grid.scrollTop/range*(grid.clientHeight-height)}px)`;}
+    });
+  }
   function updateSidebarQueue(){
     const rows=constructionRows();window.WarzoneBuildDisplay?.update(rows,state.catalog);
-    const active=state.buildOpen&&state.placement?.category==='MODULES'?state.placement:null;
+    const active=state.placement?.category==='MODULES'?state.placement:null;
     window.WarzoneBuildDisplay?.setModuleTargets?.(active?moduleTargets():[],state.catalog,active);
     if(!state.buildOpen)return;
     updateModuleGuidance();
@@ -808,7 +810,7 @@
   function turretOptions(selected){return '<option value="">Choose weapon or system</option>'+['Weapon','Construct','Repair','Sensor','ECM','Brain'].map(g=>{
     const parts=availableParts(g);return parts.length?`<optgroup label="${g}">${parts.map(p=>`<option value="${esc(p.id)}" ${p.id===selected?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`:'';}).join('');}
   function componentButton(p,slot){const blocked=slot==='propulsion'&&isVtolDesign({propulsion:p.id})&&vtolDisabled();return button(`${image(p)}<strong>${esc(p.name)}</strong><small>${blocked?esc(reason('vtol-disabled')):p.group==='Body'?`${p.hitpoints} HP · ${p.slots} SLOT${p.slots===1?'':'S'}`:p.group==='Propulsion'?esc(p.propulsionType||'MOBILITY'):`${p.power} POWER`}</small>`,`data-part="${esc(p.id)}" data-slot="${slot}"${blocked?' disabled aria-disabled="true"':''}`,(slot==='body'?state.draft.body:slot==='propulsion'?state.draft.propulsion:state.draft.turrets[Number(slot)])===p.id?'wt-part active':'wt-part');}
-  function unitParts(d){const equipment=d.turrets||(d.weapons?.length?d.weapons:[d.construct,d.sensor,d.repair,d.brain,d.ecm].filter(id=>findPart(id)));return `<div class="wt-unit-parts">${[d.body,d.propulsion,...equipment].filter(Boolean).map(id=>`<span title="${esc(findPart(id)?.name||id)}">${image(findPart(id))}</span>`).join('')}</div>`;}
+  function unitParts(d){return `<div class="wt-unit-parts wt-composite-preview">${recipeArtwork(d)}</div>`;}
   function renderDesign(){
     const d=state.draft,b=findPart(d.body),slots=Math.min(3,b?.slots||1),slot=state.designStep;
     const editing=state.saved.some(s=>s.id===d.id),busy=state.saving.has(d.id);
@@ -829,7 +831,7 @@
   }
   function renderSaved(){if(polishedTowers)return renderCompactSaved();return `<div class="wt-page-intro"><p>Your designs and factory templates stay saved on this phone between games and app restarts. Components must be researched in the current battle to produce them.</p>${button('NEW DESIGN','data-action="new-design"','wt-primary')}</div>
     <div class="wt-card-grid">${state.saved.map(d=>`<article class="wt-command-card">${unitParts(d)}<div><h2>${esc(d.name)}</h2><p>${esc(findPart(d.body)?.name||d.body)} · ${esc(findPart(d.propulsion)?.name||d.propulsion)}</p><p>${blueprintStatus(d)?esc(blueprintStatus(d)):powerCost(d.cost)}</p></div><div class="wt-card-actions">${!d.factoryTemplate||[d.body,d.propulsion,...d.turrets].every(id=>findPart(id))?button('EDIT',`data-edit="${esc(d.id)}"`):'<span>FACTORY TEMPLATE · SAVED ON PHONE</span>'}${button(d.factoryTemplate?'USE TEMPLATE':'CHOOSE FACTORY',`data-produce-design="${esc(d.id)}"`+(canUseBlueprint(d)?'':' disabled'),'wt-primary')}${state.deletePending===d.id?'<p>Delete this saved design?</p>'+button('DELETE PERMANENTLY',`data-confirm-delete="${esc(d.id)}"`)+button('CANCEL',`data-cancel-delete="${esc(d.id)}"`):button('DELETE',`data-delete="${esc(d.id)}"`,'wt-subtle')}</div></article>`).join('')||'<p class="wt-empty">No saved designs yet. Open DESIGN to create your first blueprint.</p>'}</div>`;}
-  function templateEquipment(d){return d.turrets?.length?d.turrets.slice():d.weapons?.length?d.weapons.slice():[d.construct,d.repair,d.brain,d.ecm,d.sensor].filter(id=>id&&!/null/i.test(id)).slice(0,1);}
+  function templateEquipment(d){const valid=id=>id&&!/null/i.test(id)&&id!=='AutoRepair';return d.turrets?.length?d.turrets.filter(Boolean):valid(d.brain)?[d.brain]:d.weapons?.length?d.weapons.slice():[d.construct,d.repair,d.ecm,d.sensor].filter(valid).slice(0,1);}
   function templateParts(d){return JSON.stringify([d.body,d.propulsion,templateEquipment(d)]);}
   function saveTemplate(id){
     const template=state.snapshot?.templates.find(t=>t.id===id);if(!template)return;
@@ -877,27 +879,13 @@
   function renderFactoryRail(factories,factory){
     const family=factory?factoryFamily(factory):'vehicle',groups=['vehicle','cyborg','vtol'].filter(key=>factories.some(f=>factoryFamily(f)===key));
     if(factory){state.factoryByFamily ||= {};state.factoryByFamily[family]=factory.id;}
-    return `<div class="wt-factory-toolbar"><div class="wt-factory-family-bar"><nav class="wt-factory-family-tabs" aria-label="Factory family">${groups.map(key=>button(key==='cyborg'?'Cyborgs':key==='vtol'?'VTOL':'Vehicles',`data-factory-family="${key}" aria-pressed="${key===family}"`,key===family?'active':'')).join('')}</nav><div class="wt-factory-picker"><div class="wt-factory-roster" data-factory-strip="${family}" tabindex="0" aria-label="${family==='cyborg'?'Cyborg factories':family==='vtol'?'VTOL factories':'Vehicle factories'}; swipe for more">${factories.filter(f=>factoryFamily(f)===family).sort((a,b)=>a.id-b.id).map(f=>button(`<img src="${family==='vtol'?'/warzone/research-icons/VTOL%20Factory.gif':'/warzone/build-icons/'+(family==='cyborg'?'A0CyborgFactory':'A0LightFactory')+'.png'}" alt=""><span>${factoryDisplayNumber(f)}</span><small hidden>${factoryStatus(f)}</small>`,`data-factory="${f.id}" aria-pressed="${f.id===state.factory}" aria-label="${esc(factoryName(f))}" title="${esc(factoryName(f)+' · '+factoryStatus(f))}"`,f.id===state.factory?'active':'')).join('')||'<p class="wt-empty">No completed factory.</p>'}</div></div></div><nav class="wt-factory-view-tabs" aria-label="Manufacturing pages">${button('Design','data-page="design"')}${button('Blueprints','data-page="saved"')}${button('•••',`id="wt-factory-menu-toggle" data-action="factory-menu" aria-label="Manufacturing options" aria-controls="wt-factory-menu" aria-expanded="${state.factoryMenuOpen}"`,'wt-factory-menu-toggle')}</nav></div><input hidden id="wt-factory-select" value="${state.factory}">`;
+    return `<div class="wt-factory-toolbar"><div class="wt-factory-family-bar"><nav class="wt-factory-family-tabs" aria-label="Factory family">${groups.map(key=>button(key==='cyborg'?'Cyborgs':key==='vtol'?'VTOL':'Vehicles',`data-factory-family="${key}" aria-pressed="${key===family}"`,key===family?'active':'')).join('')}</nav><div class="wt-factory-picker"><div class="wt-factory-roster" data-factory-strip="${family}" tabindex="0" aria-label="${family==='cyborg'?'Cyborg factories':family==='vtol'?'VTOL factories':'Vehicle factories'}; swipe for more">${factories.filter(f=>factoryFamily(f)===family).sort((a,b)=>a.id-b.id).map(f=>button(`<img src="${family==='vtol'?'/warzone/research-icons/VTOL%20Factory.gif':'/warzone/build-icons/'+(family==='cyborg'?'A0CyborgFactory':'A0LightFactory')+'.png'}" alt=""><span>${factoryDisplayNumber(f)}</span><small hidden>${factoryStatus(f)}</small>`,`data-factory="${f.id}" aria-pressed="${f.id===state.factory}" aria-label="${esc(factoryName(f))}" title="${esc(factoryName(f)+' · '+factoryStatus(f))}"`,f.id===state.factory?'active':'')).join('')||'<p class="wt-empty">No completed factory.</p>'}</div></div></div><nav class="wt-factory-view-tabs" aria-label="Manufacturing pages">${button('Design','data-page="design"')}${button('Blueprints','data-page="saved"')}${button('CANCEL ALL','data-action="cancel-all-production" aria-label="Cancel all manufacturing at every factory"','wt-factory-cancel-all')}${button('•••',`id="wt-factory-menu-toggle" data-action="factory-menu" aria-label="Manufacturing options" aria-controls="wt-factory-menu" aria-expanded="${state.factoryMenuOpen}"`,'wt-factory-menu-toggle')}</nav></div><input hidden id="wt-factory-select" value="${state.factory}">`;
   }
-  function recipeThumbnail(d){
-    if(!d)return null;
-    const equipment=templateEquipment(d).map(value=>typeof value==='string'?value:value?.id||value?.name).filter(Boolean);
-    // Match the real light-cyborg recipe, never its name or a research picture.
-    if((d.body?.id||d.body)==='CyborgLightBody'&&equipment.includes('CyborgCannon'))return {src:'/warzone/unit-icons/Heavy-Gunner.gif',name:'Heavy Gunner'};
-    const cyborgArt={CyborgChaingun:'Machinegun.gif',CyborgFlamer01:'Flamer.gif',CyborgSpade:'Engineering.gif'};
-    if(/cyborg/i.test(d.body?.id||d.body||'')){
-      const file=equipment.map(id=>cyborgArt[id]).find(Boolean);
-      if(file)return {src:'/warzone/research-icons/'+encodeURIComponent(file),name:d.fullname||d.name||'Cyborg'};
-    }
-    const part=equipment.map(findPart).find(p=>p?.image||p?.group==='Construct')||[findPart(d.body),findPart(d.propulsion)].find(p=>p?.image);
-    if(!part)return null;
-    return {src:part.image?`/warzone/${part.image}`:'/warzone/research-icons/Engineering.gif',name:part.name||d.name||'Unit'};
-  }
+  function recipeThumbnail(d){return window.WarzoneUnitPreviews?.thumbnail?.(d)||null;}
   function recipeArtwork(d){
-    const thumbnail=recipeThumbnail(d);
-    if(thumbnail)return `<span class="wt-recipe-art" title="${esc(thumbnail.name)}"><img loading="lazy" src="${esc(thumbnail.src)}" alt=""></span>`;
-    const equipment=templateEquipment(d),part=equipment.map(findPart).find(p=>p?.image||p?.group==='Construct')||[findPart(d.body),findPart(d.propulsion)].find(p=>p?.image)||equipment.map(findPart).find(Boolean)||{group:/Spade/i.test(equipment[0]||'')?'Construct':'Weapon'};
-    return `<span class="wt-recipe-art" title="${esc(part.name||'Unit component')}">${image(part)}</span>`;
+    const id=v=>typeof v==='string'?v:v?.id||'';
+    const design={body:id(d?.body),propulsion:id(d?.propulsion),turrets:templateEquipment(d||{}).map(id).filter(Boolean)};
+    return `<span class="wt-recipe-art wt-native-unit-preview" data-wz-unit-preview="${esc(JSON.stringify(design))}" role="img" aria-label="${esc(d?.fullname||d?.name||'Unit preview')}">Loading…</span>`;
   }
   function recipeDescription(d){
     if(templateEquipment(d).some(id=>findPart(id)?.group==='Construct'||/Spade/i.test(id)))return 'Engineering';
@@ -949,6 +937,30 @@
     state.productionAllDrafts.set(repeatDraftKey(factory.id,recipe.key),!allForRecipe(factory,recipe));
     updateFactoryRows(factory);
   }
+  function recipeHasOrders(recipe){
+    return state.snapshot.factories.some(f=>[f.active?.design,f.currentProduction,f.repeat?.enabled?f.repeat.design:null,...(f.queue||[]).map(j=>j.design)].some(d=>d&&templateParts(d)===recipe.key));
+  }
+  function cancelRecipeControl(recipe){
+    const busy=state.productionCancellations.size>0||state.productionRequests.size>0;
+    return button('C',`data-cancel-recipe="${esc(recipe.key)}" aria-label="Cancel all manufacturing of ${esc(recipe.name)}" title="Cancel this design at every factory"${busy||!recipeHasOrders(recipe)?' disabled':''}`,'wt-factory-cancel-recipe');
+  }
+  async function cancelManufacturing(recipeKey=null){
+    if(state.productionCancellations.size||state.productionRequests.size)return;
+    const epoch=state.manufacturingEpoch,token={epoch},factories=(state.snapshot?.factories||[]).filter(f=>f.ready);
+    for(const f of factories)state.productionCancellations.set(f.id,token);
+    refreshLive();
+    try{
+      const reply=await send(recipeKey?'cancel-recipe-production':'cancel-all-production',recipeKey?{recipeKey}:{});
+      if(epoch!==state.manufacturingEpoch)return;
+      for(const f of reply.result?.factories||[])if(f.ok){
+        for(const key of state.productionRepeatDrafts.keys())if(key.startsWith(`${f.factoryId}:`)&&(!recipeKey||key===repeatDraftKey(f.factoryId,recipeKey)))state.productionRepeatDrafts.delete(key);
+      }
+      if(!reply.ok)notify(reason(reply.reason));
+    }finally{
+      for(const f of factories)if(state.productionCancellations.get(f.id)===token)state.productionCancellations.delete(f.id);
+      requestState();refreshLive();
+    }
+  }
   function repeatControl(recipe,factory){
     const on=repeatForRecipe(factory,recipe),busy=factory?productionScopeBusy(factory,recipe):false;
     const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H8a4 4 0 0 0-4 4v1M17 4l3 3-3 3M4 17h12a4 4 0 0 0 4-4v-1M7 20l-3-3 3-3"/></svg>';
@@ -967,11 +979,13 @@
       const status=row.querySelector('.wt-factory-inline-status'),html=factoryInlineStatus(recipe,factory);
       if(status&&status._html!==html){status.innerHTML=html;status._html=html;status.hidden=!html;}
       if(status)status.dataset.productionState=productionStatus(factory).mode;
+      const cancel=row.querySelector('.wt-factory-cancel-recipe');if(cancel)cancel.disabled=state.productionCancellations.size>0||state.productionRequests.size>0||!recipeHasOrders(recipe);
       const repeat=row.querySelector('.wt-factory-repeat'),on=repeatForRecipe(factory,recipe);
       if(repeat){repeat.classList.toggle('active',on);repeat.setAttribute('aria-pressed',String(on));repeat.setAttribute('aria-label',`Repeat ${recipe.name} ${on?'on':'off'}`);repeat.title=`Repeat manufacturing ${on?'on':'off'}`;repeat.disabled=!recipe.compatible||productionScopeBusy(factory,recipe);repeat.setAttribute('aria-busy',String(productionScopeBusy(factory,recipe)));}
       const all=row.querySelector('.wt-factory-all'),allOn=allForRecipe(factory,recipe);
       if(all){all.classList.toggle('active',allOn);all.setAttribute('aria-pressed',String(allOn));all.setAttribute('aria-label',`All ${factoryFamily(factory)} factories for ${recipe.name} ${allOn?'on':'off'}`);all.disabled=!recipe.compatible||productionScopeBusy(factory,recipe);}
     }
+    const cancelAll=content?.querySelector('.wt-factory-cancel-all');if(cancelAll)cancelAll.disabled=state.productionCancellations.size>0||state.productionRequests.size>0;
     updateProductionFeedback();
   }
   function toggleProductionRepeat(b){
@@ -998,7 +1012,7 @@
     const status=!recipe.researched?'RESEARCH REQUIRED':!recipe.compatible?'FACTORY MODULES REQUIRED':powerCost(recipe.cost);
     const pending=productionRequestsFor(state.factory,recipe.produceNative?'template':'design',recipe.produceId).length>0;
     const factory=state.snapshot.factories.find(f=>f.id===state.factory),activity=factoryInlineStatus(recipe,factory),busy=productionScopeBusy(factory,recipe);
-    return `<article class="wt-command-card wt-factory-design-row" data-recipe-key="${esc(recipe.key)}" data-selected-design="${chosen}">${button(`${recipeArtwork(recipe.display)}<span class="wt-factory-design-copy"><strong>${esc(recipe.name)}</strong><span class="wt-recipe-description">${esc(recipeDescription(recipe.display))}</span><small class="${recipe.compatible?'':'wt-design-unavailable'}">${status}</small></span>`,`data-factory-recipe-select="${esc(recipe.key)}" aria-pressed="${chosen}"`,'wt-factory-design-select')}<div class="wt-factory-inline-status" data-production-state="${esc(factory?productionStatus(factory).mode:'idle')}" ${activity?'':'hidden'}>${activity}</div><div class="wt-factory-recipe-actions">${repeatControl(recipe,factory)}${allProductionControl(recipe,factory)}${button(pending?'ADDING…':'MANUFACTURE',attrs+` aria-busy="${pending}" aria-label="Manufacture ${esc(recipe.name)}" data-compatible="${recipe.compatible}"`+(!recipe.compatible||pending||busy?' disabled':''),'wt-primary wt-factory-produce'+(pending?' pending':''))}</div></article>`;
+    return `<article class="wt-command-card wt-factory-design-row" data-recipe-key="${esc(recipe.key)}" data-selected-design="${chosen}">${button(`${recipeArtwork(recipe.display)}<span class="wt-factory-design-copy"><strong>${esc(recipe.name)}</strong><span class="wt-recipe-description">${esc(recipeDescription(recipe.display))}</span><small class="${recipe.compatible?'':'wt-design-unavailable'}">${status}</small></span>`,`data-factory-recipe-select="${esc(recipe.key)}" aria-pressed="${chosen}"`,'wt-factory-design-select')}<div class="wt-factory-inline-status" data-production-state="${esc(factory?productionStatus(factory).mode:'idle')}" ${activity?'':'hidden'}>${activity}</div><div class="wt-factory-recipe-actions">${cancelRecipeControl(recipe)}${repeatControl(recipe,factory)}${allProductionControl(recipe,factory)}${button(pending?'ADDING…':'MANUFACTURE',attrs+` aria-busy="${pending}" aria-label="Manufacture ${esc(recipe.name)}" data-compatible="${recipe.compatible}"`+(!recipe.compatible||pending||busy?' disabled':''),'wt-primary wt-factory-produce'+(pending?' pending':''))}</div></article>`;
   }
   function factoryOverflow(recipe){
     return `<div id="wt-factory-menu" class="wt-factory-menu" ${state.factoryMenuOpen?'':'hidden'} aria-label="Factory options">${button('BLUEPRINT LIBRARY','data-page="saved"')}${recipe?.native&&!recipe.saved.length?button(`SAVE DESIGN TO PHONE<small>${esc(recipe.name)}</small>`,`data-save-template="${esc(recipe.native.id)}"`):recipe?.saved.length?'<p>Selected design is saved on this phone.</p>':'<p>Select a design to save it.</p>'}${button('BUILD A FACTORY','data-page="build"')}</div>`;
@@ -1237,7 +1251,7 @@
     const queue=element('wt-field-status');const selected=state.snapshot.selectedUnits||state.snapshot.trucks.filter(t=>t.selected);queue.textContent=state.nativeMenu==='build'?'EXIT BUILD / KEEP ORDERS':`${selected.length} UNIT${selected.length===1?'':'S'} SELECTED`;
     const badge=element('wt-field-toggle-count');if(badge){badge.textContent=selected.length||'';element('wt-field-toggle').setAttribute('aria-label',selected.length?`Unit controls: ${selected.length} selected`:'Unit controls');}
     if(state.nativeMenu==='build'&&!state.buildingOpening)state.nativeBuildGroup=constructionParticipants(state.nativeBuildGroup,state.snapshot.trucks);
-    if((state.placement||state.nativeMenu==='build')&&state.placement?.category!=='MODULES'&&state.nativeBuildPlaced&&!state.exitingBuild&&!state.pendingItem&&!state.buildingOpening){const participants=new Set([...state.nativeBuildGroup,...(state.buildParticipants||[])]),group=state.snapshot.trucks.filter(t=>participants.has(t.id));if(nativeConstructionFinished(state,group,state.snapshot.gameTime,Boolean(state.siteChecks||state.lineDrafts.size||state.nativePendingSites.length||state.snapshot.jobs?.length||window.__kalaWarzoneTouch.report().pendingClicks))){state.nativeBuildSawWork=false;state.nativeBuildIdleAt=0;selectMode();}}
+    if(!state.buildOpen&&(state.placement||state.nativeMenu==='build')&&state.placement?.category!=='MODULES'&&state.nativeBuildPlaced&&!state.exitingBuild&&!state.pendingItem&&!state.buildingOpening){const participants=new Set([...state.nativeBuildGroup,...(state.buildParticipants||[])]),group=state.snapshot.trucks.filter(t=>participants.has(t.id));if(nativeConstructionFinished(state,group,state.snapshot.gameTime,Boolean(state.siteChecks||state.lineDrafts.size||state.nativePendingSites.length||state.snapshot.jobs?.length||window.__kalaWarzoneTouch.report().pendingClicks))){state.nativeBuildSawWork=false;state.nativeBuildIdleAt=0;selectMode();}}
     const native=state.nativeMenu==='build',item=state.catalog?.buildings.find(b=>b.id===state.nativeItem);
     element('wt-native-build-mask').hidden=!native;
     hud.classList.toggle('placing',Boolean(state.placement)||native);
@@ -1453,6 +1467,10 @@
     const item=availableBuildings().find(b=>b.id===itemId);
     if(!item||state.exitingBuild||state.buildingOpening||window.__towersHtml?.isEnded?.())return;
     cancelLinePlacement();++state.placementGeneration;
+    const selection=refreshBuildSelection();
+    if(selection||!state.nativeBuildGroup.length){
+      waitForPlacementSelection(item,selection||selectVisibleTrucks());return;
+    }
     // Selection is local and immediate. Actual terrain taps still go through
     // the existing native validator and ordinary engine construction orders.
     window.WarzoneTerrain?.active(true);
@@ -1460,12 +1478,56 @@
     state.placement=item;state.nativeItem=itemId;state.nativeToolReady=true;
     // Keep the chosen group in this view, including deliberate manual changes.
     // A different map view needs its own visible group, not the previous area's.
-    refreshBuildSelection();
     state.nativeBuildPlaced=false;state.nativeBuildSawWork=false;state.nativeBuildIdleAt=0;
     document.getElementById('wt-build-ghost')?.setAttribute('hidden','');window.WarzoneBuildDisplay?.clearPreview();state.previewPoint=null;
     state.notice='';element('wt-sidebar-notice').hidden=true;const toast=element('wt-command-toast');if(toast)toast.hidden=true;
+    state.scroll['sidebar-'+state.category]=element('wt-sidebar-catalogue')?.scrollTop||0;
+    state.buildOpen=false;element('wt-build-sidebar').hidden=true;
+    updateHUD();updateHeaderMenus();requestState();
+    prepareBuildGeometry(item);
+    host.WarzoneHost?.restoreBattlefield?.();document.getElementById('canvas')?.focus({preventScroll:true});
+  }
+  function waitForPlacementSelection(item,selection){
+    const request={generation:state.placementGeneration,menu:state.menuRevision,stop:state.stopGeneration};
+    state.placementSelection=request;state.pendingItem=item.id;renderSidebar();
+    Promise.resolve(selection).then(()=>{
+      if(state.placementSelection!==request)return;
+      state.placementSelection=null;state.pendingItem='';
+      if(request.generation!==state.placementGeneration||request.menu!==state.menuRevision||request.stop!==state.stopGeneration
+        ||state.exitingBuild||state.page||!state.buildOpen||window.__towersHtml?.isEnded?.())return;
+      if(state.nativeBuildGroup.length)beginPlacement(item.id);
+      else{renderSidebar();if(!state.notice)notify('No construction group is ready. Select your trucks, then choose the building again.');}
+    }).catch(error=>{
+      if(state.placementSelection!==request)return;
+      state.placementSelection=null;state.pendingItem='';renderSidebar();notify(error.message||'Select your construction trucks and try again.');
+    });
+  }
+  function returnBuildPicker(item,session,generation,stop){
+    if(state.placement!==item||state.session!==session||state.placementGeneration!==generation||state.stopGeneration!==stop
+      ||state.exitingBuild||state.page||window.__towersHtml?.isEnded?.())return;
     state.buildOpen=true;element('wt-build-sidebar').hidden=false;
-    renderSidebar();updateHUD();requestState();
+    window.WarzoneBuildDisplay?.clearPreview();state.previewPoint=null;
+    renderSidebar();updateHUD();updateHeaderMenus();
+    window.dispatchEvent(new Event('warzone-build-sidebar-open'));
+  }
+  function nativeBuildGeometry(){
+    if(state.buildGeometry)return state.buildGeometry;
+    try{
+      const value=JSON.parse(module().FS.readFile('/data/mp/multiplay/script/rules/structure-model-clearance-154.json',{encoding:'utf8'}));
+      if(value&&typeof value==='object')state.buildGeometry=value;
+    }catch(_){}
+    return state.buildGeometry;
+  }
+  function prepareBuildGeometry(item){
+    if(nativeBuildGeometry()||campaign||state.buildGeometryPending||item.kind!=='DEFENSE')return;
+    const ready=state.selectionPromise||Promise.resolve(),session=state.session;
+    state.buildGeometryPending=ready.then(()=>{
+      const truck=state.snapshot?.trucks?.find(t=>state.nativeBuildGroup.includes(t.id));
+      if(!truck||state.session!==session)return;
+      // A read-only native check publishes the real model rectangles. Never
+      // approximate enlarged geometry when the native export is not ready.
+      return send('preview-build',{itemId:item.id,x:truck.x,y:truck.y,workerIds:state.nativeBuildGroup.slice(),session});
+    }).catch(()=>{}).finally(()=>{nativeBuildGeometry();state.buildGeometryPending=null;});
   }
   function nativeBuildTap(){if(state.nativeMenu==='build')state.nativeBuildPlaced=true;}
   function nativeBuildMenuTap(x,y){
@@ -1691,11 +1753,11 @@
     task.finally(()=>{if(state.deselectPromise===task)state.deselectPromise=null;touch?.resumeCombatSelection?.('manual');touch?.resumeInput?.();});
     return task;
   }
-  function cancelPlacement(){cancelLinePlacement();++state.placementGeneration;window.WarzoneBuildDisplay?.clearPreview();state.previewPoint=null;if(state.placement){state.nativeToolReady=false;state.nativeItem='';}state.placement=null;window.WarzoneTerrain?.active(false);const ghost=document.getElementById('wt-build-ghost');if(ghost)ghost.setAttribute('hidden','');updateHUD();}
+  function cancelPlacement(){cancelLinePlacement();++state.placementGeneration;if(state.placementSelection){state.placementSelection=null;state.pendingItem='';}window.WarzoneBuildDisplay?.clearPreview();state.previewPoint=null;if(state.placement){state.nativeToolReady=false;state.nativeItem='';}state.placement=null;window.WarzoneTerrain?.active(false);const ghost=document.getElementById('wt-build-ghost');if(ghost)ghost.setAttribute('hidden','');updateHUD();}
   const LINE_LIMIT=64,LINE_VALIDATIONS=4;
   function rewardBuilding(itemId){const r=state.snapshot?.rewards,slug=r?.nativeItems?.[itemId];return polishedTowers&&Boolean(slug)&&r?.natural?.[slug]!==true;}
   function rewardFortress(itemId){return rewardBuilding(itemId)&&state.catalog?.buildings?.some(item=>item.id===itemId&&item.kind==='FORTRESS');}
-  function canLinePlace(){return polishedTowers&&!rewardFortress(state.placement?.id)&&state.placement?.category==='DEFENCES'&&['DEFENSE','WALL','CORNER WALL','WALLCORNER','GATE','FORTRESS'].includes(state.placement.kind);}
+  function canLinePlace(){return !state.buildOpen&&polishedTowers&&!rewardFortress(state.placement?.id)&&state.placement?.category==='DEFENCES'&&['DEFENSE','WALL','CORNER WALL','WALLCORNER','GATE','FORTRESS'].includes(state.placement.kind);}
   function lineTerrainPoint(x,y){
     const bounds=window.__kalaWarzoneTouch?.nativeSelectionBounds?.();
     if(bounds&&(x<bounds.left||x>=bounds.right||y<bounds.top||y>=bounds.bottom||bounds.radar&&x>=bounds.radar.left&&x<bounds.radar.right&&y>=bounds.radar.top&&y<bounds.radar.bottom))return null;
@@ -1718,9 +1780,12 @@
     // Bresenham follows native map tiles, independent of zoom, heading and
     // terrain height. Footprints use the same origin as the native validator.
     const points=[],width=Math.max(1,Number(item.width)||1),breadth=Math.max(1,Number(item.breadth)||1);
+    const model=nativeBuildGeometry()?.[item.id],rect=model&&!model.exempt?model.rect:null,unit=128*65536;
     let x=start.x,y=start.y,dx=Math.abs(end.x-x),dy=-Math.abs(end.y-y),sx=x<end.x?1:-1,sy=y<end.y?1:-1,error=dx+dy,limited=false;
     for(;;){
-      if(!points.some(p=>Math.abs(p.x-x)<width&&Math.abs(p.y-y)<breadth)){
+      if(!points.some(p=>Math.abs(p.x-x)<width&&Math.abs(p.y-y)<breadth
+        ||rect&&(p.x-x)*unit+rect[0]<rect[2]&&(x-p.x)*unit+rect[0]<rect[2]
+          &&(p.y-y)*unit+rect[1]<rect[3]&&(y-p.y)*unit+rect[1]<rect[3])){
         if(points.length===LINE_LIMIT){limited=true;break;}
         points.push({x,y});
       }
@@ -1784,6 +1849,7 @@
   }
   function beginLinePlacement(x,y){
     if(!canLinePlace()||state.exitingBuild||state.page||state.selectionPromise||!state.nativeBuildGroup.length||window.__towersHtml?.isEnded?.())return null;
+    if(state.placement.kind==='DEFENSE'&&!campaign&&!nativeBuildGeometry())prepareBuildGeometry(state.placement);
     const point=lineTerrainPoint(x,y);if(!point)return null;
     if(state.linePlacement)cancelLinePlacement(state.linePlacement.token);
     const line={token:++state.lineSerial,item:state.placement,start:{x:point.x,y:point.y},end:{x:point.x,y:point.y},points:[],checks:new Map(),workers:state.nativeBuildGroup.slice(),
@@ -1795,7 +1861,10 @@
     const line=state.lineDrafts.get(token);if(!line||line.released)return false;
     if(!lineActive(line)){cancelLinePlacement(token);return false;}
     const point=lineTerrainPoint(x,y);if(!point)return false;
-    line.end={x:point.x,y:point.y};const tiles=lineTiles(line.item,line.start,line.end);line.points=tiles.points;line.limited=tiles.limited;
+    line.end={x:point.x,y:point.y};
+    line.geometryWaiting=line.item.kind==='DEFENSE'&&!campaign&&!nativeBuildGeometry();
+    if(line.geometryWaiting)return true;
+    const tiles=lineTiles(line.item,line.start,line.end);line.points=tiles.points;line.limited=tiles.limited;
     const current=new Set(line.points.map(p=>p.x+','+p.y));
     for(const [key,check] of line.checks)if(!current.has(key)&&(!check.started||check.done)){check.resolve({ok:false,reason:'cancelled'});line.checks.delete(key);}
     for(const key of current)if(!line.checks.has(key)){const check={validation:'pending',started:false,done:false};check.promise=new Promise(resolve=>check.resolve=resolve);line.checks.set(key,check);}
@@ -1803,6 +1872,7 @@
   }
   function endLinePlacement(token,x,y){
     const line=state.lineDrafts.get(token);if(!line||!updateLinePlacement(token,x,y)){cancelLinePlacement(token);return false;}
+    if(line.geometryWaiting){cancelLinePlacement(token);notify('Preparing the building footprint. Try the line again.');return true;}
     line.released=true;if(state.linePlacement===line)state.linePlacement=null;paintLine(line);
     // This is the same acceptance order used by individual taps. Only native
     // validated sites enter the ordinary queue-build FIFO with captured IDs.
@@ -1823,7 +1893,7 @@
           return reply;
         }))));
       }
-      const accepted=replies.filter(r=>r.ok);if(accepted.length){state.nativeBuildPlaced=true;state.buildParticipants=Array.from(new Set([...(state.buildParticipants||[]),...accepted.flatMap(r=>r.result.workers)]));}
+      const accepted=replies.filter(r=>r.ok);if(accepted.length){state.nativeBuildPlaced=true;state.buildParticipants=Array.from(new Set([...(state.buildParticipants||[]),...accepted.flatMap(r=>r.result.workers)]));if(lineActive(line))returnBuildPicker(line.item,line.session,line.generation,state.stopGeneration);}
       state.lastLine={...lineSummary(line),accepted:accepted.length,rejected:replies.length-accepted.length,skipped:line.points.length-replies.length,workerIds:line.workers.slice()};
       const failure=replies.find(r=>!r.ok);if(!line.cancelled&&failure&&failure.reason!=='cancelled'&&!window.__towersHtml?.isEnded?.())notify(reason(failure.reason));
       else if(!line.cancelled&&valid.length<line.points.length)notify(`${accepted.length} sites queued; ${line.points.length-valid.length} blocked sites skipped.`);
@@ -1846,11 +1916,11 @@
     return point;
   }
   function placeAt(x,y,preaccepted=false){
-    if(!state.placement||state.exitingBuild&&!preaccepted)return false;
+    if(!state.placement||state.buildOpen||state.exitingBuild&&!preaccepted)return false;
     const point=previewAt(x,y);if(!point){notify(state.placement.category==='MODULES'?'Tap a highlighted matching building to add this module.':'No buildable terrain at this point. Tap the map after the view settles.');return true;}
     if(point.target&&!point.target.eligible){window.WarzoneBuildDisplay?.clearPreview();notify(reason(point.target.statusReason||'module-parent'));requestState();return true;}
     const selection=refreshBuildSelection(),view=buildSelectionView();
-    const item=state.placement,session=state.session,assigned=state.nativeBuildGroup.slice(),cancellation=state.cancelSerial,stopGeneration=state.stopGeneration;state.placements++;state.siteChecks++;
+    const item=state.placement,session=state.session,generation=state.placementGeneration,assigned=state.nativeBuildGroup.slice(),cancellation=state.cancelSerial,stopGeneration=state.stopGeneration;state.placements++;state.siteChecks++;
     let moduleRequest;
     if(point.parentId){const key=++state.moduleSerial;moduleRequest={key,parentId:point.parentId,itemId:item.id,targetModules:Number(point.target.modules||0)+Number(point.target.reserved||0)+1};state.modulePending.set(key,moduleRequest);updateSidebarQueue();}
     const submission=(polishedTowers?state.buildOrder.catch(()=>{}).then(()=>Promise.resolve(selection)):Promise.resolve(selection)).then(group=>{
@@ -1868,6 +1938,7 @@
       if(r.ok){state.nativeBuildPlaced=true;state.buildParticipants=Array.from(new Set([...(state.buildParticipants||[]),...r.result.workers]));
         if(state.placement?.id===item.id&&state.session===session){state.notice='';element('wt-sidebar-notice').hidden=true;}
         if(point.parentId&&state.placement?.id===item.id&&state.previewPoint?.parentId===point.parentId){window.WarzoneBuildDisplay?.clearPreview();state.previewPoint=null;const toast=element('wt-command-toast');if(toast)toast.hidden=true;}
+        returnBuildPicker(item,session,generation,stopGeneration);
       }
       const polygon=document.getElementById('wt-build-ghost')?.querySelector('polygon');
       if(!r.ok){if(polygon){polygon.setAttribute('stroke','#f28777');polygon.setAttribute('fill','#e2605044');}window.WarzoneBuildDisplay?.reject(item.id,point.x,point.y,point.parentId);}
@@ -2039,6 +2110,8 @@
       }
     }
     else if(polishedTowers&&d.stopProduction)stopFactoryProduction(b);
+    else if(d.cancelRecipe)void cancelManufacturing(d.cancelRecipe);
+    else if(d.action==='cancel-all-production')void cancelManufacturing();
     else if(d.productionCancelFactory)cancelProductionOrder(b);
     else if(polishedTowers&&(d.resumeJobs||d.resumeStructure||d.retryJob))resumeConstruction(b);
     else if(d.cancelJob||d.retryJob)send(d.cancelJob?'cancel-job':'retry-job',{jobId:d.cancelJob||d.retryJob}).then(r=>{if(!r.ok)notify(reason(r.reason));requestState();});
@@ -2101,7 +2174,7 @@
     playersReport:()=>({open:state.page==='players',ready:Boolean(playersState.value),context:playersState.watch?.context||'',viewer:playersState.value?.viewer||null,nativeMenu:playersState.nativeMenu,pending:Boolean(playersState.pending),tab:playersState.tab,detailTab:playersState.detailTab,availableTabs:playersTabs(playersState.value),viewRevision:playersState.viewRevision}),
     hidePreview:()=>{cancelLinePlacement();window.WarzoneBuildDisplay?.clearPreview();window.WarzoneBuildDisplay?.highlightDemolition?.(0);if(state.demolition){state.demolition.hoverId=0;updateDemolitionUI();}state.previewPoint=null;const ghost=document.getElementById('wt-build-ghost');if(ghost)ghost.setAttribute('hidden','');},
     toggleDemolish,cancelDemolish,cancelDemolishForControl,isDemolishing:()=>demolitionActive(),previewDemolish,demolishAt,
-    endBattle,isOpen:()=>Boolean(state.page),isPlacement:()=>Boolean(state.placement),nativeMenuOpen:()=>Boolean(state.nativeMenu&&state.nativeMenu!=='build'),nativeClosing:()=>Boolean(state.nativeClosePromise),nativeBuildOpen:()=>Boolean(state.placement)||state.nativeMenu==='build',nativeBuildMenuOpen:()=>state.nativeMenu==='build'&&!state.nativeToolReady,nativeHudHidden:()=>state.nativeHudHidden,nativeBuildTap,nativeBuildMenuTap,queueNativeSite,selectMode,afterBuildExit,selectNearbyTrucks,deselectUnits,openBuild,
+    endBattle,isOpen:()=>Boolean(state.page),isPlacement:()=>Boolean(state.placement&&!state.buildOpen),nativeMenuOpen:()=>Boolean(state.nativeMenu&&state.nativeMenu!=='build'),nativeClosing:()=>Boolean(state.nativeClosePromise),nativeBuildOpen:()=>Boolean(state.placement)||state.nativeMenu==='build',nativeBuildMenuOpen:()=>state.nativeMenu==='build'&&!state.nativeToolReady,nativeHudHidden:()=>state.nativeHudHidden,nativeBuildTap,nativeBuildMenuTap,queueNativeSite,selectMode,afterBuildExit,selectNearbyTrucks,deselectUnits,openBuild,
     report:()=>({version:77,moduleTargets:moduleTargets(),modulePending:Array.from(state.modulePending.values()),truckSelection:state.truckSelection,selectingTrucks:Boolean(state.selectionPromise),headerRequest:state.headerRequest?{...state.headerRequest}:null,sidebarOpening:state.sidebarOpening===true,page:state.page,buildOpen:state.buildOpen,nativeHudHidden:state.nativeHudHidden,pendingItem:state.pendingItem,siteChecks:state.siteChecks,pending:state.pending.size,writes:state.writes,acks:state.acks,timeouts:state.timeouts,
       placements:state.placements,rejects:state.rejects,opens:state.opens,closes:state.closes,placement:state.placement?.id,linePlacement:state.lineDrafts.has(state.linePreviewToken)?lineSummary(state.lineDrafts.get(state.linePreviewToken)):null,lineValidations:state.lineValidationCount,lastLine:state.lastLine,
       ...(polishedTowers?{factory:state.factory,factoryRecipeKey:state.factoryRecipeKey,factoryQueueOpen:state.factoryQueueOpen,factoryMenuOpen:state.factoryMenuOpen,productionPending:Array.from(state.productionRequests.values()),productionFeedback:productionFeedbackValue()}:{}),

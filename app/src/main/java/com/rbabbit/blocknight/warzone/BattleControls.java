@@ -22,6 +22,7 @@ import android.os.Build;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.Log;
+import android.util.Base64;
 import android.util.LruCache;
 import android.util.SparseArray;
 import android.util.Xml;
@@ -95,6 +96,7 @@ final class BattleControls extends FrameLayout {
   private int horizontalScroller, verticalScroller, scrollTarget;
   private float touchX, touchY, previousX, previousY;
   private boolean scrolling, scrollHorizontally;
+  private boolean emptyBuildScrollTouch;
   private boolean steeringSizeRevealed;
   private MotionEvent buildDown;
   private boolean buildDragging, buildDispatched;
@@ -190,7 +192,7 @@ final class BattleControls extends FrameLayout {
   }
 
   private void receive(String data) {
-    if (!isAttachedToWindow() || data == null || data.length() > 550_000) return;
+    if (!isAttachedToWindow() || data == null || data.length() > 6_500_000) return;
     try {
       JSONObject state = new JSONObject(data);
       if (state.optInt("generation", -1) != generation) return;
@@ -343,10 +345,18 @@ final class BattleControls extends FrameLayout {
   private void updateButtons(JSONArray items) {
     Set<Integer> present = new HashSet<>();
     JSONArray active = new JSONArray();
+    JSONArray readyPreviews = new JSONArray(), missingPreviews = new JSONArray();
     if (items != null) {
       for (int i = 0; i < Math.min(items.length(), 180); i++) {
         JSONObject item = items.optJSONObject(i);
         if (item == null) continue;
+        forEach(item.optJSONArray("icons"), part -> {
+          String key = part.optString("preview");
+          if (key.isEmpty()) return;
+          IconAsset preview = icon(part, "");
+          if (preview == null) missingPreviews.put(key);
+          else if (part.has("png")) readyPreviews.put(key);
+        });
         int id = item.optInt("id");
         RectF box = rect(item.optJSONArray("box"));
         RectF clip = rect(item.optJSONArray("clip"));
@@ -393,11 +403,19 @@ final class BattleControls extends FrameLayout {
       removeView(buttons.valueAt(i));
       buttons.removeAt(i);
     }
+    // A preview can finish after its Info button was already created.
+    for (int i = 0; i < buttons.size(); i++) {
+      CommandButton button = buttons.valueAt(i);
+      CommandButton underneath = buttons.get(button.spec.optInt("above"));
+      if (underneath != null && indexOfChild(button) < indexOfChild(underneath)) bringChildToFront(button);
+    }
     String ids = active.toString();
     if (!accepted.equals(ids)) {
       accepted = ids;
       evaluate("apply(" + ids + ")");
     }
+    if (readyPreviews.length() > 0) evaluate("previewsReady(" + readyPreviews + ")");
+    if (missingPreviews.length() > 0) evaluate("previewsMissing(" + missingPreviews + ")");
   }
 
   private void evaluate(String call) {
@@ -442,20 +460,39 @@ final class BattleControls extends FrameLayout {
         scrollTarget = 0;
         horizontalScroller = verticalScroller = 0;
         scrolling = false;
+        emptyBuildScrollTouch = false;
         touchX = previousX = event.getX();
         touchY = previousY = event.getY();
+        boolean buttonHit = false;
         for (int i = buttons.size() - 1; i >= 0; i--) {
           CommandButton button = buttons.valueAt(i);
           if (!button.hits(touchX - button.getLeft(), touchY - button.getTop())) continue;
+          buttonHit = true;
           horizontalScroller = button.horizontalScroller;
           verticalScroller = button.verticalScroller;
           if (button.browserBuildScroll) buildDown = MotionEvent.obtain(event);
           break;
         }
+        if (!buttonHit && snapshot != null) {
+          JSONArray regions = snapshot.optJSONArray("buildScrollRegions");
+          for (int i = 0; regions != null && i < regions.length(); i++) {
+            JSONObject region = regions.optJSONObject(i);
+            if (region == null) continue;
+            RectF box = rect(region.optJSONArray("box"));
+            box.set(box.left * scaleX + offsetX, box.top * scaleY + offsetY,
+                box.right * scaleX + offsetX, box.bottom * scaleY + offsetY);
+            if (box.contains(touchX, touchY)) {
+              verticalScroller = region.optInt("id");
+              emptyBuildScrollTouch = verticalScroller != 0;
+              break;
+            }
+          }
+        }
         if (buildDown == null && (horizontalScroller != 0 || verticalScroller != 0)) {
           dragVelocity = VelocityTracker.obtain();
           dragVelocity.addMovement(event);
         }
+        if (emptyBuildScrollTouch) return true;
         break;
       case MotionEvent.ACTION_MOVE:
         float travelX = Math.abs(event.getX() - touchX);
@@ -481,6 +518,21 @@ final class BattleControls extends FrameLayout {
 
   @Override public boolean onTouchEvent(MotionEvent event) {
     if (buildDragging) return true;
+    if (emptyBuildScrollTouch && !scrolling) {
+      // An empty-area DOWN belongs to this ViewGroup rather than a child, so
+      // subsequent MOVE events arrive here without onInterceptTouchEvent.
+      if (event.getActionMasked() == MotionEvent.ACTION_MOVE
+          && Math.abs(event.getY() - touchY) > touchConfig.getScaledTouchSlop()
+          && Math.abs(event.getY() - touchY) >= Math.abs(event.getX() - touchX)) {
+        scrollHorizontally = false;
+        scrollTarget = verticalScroller;
+        scrolling = true;
+        scrollToFinger(event);
+      }
+      if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL)
+        emptyBuildScrollTouch = false;
+      return true;
+    }
     if (!scrolling) return false;
     if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
       scrollToFinger(event);
@@ -488,6 +540,7 @@ final class BattleControls extends FrameLayout {
         || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
       if (event.getActionMasked() == MotionEvent.ACTION_UP) startFling(event.getPointerId(0));
       scrolling = false;
+      emptyBuildScrollTouch = false;
       scrollTarget = 0;
     }
     return true;
@@ -791,12 +844,30 @@ final class BattleControls extends FrameLayout {
   }
 
   private IconAsset icon(JSONObject item, String asset) {
-    String key = asset.isEmpty() ? "inline:" + item.optJSONArray("viewBox") + item.optJSONArray("paths") : asset;
+    String png = item.optString("png");
+    String preview = item.optString("preview");
+    if (preview.length() > 160 || !preview.isEmpty() && !preview.matches("[A-Za-z0-9_-]+")) return null;
+    String key = !preview.isEmpty() ? "preview:" + preview : asset.isEmpty() ? "inline:" + item.optJSONArray("viewBox") + item.optJSONArray("paths") : asset;
     IconAsset cached = icons.get(key);
     if (cached != null) return cached;
-    IconAsset icon = asset.isEmpty() ? inlineIcon(item) : loadIcon(asset);
+    IconAsset icon = !preview.isEmpty() ? previewIcon(png) : asset.isEmpty() ? inlineIcon(item) : loadIcon(asset);
     if (icon != null) icons.put(key, icon);
     return icon;
+  }
+
+  private static IconAsset previewIcon(String png) {
+    if (png.length() > 1_500_000) return null;
+    try {
+      byte[] bytes = Base64.decode(png, Base64.DEFAULT);
+      BitmapFactory.Options bounds = new BitmapFactory.Options();
+      bounds.inJustDecodeBounds = true;
+      BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+      if (!"image/png".equals(bounds.outMimeType) || bounds.outWidth < 1 || bounds.outHeight < 1
+          || bounds.outWidth > 524 || bounds.outHeight > 524) return null;
+      IconAsset icon = new IconAsset();
+      icon.bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+      return icon.bitmap == null ? null : icon;
+    } catch (IllegalArgumentException error) { return null; }
   }
 
   private static int inverted(int channel, float amount) {

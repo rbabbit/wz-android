@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const VERSION = 43;
+  const VERSION = 152;
   const campaign = window.__warzoneCampaignMode === true || (typeof location !== 'undefined' && typeof URLSearchParams === 'function' && new URLSearchParams(location.search).get('mode') === 'campaign');
   const QUEUE_COMMAND_PATH = (campaign ? '/data/base/script/campaign/mobile/' : '/data/mp/multiplay/script/rules/') + 'blocknight-queue-command.json';
   const CATEGORIES = ["ALL", "WEAPONS", "DEFENCE", "VEHICLES", "CYBORG", "SYSTEMS", "STRUCTURES"];
@@ -155,6 +155,99 @@
       else bar.setAttribute('aria-valuenow', String(Math.floor(value)));
       bar.querySelector('i').style.width = `${value ?? 0}%`;
     });
+  }
+
+  function wheelResearchLayout() {
+    return document.documentElement.dataset.commandUi === 'wheel'
+      || window.parent?.document?.documentElement.dataset.commandUi === 'wheel';
+  }
+  // Read-only native values follow the same fields/calculation as ResearchStatsButton::getTip.
+  let details = null, detailsModule = null, detailsPending = null, detailsSerial = 0;
+  let guidePromise = null, infoFocus = null;
+  function detailLines(topic) {
+    const data = details?.player === state.catalogPlayer ? details.topics?.[topic.id] : null;
+    const lab = state.engineLabs[state.activeLab], rate = details?.labs?.[String(lab?.id)]?.rate;
+    const group = data ? data.category ? `(${data.category} ${data.stage}/${data.stages})` : '' : 'Research details unavailable';
+    const seconds = data && rate > 0 ? Math.floor(Math.max(0, data.points - data.currentPoints) / rate) : null;
+    const time = seconds === null ? '' : ` (${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')})`;
+    return [group, `Cost: ${data?.power ?? topic.power ?? '—'}${time}`];
+  }
+  function pollDetails() {
+    if (!state.open || !wheelResearchLayout() || !Number.isInteger(state.catalogPlayer)) return;
+    const module = window.LaunchedModule || window.Module;
+    if (!module?.FS) return;
+    if (detailsModule !== module || details && details.player !== state.catalogPlayer) {
+      details = null; detailsPending = null; detailsModule = module;
+    }
+    if (detailsPending) {
+      try {
+        const value = JSON.parse(module.FS.readFile('/tmp/wz-research-details.json', {encoding:'utf8'}));
+        if (value.nonce === detailsPending.nonce && value.player === state.catalogPlayer) {
+          const changed = JSON.stringify([details?.topics, details?.labs]) !== JSON.stringify([value.topics, value.labs]);
+          details = value; detailsPending = null;
+          if (changed) renderAll();
+        }
+      } catch (_) {}
+      if (detailsPending && performance.now() - detailsPending.at < 5000) return;
+    }
+    const nonce = `research-details-${Date.now()}-${++detailsSerial}`;
+    try {
+      module.FS.writeFile('/tmp/wz-research-details-request.json.tmp', JSON.stringify({nonce, player:state.catalogPlayer}));
+      module.FS.rename('/tmp/wz-research-details-request.json.tmp', '/tmp/wz-research-details-request.json');
+      detailsPending = {nonce, at:performance.now()};
+    } catch (_) { detailsPending = null; }
+  }
+  const detailsTimer = setInterval(pollDetails, 650);
+  window.addEventListener('pagehide', () => clearInterval(detailsTimer), {once:true});
+  function loadResearchGuide() {
+    if (window.WarzoneGuideResearchData) return Promise.resolve(window.WarzoneGuideResearchData);
+    if (!guidePromise) guidePromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script'); script.src = '/assets/guide/research-data.js';
+      script.onload = () => resolve(window.WarzoneGuideResearchData);
+      script.onerror = () => { script.remove(); guidePromise = null; reject(Error('Guide unavailable')); };
+      document.head.appendChild(script);
+    });
+    return guidePromise;
+  }
+  function closeInfo() {
+    const popup = document.querySelector('.bn-research-info');
+    if (!popup) return false;
+    popup.remove();
+    if (infoFocus?.isConnected) infoFocus.focus({preventScroll:true});
+    else document.querySelector(`[data-info-topic="${CSS.escape(infoFocus?.dataset?.infoTopic || '')}"]`)?.focus({preventScroll:true});
+    return true;
+  }
+  async function showInfo(id, source) {
+    closeInfo(); infoFocus = source;
+    const shell = document.getElementById('blocknight-research-shell'); if (!shell) return;
+    const popup = document.createElement('dialog'); popup.className = 'bn-research-info';
+    popup.setAttribute('aria-labelledby','bn-research-info-title');
+    popup.innerHTML = '<header><strong id="bn-research-info-title"></strong><button type="button" aria-label="Close research information">×</button></header><article><p>Loading bundled guide…</p></article>';
+    popup.querySelector('strong').textContent = knownTopic(id)?.name || id;
+    popup.querySelector('button').onclick = closeInfo;
+    popup.addEventListener('cancel', event => { event.preventDefault(); closeInfo(); });
+    shell.appendChild(popup); popup.showModal(); popup.querySelector('button').focus();
+    const article = popup.querySelector('article');
+    try {
+      const guide = await loadResearchGuide(); if (!popup.isConnected) return;
+      const mode = campaign ? 'campaign' : ['ffa','challenge'].includes(window.__warzoneFfaConfig?.mode) ? 'ffa' : 'towers';
+      const topics = guide?.catalogues?.[mode] || [], entry = topics.find(topic => topic.id === id);
+      article.replaceChildren();
+      const node = (tag, text, parent = article) => { const e = document.createElement(tag); e.textContent = text; parent.appendChild(e); return e; };
+      if (!entry) { node('p','No bundled guide entry is available for this technology.'); return; }
+      const name = value => typeof value === 'string' ? knownTopic(value)?.name || topics.find(topic => topic.id === value)?.name || guide.components?.[mode]?.[value]?.name || value : value.name || value.id;
+      const list = (title, values, empty) => {
+        node('h2',title);
+        if (!values.length) node('p',empty);
+        else { const ul = node('ul',''); values.forEach(value => node('li',value,ul)); }
+      };
+      list('Effects and unlocks', [...(entry.unlocks || []).map(name), ...(entry.effects || []).map(effect => typeof effect === 'string' ? effect : effect.description || effect.text || 'Effect description unavailable.')], 'No effect description is recorded in the bundled guide.');
+      list('Requires all', (entry.requiresAll || []).map(name), 'No earlier research topic is listed.');
+      if (entry.requiredStructures?.length) list('Required structures',entry.requiredStructures.map(name),'');
+      list('Leads to', (entry.requiredBy || []).map(name), 'No further topic is listed.');
+      if (entry.campaignGate) node('p',entry.campaignGate);
+      node('p', 'Bundled Warzone guide · base research data. The current game and mission determine availability and applied values.');
+    } catch (_) { article.textContent = 'The bundled guide could not be loaded. Close this panel and try again.'; }
   }
 
   function categoryFor(topic) {
@@ -541,7 +634,8 @@
       const button = event.target.closest("button");
       if (!button) return;
       event.preventDefault(); event.stopPropagation();
-      if (button.classList.contains("bn-tech-done")) close(false);
+      if (button.dataset.infoTopic !== undefined) showInfo(button.dataset.infoTopic, button);
+      else if (button.classList.contains("bn-tech-done")) close(false);
       else if (button.dataset.lab !== undefined) {
         // The polished strip identifies its real laboratory, so a fresh
         // native ordering cannot redirect a selection to another lab.
@@ -592,6 +686,7 @@
     // their layout, not the native research or manual assignment paths.
     main.insertBefore(categories, browser);
     main.insertBefore(preview, detail);
+    if (wheelResearchLayout()) { detail.prepend(preview); preview.prepend(preview.querySelector(".bn-tech-assign")); }
     shell.querySelector(".bn-tech-brand strong").textContent = "RESEARCH";
     shell.querySelector(".bn-tech-brand small").textContent = "TECHNOLOGY";
     shell.querySelector(".bn-tech-labs").setAttribute("aria-label", "Research laboratories");
@@ -686,6 +781,7 @@
   }
 
   function finishClose(synced = false) {
+    closeInfo();
     if (!state.open && !state.opening) return false;
     state.requestedLabId=null;
     state.opening = false; state.open = false; state.pendingClose = false; state.closes += 1;
@@ -699,6 +795,7 @@
   }
 
   function close() {
+    if (closeInfo()) return true;
     if (!state.open && !state.opening) return false;
     if (state.runner) {
       state.runner.background = true;
@@ -1012,7 +1109,10 @@
       const syncing = Boolean(state.runner?.labIds.includes(lab.id));
       const status = lab.idle ? `${syncing ? "SYNCING" : "READY"}${queued ? ` · ${queued} QUEUED` : ""}` : lab.topicName ? `RUNNING · ${escapeHtml(lab.topicName)}${suffix}` : `ACTIVE${suffix}`;
       if (isTowersResearchShell(shell)) {
-        button.innerHTML = `<img src="build-icons/A0ResearchFacility.png" alt=""><b>${index + 1}</b><i aria-hidden="true"></i><small>${status}</small>`;
+        if (wheelResearchLayout()) {
+        const picture = `<span class="bn-lab-preview" data-wz-unit-preview='${JSON.stringify({structureId:lab.id})}'></span><b>${index + 1}</b><i aria-hidden="true"></i><small>${status}</small>`;
+        if (button.dataset.picture !== picture) { button.innerHTML = picture; button.dataset.picture = picture; }
+        } else button.innerHTML = `<img src="build-icons/A0ResearchFacility.png" alt=""><b>${index + 1}</b><i aria-hidden="true"></i><small>${status}</small>`;
         button.setAttribute('aria-label', `Lab ${index + 1} · ${lab.idle ? syncing ? 'Syncing' : 'Ready' : lab.topicName || 'Researching'}${queued ? ` · ${queued} queued` : ''}`);
       } else button.innerHTML = `<b>LAB ${index + 1}</b><small>${status}</small>`;
     });
@@ -1045,13 +1145,14 @@
     if (researchStatusEnabled()) {
       const signature = JSON.stringify(topics.map(topic => {
         const status=researchTopicState(topic);
-        return [topic.id,topic.name,topic.category,topic.power,topic.points,topic.nativeIndex,status.kind,status.lab?.id,researchStatusLabel(status),selected.findIndex(value=>value.id===topic.id)];
+        return [topic.id,topic.name,topic.category,topic.power,topic.points,detailLines(topic),topic.nativeIndex,status.kind,status.lab?.id,researchStatusLabel(status),selected.findIndex(value=>value.id===topic.id)];
       }));
       if (list.dataset.statusSignature === signature) { updateCatalogProgress(); return; }
       list.dataset.statusSignature = signature;
     }
     const scrollTop = list.scrollTop;
     list.innerHTML = topics.map(topic => {
+      if (!wheelResearchLayout()) {
       if (researchStatusEnabled()) {
         const status = researchTopicState(topic), order = selected.findIndex(value => value.id === topic.id);
         const chosen = status.kind === 'ready' && order >= 0, progress = researchProgress(status);
@@ -1065,6 +1166,20 @@
       const status = active ? `LAB ${active.nativeIndex + 1} ACTIVE` : queuedLab ? `LAB ${queuedLab.nativeIndex + 1} QUEUED` : "READY";
       const order = selected.findIndex(value => value.id === topic.id), chosen = towers ? order >= 0 : topic.nativeIndex === state.selectedTopicIndex;
       return `<button class="bn-tech-card${chosen ? " selected" : ""}" type="button" role="listitem" data-topic-id="${escapeHtml(topic.id)}" data-topic-index="${topic.nativeIndex}"${towers ? ` aria-pressed="${chosen}" data-selection-order="${chosen ? order + 1 : ''}"` : ''}><span class="bn-tech-icon"><img src="${topicImage(topic)}" alt=""></span><span class="bn-tech-copy"><strong>${escapeHtml(topic.name)}</strong><small>${topic.category} · ${topic.points.toLocaleString()} RESEARCH PTS</small></span><span class="bn-tech-ready"><b>${status}</b><small>POWER ${topic.power.toLocaleString()}</small></span></button>`;
+      }
+      // Duel keeps its separate legacy research renderer and manual assignment path.
+      if (!researchStatusEnabled()) {
+      const active = activeLabForTopic(topic.id);
+      const queuedLabId = queuedLocation(topic.id);
+      const queuedLab = state.engineLabs.find(lab => lab.id === queuedLabId);
+      const status = active ? `LAB ${active.nativeIndex + 1} ACTIVE` : queuedLab ? `LAB ${queuedLab.nativeIndex + 1} QUEUED` : "READY";
+      const order = selected.findIndex(value => value.id === topic.id), chosen = towers ? order >= 0 : topic.nativeIndex === state.selectedTopicIndex;
+      return `<button class="bn-tech-card${chosen ? " selected" : ""}" type="button" role="listitem" data-topic-id="${escapeHtml(topic.id)}" data-topic-index="${topic.nativeIndex}"${towers ? ` aria-pressed="${chosen}" data-selection-order="${chosen ? order + 1 : ''}"` : ''}><span class="bn-tech-icon"><img src="${topicImage(topic)}" alt=""></span><span class="bn-tech-copy"><strong>${escapeHtml(topic.name)}</strong><small>${topic.category} · ${topic.points.toLocaleString()} RESEARCH PTS</small></span><span class="bn-tech-ready"><b>${status}</b><small>POWER ${topic.power.toLocaleString()}</small></span></button>`;
+      }
+      const status = researchTopicState(topic), order = selected.findIndex(value => value.id === topic.id);
+      const chosen = towers ? order >= 0 : topic.nativeIndex === state.selectedTopicIndex;
+      const lines = detailLines(topic);
+      return `<div class="bn-tech-row" role="listitem"><button class="bn-tech-card research-${status.kind}${chosen ? ' selected' : ''}" type="button" data-topic-id="${escapeHtml(topic.id)}" data-topic-index="${topic.nativeIndex ?? ''}" data-research-state="${status.kind}" aria-pressed="${chosen}" data-selection-order="${chosen ? order + 1 : ''}" aria-label="${escapeHtml(topic.name)} · ${escapeHtml(researchStatusLabel(status))}"><span class="bn-tech-icon"><img src="${topicImage(topic)}" alt=""></span><span class="bn-tech-copy"><strong>${escapeHtml(topic.name)}</strong><small class="bn-native-category">${escapeHtml(lines[0])}</small><small class="bn-native-cost">${escapeHtml(lines[1])}</small></span></button><button class="bn-tech-info" type="button" data-info-topic="${escapeHtml(topic.id)}" aria-label="Information about ${escapeHtml(topic.name)}"><span aria-hidden="true">i</span></button></div>`;
     }).join("");
     if (researchStatusEnabled()) list.scrollTop = scrollTop;
     list.querySelectorAll("img").forEach((image, index) => {
@@ -1103,6 +1218,14 @@
         currentImage.onerror = null;
       }
     } else applyTopicImage(currentImage, current);
+    if (wheelResearchLayout()) {
+    let labPreview = shell.querySelector('.bn-current-lab-preview');
+    if (!labPreview) { labPreview = document.createElement('span'); labPreview.className = 'bn-current-lab-preview'; currentImage.after(labPreview); }
+    labPreview.hidden = !lab || Boolean(current);
+    currentImage.hidden = Boolean(lab && !current);
+    if (lab && !current) labPreview.dataset.wzUnitPreview = JSON.stringify({structureId:lab.id});
+    else delete labPreview.dataset.wzUnitPreview;
+    }
     currentImage.alt = current?.name || 'Laboratory ready';
     const remaining = lab?.remainingSeconds;
     const time = lab?.waitingPower ? 'Waiting for power · timer paused' : remaining === null || remaining === undefined ? 'Linking live research status…' : remaining > 0 ? `~${Math.floor(remaining / 60)}:${String(Math.ceil(remaining % 60)).padStart(2, '0')} left · estimated` : 'Finishing · waiting for engine confirmation';
@@ -1119,9 +1242,10 @@
     } else shell.querySelector('.bn-tech-progress i').style.width = `${lab && !lab.idle ? Math.min(99, Math.max(0, lab.estimatedProgress * 100)) : 0}%`;
     shell.querySelector(".bn-tech-error").textContent = state.assignmentError;
     const towers = isTowersResearchShell(shell), selected = towers ? selectedResearchTopics() : [];
+    shell.querySelector(".bn-tech-preview-label").textContent = `Selected · Lab ${state.activeLab + 1}`;
     shell.querySelector(".bn-tech-detail-name").textContent = towers ? selected.length ? selected.map(value => value.name).join(" → ")
-      : "None — tap technologies" : topic?.name || "SELECT A TECHNOLOGY";
-    shell.querySelector(".bn-tech-detail-category").textContent = topic?.category || "";
+      : "Choose research" : topic?.name || "SELECT A TECHNOLOGY";
+    shell.querySelector(".bn-tech-detail-category").textContent = wheelResearchLayout() && topic ? detailLines(topic)[0] : topic?.category || "";
     const active = topic ? activeLabForTopic(topic.id) : null;
     const queuedLabId = topic ? queuedLocation(topic.id) : null;
     const queuedLab = state.engineLabs.find(value => value.id === queuedLabId);
@@ -1155,7 +1279,11 @@
     queueList.scrollTop = queueTop;
     }
     const assign = shell.querySelector(".bn-tech-assign");
+    if (wheelResearchLayout()) {
+    assign.textContent = towers ? "Start" : queuedLab ? `ALREADY QUEUED · LAB ${queuedLab.nativeIndex + 1}` : active ? `RESEARCHING · LAB ${active.nativeIndex + 1}` : "Start";
+    } else {
     assign.textContent = towers ? selected.length ? `${selected.length > 1 ? `ADD ${selected.length}` : 'ADD'} TO LAB ${state.activeLab + 1} QUEUE` : 'SELECT RESEARCH' : queuedLab ? `ALREADY QUEUED · LAB ${queuedLab.nativeIndex + 1}` : active ? `RESEARCHING · LAB ${active.nativeIndex + 1}` : `ADD TO LAB ${state.activeLab + 1} QUEUE`;
+    }
     assign.disabled = towers ? state.pendingClose || !selected.length || !lab : state.pendingClose || !topic || !lab || Boolean(queuedLab || active);
     const done = shell.querySelector(".bn-tech-done");
     if (done) {

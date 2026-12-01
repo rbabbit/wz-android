@@ -96,6 +96,7 @@
   const checkpointKey='warzone-quick-checkpoint-v108';
   let gameSpeed = 1, speedBusy = false;
   let selectedTier = 0, selectedStructure, catalogueFailed = false, buildMenuOpen = true;
+  let placementArmed = false, pickerRevision = 0, pendingPlacement = null;
   let serial = 0, pending = '', sentAt = 0;
   const logs = new Map();
 
@@ -291,6 +292,7 @@
     wheel.setAttribute('aria-label', 'Defence tiers');
     snapshot.tiers.forEach((tier, index) => {
       const control = button(owner, 'T' + (index + 1), () => {
+        placementArmed = false; ++pickerRevision;
         if (index === selectedTier) {
           buildMenuOpen = !buildMenuOpen;
         } else {
@@ -309,6 +311,7 @@
     structureList = owner.createElement('div');
     structureList.id = 'quick-towers-structures';
     picker.append(wheel, structureList);
+    window.WarzoneUnitPreviews?.mountBuildGrid(structureList);
     owner.body.appendChild(picker);
     hint = owner.createElement('div');
     hint.id = 'quick-towers-hint';
@@ -340,17 +343,16 @@
       const row = owner.createElement('div');
       row.className = 'defence-row';
       const control = button(owner, '', () => {
+        if(!snapshot.buildsLeft[id]){updateHud(item.name+' · No builds left.');return;}
         selectedStructure = id;
+        placementArmed = true; ++pickerRevision; buildMenuOpen = false;
         updateHud();
       });
       control.className = 'defence-build';
-      const source = defenceImageUrl(item);
-      if (source) {
-        const image = owner.createElement('img');
-        image.src = source;
-        image.alt = '';
-        control.appendChild(image);
-      }
+      const image = owner.createElement('span');
+      image.className = 'wt-building-preview';
+      image.dataset.wzUnitPreview = JSON.stringify({structure:id});
+      control.appendChild(image);
       const text = owner.createElement('span');
       const name = owner.createElement('b');
       name.textContent = item.name;
@@ -359,6 +361,7 @@
       control.appendChild(text);
       const info = button(owner, 'ⓘ', () => showIntelligence(item));
       info.className = 'defence-info';
+      const infoImage = owner.createElement('img');infoImage.src='/warzone/ui/icons/info.svg';infoImage.alt='';info.replaceChildren(infoImage);
       info.setAttribute('aria-label', 'About ' + item.name);
       row.append(control, info);
       structureList.appendChild(row);
@@ -415,9 +418,9 @@
     mapButton.textContent = snapshot.mapView ? 'Battle view' : (snapshot.lastEnemy ? 'Find last enemy' : 'Map view');
     mapButton.setAttribute('aria-pressed', String(snapshot.mapView));
     mapButton.disabled = Boolean(pending);
-    picker.hidden = snapshot.mapView;
+    picker.hidden = snapshot.mapView || placementArmed;
     structureList.hidden = !buildMenuOpen;
-    hint.hidden = !buildMenuOpen && !snapshot.mapView;
+    hint.hidden = !buildMenuOpen && !placementArmed && !snapshot.mapView;
     tierButtons.forEach(({control, unlock}, index) => {
       const item = snapshot.tiers[index], available = item.wave <= snapshot.wave;
       const expanded = String(buildMenuOpen && index === selectedTier);
@@ -575,6 +578,7 @@
       return window.__kalaWarzoneTouch.nativeQuickSpeed(next).then(ok=>{if(ok)gameSpeed=next;return ok;}).finally(()=>{speedBusy=false;});
     }
     if (key === 'build' || /^t[1-4]$/.test(key)) {
+      placementArmed = false; ++pickerRevision;
       if (snapshot.mapView && !send('map')) return false;
       const tier = key === 'build' ? selectedTier : Number(key[1]) - 1;
       if (tier !== selectedTier) { selectedTier = tier; renderStructures(); }
@@ -588,7 +592,8 @@
   }
 
   function closeCommandWheelBuild() {
-    const wasOpen = buildMenuOpen;
+    const wasOpen = buildMenuOpen || placementArmed;
+    placementArmed = false; ++pickerRevision;
     buildMenuOpen = false;
     if (snapshot && hud) updateHud();
     return wasOpen;
@@ -596,14 +601,15 @@
 
   function place(x, y) {
     if (!snapshot || !['build','active'].includes(snapshot.phase)) return false;
-    if (!buildMenuOpen || snapshot.mapView || window.__warzoneIntelligence?.isOpen()) return true;
+    if (!placementArmed || snapshot.mapView || window.__warzoneIntelligence?.isOpen()) return true;
     if (!catalogue.has(selectedStructure) || !snapshot.buildsLeft[selectedStructure]) {
       updateHud();
       return true;
     }
     const point = window.WarzoneTerrain?.pick(x, y);
     if (!point) updateHud('Tap visible, open ground.');
-    else send('place', {x:point.x, y:point.y, structure:selectedStructure});
+    else if(send('place', {x:point.x, y:point.y, structure:selectedStructure}))
+      pendingPlacement={nonce:pending,structure:selectedStructure,before:snapshot.buildsLeft[selectedStructure],revision:pickerRevision};
     return true;
   }
 
@@ -616,6 +622,13 @@
     if(!restoreOffered)queueMicrotask(offerCheckpoint);
     let message;
     if (pending && value.nonce === pending) {
+      if(pendingPlacement?.nonce===pending){
+        if(placementArmed&&pendingPlacement.revision===pickerRevision&&!value.mapView
+          &&['build','active'].includes(value.phase)&&value.buildsLeft[pendingPlacement.structure]<pendingPlacement.before){
+          placementArmed=false;buildMenuOpen=true;
+        }
+        pendingPlacement=null;
+      }
       pending = '';
       updateHud(value.message || undefined);
       return;
@@ -639,5 +652,5 @@
   }, {once:true});
   window.QuickTowers = {accept, place, intelligenceDetails, radarZoom, radarBounds,
     commandWheelControls, commandWheelAction, closeCommandWheelBuild, saveCheckpoint, loadArchivedCheckpoint,
-    report:() => ({snapshot, startup, startupFailed, restoring, selectedTier, selectedStructure, buildMenuOpen})};
+    report:() => ({snapshot, startup, startupFailed, restoring, selectedTier, selectedStructure, buildMenuOpen, placementArmed})};
 })();

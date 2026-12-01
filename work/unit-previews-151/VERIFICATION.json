@@ -1,0 +1,35 @@
+{
+  "version": "0.99.151",
+  "candidate": "r3",
+  "apkSHA256": "f296f435b38a17500a2a2d10255cda8b82444855c270d0f49ec97c832094879b",
+  "versionCode": 95000260,
+  "device": "owned emulator-5562 only",
+  "passed": [
+    "Native full-template renderer replaces all guessed whole-unit research/artwork mappings",
+    "All22 actual native prefab templates: normal/heavy cyborgs, engineer, mechanic, truck, transports",
+    "196 native composite renders from205 diagnostic requests:14 bodies x6 propulsions,79 weapons,10 support entries,22 prefabs and double turret",
+    "8 absent mod-component requests and deliberate unknown body rejected without guessed replacement",
+    "Before/after native template and factory snapshots equal during display-only matrix",
+    "Final native/JS assets in private MP: correct full-unit cyborg previews and current player colour, no preview failures",
+    "Physical designer choices saved fresh Cobra/HalfTrack/Flamer; actual native manufacturing, Blueprint and Orders previews visibly match",
+    "Exact signed r1: Campaign Alpha visible, original-size units; saved unresearchable design renders correct green composite and USE remains disabled",
+    "Exact signed r1: Campaign All Tanks selects4, native steering pad remains available and input changes tank heading",
+    "Signed APK native/JS assets match current source; signer and version verified",
+    "Exact signed r1: Towers Greenhaven battlefield/first-wave preparation visible; Manufacturing renders blue truck and unresearched Cobra/HalfTrack/Flamer; disabled production guard retained",
+    "Signed r1 EMAG FFA battlefield and yellow unresearched Cobra/HalfTrack/Flamer Blueprint preview visible; USE disabled",
+    "Exact signed r2 Original Towers normal truck production/repeat and small status panel render actual black truck; idle factory has no substitute unit",
+    "r3 changes only status JS/CSS and Original group-button placement relative to testedr1; native, main command pages and other assets identical",
+    "Exact final signed r3 Original Towers battlefield: Patrol/Music unobstructed; Tanks/Borgs at bottom-left; selectors hide when production status panel opens; idle factories show no unit image"
+  ],
+  "fixture": "Private unlisted T4 Firefight host plus native client and Cobra bot. Matrix writes only display mailbox. UI journey creates a blueprint through component controls and queues5 units through normal command bridge; no seeded units or unlocked research. Final signed r1 installed over diagnostic app using retained data.",
+  "limits": [
+    "Matrix used initial151 raster scale; final native header increases resolution and rejects remaining clipping; final assets repeated in live MP and signed Campaign",
+    "Compact designer remains labelled component choices; complete-unit summary exists in Original layout",
+    "Only available native stats can be rendered; missing mod assets show Preview unavailable",
+    "No certification of all arbitrary design legality, all maps/mods/locales, complete Campaign missions, late waves, save/load or full-app behavior",
+    "Native MOVE/position readback not captured on signed r1",
+    "Campaign/FFA and broad MP checks used151 r1/final native assets; finalr3 Original selector placement is a focused later change",
+    "Maze/Survival/Challenge/Duel independently linked or shared aliases verified in source/package; not each runtime-tested"
+  ],
+  "published": false
+}

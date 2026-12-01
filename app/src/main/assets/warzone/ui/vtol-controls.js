@@ -8,15 +8,20 @@
     '/data/mp/tests/challenge-commands.js', '/data/mp/tests/duel-commands.js',
     '/data/base/script/campaign/mobile/campaign-bridge.js'];
   const marker = '/* WZ_MOBILE_VTOL_141 */';
-  const ready = fetch('/warzone/ui/vtol-native.js').then(r => {
+  const ready = Promise.all(['/warzone/ui/vtol-native.js','/warzone/ui/unit-controls-native.js','/warzone/ui/build-native.js'].map(path=>fetch(path).then(r => {
     if (!r.ok) throw Error('Aircraft controls could not load');
     return r.text();
-  }).then(source => { nativeSource = source; });
+  }))).then(sources => { nativeSource = sources.join('\n'); });
   function decorateNative(source) {
     if (source.includes(marker)) return source;
     const anchor = 'if (command.action === "state") wtcmd_answer(command, true, "", wtcmd_snapshot());';
     if (!source.includes(anchor) || !nativeSource) throw Error('Aircraft command adapter is unavailable');
-    return source + '\n' + marker + '\n' + nativeSource;
+    const head='const job = wtcmd_jobs.filter(function (j) { return j.id === ids[0]; })[0];';
+    if(source.split(head).length!==2)throw Error('Construction queue adapter is unavailable');
+    return source.replace(head,'const job = wtcmd_nextBuild156(ids,droid);')
+      .replaceAll('(wtcmd_workers[String(d.id)]||[])[0]===job.id','wtcmd_nextBuild156(wtcmd_workers[String(d.id)]||[])?.id===job.id')
+      .replaceAll('ids[0] === job.id','wtcmd_nextBuild156(ids)?.id === job.id')
+      .replace(anchor,anchor+'\n            else if (command.action === \"cancel-recipe-production\" || command.action === \"cancel-all-production\") wtuc_cancelProduction(command);') + '\n' + marker + '\n' + nativeSource;
   }
   function installNative(module) {
     if (!module?.FS) return;

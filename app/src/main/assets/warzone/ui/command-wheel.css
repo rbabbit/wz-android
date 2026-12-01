@@ -90,7 +90,10 @@ html[data-command-ui=wheel] #wt-command-pages .wt-command-title>div,html[data-co
 html[data-command-ui=wheel] #wt-command-pages[data-page=factory] .wt-command-title,html[data-command-ui=wheel] #wt-command-pages[data-page=queue] .wt-command-title,html[data-command-ui=wheel] #wt-command-pages[data-page=players] .wt-command-title{display:none!important}
 html[data-command-ui=wheel] #wt-command-pages .wt-command-title{padding:5px 12px!important}
 html[data-command-ui=wheel] #wt-command-pages button,html[data-command-ui=wheel] #wt-build-sidebar button,html[data-command-ui=wheel] #blocknight-research-shell button{font-family:CommandWheel,sans-serif!important}
-html[data-command-ui=wheel] #wt-command-pages button.active,html[data-command-ui=wheel] #wt-command-pages button[aria-pressed=true],html[data-command-ui=wheel] #wt-build-sidebar nav button.active,html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-lab.active,html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-card.selected{background:#432b0e!important;color:#ffad28!important;outline:1px solid #f5a01b!important;outline-offset:-1px!important}
+html[data-command-ui=wheel] #wt-command-pages button.active,html[data-command-ui=wheel] #wt-command-pages button[aria-pressed=true],html[data-command-ui=wheel] #wt-build-sidebar nav button.active,html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-lab.active,html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-card.selected{background:#242a2f!important;color:#f5f5ef!important;outline:1px solid #f5a01b!important;outline-offset:-1px!important}
+html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-card.selected{--towers-ink:#f5f5ef;--towers-text:#f5f5ef;--towers-muted:#d1d4d6}
+html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-card.selected .bn-tech-copy :is(strong,small),html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-card.selected .bn-tech-ready b{color:#f5f5ef!important}
+html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-card.selected .bn-tech-ready small{color:#ffad28!important}
 html[data-command-ui=wheel] #wt-command-pages .wt-primary,html[data-command-ui=wheel] #blocknight-research-shell .bn-tech-assign{background:#ff9f00!important;color:#101214!important;border:1px solid #ffc45a!important}
 html[data-command-ui=wheel] #wt-command-pages .wt-factory-toolbar,html[data-command-ui=wheel] #wt-command-pages .wt-factory-family-bar{gap:7px!important}
 html[data-command-ui=wheel] #wt-command-pages .wt-factory-menu-toggle,html[data-command-ui=wheel] #wt-command-pages .wt-factory-view-tabs button,html[data-command-ui=wheel] #wt-command-pages .wt-factory-family-tabs button{border:1px solid #686b6e!important;min-height:34px!important}
@@ -275,3 +278,112 @@ html[data-command-ui=wheel][data-cw-mode=maze] #wt-intelligence-panel{top:calc(v
 
 /* MP shares Campaign commands, with the map beside the wordmark. */
 html[data-command-ui=wheel][data-cw-mode=multiplayer] #cw-match{position:static;transform:none;max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+
+
+/* Approved compact research/catalogue controls. Preserve native input and queue elements. */
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research{display:flex!important;flex-direction:column!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-main{flex:1;min-height:0;grid-template-columns:minmax(0,1.5fr) minmax(190px,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-rail{display:flex!important;align-items:center;gap:8px;overflow:visible!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-labs{flex:1;min-width:0}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-browser{grid-column:1;grid-row:2;min-height:0!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-detail{grid-column:2;grid-row:2;display:flex!important;flex-direction:column!important;max-height:none!important;min-height:0!important;overflow:auto!important;gap:12px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-preview{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;width:100%;margin:0!important;padding:0!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-preview-copy{display:flex!important;flex-direction:column!important;gap:3px;min-width:0}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-preview-label{display:block!important;font-size:12px!important;color:#c6c9cb!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-detail-name{display:block!important;font-size:17px!important;overflow-wrap:anywhere}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research :is(.bn-tech-detail-image,.bn-tech-preview-metrics,.bn-tech-detail-status,.bn-tech-categories){display:none!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-assign{width:100%!important;min-height:46px!important;margin:0!important;flex:none!important;font-size:21px!important;border-radius:6px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-assign:disabled{opacity:.55}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-list{display:flex!important;flex-direction:column!important;gap:3px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-row{position:relative;flex:none;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:stretch;border-radius:5px;overflow:hidden}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-row:has(.selected){background:#242a2f;outline:1px solid #f5a01b;outline-offset:-1px}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-card{display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;gap:10px!important;width:100%!important;min-height:94px!important;padding:9px 4px!important;margin:0!important;border:0!important;outline:0!important;text-align:left!important;background:transparent!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-copy{display:flex!important;flex-direction:column!important;justify-content:center;min-width:0;gap:2px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-copy strong{display:block!important;line-height:1.2!important;font-size:17px!important;overflow-wrap:anywhere;color:#f5f5ef!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-copy small{display:block!important;line-height:1.3!important;font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere;color:#c9ccce!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-copy .bn-native-cost{color:#ffad28!important;font-size:14px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-icon{width:76px!important;height:72px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-info{align-self:start;display:grid;place-items:center;margin-top:7px;padding:0;width:42px;min-height:42px;background:transparent!important;border:0!important;color:#f5f5ef!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-info span{display:grid;place-items:center;width:23px;height:23px;border:1.5px solid currentColor;border-radius:50%;font:600 16px/1 Georgia,serif}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-lab{min-height:49px!important;padding:4px 8px!important;gap:5px!important}
+.bn-lab-preview{display:inline-flex;align-items:center;justify-content:center;width:56px;height:42px;font-size:9px}
+.bn-lab-preview img{width:100%;height:100%;object-fit:contain}
+.bn-current-lab-preview{display:inline-flex;align-items:center;justify-content:center;width:84px;height:68px;flex:none;font-size:11px}
+.bn-current-lab-preview img{width:100%;height:100%;object-fit:contain}
+.bn-current-lab-preview[hidden],.bn-tech-current-image[hidden]{display:none!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-current-image{width:65px!important;height:58px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-time{display:block!important;font-size:11px!important;line-height:1.3!important;margin-top:5px!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-queue-panel{width:100%;flex:1 0 auto!important;min-height:60px!important}
+html[data-command-ui=wheel] .cw-inline-close{flex:none!important;margin-left:auto!important;width:36px!important;height:36px!important;min-height:36px!important;padding:8px!important;align-self:center;border:0!important;background:transparent!important}
+html[data-command-ui=wheel] .cw-inline-close img{width:18px;height:18px}
+html[data-command-ui=wheel] #wt-build-sidebar>nav{display:flex!important;align-items:center;gap:2px;padding-right:4px!important}
+html[data-command-ui=wheel] #wt-build-sidebar>nav [data-category]{min-width:0;flex:1;padding-inline:5px!important}
+html[data-command-ui=wheel] #wt-command-pages:has(.cw-inline-close){grid-template-rows:minmax(0,1fr)!important}
+html[data-command-ui=wheel] #wt-command-pages .wt-factory-family-bar{display:flex;align-items:center;gap:5px}
+.bn-research-info{box-sizing:border-box;width:min(650px,88vw);max-height:min(540px,82dvh);padding:0;border:1px solid #999;border-radius:10px;background:#11171b;color:#f5f5ef;box-shadow:0 8px 35px #000b;font:16px/1.4 CommandWheel,system-ui,sans-serif;overflow:hidden}
+.bn-research-info::backdrop{background:#0008}
+.bn-research-info header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #555}
+.bn-research-info header strong{flex:1;font-size:22px;line-height:1.2}
+.bn-research-info header button{width:40px;height:40px;flex:none;border:1px solid #777!important;border-radius:6px;background:#242a2f;color:#fff;font-size:26px!important}
+.bn-research-info article{max-height:calc(82dvh - 88px);overflow:auto;overscroll-behavior:contain;padding:10px 20px 18px;touch-action:pan-y}
+.bn-research-info h2{font-size:18px!important;line-height:1.3!important;margin:12px 0 5px!important;color:#ffad28!important;letter-spacing:0!important}
+.bn-research-info p,.bn-research-info li{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.bn-research-info ul{padding-left:22px;margin:6px 0 10px}
+.bn-research-info article>p:last-child{color:#bfc5c9;font-size:12px}
+@media(max-width:850px){html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-main{grid-template-columns:minmax(0,1.4fr) minmax(165px,1fr)!important;gap:6px 9px!important;padding:7px 9px!important}html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-card{grid-template-columns:55px minmax(0,1fr)!important;gap:6px!important;min-height:87px!important}.bn-lab-preview{width:38px;height:32px}html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-lab{padding:3px 5px!important;min-height:40px!important}html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-icon{width:55px!important;height:58px!important}html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-copy strong{font-size:15px!important}html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-copy small{font-size:11px!important}}
+
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-preview .bn-tech-detail-name:before{content:none!important}
+
+.bn-research-info,.bn-research-info :is(header,strong,article,p,li,h2){text-align:left!important}
+
+html[data-command-ui=wheel] body.wt-towers-polished #blocknight-research-shell.wt-towers-research .bn-tech-preview .bn-tech-assign:not(:disabled){--wt-button-bg:#ff9f00!important;--wt-button-ink:#101214!important;--wt-button-edge:#ffc45a!important;background:#ff9f00!important;color:#101214!important;box-shadow:none!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-row .bn-tech-card.selected{outline:none!important;box-shadow:none!important;border:0!important;background:transparent!important}
+html[data-command-ui=wheel] #blocknight-research-shell.wt-towers-research .bn-tech-row .bn-tech-card.selected .bn-tech-copy .bn-native-cost{color:#ffad28!important}
+
+/* Manufacturing content refreshes; its close button stays outside that replaceable subtree. */
+html[data-command-ui=wheel] #wt-command-pages>.cw-factory-close{position:absolute!important;right:9px!important;top:9px!important;z-index:5}
+html[data-command-ui=wheel] #wt-command-pages .wt-factory-toolbar{padding-right:48px!important;box-sizing:border-box}
+/* Build153: four large native previews fit the available panel at every size. */
+html[data-command-ui=wheel] #wt-intelligence-panel.wt-intel-single-report .wt-intel-building-model{display:block;width:100%;height:100%;min-height:0;padding:0;border:0;background:transparent;box-shadow:none}
+html[data-command-ui=wheel] #wt-intelligence-panel.wt-intel-single-report .wt-intel-preview-cover>img{display:none!important}
+html[data-command-ui=wheel] #wt-intelligence-panel.wt-intel-single-report .wt-building-preview img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important}
+html[data-command-ui=wheel] #wt-build-sidebar{width:clamp(320px,34vw,480px)!important;height:calc(100dvh - var(--cw-header) - 88px)!important;bottom:76px!important;min-height:0!important}
+html[data-command-ui=wheel] #wt-build-sidebar>header{display:none!important}
+html[data-command-ui=wheel] #wt-build-sidebar>nav{flex:0 0 42px!important;display:flex!important;gap:4px!important;padding:2px 6px!important;border:0!important}
+html[data-command-ui=wheel] #wt-build-sidebar>nav>[data-category]{flex:1;min-width:0;min-height:38px!important;padding:3px!important;font-size:12px!important}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-catalogue-wrap{flex:1 1 0!important;min-height:0!important}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-sidebar-catalogue{box-sizing:border-box;display:grid!important;grid-template-columns:repeat(var(--wt-menu-columns,2),minmax(0,1fr))!important;grid-auto-rows:var(--wt-catalogue-row,150px)!important;align-content:start!important;height:100%!important;min-height:0!important;gap:6px!important;padding:0 10px 0 6px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y;scroll-behavior:auto!important;overflow-anchor:none}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-sidebar-catalogue>button{box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 2.4em 1.2em!important;gap:2px!important;min-width:0;min-height:0!important;padding:5px 7px!important;text-align:center!important;overflow:hidden;background:transparent!important;color:#f5f5ef!important;font:var(--wt-menu-card-font,14px)/1.2 CommandWheel,sans-serif!important}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-sidebar-catalogue>button>strong{grid-column:1!important;grid-row:2!important;display:flex!important;align-items:center;justify-content:center;align-self:stretch!important;min-height:0!important;min-width:0;font:inherit!important;line-height:1.2!important;white-space:normal!important;overflow:hidden!important}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-sidebar-catalogue>button>small{grid-column:1!important;grid-row:3!important;position:static!important;align-self:center!important;padding:0!important;font:inherit!important;font-size:12px!important;color:inherit!important;background:none!important}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-sidebar-catalogue>button:is(.active,[aria-pressed=true]){background:#3c290e!important;outline:1px solid #ffad28!important;outline-offset:-1px!important;color:#fff!important}
+html[data-command-ui=wheel] .wt-building-preview{box-sizing:border-box;grid-column:1!important;grid-row:1!important;display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;overflow:hidden;font:11px CommandWheel,sans-serif!important;color:#aaa!important;pointer-events:none}
+html[data-command-ui=wheel] .wt-building-preview>img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;pointer-events:none}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-build .wt-building-preview>img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-catalogue-track,html[data-command-ui=wheel] .wt-tier-grid-track{position:absolute;top:0;bottom:0;right:2px;width:3px;border-radius:3px;background:#ffffff20;pointer-events:none}
+html[data-command-ui=wheel] #wt-build-sidebar #wt-catalogue-track>i,html[data-command-ui=wheel] .wt-tier-grid-track>i{display:block;width:3px;min-height:22px;border-radius:3px;background:#bcbcbc}
+html[data-command-ui=wheel] .wt-tier-grid-track[hidden]{display:none!important}
+html[data-command-ui=wheel]:is([data-cw-mode=quick],[data-cw-mode=maze]) #quick-towers-picker{box-sizing:border-box!important;left:12px!important;right:auto!important;top:calc(var(--cw-header) + 8px)!important;bottom:76px!important;width:clamp(360px,39vw,540px)!important;max-width:calc(100vw - 24px)!important;height:auto!important;max-height:none!important;min-height:0!important;padding:38px 8px 8px!important;gap:8px!important}
+html[data-command-ui=wheel][data-cw-mode=quick] #quick-towers-picker{display:flex!important;flex-direction:column!important}
+html[data-command-ui=wheel][data-cw-mode=quick] #quick-towers-picker[hidden]{display:none!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-picker{grid-template-columns:54px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel{width:54px!important;margin-top:-28px!important}
+html[data-command-ui=wheel][data-cw-mode=maze] #quick-towers-wheel button{width:54px!important;height:clamp(44px,11dvh,56px)!important;min-height:44px!important}
+html[data-command-ui=wheel] #quick-towers-picker .wt-tier-grid-wrap{position:relative!important;display:flex!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures{position:static!important;box-sizing:border-box!important;display:grid!important;flex:1 1 0!important;grid-template-columns:repeat(var(--wt-menu-columns,2),minmax(0,1fr))!important;grid-auto-rows:var(--wt-tier-row,150px)!important;align-content:start!important;gap:6px!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;padding:0 9px 0 0!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none;scroll-behavior:auto!important;overflow-anchor:none;touch-action:pan-y!important;overscroll-behavior:contain!important}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures::-webkit-scrollbar{display:none}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-count{display:none!important}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-row{position:relative!important;display:block!important;min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-build{box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 3.6em!important;align-items:stretch!important;gap:2px!important;width:100%!important;height:100%!important;min-height:0!important;padding:5px 7px!important;font:var(--wt-menu-card-font,14px)/1.2 CommandWheel,sans-serif!important;text-align:center!important;color:#f5f5ef!important;background:transparent!important}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-build>span:not(.wt-building-preview){grid-column:1;grid-row:2;display:grid;grid-template-rows:2.4em 1.2em;align-items:center;min-height:0!important;min-width:0}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-build b{font:inherit!important;line-height:1.2!important;overflow:hidden;max-height:2.4em}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-build small{margin:0!important;font:12px/1.2 CommandWheel,sans-serif!important;color:inherit!important}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-build[aria-pressed=true]{background:#3c290e!important;color:#fff!important;outline:1px solid #ffad28!important;outline-offset:-1px!important}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-info{position:absolute!important;right:0;top:0;z-index:1;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;background:#111a!important;font-size:0!important;color:#eee!important;touch-action:pan-y!important}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-info::before{content:none}
+html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-info>img{display:block!important;width:19px!important;height:19px!important;object-fit:contain;filter:invert(1);pointer-events:none}
+html[data-command-ui=wheel] #quick-towers-picker :is(.cw-maze-picker-close,.cw-quick-picker-close){top:0!important;right:4px!important}
+html[data-command-ui=wheel]:is([data-cw-mode=quick],[data-cw-mode=maze])[data-cw-open=true] #quick-towers-picker,
+html[data-command-ui=wheel]:is([data-cw-mode=quick],[data-cw-mode=maze]) body.quick-intelligence-open #quick-towers-picker,
+html[data-command-ui=wheel]:is([data-cw-mode=quick],[data-cw-mode=maze]) #quick-towers-picker:has(#quick-towers-structures[hidden]){display:none!important;pointer-events:none!important}
+@media(max-height:390px){html[data-command-ui=wheel] #wt-build-sidebar,html[data-command-ui=wheel]:is([data-cw-mode=quick],[data-cw-mode=maze]) #quick-towers-picker{bottom:58px!important}html[data-command-ui=wheel] #wt-build-sidebar{height:calc(100dvh - var(--cw-header) - 70px)!important}html[data-command-ui=wheel] #wt-build-sidebar #wt-sidebar-catalogue>button,html[data-command-ui=wheel] #quick-towers-picker #quick-towers-structures .defence-build{font-size:12px!important;padding:3px 5px!important}}

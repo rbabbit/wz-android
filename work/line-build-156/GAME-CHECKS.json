@@ -1,0 +1,2260 @@
+[
+  {
+    "check": "FFA four existing native trucks selected",
+    "passed": true,
+    "details": [
+      160017,
+      160027,
+      160029,
+      160031
+    ],
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA selecting item hides picker and arms placement",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA exact running script receives model reservation and line queue fix",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA projected endpoints match actual native terrain tiles",
+    "passed": true,
+    "details": {
+      "start": {
+        "x": 740.2617666544243,
+        "y": 422.44748373250997,
+        "pick": {
+          "x": 17,
+          "y": 18,
+          "worldX": 2240,
+          "worldY": 2368,
+          "height": 0
+        }
+      },
+      "end": {
+        "x": 940.6806383543817,
+        "y": 422.44748373250997,
+        "pick": {
+          "x": 21,
+          "y": 18,
+          "worldX": 2752.0000000000005,
+          "worldY": 2368,
+          "height": 0
+        }
+      }
+    },
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA line start native preview reachable and clear",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA physical line uses native model spacing and accepts all three sites",
+    "passed": true,
+    "details": {
+      "token": 1,
+      "itemId": "PillBox5",
+      "start": {
+        "x": 17,
+        "y": 18
+      },
+      "end": {
+        "x": 21,
+        "y": 18
+      },
+      "points": [
+        {
+          "x": 17,
+          "y": 18,
+          "validation": "valid"
+        },
+        {
+          "x": 19,
+          "y": 18,
+          "validation": "valid"
+        },
+        {
+          "x": 21,
+          "y": 18,
+          "validation": "valid"
+        }
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "pending": 0,
+      "limited": false,
+      "power": 300,
+      "released": true,
+      "accepted": 3,
+      "rejected": 0,
+      "skipped": 0,
+      "workerIds": [
+        160017,
+        160027,
+        160029,
+        160031
+      ]
+    },
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA accepted line automatically restores picker and exact truck group",
+    "passed": true,
+    "details": [
+      160017,
+      160027,
+      160029,
+      160031
+    ],
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA category scroll survives hide and automatic return",
+    "passed": false,
+    "details": 0,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA returned picker retains selected card in view",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA all three normal native structures complete without idle blocked head",
+    "passed": true,
+    "details": [
+      {
+        "id": "cmd-1796127887728-59",
+        "itemId": "PillBox5",
+        "x": 17,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 69502
+      },
+      {
+        "id": "cmd-1796127887728-60",
+        "itemId": "PillBox5",
+        "x": 19,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 82702
+      },
+      {
+        "id": "cmd-1796127887728-61",
+        "itemId": "PillBox5",
+        "x": 21,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 95602
+      }
+    ],
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA completion leaves returned picker open",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA invalid site keeps picker hidden and selection armed",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA Back cancels armed placement without reopening picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA direct Build close/reopen cycle 1",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA direct Build close/reopen cycle 2",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA single placement automatically returns picker",
+    "passed": true,
+    "details": {
+      "id": "cmd-1796128032405-289",
+      "itemId": "PillBox1",
+      "x": 10,
+      "y": 18,
+      "workers": [
+        160027,
+        160017,
+        160029,
+        160031
+      ],
+      "automatic": false,
+      "status": "working",
+      "created": 192602,
+      "attempts": {
+        "160017": 1,
+        "160027": 1,
+        "160029": 1,
+        "160031": 1
+      },
+      "issued": {
+        "160017": 192602,
+        "160027": 192602,
+        "160029": 192602,
+        "160031": 192602
+      },
+      "parentId": 0,
+      "targetModules": 0,
+      "reason": "",
+      "buildSession": "build-1796128024951-276",
+      "originalWorkers": [
+        160017,
+        160027,
+        160029,
+        160031
+      ],
+      "recoveryGroup": "[\"build-1796128024951-276\",[160017,160027,160029,160031]]"
+    },
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA normal single native construction completes after line",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA compact exact category scroll restored after accepted placement",
+    "passed": true,
+    "details": {
+      "before": 424,
+      "after": 424
+    },
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA compact menu stays in viewport",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA compact normal native construction completes",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers existing normal constructors retained",
+    "passed": true,
+    "details": [
+      {
+        "id": 160007,
+        "x": 34,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160005,
+        "x": 32,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160003,
+        "x": 30,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160001,
+        "x": 28,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      }
+    ],
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers physical item selection hides picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers normal physical line accepts three spaced sites",
+    "passed": true,
+    "details": {
+      "token": 1,
+      "itemId": "PillBox1",
+      "start": {
+        "x": 34,
+        "y": 61
+      },
+      "end": {
+        "x": 38,
+        "y": 61
+      },
+      "points": [
+        {
+          "x": 34,
+          "y": 61,
+          "validation": "valid"
+        },
+        {
+          "x": 36,
+          "y": 61,
+          "validation": "valid"
+        },
+        {
+          "x": 38,
+          "y": 61,
+          "validation": "valid"
+        }
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "pending": 0,
+      "limited": false,
+      "power": 300,
+      "released": true,
+      "accepted": 3,
+      "rejected": 0,
+      "skipped": 0,
+      "workerIds": [
+        160001,
+        160003,
+        160005,
+        160007
+      ]
+    },
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers automatic picker return preserves native truck group",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers three real native structures complete",
+    "passed": true,
+    "details": [
+      {
+        "id": "cmd-1796128425201-46",
+        "itemId": "PillBox1",
+        "x": 34,
+        "y": 61,
+        "workers": [
+          160007,
+          160005,
+          160003,
+          160001
+        ],
+        "gameTime": 36202
+      },
+      {
+        "id": "cmd-1796128425201-47",
+        "itemId": "PillBox1",
+        "x": 36,
+        "y": 61,
+        "workers": [
+          160007,
+          160005,
+          160003,
+          160001
+        ],
+        "gameTime": 52402
+      },
+      {
+        "id": "cmd-1796128425202-48",
+        "itemId": "PillBox1",
+        "x": 38,
+        "y": 61,
+        "workers": [
+          160007,
+          160005,
+          160003,
+          160001
+        ],
+        "gameTime": 65602
+      }
+    ],
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers physical wheel Build close/reopen 1",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers physical wheel Build close/reopen 2",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "Towers battlefield input restored after Android Back",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "26abfcdf4eec6e1242b1ee83f0738217303c2a93314905361199159421c01ece"
+  },
+  {
+    "check": "FFA four existing native trucks selected",
+    "passed": true,
+    "details": [
+      160017,
+      160027,
+      160029,
+      160031
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA selecting item hides picker and arms placement",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA exact running script receives model reservation and line queue fix",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA projected endpoints match actual native terrain tiles",
+    "passed": true,
+    "details": {
+      "start": {
+        "x": 740.2617666544243,
+        "y": 422.44748373250997,
+        "pick": {
+          "x": 17,
+          "y": 18,
+          "worldX": 2240,
+          "worldY": 2368,
+          "height": 0
+        }
+      },
+      "end": {
+        "x": 940.6806383543817,
+        "y": 422.44748373250997,
+        "pick": {
+          "x": 21,
+          "y": 18,
+          "worldX": 2752.0000000000005,
+          "worldY": 2368,
+          "height": 0
+        }
+      }
+    },
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA line start native preview reachable and clear",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA physical line uses native model spacing and accepts all three sites",
+    "passed": true,
+    "details": {
+      "token": 1,
+      "itemId": "PillBox5",
+      "start": {
+        "x": 17,
+        "y": 18
+      },
+      "end": {
+        "x": 21,
+        "y": 18
+      },
+      "points": [
+        {
+          "x": 17,
+          "y": 18,
+          "validation": "valid"
+        },
+        {
+          "x": 19,
+          "y": 18,
+          "validation": "valid"
+        },
+        {
+          "x": 21,
+          "y": 18,
+          "validation": "valid"
+        }
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "pending": 0,
+      "limited": false,
+      "power": 300,
+      "released": true,
+      "accepted": 3,
+      "rejected": 0,
+      "skipped": 0,
+      "workerIds": [
+        160017,
+        160027,
+        160029,
+        160031
+      ]
+    },
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA accepted line automatically restores picker and exact truck group",
+    "passed": true,
+    "details": [
+      160017,
+      160027,
+      160029,
+      160031
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA category scroll survives hide and automatic return",
+    "passed": true,
+    "details": 380,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA open picker disarms terrain placement",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA returned picker retains selected card in view",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA all three normal native structures complete without idle blocked head",
+    "passed": true,
+    "details": [
+      {
+        "id": "cmd-1796128900565-34",
+        "itemId": "PillBox5",
+        "x": 17,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 35902
+      },
+      {
+        "id": "cmd-1796128900565-35",
+        "itemId": "PillBox5",
+        "x": 19,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 50602
+      },
+      {
+        "id": "cmd-1796128900565-36",
+        "itemId": "PillBox5",
+        "x": 21,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 64102
+      }
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA completion leaves returned picker open",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA occupied terrain tap receives a genuine native rejection",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA invalid site keeps picker hidden and selection armed",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA Back cancels armed placement without reopening picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA direct Build close/reopen cycle 1",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA direct Build close/reopen cycle 2",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA single placement automatically returns picker",
+    "passed": true,
+    "details": {
+      "id": "cmd-1796129075095-321",
+      "itemId": "PillBox1",
+      "x": 10,
+      "y": 18,
+      "workers": [
+        160017,
+        160027,
+        160029,
+        160031
+      ],
+      "automatic": false,
+      "status": "working",
+      "created": 184202,
+      "attempts": {
+        "160017": 1,
+        "160027": 1,
+        "160029": 1,
+        "160031": 1
+      },
+      "issued": {
+        "160017": 184202,
+        "160027": 184202,
+        "160029": 184202,
+        "160031": 184202
+      },
+      "parentId": 0,
+      "targetModules": 0,
+      "reason": "",
+      "buildSession": "build-1796129068466-307",
+      "originalWorkers": [
+        160017,
+        160027,
+        160029,
+        160031
+      ],
+      "recoveryGroup": "[\"build-1796129068466-307\",[160017,160027,160029,160031]]"
+    },
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA normal single native construction completes after line",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA compact exact category scroll restored after accepted placement",
+    "passed": true,
+    "details": {
+      "before": 424,
+      "after": 424
+    },
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA compact menu stays in viewport",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA compact normal native construction completes",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA normal native constructors remain selectable after menu returns",
+    "passed": true,
+    "details": [
+      160031,
+      160029,
+      160027,
+      160017
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA physical ground tap reaches native MOVE after Build returns",
+    "passed": true,
+    "details": [
+      {
+        "id": 160031,
+        "x": 11,
+        "y": 18,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160029,
+        "x": 11,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160027,
+        "x": 11,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160017,
+        "x": 12,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      }
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA constructors physically move after placement and Back",
+    "passed": true,
+    "details": [
+      {
+        "id": 160031,
+        "x": 10,
+        "y": 19,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160029,
+        "x": 10,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160027,
+        "x": 10,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160017,
+        "x": 11,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      }
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA physical Stop reaches the selected native trucks",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "FFA battle input is visible and released",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "Towers existing normal constructors retained",
+    "passed": false,
+    "details": [
+      {
+        "id": 160007,
+        "x": 34,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160005,
+        "x": 32,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160003,
+        "x": 30,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160001,
+        "x": 28,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      }
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick per-card Info retains correct native identity",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick physical selection hides whole picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick actual visible native ground available",
+    "passed": true,
+    "details": [
+      {
+        "screen": {
+          "x": 636,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 28,
+          "y": 58
+        },
+        "height": 128
+      },
+      {
+        "screen": {
+          "x": 676,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 29,
+          "y": 58
+        },
+        "height": 128
+      },
+      {
+        "screen": {
+          "x": 716,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 30,
+          "y": 58
+        },
+        "height": 128
+      }
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick native placement consumes exactly one quota",
+    "passed": true,
+    "details": {
+      "item": "GuardTower1",
+      "before": 2,
+      "after": 1,
+      "point": {
+        "screen": {
+          "x": 636,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 28,
+          "y": 58
+        },
+        "height": 128
+      },
+      "message": "Heavy Machinegun Guard Tower placed."
+    },
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick successful native placement automatically reopens picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick occupied site retains armed selection and native stock",
+    "passed": true,
+    "details": "Choose open, buildable ground.",
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick Android Back cancels placement without a late picker return",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick physical wheel returns to Build after cancellation",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick physical scrolling does not select or hide an item",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick second real quota placement returns picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "quick exhausted defence keeps picker open for another choice",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze per-card Info retains correct native identity",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze physical selection hides whole picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze actual visible native ground available",
+    "passed": true,
+    "details": [
+      {
+        "screen": {
+          "x": 680.52,
+          "y": 277.68
+        },
+        "tile": {
+          "x": 46,
+          "y": 340
+        },
+        "height": 123
+      },
+      {
+        "screen": {
+          "x": 720.52,
+          "y": 277.68
+        },
+        "tile": {
+          "x": 46,
+          "y": 340
+        },
+        "height": 122.99999999999999
+      },
+      {
+        "screen": {
+          "x": 760.52,
+          "y": 277.68
+        },
+        "tile": {
+          "x": 45,
+          "y": 340
+        },
+        "height": 123.00000000000001
+      }
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze native placement consumes exactly one quota",
+    "passed": true,
+    "details": {
+      "item": "GuardTower1",
+      "before": 0,
+      "after": 1,
+      "point": {
+        "screen": {
+          "x": 840.52,
+          "y": 277.68
+        },
+        "tile": {
+          "x": 44,
+          "y": 340
+        },
+        "height": 123.00000000000001
+      },
+      "message": "Heavy Machinegun Guard Tower placed at 50, 340."
+    },
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze successful native placement automatically reopens picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze occupied site retains armed selection and native stock",
+    "passed": false,
+    "details": "Heavy Machinegun Guard Tower placed at 50, 331.",
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze per-card Info retains correct native identity",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze physical selection hides whole picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze actual visible native ground available",
+    "passed": true,
+    "details": [
+      {
+        "screen": {
+          "x": 680.52,
+          "y": 277.68
+        },
+        "tile": {
+          "x": 47,
+          "y": 275
+        },
+        "height": 123.96750526064666
+      },
+      {
+        "screen": {
+          "x": 720.52,
+          "y": 277.68
+        },
+        "tile": {
+          "x": 48,
+          "y": 275
+        },
+        "height": 124
+      },
+      {
+        "screen": {
+          "x": 760.52,
+          "y": 277.68
+        },
+        "tile": {
+          "x": 50,
+          "y": 275
+        },
+        "height": 124.00000000000001
+      }
+    ],
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze native rejection retains armed selection and quota",
+    "passed": true,
+    "details": "Wave cleared. Two fresh builds per structure for the next wave.",
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze Android Back cancels placement without a late picker return",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze physical wheel returns to Build after cancellation",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "maze real convoy movement resumes after Build and Back",
+    "passed": true,
+    "details": {
+      "before": [
+        {
+          "id": 160001,
+          "tile": [
+            47,
+            333
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        },
+        {
+          "id": 160003,
+          "tile": [
+            46,
+            337
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        },
+        {
+          "id": 160005,
+          "tile": [
+            48,
+            341
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        },
+        {
+          "id": 160007,
+          "tile": [
+            47,
+            345
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        }
+      ],
+      "after": [
+        {
+          "id": 160001,
+          "tile": [
+            112,
+            280
+          ],
+          "health": 59,
+          "order": 2,
+          "next": 2
+        },
+        {
+          "id": 160003,
+          "tile": [
+            113,
+            278
+          ],
+          "health": 21,
+          "order": 2,
+          "next": 2
+        },
+        {
+          "id": 160005,
+          "tile": [
+            114,
+            280
+          ],
+          "health": 81,
+          "order": 2,
+          "next": 2
+        },
+        {
+          "id": 160007,
+          "tile": [
+            117,
+            279
+          ],
+          "health": 80,
+          "order": 2,
+          "next": 2
+        }
+      ]
+    },
+    "apkSHA256": "3a53ea8a0f407594212d31c08457908d8d1b35dbb6a7e787031b3d37d9bc8c8d"
+  },
+  {
+    "check": "Towers existing normal constructors retained",
+    "passed": true,
+    "details": [
+      {
+        "id": 160007,
+        "x": 34,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160005,
+        "x": 32,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160003,
+        "x": 30,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160001,
+        "x": 28,
+        "y": 64,
+        "z": 1,
+        "selected": true,
+        "order": 0,
+        "action": 0,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      }
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Towers physical item selection hides picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Towers normal physical line accepts three spaced sites",
+    "passed": true,
+    "details": {
+      "token": 1,
+      "itemId": "PillBox1",
+      "start": {
+        "x": 34,
+        "y": 61
+      },
+      "end": {
+        "x": 38,
+        "y": 61
+      },
+      "points": [
+        {
+          "x": 34,
+          "y": 61,
+          "validation": "valid"
+        },
+        {
+          "x": 36,
+          "y": 61,
+          "validation": "valid"
+        },
+        {
+          "x": 38,
+          "y": 61,
+          "validation": "valid"
+        }
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "pending": 0,
+      "limited": false,
+      "power": 300,
+      "released": true,
+      "accepted": 3,
+      "rejected": 0,
+      "skipped": 0,
+      "workerIds": [
+        160001,
+        160003,
+        160005,
+        160007
+      ]
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Towers automatic picker return preserves native truck group",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Towers three real native structures complete",
+    "passed": true,
+    "details": [
+      {
+        "id": "cmd-1796130255964-55",
+        "itemId": "PillBox1",
+        "x": 34,
+        "y": 61,
+        "workers": [
+          160007,
+          160005,
+          160003,
+          160001
+        ],
+        "gameTime": 37102
+      },
+      {
+        "id": "cmd-1796130255964-56",
+        "itemId": "PillBox1",
+        "x": 36,
+        "y": 61,
+        "workers": [
+          160007,
+          160005,
+          160003,
+          160001
+        ],
+        "gameTime": 50302
+      },
+      {
+        "id": "cmd-1796130255964-57",
+        "itemId": "PillBox1",
+        "x": 38,
+        "y": 61,
+        "workers": [
+          160007,
+          160005,
+          160003,
+          160001
+        ],
+        "gameTime": 63802
+      }
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Towers physical wheel Build close/reopen 1",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Towers physical wheel Build close/reopen 2",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Towers battlefield input restored after Android Back",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA four existing native trucks selected",
+    "passed": true,
+    "details": [
+      160017,
+      160027,
+      160029,
+      160031
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA selecting item hides picker and arms placement",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA exact running script receives model reservation and line queue fix",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA projected endpoints match actual native terrain tiles",
+    "passed": true,
+    "details": {
+      "start": {
+        "x": 740.2617666544243,
+        "y": 422.44748373250997,
+        "pick": {
+          "x": 17,
+          "y": 18,
+          "worldX": 2240,
+          "worldY": 2368,
+          "height": 0
+        }
+      },
+      "end": {
+        "x": 940.6806383543817,
+        "y": 422.44748373250997,
+        "pick": {
+          "x": 21,
+          "y": 18,
+          "worldX": 2752.0000000000005,
+          "worldY": 2368,
+          "height": 0
+        }
+      }
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA line start native preview reachable and clear",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA physical line uses native model spacing and accepts all three sites",
+    "passed": true,
+    "details": {
+      "token": 1,
+      "itemId": "PillBox5",
+      "start": {
+        "x": 17,
+        "y": 18
+      },
+      "end": {
+        "x": 21,
+        "y": 18
+      },
+      "points": [
+        {
+          "x": 17,
+          "y": 18,
+          "validation": "valid"
+        },
+        {
+          "x": 19,
+          "y": 18,
+          "validation": "valid"
+        },
+        {
+          "x": 21,
+          "y": 18,
+          "validation": "valid"
+        }
+      ],
+      "valid": 3,
+      "invalid": 0,
+      "pending": 0,
+      "limited": false,
+      "power": 300,
+      "released": true,
+      "accepted": 3,
+      "rejected": 0,
+      "skipped": 0,
+      "workerIds": [
+        160017,
+        160027,
+        160029,
+        160031
+      ]
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA accepted line automatically restores picker and exact truck group",
+    "passed": true,
+    "details": [
+      160017,
+      160027,
+      160029,
+      160031
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA category scroll survives hide and automatic return",
+    "passed": true,
+    "details": 380,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA open picker disarms terrain placement",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA all three normal native structures complete without idle blocked head",
+    "passed": true,
+    "details": [
+      {
+        "id": "cmd-1796130505905-55",
+        "itemId": "PillBox5",
+        "x": 17,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 32002
+      },
+      {
+        "id": "cmd-1796130505905-56",
+        "itemId": "PillBox5",
+        "x": 19,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 44602
+      },
+      {
+        "id": "cmd-1796130505905-57",
+        "itemId": "PillBox5",
+        "x": 21,
+        "y": 18,
+        "workers": [
+          160027,
+          160017,
+          160031,
+          160029
+        ],
+        "gameTime": 57502
+      }
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA completion leaves returned picker open",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA occupied terrain tap receives a genuine native rejection",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA invalid site keeps picker hidden and selection armed",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA Back cancels armed placement without reopening picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA direct Build close/reopen cycle 1",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA direct Build close/reopen cycle 2",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA single placement automatically returns picker",
+    "passed": true,
+    "details": {
+      "id": "cmd-1796130596206-210",
+      "itemId": "PillBox1",
+      "x": 10,
+      "y": 18,
+      "workers": [
+        160017,
+        160027,
+        160031,
+        160029
+      ],
+      "automatic": false,
+      "status": "working",
+      "created": 91602,
+      "attempts": {
+        "160017": 1,
+        "160027": 1,
+        "160029": 1,
+        "160031": 1
+      },
+      "issued": {
+        "160017": 91602,
+        "160027": 91602,
+        "160029": 91602,
+        "160031": 91602
+      },
+      "parentId": 0,
+      "targetModules": 0,
+      "reason": "",
+      "buildSession": "build-1796130588606-184",
+      "originalWorkers": [
+        160017,
+        160027,
+        160029,
+        160031
+      ],
+      "recoveryGroup": "[\"build-1796130588606-184\",[160017,160027,160029,160031]]"
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA normal single native construction completes after line",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA compact exact category scroll restored after accepted placement",
+    "passed": true,
+    "details": {
+      "before": 424,
+      "after": 424
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA compact menu stays in viewport",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA compact normal native construction completes",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA live pending constructor handoff leaves picker visible",
+    "passed": true,
+    "details": {
+      "open": true,
+      "pending": "PillBox1",
+      "selecting": true,
+      "group": [
+        160017,
+        160027,
+        160029,
+        160031
+      ]
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA live pending handoff arms only confirmed native constructor IDs",
+    "passed": true,
+    "details": [
+      160017,
+      160027,
+      160029,
+      160031
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA normal native constructors remain selectable after menu returns",
+    "passed": true,
+    "details": [
+      160031,
+      160029,
+      160027,
+      160017
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA physical ground tap reaches native MOVE after Build returns",
+    "passed": true,
+    "details": [
+      {
+        "id": 160031,
+        "x": 11,
+        "y": 18,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160029,
+        "x": 10,
+        "y": 19,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160027,
+        "x": 11,
+        "y": 18,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160017,
+        "x": 10,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      }
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA constructors physically move after placement and Back",
+    "passed": true,
+    "details": [
+      {
+        "id": 160031,
+        "x": 10,
+        "y": 19,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160029,
+        "x": 9,
+        "y": 19,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160027,
+        "x": 11,
+        "y": 19,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      },
+      {
+        "id": 160017,
+        "x": 10,
+        "y": 17,
+        "z": 0,
+        "selected": true,
+        "order": 2,
+        "action": 1,
+        "rate": 9,
+        "building": false,
+        "queued": 0
+      }
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA physical Stop reaches the selected native trucks",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "FFA battle input is visible and released",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick per-card Info retains correct native identity",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick physical selection hides whole picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick actual visible native ground available",
+    "passed": true,
+    "details": [
+      {
+        "screen": {
+          "x": 636,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 28,
+          "y": 58
+        },
+        "height": 128
+      },
+      {
+        "screen": {
+          "x": 676,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 29,
+          "y": 58
+        },
+        "height": 128
+      },
+      {
+        "screen": {
+          "x": 716,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 30,
+          "y": 58
+        },
+        "height": 128
+      }
+    ],
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick native placement consumes exactly one quota",
+    "passed": true,
+    "details": {
+      "item": "GuardTower1",
+      "before": 2,
+      "after": 1,
+      "point": {
+        "screen": {
+          "x": 636,
+          "y": 257.92
+        },
+        "tile": {
+          "x": 28,
+          "y": 58
+        },
+        "height": 128
+      },
+      "message": "Heavy Machinegun Guard Tower placed."
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick successful native placement automatically reopens picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick occupied-site fixture still targets the actual native tile",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick occupied site retains armed selection and native stock",
+    "passed": true,
+    "details": "Choose open, buildable ground.",
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick Android Back cancels placement without a late picker return",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick physical wheel returns to Build after cancellation",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick physical scrolling does not select or hide an item",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick second real quota placement returns picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "quick exhausted defence keeps picker open for another choice",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final physical selection hides picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final fixture uses live native positions and reachable visible ground",
+    "passed": true,
+    "details": {
+      "convoy": [
+        {
+          "id": 160001,
+          "tile": [
+            47,
+            347
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        },
+        {
+          "id": 160003,
+          "tile": [
+            46,
+            352
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        },
+        {
+          "id": 160005,
+          "tile": [
+            48,
+            356
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        },
+        {
+          "id": 160007,
+          "tile": [
+            47,
+            360
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        }
+      ],
+      "points": [
+        {
+          "x": 50,
+          "y": 343,
+          "screen": {
+            "x": 492.00367290010723,
+            "y": 401.3994937951893
+          }
+        },
+        {
+          "x": 50,
+          "y": 349,
+          "screen": {
+            "x": 526.0169197786037,
+            "y": 297.957043452831
+          }
+        },
+        {
+          "x": 50,
+          "y": 341,
+          "screen": {
+            "x": 475.75236165196293,
+            "y": 450.82363324266976
+          }
+        },
+        {
+          "x": 50,
+          "y": 351,
+          "screen": {
+            "x": 534.1676157609853,
+            "y": 273.1688199872783
+          }
+        }
+      ]
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final native placement consumes one real quota and returns picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final invalid site retains armed selection and real stock",
+    "passed": true,
+    "details": "Choose clear ground with enough room for the building.",
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final Back cancels armed placement",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final physical Build reopening works",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final finger scroll does not arm a card or hide picker",
+    "passed": true,
+    "details": null,
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "maze final real convoy movement continues after menu and Back",
+    "passed": true,
+    "details": {
+      "before": [
+        {
+          "id": 160001,
+          "tile": [
+            47,
+            347
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        },
+        {
+          "id": 160003,
+          "tile": [
+            46,
+            352
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        },
+        {
+          "id": 160005,
+          "tile": [
+            48,
+            356
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        },
+        {
+          "id": 160007,
+          "tile": [
+            47,
+            360
+          ],
+          "health": 100,
+          "order": 25,
+          "next": 1
+        }
+      ],
+      "after": [
+        {
+          "id": 160001,
+          "tile": [
+            47,
+            327
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        },
+        {
+          "id": 160003,
+          "tile": [
+            46,
+            332
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        },
+        {
+          "id": 160005,
+          "tile": [
+            48,
+            336
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        },
+        {
+          "id": 160007,
+          "tile": [
+            47,
+            340
+          ],
+          "health": 100,
+          "order": 2,
+          "next": 1
+        }
+      ]
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  },
+  {
+    "check": "Final exact installed APK and retained nine-file cache match",
+    "passed": true,
+    "details": {
+      "sha256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72",
+      "cacheFiles": 9
+    },
+    "apkSHA256": "46f1961fc353b06382f23a40a9153d545a77b38bcda97a3fb21927a5ee8d0b72"
+  }
+]

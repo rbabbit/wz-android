@@ -138,19 +138,20 @@
   function resumeCombatSelection(reason){if(!reason||combatOverride===reason)combatOverride='';refreshCombatLock();return !combatOverride;}
   function resetCombatMode(){cancelGuardedCombatStop('combat-mode-reset');combatLock=false;combatOverride='';combatOffPending=false;combatOffNonces.clear();combatIntent=null;refreshCombatLock(true);}
   async function nativeSelectVisibleTrucks(options={}){
-    holdCombatSelection('constructors');
+    const selectionHold=options.combatKind?'combat-group':'constructors';
+    holdCombatSelection(selectionHold);
     const native=window.PcMultiplayerNative,context=combatContext,activation=combatActivation,requested=combatLock;
     const token=generation,manual=manualSelectionRevision,gesture=combatGestureSerial,started=performance.now();
     const timeout=Math.min(2500,Math.max(1,Number(options.timeout)||2500));
     const active=()=>options.current?.()!==false&&worldReady()&&ordersAllowed()&&!combatPageHidden&&!document.hidden
       &&native===window.PcMultiplayerNative&&context===combatContext&&activation===combatActivation&&requested===combatLock
-      &&token===generation&&manual===manualSelectionRevision&&gesture===combatGestureSerial&&combatOverride==='constructors';
+      &&token===generation&&manual===manualSelectionRevision&&gesture===combatGestureSerial&&combatOverride===selectionHold;
     while(performance.now()-started<timeout){
       refreshCombatLock();if(!active()||!context)return {ok:false,reason:'selection-cancelled'};
       const ack=native?.state?.combatLock,intent=native?.combatLockIntent;
       if(ack?.context===context&&ack.activation===activation&&ack.requestNonce===intent?.nonce&&ack.requestedSuspended===true&&ack.suspended===true){
         const dispatchCurrent=()=>active()&&performance.now()-started<timeout;
-        const reply=await native.command('select-visible-trucks',{},dispatchCurrent,Math.max(1,timeout-(performance.now()-started)));
+        const reply=await native.command(options.combatKind?'select-combat-'+options.combatKind:'select-visible-trucks',{},dispatchCurrent,Math.max(1,timeout-(performance.now()-started)));
         if(!active())return {ok:false,reason:'selection-cancelled'};
         const ids=reply?.selectedIds;
         if(reply?.ok!==true||!Array.isArray(ids)||!ids.every(id=>Number.isInteger(id)&&id>0)||new Set(ids).size!==ids.length)
@@ -592,6 +593,7 @@
     nativePressKey:(value,code,number,shift=false)=>enqueue({kind:'key',value,code,number,shift}),
     isBattlefieldPoint:(x,y)=>hit(x,y)==='world',setHeaderMenuState,prepareHeaderMenu,closeHelp,
     cancelFacilityNavigation:()=>{},activateFooterBuild:()=>ordersAllowed()&&prepareHeaderMenu('commands')&&window.__warzoneCommands?.toggle('build'),
+    selectCombatGroup:kind=>{if(!['tanks','borgs'].includes(kind))return Promise.resolve({ok:false});releaseAll();resetCombatMode();return nativeSelectVisibleTrucks({combatKind:kind}).finally(()=>resumeCombatSelection('combat-group'));},
     selectAllCombat:()=>command('combat'),selectAllUnits:()=>command('all-units'),selectAllVtols:()=>{releaseAll();resetCombatMode();holdCombatSelection('vtols');return command('all-vtols');},selectAllTrucks:()=>command('trucks'),
     stopSelected:()=>command('stop'),jumpToBase:()=>command('base'),
     toggleCombatLock,

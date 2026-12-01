@@ -1,0 +1,11 @@
+# Research UI — local test 0.99.152
+
+Research rows use the current native category, upgrade step/count and selected laboratory research rate. The two detail lines follow Warzone's original tooltip calculation: category/stage and Cost with remaining work divided by that lab's actual rate. Categories absent in the engine stay absent; no guessed name-based category is displayed.
+
+The compact Command Wheel Research, Manufacturing and Build controls omit oversized headings. Their close chevrons live in their real controls rows. Research has a large right-side Start action, selected lab/topic and existing native queues. Each research row has its own independent circled i at the far right. The offline information panel reads the existing bundled guide's mode-specific effects, AND prerequisites and follow-on topics. Missing guide entries say they are unavailable. The guide describes bundled base data; live mission/mod rules remain authoritative.
+
+Laboratory previews are rendered from the actual current player's A0ResearchFacility through native displayStructureButton. The existing single native preview mailbox/cache also serves unit previews. The research-details mailbox is read-only. All five151 link recipes are retained, replacing only component objects; steering, selection, production, transport, Campaign stock-size behavior and other gameplay objects are retained. External game-data payloads and signed manifest are unchanged. This is a small update that reuses retained data.
+
+Build with tools/build-research-152.py under the retained WSL caches, tools/integrate-research-152.py and tools/build-research-apk-152.py. No publication is authorized. Previous artifacts, source and prepared states remain preserved. Candidate and observed verification results are recorded in work/research-152.
+
+Manufacturing keeps its compact close control outside the continuously replaced production subtree, so live updates cannot replace the button during a tap. Candidate r7 supersedes earlier152 candidates. Original UI and Duel retain their separate legacy Research renderers/manual assignment layouts. The observed test record distinguishes native/Research checks on r4 (identical native assets and research code) from the r5 close-control/multiplayer checks and the r7 focused preservation check.

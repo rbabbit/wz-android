@@ -39,11 +39,14 @@
   const slot=panel.querySelector('#wt-intelligence-preview'),cover=slot.querySelector('.wt-intel-preview-cover');
   const copy=panel.querySelector('#wt-intelligence-copy'),status=panel.querySelector('#wt-intelligence-status');
   const quickDetails = id => id.startsWith('R-QuickIntel-') && window.QuickTowers?.intelligenceDetails(id);
+  let quickModelButton=null,quickModel=null;
   if(quick){
     panel.classList.add('wt-intel-single-report');
     panel.setAttribute('aria-label',escort ? 'Maze Escort defence report' : 'Quick Game defence report');
     panel.querySelector('.wt-intel-history').hidden=true;
     panel.querySelector('#wt-intelligence-count').hidden=true;
+    quickModelButton=button('',{class:'wt-intel-building-model','aria-label':'Building preview'});
+    quickModel=doc.createElement('span');quickModel.className='wt-building-preview';quickModelButton.append(quickModel);cover.append(quickModelButton);
   }
   function setImage(image,topic) {
     if(quick){
@@ -120,8 +123,13 @@
   }
   function renderDetails(topic) {
     title.textContent=topic?.name||(quick?'Defence reports':'Research reports');cover.hidden=false;slot.classList.remove('preview-ready');panel.classList.remove('has-native-preview');
-    const image=cover.querySelector('img');image.hidden=!topic;
-    if(topic)setImage(image,topic);
+    const image=cover.querySelector(':scope>img');image.hidden=!topic||quick;
+    if(topic&&!quick)setImage(image,topic);
+    if(quick){
+      quickModelButton.hidden=!topic;
+      if(topic){quickModel.dataset.wzUnitPreview=JSON.stringify({structure:topic.id.slice('R-QuickIntel-'.length)});quickModelButton.setAttribute('aria-label',topic.name+' preview');}
+      else delete quickModel.dataset.wzUnitPreview;
+    }
     copy.replaceChildren();
     if(!topic){const p=doc.createElement('p');p.textContent=quick?'Choose a defence to see its report.':'Choose a completed research item to read its report.';copy.append(p);return;}
     const paragraphs=Array.isArray(topic.description)?topic.description.filter(t=>typeof t==='string'&&t.trim()):[];
@@ -154,6 +162,9 @@
     return rect;
   }
   async function layoutPreview() {
+    // Tiered Build reports reuse the already-rendered native stat picture.
+    // Their text/audio still comes from the native Intelligence request.
+    if(quick)return;
     if(!state.open||state.closing||!state.selected?.hasModel)return;
     const serial=state.serial,selection=state.selection,rect=nativeRect();
     if(!rect)return;
@@ -308,7 +319,7 @@
   scrim.addEventListener('click',()=>void close());
   slot.addEventListener('click',()=>{
     if(!state.open||!state.selectedId)return;
-    if(quick){state.rectKey='';scheduleLayout();}
+    if(quick)window.WarzoneUnitPreviews?.refresh?.();
     else void choose(state.selectedId);
   });
   panel.querySelector('input').addEventListener('input',event=>{state.query=event.target.value.trim().toLowerCase();renderList();});
@@ -399,7 +410,7 @@
         if(state.lastClock!==null&&clock<state.lastClock){state.history=[];void close();return;}
         state.lastClock=clock;
       }
-      if(state.open&&state.selected?.hasModel&&!value.preview?.active){cover.hidden=false;slot.classList.remove('preview-ready');panel.classList.remove('has-native-preview');state.rectKey='';scheduleLayout();}
+      if(!quick&&state.open&&state.selected?.hasModel&&!value.preview?.active){cover.hidden=false;slot.classList.remove('preview-ready');panel.classList.remove('has-native-preview');state.rectKey='';scheduleLayout();}
       // Missed completion notifications must not leave a permanently stale list.
       // A single coalesced request every 1.8s also stays within the native lease.
       if(!quick&&state.open&&performance.now()-state.lastRefresh>=1800)void refresh();

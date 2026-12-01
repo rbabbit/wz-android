@@ -829,13 +829,14 @@
     try {
       const fs=pending.module.FS,path='/tmp/warzone-constructor-selection-v90.json';
       const current=JSON.parse(fs.readFile(path,{encoding:'utf8'}));
-      if(current.nonce!==pending.request.nonce||current.action!=='select-visible-trucks')return;
+      if(current.nonce!==pending.request.nonce||!['select-visible-trucks','select-combat-tanks','select-combat-borgs'].includes(current.action))return;
       fs.writeFile(path+'.tmp',JSON.stringify({...pending.request,nonce:pending.request.nonce+'-cancel',action:'cancel'}),{encoding:'utf8'});
       fs.rename(path+'.tmp',path);
     } catch (_) {}
   }
   async function nativeSelectVisibleTrucks(options = {}) {
-    holdCombatSelection('constructors');
+    const selectionHold=options.combatKind?'combat-group':'constructors';
+    holdCombatSelection(selectionHold);
     const current = window.LaunchedModule || window.Module, session = window.__towersHtml?.session;
     const context = combatWorld?.context, activation = combatActivation, requested = state.combatLock;
     const order = combatOrderSerial, manual = state.manualSelectionRevision, started = combatNow();
@@ -843,7 +844,7 @@
     const active = () => !combatFenceDisposed && options.current?.() !== false && state.battleActive && !document.hidden
       && current === (window.LaunchedModule || window.Module) && session === window.__towersHtml?.session
       && context === combatWorld?.context && activation === combatActivation && requested === state.combatLock
-      && order === combatOrderSerial && manual === state.manualSelectionRevision && combatOverride === 'constructors';
+      && order === combatOrderSerial && manual === state.manualSelectionRevision && combatOverride === selectionHold;
     let request = null;
     while (combatNow() - started < timeout) {
       refreshCombatLock();
@@ -853,7 +854,7 @@
           && ack?.context === context && ack.activation === activation && ack.requestNonce === combatIntent?.nonce
           && ack.requestedSuspended === true && ack.suspended === true) {
         request = {nonce:'offline-constructors-'+Date.now()+'-'+(++constructorSelectionSerial),
-          action:'select-visible-trucks', context, activation, combatIntentNonce:ack.requestNonce};
+          action:options.combatKind?'select-combat-'+options.combatKind:'select-visible-trucks', context, activation, combatIntentNonce:ack.requestNonce};
         try {
           current.FS.writeFile('/tmp/warzone-constructor-selection-v90.json.tmp', JSON.stringify(request), {encoding:'utf8'});
           current.FS.rename('/tmp/warzone-constructor-selection-v90.json.tmp', '/tmp/warzone-constructor-selection-v90.json');
@@ -2409,6 +2410,8 @@
     const humanBranch=window.__warzoneDuelConfig?.humanBranch==='rockets'?'Rockets':'Cannon',botBranch=window.__warzoneDuelConfig?.botBranch==='rockets'?'Rockets':'Cannon';
     let help = hudDocument.getElementById("warzone-towers-help");
     const syncHelpSize = () => {
+      const healthButton=help.querySelector('[data-health-bars]');
+      if(healthButton){const on=Boolean(window.WarzoneHealthBars?.always());healthButton.setAttribute('aria-pressed',String(on));healthButton.textContent=(window.WarzoneI18n?.text('Always show health bars')||'Always show health bars')+': '+(window.WarzoneI18n?.text(on?'ON':'OFF')||(on?'ON':'OFF'));}
       if (duel) return;
       const size = Number(hudDocument.documentElement.style.getPropertyValue('--wt-command-scale')) || 1;
       for (const button of help.querySelectorAll('[data-ui-size]')) {
@@ -2551,8 +2554,8 @@
         }
       }
       const settings=hudDocument.createElement('div');settings.className='wt-help-settings';
-      settings.innerHTML='<span>CONTROL SIZE</span>'+[1,1.2,1.4].map((n,i)=>`<button type="button" data-ui-size="${n}">${['STANDARD','LARGE','EXTRA LARGE'][i]}</button>`).join('')+(duel?'<button type="button" data-commanders>COMMANDERS</button>':'');
-      settings.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.uiSize){window.__warzoneCommands.setSize(b.dataset.uiSize);syncHelpSize();}else if(b.hasAttribute('data-commanders')){restoreBattle();window.__warzoneCommands.open('commanders');}});
+      settings.innerHTML='<span>CONTROL SIZE</span>'+[1,1.2,1.4].map((n,i)=>`<button type="button" data-ui-size="${n}">${['STANDARD','LARGE','EXTRA LARGE'][i]}</button>`).join('')+(duel?'<button type="button" data-commanders>COMMANDERS</button>':'')+'<button type="button" data-health-bars aria-pressed="false">Always show health bars: OFF</button>';
+      settings.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-health-bars')){window.WarzoneHealthBars?.setAlways(!window.WarzoneHealthBars.always());syncHelpSize();}else if(b.dataset.uiSize){window.__warzoneCommands.setSize(b.dataset.uiSize);syncHelpSize();}else if(b.hasAttribute('data-commanders')){restoreBattle();window.__warzoneCommands.open('commanders');}});
       help.querySelector('header').after(settings);
       overlay.appendChild(help);
       hudDocument.body.appendChild(overlay);
@@ -3400,6 +3403,7 @@
     faceOpponent,
     selectAllCombat,
     selectAllUnits, selectAllVtols,
+    selectCombatGroup:kind=>{if(!['tanks','borgs'].includes(kind))return Promise.resolve({ok:false});releaseAll(true);resetCombatMode();return nativeSelectVisibleTrucks({combatKind:kind}).finally(()=>resumeCombatSelection('combat-group'));},
     selectAllTrucks,
     toggleCombatLock,
     toggleRepairPolicy, refreshRepairPolicy, resetRepairPolicy, bindTouchCommand, compactToolbar,

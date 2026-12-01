@@ -281,6 +281,20 @@
   if (action !== 'patrol' && action !== 'repair') w.PcMultiplayerControls?.cancelPatrol?.();
   if(['research','manufacturing','queue','build','demolish','intelligence','music','players'].includes(action)){byId('wt-field-centre').hidden=true;byId('wt-field-toggle')?.setAttribute?.('aria-expanded','false');}
   const commands=w.__warzoneCommands,research=w.__blockNightResearch;
+  if(action==='help'){
+   commands?.close?.();research?.close?.();w.__warzoneIntelligence?.close?.();w.WarzoneMapMusic?.closeMenu?.(false);w.PcMultiplayerControls?.releaseAll?.();
+   let overlay=byId('warzone-towers-help-overlay');
+   if(!overlay){
+    overlay=document.createElement('div');overlay.id='warzone-towers-help-overlay';
+    overlay.style.cssText='position:fixed;inset:0;z-index:170;background:#0008';
+    overlay.innerHTML='<section id="warzone-towers-help" role="dialog" aria-modal="true" aria-label="Help & controls" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;max-width:90vw;width:420px;padding:18px;background:#171b1f;color:#f5f5ef;border:1px solid #999;border-radius:8px;font-family:inherit"><header><h2>HELP &amp; CONTROLS</h2></header><div class="wt-help-settings"><button type="button" data-health-bars aria-pressed="false"></button></div><p>Off: show medium and low health alerts for two seconds. On: keep health bars visible.</p><p>Weapon reload indicators remain visible while reloading.</p><button type="button" class="wt-help-close">Back</button></section>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('[data-health-bars]').onclick=()=>{const health=child()?.WarzoneHealthBars;if(health){health.setAlways(!health.always());syncHealth();}};
+    overlay.querySelector('.wt-help-close').onclick=()=>{child()?.__kalaWarzoneTouch?.closeHelp?.();};
+   }
+   const syncHealth=()=>{const button=overlay.querySelector('[data-health-bars]'),on=Boolean(child()?.WarzoneHealthBars?.always());button.setAttribute('aria-pressed',String(on));button.textContent=(window.WarzoneI18n?.text('Always show health bars')||'Always show health bars')+': '+(window.WarzoneI18n?.text(on?'ON':'OFF')||(on?'ON':'OFF'));};
+   syncHealth();overlay.hidden=false;w.__kalaWarzoneTouch?.setHeaderMenuState?.('blocknight-help',true);return true;
+  }
   if(action!=='music')w.WarzoneMapMusic?.closeMenu?.(false);
   if(action!=='intelligence')w.__warzoneIntelligence?.close?.();
   if(action==='music'){

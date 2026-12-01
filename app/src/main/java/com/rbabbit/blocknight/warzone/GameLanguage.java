@@ -82,6 +82,10 @@ final class GameLanguage {
   }
   static final class Bridge {
     Bridge(Context context){initialize(context);}
+    @JavascriptInterface public int unitVisualScale(){return UnitVisualSettings.scale(application);}
+    @JavascriptInterface public int menuItemSize(){return MenuItemSettings.level(application);}
+    @JavascriptInterface public boolean alwaysHealthBars(){return UnitVisualSettings.alwaysHealth(application);}
+    @JavascriptInterface public void setAlwaysHealthBars(boolean value){UnitVisualSettings.setAlwaysHealth(application,value);}
     @JavascriptInterface public String configuration(){synchronized(GameLanguage.class){try{return new JSONObject().put("selection",selection).put("locale",locale).put("initialized",preferences().getBoolean("initialized",false)).toString();}catch(Exception ignored){return "{}";}}}
     @JavascriptInterface public String catalog(String name){synchronized(GameLanguage.class){try{
       if(!supported.contains(name)&&!"index".equals(name)&&!"aliases".equals(name))return "{}";

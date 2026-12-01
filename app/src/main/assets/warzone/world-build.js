@@ -26,6 +26,7 @@
   let ambushArrow, ambushDirection, ambushArrowLabel, ambushPin, ambushPinLabel;
   let ambushMarkerFrame, ambushMarkerNumber, ambushGroundHeight, ambushHeightRetry = 0;
   let escortDefences, escortTier = 0, escortListOpen = true, escortNewTier = 0, escortTierSeen = 1;
+  let placementArmed = false, pickerRevision = 0;
   const escortTierButtons = [], escortStructureButtons = [];
   try {
     const entries = siege || escort ? [] : JSON.parse(localStorage.getItem(saveKey) || '[]');
@@ -62,6 +63,13 @@
       const fs = config.FS;
       if (prepared || !fs?.analyzePath(rules + 'init.js').exists) return;
       if (escort) {
+        // Keep interactive Escort placement on the same native model-clearance check.
+        // Patch the retained command branch only; initial and restored layouts keep their path.
+        const sourcePath = '/data/mp/tests/world-build-rules.js';
+        const placementRules = fs.readFile(sourcePath, {encoding: 'utf8'});
+        const placement = 'const built = worldBuildPlace(command.x, command.y, command.structure);';
+        fs.writeFile(sourcePath, placementRules.replace(placement,
+          "if (!structureCanFit(command.structure, command.x, command.y)) { worldBuildEmit('Choose clear ground with enough room for the building.'); return; }\n        " + placement));
         const staging = '/data/mp/tests/';
         const map = '/data/mp/multiplay/maps/greenhaven-beginner/';
         const source = fs.readFile(staging + 'maze-' + mission + '.json', {encoding: 'utf8'});
@@ -221,6 +229,7 @@
     mapButton = escort ? button('Free camera', () => setEscortCamera(!escortFollowing())) : button('Map view', () => send('map'));
     buildButton = button('Build', () => {
       if (snapshot.mapView) return;
+      if(escort){placementArmed=false; ++pickerRevision;}
       picker.hidden = !picker.hidden;
       buildButton.setAttribute('aria-pressed', String(!picker.hidden));
     });
@@ -592,6 +601,7 @@
       escortTierButtons.push({control, unlock});
     });
     picker.append(wheel, rows);
+    window.WarzoneUnitPreviews?.mountBuildGrid(rows);
     renderEscortStructures();
   }
 
@@ -609,13 +619,15 @@
       row.className = 'defence-row';
       const control = button('', () => {
         selected = item;
+        placementArmed = true; ++pickerRevision; picker.hidden = true;
+        buildButton.setAttribute('aria-pressed','false');
         updateEscortBuildList();
         status.textContent = item.name + ' · Tap open ground to place.';
       });
       control.className = 'defence-build';
-      const image = doc.createElement('img');
-      image.src = '/warzone/' + item.image;
-      image.alt = '';
+      const image = doc.createElement('span');
+      image.className = 'wt-building-preview';
+      image.dataset.wzUnitPreview = JSON.stringify({structure:item.id});
       const text = doc.createElement('span'), name = doc.createElement('b'), count = doc.createElement('small');
       name.textContent = item.name;
       text.append(name, count);
@@ -627,6 +639,7 @@
         }
       });
       info.className = 'defence-info';
+      const infoImage = doc.createElement('img');infoImage.src='/warzone/ui/icons/info.svg';infoImage.alt='';info.replaceChildren(infoImage);
       info.setAttribute('aria-label', 'About ' + item.name);
       row.append(control, info);
       rows.append(row);
@@ -799,18 +812,20 @@
 
   function send(action, payload = {}) {
     const fs = (window.LaunchedModule || window.Module)?.FS;
-    if (!fs || !snapshot || pending && Date.now() - pending.sent < 2500) return;
+    if (!fs || !snapshot || pending && Date.now() - pending.sent < 2500) return false;
     const nonce = String(++serial);
     try {
       fs.writeFile(mailbox + '.tmp', JSON.stringify({nonce, action, ...payload}));
       fs.rename(mailbox + '.tmp', mailbox);
-      pending = {nonce, sent: Date.now()};
-    } catch (_) { status.textContent = 'That order could not reach the engine. Try again.'; }
+      pending = {nonce, sent: Date.now(), action, revision:pickerRevision,
+        before:escort&&action==='place'?snapshot.escort.builds[payload.structure]||0:0,structure:payload.structure};
+      return true;
+    } catch (_) { status.textContent = 'That order could not reach the engine. Try again.'; return false; }
   }
 
   function place(x, y) {
     if (!snapshot) return false;
-    if (picker.hidden || !selected || snapshot.mapView || buildButton.disabled) return true;
+    if ((escort?!placementArmed:picker.hidden) || !selected || snapshot.mapView || buildButton.disabled) return true;
     if (escort) {
       if (!escortListOpen || escortTier >= snapshot.escort.tier || window.__warzoneIntelligence?.isOpen()) return true;
       if ((snapshot.escort.builds[selected.id] || 0) >= snapshot.escort.buildLimit) {
@@ -842,6 +857,11 @@
     if (mapChanged || trialEnded) picker.hidden = value.mapView || trialEnded;
     buildButton.setAttribute('aria-pressed', String(!picker.hidden));
     if (pending?.nonce === value.nonce) {
+      if(escort&&pending.action==='place'&&placementArmed&&pending.revision===pickerRevision
+        &&!value.mapView&&!trialEnded&&(value.escort.builds[pending.structure]||0)>pending.before){
+        placementArmed=false;picker.hidden=false;escortListOpen=true;
+        buildButton.setAttribute('aria-pressed','true');updateEscortBuildList();
+      }
       pending = null;
       if (value.placement && !siege && !escort) {
         const {structure, x, y} = value.placement;
@@ -918,6 +938,7 @@
   function commandWheelAction(key) {
     if (!commandWheelControls()[key]?.enabled) return false;
     if (key === 'build') {
+      placementArmed=false; ++pickerRevision;
       picker.hidden = false;
       escortListOpen = true;
       buildButton.setAttribute('aria-pressed','true');
@@ -932,7 +953,8 @@
     return true;
   }
   function closeCommandWheelBuild() {
-    if (!escort || !picker || picker.hidden) return false;
+    if (!escort || !picker || picker.hidden&&!placementArmed) return false;
+    placementArmed=false; ++pickerRevision;
     picker.hidden = true;
     buildButton.setAttribute('aria-pressed', 'false');
     return true;
@@ -940,5 +962,5 @@
   window.QuickTowers = {accept, place, radarZoom, radarBounds, escort, intelligenceDetails,
     commandWheelControls, commandWheelAction, closeCommandWheelBuild,
     takeCamera: () => { if (escortFollowing()) setEscortCamera(false); },
-    report: () => ({snapshot, startup, startupFailed})};
+    report: () => ({snapshot, startup, startupFailed, placementArmed, selectedStructure:selected?.id})};
 })();

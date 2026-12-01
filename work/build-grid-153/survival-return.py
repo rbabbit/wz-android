@@ -1,0 +1,21 @@
+"""Finish the return checkpoint on the retained normal Survival session."""
+from checks import *
+ready='(()=>{const r=__warzoneCommands.report();return !r.buildOpen&&!r.exitingBuild&&!r.nativeClosing&&!r.sidebarOpening&&!r.selectingTrucks&&!r.headerRequest})()'
+qa.evaluate('void parent.WarzoneCommandWheel.invoke("close")')
+qa.wait('parent.document.documentElement.dataset.cwOpen!=="true"',15)
+qa.evaluate('void __warzoneCommands.selectMode()');qa.wait(ready,25)
+qa.evaluate('__warzoneCommands.open("build")')
+qa.wait('__warzoneCommands.report().buildOpen&&!__warzoneCommands.report().sidebarOpening&&!__warzoneCommands.report().selectingTrucks')
+qa.adb('shell','input','keyevent','4');qa.wait(ready,25)
+save('survival-exit-ready','({commands:__warzoneCommands.report(),wheel:parent.WarzoneCommandWheel.report()})')
+qa.tap('#cw-shortcuts [data-cw=wheel]',True)
+qa.wait('parent.document.documentElement.dataset.cwOpen==="true"',12)
+qa.tap('#cw-sectors [data-cw=build]',True)
+qa.wait('__warzoneCommands.report().buildOpen&&!__warzoneCommands.report().sidebarOpening')
+check('survival Android Back and physical wheel reopening',True)
+qa.capture('final-survival-reopened')
+save('final-survival-native','({snapshot:__warzoneCommands.report().snapshot,previews:WarzoneUnitPreviews.report(),report:__warzoneCommands.report()})')
+qa.tap('#wt-build-sidebar .cw-inline-close',True);qa.wait(ready,25)
+presented_capture('final-survival-battlefield');battlefield_check('final-survival-battlefield')
+path=Q/'FINAL-MODES.json';modes=json.loads(path.read_text());modes['survival']={'scriptPassed':True,'apkSha256':candidate,'fixtureRecovery':'Original grid/scroll checks retained; physical Back/wheel return checked on the same retained session after complete native Build-exit acknowledgement.'};path.write_text(json.dumps(modes,indent=2))
+print('SURVIVAL RETAINED-SESSION RETURN PASSED',flush=True)

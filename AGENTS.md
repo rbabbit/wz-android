@@ -88,6 +88,10 @@ remain outside source, archives, logs and GitHub. No game or Google account setu
 
 
 
+## Stop polling during Warzone delivery
+
+User instruction recorded 2026-12-03. Aim to finish straightforward Warzone changes and deliver the test APK in about 20 minutes, including setup, focused verification and packaging. Reuse the existing build and emulator setup. Wait for completion signals or observable gameplay outcomes. Avoid repeated status queries, rerunning passed checks without a reason, and progress messages that report no change. If a check stalls, inspect the current state once and change approach. If a required check is still blocked near the time limit, state the specific blocker and what remains unverified. Send the tested APK as soon as the required checks pass.
+
 ## Test time limits are ceilings, not targets
 
 User instruction recorded 2026-11-27: A request such as "test max 1 hour" allocates up to that amount of time. It does not require testing for the full hour. Run only the focused checks needed for the requested change and stop as soon as those checks are complete. Do not pad testing, repeat passing checks without a new reason, or keep working merely to consume the allowance. Count test setup and recovery against the limit. If essential verification remains blocked or incomplete at the cap, stop, report exactly what remains unverified, and obtain explicit permission before extending testing. Never treat an unanswered extension request as approval.

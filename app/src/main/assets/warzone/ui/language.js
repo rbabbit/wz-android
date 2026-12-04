@@ -110,10 +110,17 @@
     try {
       const android=window.WarzoneLanguageAndroid||window.parent?.WarzoneLanguageAndroid;
       const selected=Number(android?.unitVisualScale?.());
-      if(Number.isInteger(selected)&&selected>=1&&selected<=5)unitScale=selected;
+      if(Number.isInteger(selected)&&selected>=1&&selected<=3)unitScale=selected;
     } catch (_) {}
     module.FS.mkdirTree('/tmp');
     module.FS.writeFile('/tmp/warzone-unit-visual-scale',String(unitScale));
+    let structureScale=2;
+    try {
+      const android=window.WarzoneLanguageAndroid||window.parent?.WarzoneLanguageAndroid;
+      const selected=Number(android?.structureVisualScale?.());
+      if(Number.isInteger(selected)&&selected>=1&&selected<=3)structureScale=selected;
+    } catch (_) {}
+    module.FS.writeFile('/tmp/warzone-defence-visual-scale',String(structureScale));
     writeHealth();
     const dir=module.WZVAL_configDirPath||(typeof window.wz_js_get_config_dir_path==='function'?window.wz_js_get_config_dir_path():null);if(!dir)return;
     configPath=dir+'/config';let existing='';try{existing=module.FS.readFile(configPath,{encoding:'utf8'});}catch{}

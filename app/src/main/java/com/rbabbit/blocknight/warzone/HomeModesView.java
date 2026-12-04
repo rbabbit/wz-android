@@ -5,6 +5,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,7 +21,7 @@ final class HomeModesView extends FrameLayout {
     private final ImageView background;
     private final ScrollView scroll;
     private final Composition body,footer;
-    private final View[] bodyViews=new View[11],footerViews=new View[5];
+    private final View[] bodyViews=new View[HomeLayout087.STATUS+1],footerViews=new View[5];
     private final Button campaign,settings;
     private final TextView status;
     private final HomeArt087 art;
@@ -44,19 +45,34 @@ final class HomeModesView extends FrameLayout {
         scroll=new ScrollView(context);scroll.setFillViewport(true);
         scroll.setClipToPadding(true);scroll.setFocusable(false);
         scroll.setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setScrollbarFadingEnabled(false);
+        int scrollbarWidth=Math.max(2,Math.round(3*density));
+        scroll.setScrollBarSize(scrollbarWidth);
+        if (android.os.Build.VERSION.SDK_INT>=29) {
+            GradientDrawable thumb=new GradientDrawable();
+            thumb.setColor(0xffd9b47a);
+            thumb.setSize(scrollbarWidth,Math.round(26*density));
+            thumb.setCornerRadius(scrollbarWidth/2f);
+            scroll.setVerticalScrollbarThumbDrawable(thumb);
+        }
         scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
         addView(scroll,new LayoutParams(-1,-1));addView(footer,new LayoutParams(-1,-1));
         bodyViews[HomeLayout087.BRAND]=image(HomeArt087.BRAND,"Warzone 2100");
         bodyViews[HomeLayout087.TITLE]=image(HomeArt087.TITLE,"Home");
         Button single=destination("Single Player",HomeArt087.SINGLE,()->{});single.setSelected(true);
+        single.setContentDescription(GameLanguage.text("Single Player")+", "+GameLanguage.text("Home"));
         bodyViews[HomeLayout087.SINGLE]=single;
         bodyViews[HomeLayout087.MULTI]=destination("Multiplayer",HomeArt087.MULTI,actions::multiplayer);
-        campaign=destination("Campaign",HomeArt087.CAMPAIGN,actions::campaign);
-        bodyViews[HomeLayout087.CAMPAIGN]=campaign;
-        bodyViews[HomeLayout087.QUICK]=destination("Quick Game",HomeArt087.QUICK,actions::quickTowers);
-        bodyViews[HomeLayout087.FFA]=destination("FFA",HomeArt087.FFA,actions::ffa);
-        bodyViews[HomeLayout087.TOWERS]=destination("Towers",HomeArt087.TOWERS,towers);
-        bodyViews[HomeLayout087.MAZE]=destination("Maze Escort",HomeArt087.MAZE,actions::mazeEscort);
+        String[] modeNames={"Campaign","Tower Rush","Single Player","Tower Defence","Tower Run",
+                "Challenge","Maps","Survival","Crystal Skirmish"};
+        Runnable[] modeActions={actions::campaign,actions::quickTowers,actions::ffa,towers,actions::mazeEscort,
+                actions::challenge,actions::maps,actions::survival,actions::crystalSkirmish};
+        for(int i=0;i<modeNames.length;i++) {
+            Drawable card=art.modeCard(i,GameLanguage.text(modeNames[i]));
+            bodyViews[HomeLayout087.CAMPAIGN+i]=destination(modeNames[i],card,modeActions[i]);
+        }
+        campaign=(Button)bodyViews[HomeLayout087.CAMPAIGN];
         bodyViews[HomeLayout087.PROJECT]=image(HomeArt087.PROJECT,
                 "The Project. Recover pre-war technology. Rebuild civilisation.");
         status=new TextView(context);status.setTextColor(0xff211c13);
@@ -94,6 +110,9 @@ final class HomeModesView extends FrameLayout {
         return image;
     }
     private Button destination(String label,int sprite,Runnable action) {
+        return destination(label,art.sprite(sprite),action);
+    }
+    private Button destination(String label,Drawable artwork,Runnable action) {
         Button button=new Button(getContext());button.setId(View.generateViewId());
         button.setText(GameLanguage.text(label));button.setAllCaps(false);button.setTextColor(Color.TRANSPARENT);
         button.setContentDescription(GameLanguage.text(label));button.setPadding(0,0,0,0);
@@ -101,7 +120,7 @@ final class HomeModesView extends FrameLayout {
         button.setStateListAnimator(null);button.setElevation(0);button.setBackgroundTintList(null);
         int[][] states={{android.R.attr.state_focused},{android.R.attr.state_pressed},{}};
         ColorStateList feedback=new ColorStateList(states,new int[]{0x66ffb443,0x66ffb443,0x44ffb443});
-        button.setBackground(new RippleDrawable(feedback,art.sprite(sprite),art.sprite(sprite)));
+        button.setBackground(new RippleDrawable(feedback,artwork,null));
         button.setOnClickListener(view->action.run());return button;
     }
 

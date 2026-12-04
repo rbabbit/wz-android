@@ -32,6 +32,9 @@ final class GraphicsSetupView extends FrameLayout {
         default void mazeEscort() {}
         void campaign();
         void ffa();
+        void challenge();
+        void maps();
+        void crystalSkirmish();
         void multiplayer();
         void guide();
         void hub();

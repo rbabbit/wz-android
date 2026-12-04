@@ -33,7 +33,7 @@ final class SurvivalSetupView extends FrameLayout {
     private WarTableScene scene;
     private FfaSetupLayout.Box timeBox;
 
-    SurvivalSetupView(Context context, String selectedMap, Actions actions) {
+    SurvivalSetupView(Context context, String selectedMap, boolean fromHome, Actions actions) {
         super(context); this.actions = actions;
         selected = SurvivalMapCatalog.normalizeId(selectedMap);
         face = WarTable.face(context);
@@ -41,7 +41,7 @@ final class SurvivalSetupView extends FrameLayout {
         maps = new MapPreviewPager(context, face, level -> acceptMap(level.id)); maps.setPreviewOnly(true);
         header = new LinearLayout(context); header.setGravity(Gravity.CENTER_VERTICAL);
         Button back = button("BACK", false); back.setOnClickListener(v -> actions.back());
-        back.setContentDescription(GameLanguage.text("Back to Towers maps"));
+        back.setContentDescription(GameLanguage.text(fromHome?"Back to Home":"Back to Towers maps"));
         header.addView(back, new LinearLayout.LayoutParams(dp(70), -1));
         View space = new View(context); header.addView(space, new LinearLayout.LayoutParams(0, 1, 1));
         rewards = button("REWARDS 0", false); rewards.setOnClickListener(v -> { maps.settleSelection(); actions.rewards(); });
@@ -79,7 +79,7 @@ final class SurvivalSetupView extends FrameLayout {
         bestTime = MapMenu.timeLabel(context);
         addView(bestTime);
         scene=new WarTableScene(context);scene.chrome("SURVIVAL",back);
-        back.setText(GameLanguage.text("BACK TO TOWERS"));
+        back.setText(GameLanguage.text(fromHome?"BACK TO HOME":"BACK TO TOWERS"));
         scene.text(name,10,true);scene.text(meta,12,false);scene.text(description,12,false);scene.text(error,12,false);
         LinearLayout previewColumn=scene.column();scene.fill(previewColumn,maps);scene.add(previewColumn,scene.pager(previous,position,next),48);
         LinearLayout information=scene.column(scene.unscroll(facts));

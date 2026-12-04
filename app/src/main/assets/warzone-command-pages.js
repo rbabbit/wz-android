@@ -1519,7 +1519,7 @@
     return state.buildGeometry;
   }
   function prepareBuildGeometry(item){
-    if(nativeBuildGeometry()||campaign||state.buildGeometryPending||item.kind!=='DEFENSE')return;
+    if(nativeBuildGeometry()||state.buildGeometryPending||item.kind!=='DEFENSE')return;
     const ready=state.selectionPromise||Promise.resolve(),session=state.session;
     state.buildGeometryPending=ready.then(()=>{
       const truck=state.snapshot?.trucks?.find(t=>state.nativeBuildGroup.includes(t.id));
@@ -1849,7 +1849,7 @@
   }
   function beginLinePlacement(x,y){
     if(!canLinePlace()||state.exitingBuild||state.page||state.selectionPromise||!state.nativeBuildGroup.length||window.__towersHtml?.isEnded?.())return null;
-    if(state.placement.kind==='DEFENSE'&&!campaign&&!nativeBuildGeometry())prepareBuildGeometry(state.placement);
+    if(state.placement.kind==='DEFENSE'&&!nativeBuildGeometry())prepareBuildGeometry(state.placement);
     const point=lineTerrainPoint(x,y);if(!point)return null;
     if(state.linePlacement)cancelLinePlacement(state.linePlacement.token);
     const line={token:++state.lineSerial,item:state.placement,start:{x:point.x,y:point.y},end:{x:point.x,y:point.y},points:[],checks:new Map(),workers:state.nativeBuildGroup.slice(),
@@ -1862,7 +1862,7 @@
     if(!lineActive(line)){cancelLinePlacement(token);return false;}
     const point=lineTerrainPoint(x,y);if(!point)return false;
     line.end={x:point.x,y:point.y};
-    line.geometryWaiting=line.item.kind==='DEFENSE'&&!campaign&&!nativeBuildGeometry();
+    line.geometryWaiting=line.item.kind==='DEFENSE'&&!nativeBuildGeometry();
     if(line.geometryWaiting)return true;
     const tiles=lineTiles(line.item,line.start,line.end);line.points=tiles.points;line.limited=tiles.limited;
     const current=new Set(line.points.map(p=>p.x+','+p.y));

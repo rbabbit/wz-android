@@ -57,8 +57,8 @@ final class HomeSettingsDialog {
         float density=a.getResources().getDisplayMetrics().density,h=height/density,w=width/density;
         float scale=Math.max(.82f,Math.min(1.3f,h/420f));
         int pad=Math.round(Math.min(48,w*.035f)*density),vertical=WarTable.dp(a,12);content.setPadding(pad,vertical,pad,vertical);
-        int usable=Math.max(WarTable.dp(a,supporter==null?330:402),height-2*vertical-WarTable.dp(a,supporter==null?4:5));
-        float[] shares=supporter==null?new float[]{.17f,.18f,.24f,.27f,.14f}:new float[]{.16f,.15f,.20f,.23f,.13f,.13f};
+        int usable=Math.max(WarTable.dp(a,supporter==null?410:485),height-2*vertical-WarTable.dp(a,supporter==null?5:6));
+        float[] shares=supporter==null?new float[]{.14f,.15f,.19f,.19f,.21f,.12f}:new float[]{.13f,.12f,.17f,.17f,.19f,.11f,.11f};
         int[] heights=new int[shares.length];for(int i=0;i<shares.length;i++)heights[i]=Math.round(usable*shares[i]);
 
         LinearLayout top=row(a);top.addView(label(a,"Music",26*scale),new LinearLayout.LayoutParams(0,-1,1));
@@ -73,17 +73,20 @@ final class HomeSettingsDialog {
         Segments interfaces=new Segments(a,new String[]{"Original UI","Command Wheel"},InGameUiSettings.commandWheel(a)?1:0,22*scale,
                 index->InGameUiSettings.setCommandWheel(a,index==1));
         add(content,setting(a,"Interface",null,interfaces,null,scale),heights[1]);rule(a,content);
-        Segments units=new Segments(a,new String[]{"1×","2×","3×","4×","5×"},UnitVisualSettings.scale(a)-1,22*scale,index->UnitVisualSettings.setScale(a,index+1));
-        add(content,setting(a,"Unit visual size",null,units,"Applies when you next open a game.",scale),heights[2]);rule(a,content);
+        Segments units=new Segments(a,new String[]{"1×","2×","3×"},UnitVisualSettings.scale(a)-1,22*scale,index->UnitVisualSettings.setScale(a,index+1));
+        add(content,setting(a,"Unit visual size",null,units,"Trucks: maximum 1.5×. Applies next game.",scale),heights[2]);rule(a,content);
+
+        Segments structures=new Segments(a,new String[]{"1×","2×","3×"},StructureVisualSettings.scale(a)-1,22*scale,index->StructureVisualSettings.setScale(a,index+1));
+        add(content,setting(a,"Structure size","Defences only",structures,"Applies when you next open a game.",scale),heights[3]);rule(a,content);
 
         LinearLayout menu=new LinearLayout(a);menu.setOrientation(LinearLayout.VERTICAL);
         menu.addView(new MenuSlider(a,scale),new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout endpoints=row(a);endpoints.addView(body(a,"1 = normal size",16*scale),new LinearLayout.LayoutParams(0,-2,1));
         TextView largest=body(a,"10 = largest",16*scale);largest.setGravity(Gravity.END);endpoints.addView(largest,new LinearLayout.LayoutParams(0,-2,1));
         menu.addView(endpoints,new LinearLayout.LayoutParams(-1,-2));menu.setPadding(0,0,0,WarTable.dp(a,8));
-        add(content,setting(a,"Menu item size","Menu pictures and cards",menu,null,scale),heights[3]);rule(a,content);
-        add(content,account(a,"Play Games",R.drawable.ic_play_games,scale,()->{dialog.dismiss();games.run();}),heights[4]);rule(a,content);
-        if(supporter!=null){add(content,account(a,"Supporter Pack",R.drawable.wt_medal,scale,()->{dialog.dismiss();supporter.run();}),heights[5]);rule(a,content);}
+        add(content,setting(a,"Menu item size","Menu pictures and cards",menu,null,scale),heights[4]);rule(a,content);
+        add(content,account(a,"Play Games",R.drawable.ic_play_games,scale,()->{dialog.dismiss();games.run();}),heights[5]);rule(a,content);
+        if(supporter!=null){add(content,account(a,"Supporter Pack",R.drawable.wt_medal,scale,()->{dialog.dismiss();supporter.run();}),heights[6]);rule(a,content);}
     }
 
     private static LinearLayout row(Context c){LinearLayout l=new LinearLayout(c);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
@@ -94,9 +97,9 @@ final class HomeSettingsDialog {
         LinearLayout row=row(c),left=new LinearLayout(c),right=new LinearLayout(c);left.setOrientation(LinearLayout.VERTICAL);left.setGravity(Gravity.CENTER_VERTICAL);
         left.addView(label(c,name,26*scale),new LinearLayout.LayoutParams(-1,-2));if(helper!=null)left.addView(body(c,helper,16*scale),new LinearLayout.LayoutParams(-1,-2));
         row.addView(left,new LinearLayout.LayoutParams(0,-1,.285f));right.setOrientation(LinearLayout.VERTICAL);right.setGravity(Gravity.CENTER_VERTICAL);
-        right.addView(control,new LinearLayout.LayoutParams(-1,helper!=null?-1:WarTable.dp(c,Math.max(44,Math.round(44*scale)))));
+        right.addView(control,new LinearLayout.LayoutParams(-1,helper!=null&&hint==null?-1:WarTable.dp(c,Math.max(44,Math.round(44*scale)))));
         if(hint!=null){TextView text=body(c,hint,16*scale);text.setPadding(0,WarTable.dp(c,4),0,0);right.addView(text,new LinearLayout.LayoutParams(-1,-2));
-            left.addView(new View(c),new LinearLayout.LayoutParams(1,text.getLineHeight()+text.getPaddingTop()));}
+            if(helper==null)left.addView(new View(c),new LinearLayout.LayoutParams(1,text.getLineHeight()+text.getPaddingTop()));}
         row.addView(right,new LinearLayout.LayoutParams(0,-1,.715f));return row;
     }
     private static View account(Context c,String text,int icon,float scale,Runnable action){

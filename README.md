@@ -1,5 +1,11 @@
 # Warzone Towers
 
+## Release 0.99.199 — Home shortcuts and multiplayer research
+
+Nine Home shortcuts in a three-column layout, compact-screen scrolling, and the multiplayer HEAT Cannon Shells Mk2 fix.
+
+[Release and signed APK](https://github.com/rbabbit/wz-android/releases/tag/v0.99.199) · [Download page](https://wz2100.uk/download/) · [Release notes](work/publication-199/README.md).
+
 ## Release 0.99.156 — Construction and interface improvements
 
 Fixed construction lines, building spacing and automatic Build-menu return. Includes saved 1–10 picture sizes, Settings and native preview/control improvements.

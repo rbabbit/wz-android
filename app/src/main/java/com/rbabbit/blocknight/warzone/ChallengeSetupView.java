@@ -57,10 +57,7 @@ final class ChallengeSetupView extends FrameLayout {
     private String mapId, difficulty;
     private int insetLeft, insetTop, insetRight, insetBottom;
 
-    ChallengeSetupView(Context context, Actions actions) { this(context, actions, "firefight", "Easy"); }
-    ChallengeSetupView(Context context, Actions actions, String selectedDifficulty) { this(context, actions, "firefight", selectedDifficulty); }
-
-    ChallengeSetupView(Context context, Actions actions, String selectedMapId, String selectedDifficulty) {
+    ChallengeSetupView(Context context, Actions actions, String selectedMapId, String selectedDifficulty, boolean fromHome) {
         super(context);
         this.actions = actions;
         catalog = ChallengeMapCatalog.get(context);
@@ -73,7 +70,7 @@ final class ChallengeSetupView extends FrameLayout {
         WarTable.install(this);
         setClickable(true);
 
-        back = action("BACK", false);back.setContentDescription(GameLanguage.text("Back to FFA"));
+        back = action("BACK", false);back.setContentDescription(GameLanguage.text(fromHome?"Back to Home":"Back to FFA"));
         saves = action("SAVES", false);saves.setContentDescription(GameLanguage.text("Open Challenge saved games on this phone"));
         rewards = action("REWARDS", false);rewards.setContentDescription(GameLanguage.text("Open Challenge crystal rewards"));
         start = action("START CHALLENGE", true);

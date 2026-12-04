@@ -119,6 +119,7 @@ public final class MainActivity extends Activity {
   private FfaSetupView ffaSetup;
   private MapsStore mapsStore;
   private MapsSetupView mapsSetup;
+  private boolean challengeFromHome, mapsFromHome, survivalFromHome, crystalSkirmishFromHome;
   private String ffaBotType = "cobra";
   private int[] mapsTeams;
   private String ffaDifficulty = "easy";
@@ -321,6 +322,12 @@ public final class MainActivity extends Activity {
               @Override
               public void ffa() { showFfaSetup(); }
               @Override
+              public void challenge() { showChallengeSetup(true); }
+              @Override
+              public void maps() { showMapsSetup(true); }
+              @Override
+              public void crystalSkirmish() { launchCrystalSkirmish(true); }
+              @Override
               public void multiplayer() {
                 cancelCampaignHomeCheck();
                 startActivity(new android.content.Intent(MainActivity.this, MultiplayerActivity.class));
@@ -428,8 +435,9 @@ public final class MainActivity extends Activity {
   private void showSurvivalSetup() {
     if (survivalSetup != null || graphicsSetup == null || loadingOverlay != null) return;
     cancelCampaignHomeCheck();
+    survivalFromHome = graphicsSetup.isHomeModesVisible();
     graphicsSetup.setVisibility(View.GONE);
-    survivalSetup = new SurvivalSetupView(this, survivalMapId, new SurvivalSetupView.Actions() {
+    survivalSetup = new SurvivalSetupView(this, survivalMapId, survivalFromHome, new SurvivalSetupView.Actions() {
       @Override public void start(String selected) {
         survivalMapId = SurvivalMapCatalog.get(selected).id;
         matchMode = "survival";
@@ -450,11 +458,10 @@ public final class MainActivity extends Activity {
   }
 
   private void closeSurvivalSetup() {
-    if (survivalSetup != null) {
-      survivalMapId = survivalSetup.selectedMap();
-      root.removeView(survivalSetup); survivalSetup = null;
-    }
-    if (graphicsSetup != null) { graphicsSetup.setVisibility(View.VISIBLE); graphicsSetup.showTowersMap(); }
+    if (survivalSetup == null) return;
+    survivalMapId = survivalSetup.selectedMap();
+    root.removeView(survivalSetup); survivalSetup = null;
+    if (graphicsSetup != null) graphicsSetup.setVisibility(View.VISIBLE);
   }
 
   private String currentRewardProfile() { return challengeSetup != null || graphicsSetup == null && isChallengeBattle() ? "challenge" : survivalSetup != null || graphicsSetup == null && isSurvivalBattle() ? "survival" : "towers"; }
@@ -681,7 +688,9 @@ public final class MainActivity extends Activity {
     closeSavedGames();
     campaignSetup = new CampaignSetupView(this, new CampaignSetupView.Actions() {
       @Override public void start() {
-        if (campaignVideos.ready()) { matchMode = "campaign"; launchGame(); }
+        if (!campaignVideos.ready()) return;
+        matchMode = "campaign";
+        launchGame(campaignLaunch());
       }
       @Override public void saves() { showCampaignSaves(); }
       @Override public void download() {
@@ -774,8 +783,8 @@ public final class MainActivity extends Activity {
       }
       @Override public void saves() { showFfaSaves(); }
       @Override public void back() { closeFfaSetup(); }
-      @Override public void challenge() { closeFfaSetup(); showChallengeSetup(); }
-      @Override public void maps() { closeFfaSetup(); showMapsSetup(); }
+      @Override public void challenge() { closeFfaSetup(); showChallengeSetup(false); }
+      @Override public void maps() { closeFfaSetup(); showMapsSetup(false); }
     }, FfaMapCatalog.isDownloaded(ffaMapId) ? "emag" : ffaMapId, ffaDifficulty);
     root.addView(ffaSetup, new FrameLayout.LayoutParams(-1, -1));
   }
@@ -788,8 +797,10 @@ public final class MainActivity extends Activity {
     }
   }
 
-  private void showMapsSetup() {
+  private void showMapsSetup(boolean fromHome) {
     if (graphicsSetup == null || mapsSetup != null || loadingOverlay != null) return;
+    cancelCampaignHomeCheck();
+    mapsFromHome = fromHome;
     mapsSetup = new MapsSetupView(this, mapsStore, new MapsSetupView.Actions() {
       @Override public void start(JSONObject installed, String difficulty, String botType, int[] teams) {
         try {
@@ -808,13 +819,17 @@ public final class MainActivity extends Activity {
         } catch (Exception error) { showAppNotice(String.valueOf(error.getMessage()), true); }
       }
       @Override public void saves() { showFfaSaves(); }
-      @Override public void back() { closeMapsSetup(); showFfaSetup(); }
+      @Override public void back() { backFromMapsSetup(); }
     });
     root.addView(mapsSetup, new FrameLayout.LayoutParams(-1, -1));
   }
 
   private void closeMapsSetup() {
     if (mapsSetup != null) { root.removeView(mapsSetup); mapsSetup = null; }
+  }
+  private void backFromMapsSetup() {
+    closeMapsSetup();
+    if (!mapsFromHome) showFfaSetup();
   }
 
   private void showFfaSaves() {
@@ -854,8 +869,9 @@ public final class MainActivity extends Activity {
     }
   }
 
-  private void showChallengeSetup() {
+  private void showChallengeSetup(boolean fromHome) {
     if (graphicsSetup == null || challengeSetup != null || loadingOverlay != null) return;
+    challengeFromHome = fromHome;
     cancelCampaignHomeCheck(); closeCampaignSetup(); closeFfaSetup(); closeRewards(); closeSavedGames();
     challengeSetup = new ChallengeSetupView(this, new ChallengeSetupView.Actions() {
       @Override public void start(String selectedMap, String difficulty) {
@@ -870,14 +886,18 @@ public final class MainActivity extends Activity {
       @Override public void map(String id) { challengeMapId = BattleLaunchSpec.challengeMapId(id); getPreferences(MODE_PRIVATE).edit().putString("challenge_map_id", id).apply(); }
       @Override public void saves() { showChallengeSaves(); }
       @Override public void rewards() { showRewards(false); }
-      @Override public void back() { closeChallengeSetup(); showFfaSetup(); }
-    }, challengeMapId, challengeDifficulty);
+      @Override public void back() { backFromChallengeSetup(); }
+    }, challengeMapId, challengeDifficulty, fromHome);
     challengeSetup.setRewardBalance(rewards.balance());
     root.addView(challengeSetup, new FrameLayout.LayoutParams(-1,-1)); challengeSetup.requestFocus();
   }
   private void closeChallengeSetup() {
     closeSavedGames();
     if (challengeSetup != null) { challengeMapId = challengeSetup.selectedMap(); root.removeView(challengeSetup); challengeSetup = null; }
+  }
+  private void backFromChallengeSetup() {
+    closeChallengeSetup();
+    if (!challengeFromHome) showFfaSetup();
   }
   private void showChallengeSaves() {
     if (graphicsSetup == null || challengeSetup == null || savedGamesView != null || loadingOverlay != null) return;
@@ -925,11 +945,16 @@ public final class MainActivity extends Activity {
     if (campaignVideos != null) campaignVideos.cancel();
   }
 
+  private BattleLaunchSpec campaignLaunch() {
+    return new BattleLaunchSpec("campaign", duelWeapon, mapId, musicEnabled && musicCached);
+  }
+
   private void showCampaignSaves() {
     if (graphicsSetup == null || savedGamesView != null || loadingOverlay != null
         || !campaignVideos.ready()) return;
     cancelCampaignHomeCheck();
-    savedGamesView = new SavedGamesView(this, campaignSaves.list(), new SavedGamesView.Actions() {
+    SaveGameStore store = campaignSaves;
+    savedGamesView = new SavedGamesView(this, store.list(), new SavedGamesView.Actions() {
       @Override public void load(String id) {
         if (!campaignVideos.ready()) {
           savedGamesView.showError("Download the campaign videos before continuing."); return;
@@ -937,7 +962,7 @@ public final class MainActivity extends Activity {
         loadCampaignSave(id);
       }
       @Override public void delete(String id) {
-        try { campaignSaves.delete(id); savedGamesView.refresh(campaignSaves.list()); }
+        try { store.delete(id); savedGamesView.refresh(store.list()); }
         catch (Exception error) { savedGamesView.showError(error.getMessage()); }
       }
       @Override public void close() { closeSavedGames(); }
@@ -950,9 +975,10 @@ public final class MainActivity extends Activity {
         || !campaignVideos.ready()) return;
     cancelCampaignHomeCheck();
     try {
-      JSONObject payload = campaignSaves.load(id);
+      SaveGameStore store = campaignSaves;
+      JSONObject payload = store.load(id);
       matchMode = "campaign";
-      battleLaunch = new BattleLaunchSpec("campaign", duelWeapon, mapId, musicEnabled && musicCached);
+      battleLaunch = campaignLaunch();
       closeCampaignSetup();
       root.removeView(graphicsSetup);
       graphicsSetup = null;
@@ -973,8 +999,11 @@ public final class MainActivity extends Activity {
         "ffa".equals(matchMode) && FfaMapCatalog.isDownloaded(ffaMapId) ? mapsTeams : null));
   }
 
-  private void launchCrystalSkirmish() {
-    if (graphicsSetup == null || rewardsView == null || !"towers".equals(currentRewardProfile())) return;
+  private void launchCrystalSkirmish(boolean fromHome) {
+    if (graphicsSetup == null || loadingOverlay != null) return;
+    if (fromHome ? !graphicsSetup.isHomeModesVisible()
+        : rewardsView == null || !"towers".equals(currentRewardProfile())) return;
+    crystalSkirmishFromHome = fromHome;
     launchGame(new BattleLaunchSpec("ffa", "cannon", BattleLaunchSpec.CRYSTAL_SKIRMISH_MAP,
         musicEnabled && musicCached, "easy", "cobra"));
   }
@@ -1035,7 +1064,7 @@ public final class MainActivity extends Activity {
     rewardsView = new RewardsView(this, profile, selectedMap, selectedName, rewards.balance(), rewards.inventory(),
         inGame ? rewards.active(rewardRunId) : rewards.loadout(profile), inGame, crystalSkirmishOffer,
         new RewardsView.Actions() {
-          @Override public void crystalSkirmish() { launchCrystalSkirmish(); }
+          @Override public void crystalSkirmish() { launchCrystalSkirmish(false); }
           @Override public void buy(String id, int quantity) {
             if (rewardsView == null) return;
             try {
@@ -2162,8 +2191,10 @@ public final class MainActivity extends Activity {
         if (!"campaign".equals(metadata.optString("mode"))) throw new IOException("Invalid campaign save.");
         String level = metadata.getString("nativeLevel");
         if (!level.matches("[A-Za-z0-9_-]{1,19}")) throw new IOException("Invalid campaign mission.");
-        metadata.put("mapName", BattleLaunchSpec.campaignChapter(level)).put("mapId", level).put("difficulty", "").put("progressRunId", playGamesRunId);
-        String id = campaignSaves.save(metadata, new JSONObject(filesJSON));
+        metadata.put("mapName", BattleLaunchSpec.campaignChapter(level))
+            .put("mapId", level).put("difficulty", "").put("progressRunId", playGamesRunId);
+        SaveGameStore store = campaignSaves;
+        String id = store.save(metadata, new JSONObject(filesJSON));
         return new JSONObject().put("ok", true).put("id", id).toString();
       } catch (Exception error) {
         try { return new JSONObject().put("ok", false).put("error", String.valueOf(error.getMessage())).toString(); }
@@ -2549,11 +2580,12 @@ public final class MainActivity extends Activity {
     webView.stopLoading();
     webView.loadUrl("about:blank");
     if (graphicsSetup == null) showGraphicsSetup();
-    if (returnToTowersMap || returnToCrystalSkirmish) graphicsSetup.showTowersMap();
+    if (returnToTowersMap || returnToCrystalSkirmish && !crystalSkirmishFromHome
+        || returnToSurvival && !survivalFromHome) graphicsSetup.showTowersMap();
     if (returnToSurvival) showSurvivalSetup();
-    if (returnToMaps) showMapsSetup();
+    if (returnToMaps) showMapsSetup(mapsFromHome);
     else if (returnToFfa) showFfaSetup();
-    if (returnToChallenge) showChallengeSetup();
+    if (returnToChallenge) showChallengeSetup(challengeFromHome);
     if (returnToQuickGame) showQuickGame();
     if (returnToMazeEscort) showMazeEscort();
   }
@@ -3419,7 +3451,7 @@ public final class MainActivity extends Activity {
     if (savedGamesView != null) { closeSavedGames(); return; }
     if (mapsSetup != null) {
       if (mapsSetup.dismissInput()) return;
-      closeMapsSetup(); showFfaSetup(); return;
+      backFromMapsSetup(); return;
     }
     if (campaignSetup != null) { closeCampaignSetup(); return; }
     if (ffaSetup != null) { closeFfaSetup(); return; }
@@ -3428,7 +3460,7 @@ public final class MainActivity extends Activity {
     if (mazeEscortMenu != null) { mazeEscortMenu.back(); return; }
     if (survivalSetup != null) { closeSurvivalSetup(); return; }
     if (rewardReceipt != null) { dismissRewardReceipt(); return; }
-    if (challengeSetup != null) { closeChallengeSetup(); showFfaSetup(); return; }
+    if (challengeSetup != null) { backFromChallengeSetup(); return; }
     if (mainMenuDialog != null) {
       mainMenuDialog.cancel();
       return;

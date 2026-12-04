@@ -17,8 +17,8 @@ wtcmd_tooClose = function(a,b) {
     if (!aw || !bw || a.parentId || b.parentId || (aw.kind!=="DEFENSE" && bw.kind!=="DEFENSE")) return false;
     if (!wtcmd_buildRects156) {
         structureCanFit(a.itemId,a.x,a.y);
-        // Stock Campaign uses its original native footprints; its engine has
-        // no scaled-model export. Other engines publish the exact Q16 bounds.
+        // Every engine, including Campaign, publishes its native Q16 bounds
+        // for the selected defence size. Never approximate PIE geometry.
         const value=includeJSON("structure-model-clearance-154.json",true);
         if (!value || typeof value!=="object") return false;
         wtcmd_buildRects156=value;

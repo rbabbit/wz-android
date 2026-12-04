@@ -3,13 +3,18 @@ package com.rbabbit.blocknight.warzone;
 import android.content.Context;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import java.util.Locale;
 
 /** Original approved artwork used as independent sprites, never re-lettered. */
 final class HomeArt087 {
     static final int BRAND=0,TITLE=1,SINGLE=2,MULTI=3,CAMPAIGN=4,QUICK=5,
             FFA=6,TOWERS=7,MAZE=8,PROJECT=9,GUIDE=10,HUB=11,ABOUT=12,
             UPDATES=13,SETTINGS=14,EXIT=15;
-    private final Bitmap atlas,desk;
+    private final Bitmap atlas,desk,modeCards;
+    private final Typeface modeTypeface;
     private final Context context;
     private static final int[][] RECTS={
         {7,23,520,301},{504,65,800,199},{12,348,460,500},{4,491,455,646},
@@ -22,9 +27,12 @@ final class HomeArt087 {
         this.context=context;
         atlas=WarTable.bitmap(context,R.drawable.home_approved_artwork);
         desk=WarTable.bitmap(context,R.drawable.home_responsive_desk_087);
+        modeCards=WarTable.bitmap(context,R.drawable.home_mode_cards);
+        modeTypeface=Typeface.create(Typeface.createFromAsset(context.getAssets(),"warzone/ui/Oswald.ttf"),Typeface.BOLD);
     }
     Bitmap desk(){return desk;}
     Drawable sprite(int id){return new Sprite(id);}
+    Drawable modeCard(int index,String label){return new ModeCard(index,label);}
     Drawable rail(){return new Drawable(){
         final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         public void draw(Canvas c){c.drawBitmap(desk,new Rect(0,817,1672,941),getBounds(),p);}
@@ -32,6 +40,51 @@ final class HomeArt087 {
         public void setColorFilter(ColorFilter f){p.setColorFilter(f);invalidateSelf();}
         public int getOpacity(){return PixelFormat.OPAQUE;}
     };}
+
+    private final class ModeCard extends Drawable {
+        private static final int WIDTH=HomeLayout087.MODE_ART_WIDTH, HEIGHT=HomeLayout087.MODE_ART_HEIGHT;
+        private final Rect source;
+        private final Rect plate=new Rect(0,0,WIDTH,HEIGHT);
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        private final TextPaint lettering=new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final StaticLayout title;
+
+        ModeCard(int index,String label) {
+            int x=index%3*WIDTH,y=index/3*HEIGHT;
+            source=new Rect(x,y,x+WIDTH,y+HEIGHT);
+            lettering.setTypeface(modeTypeface);
+            lettering.setColor(0xff271f14);
+            Locale locale=Locale.forLanguageTag(GameLanguage.locale().replace('_','-'));
+            String text=label.toUpperCase(locale);
+            int textWidth=198;
+            int size=39;
+            lettering.setTextSize(size);
+            while(size>28&&lettering.measureText(text)>textWidth) lettering.setTextSize(--size);
+            StaticLayout layout;
+            do {
+                lettering.setTextSize(size--);
+                layout=StaticLayout.Builder.obtain(text,0,text.length(),lettering,textWidth)
+                        .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).build();
+            } while ((layout.getLineCount()>2||layout.getHeight()>75)&&size>=16);
+            title=layout;
+        }
+
+        @Override public void draw(Canvas canvas) {
+            Rect bounds=getBounds();
+            float scale=Math.min(bounds.width()/(float)WIDTH,bounds.height()/(float)HEIGHT);
+            int save=canvas.save();
+            canvas.translate(bounds.exactCenterX()-WIDTH*scale/2,bounds.exactCenterY()-HEIGHT*scale/2);
+            canvas.scale(scale,scale);
+            canvas.drawBitmap(modeCards,source,plate,paint);
+            canvas.clipRect(84,15,282,91);
+            canvas.translate(84,(106-title.getHeight())/2f);
+            title.draw(canvas);
+            canvas.restoreToCount(save);
+        }
+        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);lettering.setAlpha(alpha);invalidateSelf();}
+        @Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);lettering.setColorFilter(filter);invalidateSelf();}
+        @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+    }
 
     private final class Sprite extends Drawable {
         final int id;

@@ -83,6 +83,7 @@ final class GameLanguage {
   static final class Bridge {
     Bridge(Context context){initialize(context);}
     @JavascriptInterface public int unitVisualScale(){return UnitVisualSettings.scale(application);}
+    @JavascriptInterface public int structureVisualScale(){return StructureVisualSettings.scale(application);}
     @JavascriptInterface public int menuItemSize(){return MenuItemSettings.level(application);}
     @JavascriptInterface public boolean alwaysHealthBars(){return UnitVisualSettings.alwaysHealth(application);}
     @JavascriptInterface public void setAlwaysHealthBars(boolean value){UnitVisualSettings.setAlwaysHealth(application,value);}

@@ -1,0 +1,55 @@
+{
+  "apkSHA256": "2ac8a4d83ed426d9d22725c4930c7bbe2ddd2c299aa5cbe6f5a43f8d92a8c15f",
+  "emulator": "emulator-5562",
+  "fixture": "private desktop Warzone 4.7 T1 Advanced Bases on DA-firefight1x1b",
+  "freshRows": [
+    {
+      "id": "R-Wpn-Cannon-Damage02",
+      "state": "ready",
+      "name": "HEAT Cannon Shells Mk2",
+      "text": "HEAT Cannon Shells Mk2Research details unavailableCost: 76",
+      "disabled": false
+    },
+    {
+      "id": "R-Wpn-Cannon2Mk1",
+      "state": "ready",
+      "name": "Medium Cannon",
+      "text": "Medium CannonResearch details unavailableCost: 112",
+      "disabled": false
+    }
+  ],
+  "rowsWhileLab1Idle": [
+    {
+      "id": "R-Wpn-Cannon-Damage02",
+      "state": "researching",
+      "name": "HEAT Cannon Shells Mk2",
+      "text": "HEAT Cannon Shells Mk2(Cannon Damage 2/9)RESEARCHING \u00b7 LAB 2",
+      "disabled": false
+    },
+    {
+      "id": "R-Wpn-Cannon2Mk1",
+      "state": "queued",
+      "name": "Medium Cannon",
+      "text": "Medium CannonQUEUED \u00b7 LAB 2",
+      "disabled": false
+    }
+  ],
+  "nativeLab2": {
+    "id": 160255,
+    "nativeIndex": 1,
+    "idle": false,
+    "modules": 1,
+    "health": 100,
+    "topicId": "R-Wpn-Cannon-Damage02",
+    "topicName": "HEAT Cannon Shells Mk2",
+    "remainingSeconds": 90,
+    "estimatedProgress": 0.053061224489795916,
+    "waitingPower": false
+  },
+  "observedQueue": [
+    "Medium Cannon"
+  ],
+  "rowClickLogicCheck": "owning lab selected, no duplicate Start selection",
+  "liveRowClickAndReopen": "unverified; private host disconnected following a desync",
+  "published": false
+}

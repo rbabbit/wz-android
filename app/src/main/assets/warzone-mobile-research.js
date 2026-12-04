@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const VERSION = 152;
+  const VERSION = 191;
   const campaign = window.__warzoneCampaignMode === true || (typeof location !== 'undefined' && typeof URLSearchParams === 'function' && new URLSearchParams(location.search).get('mode') === 'campaign');
   const QUEUE_COMMAND_PATH = (campaign ? '/data/base/script/campaign/mobile/' : '/data/mp/multiplay/script/rules/') + 'blocknight-queue-command.json';
   const CATEGORIES = ["ALL", "WEAPONS", "DEFENCE", "VEHICLES", "CYBORG", "SYSTEMS", "STRUCTURES"];
@@ -114,8 +114,19 @@
       : state.catalog.find(topic => topic.nativeIndex === state.selectedTopicIndex) || null;
   }
 
-  function unassignedResearchTopics() {
-    return visibleResearchTopics().filter(topic => researchTopicState(topic).kind === 'ready');
+  function compactMultiplayerResearch(shell) {
+    return window.__warzoneMultiplayerMode === true && isTowersResearchShell(shell);
+  }
+
+  function panelResearchTopics(shell) {
+    if (!researchStatusEnabled()) return state.catalog;
+    const topics = visibleResearchTopics();
+    if (!isTowersResearchShell(shell)) return topics;
+    if (compactMultiplayerResearch(shell)) {
+      // Match the MP native catalogue order after inserting assigned topics.
+      return topics.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    }
+    return topics.filter(topic => researchTopicState(topic).kind === 'ready');
   }
 
   function selectedLabResearchQueue(lab) {
@@ -829,9 +840,10 @@
   function setCategory(category) {
     // The compact screen has no category controls. Keep every live topic
     // reachable even if an old caller requests a previously selected filter.
-    state.activeCategory = isTowersResearchShell(document.getElementById("blocknight-research-shell"))
+    const shell = document.getElementById("blocknight-research-shell");
+    state.activeCategory = isTowersResearchShell(shell)
       ? "ALL" : CATEGORIES.includes(category) ? category : "ALL";
-    const catalog = isTowersResearchShell(document.getElementById("blocknight-research-shell")) ? unassignedResearchTopics() : researchStatusEnabled() ? visibleResearchTopics() : state.catalog;
+    const catalog = panelResearchTopics(shell);
     const visible = state.activeCategory === "ALL" ? catalog : catalog.filter(topic => topic.category === state.activeCategory);
     if (researchStatusEnabled()) {
       if (!visible.some(topic => topic.id === state.selectedTopicId)) state.selectedTopicId = visible[0]?.id ?? null;
@@ -850,7 +862,12 @@
     if (!topic) return false;
     state.selectedTopicIndex = topic.nativeIndex;
     if (researchStatusEnabled()) state.selectedTopicId = topic.id;
-    if (isTowersResearchShell(document.getElementById("blocknight-research-shell"))) {
+    const shell = document.getElementById("blocknight-research-shell");
+    if (compactMultiplayerResearch(shell)) {
+      const status = researchTopicState(topic);
+      if (status.lab) return selectLab(status.lab.nativeIndex);
+    }
+    if (isTowersResearchShell(shell)) {
       selectedResearchTopics();
       const index = state.selectedTopicIds.indexOf(topic.id);
       if (index >= 0) state.selectedTopicIds.splice(index, 1);
@@ -1131,7 +1148,7 @@
     shell.querySelector(".bn-tech-power").textContent = state.playerPower.toLocaleString();
     shell.querySelector(".bn-tech-browser-title").textContent = state.activeCategory === "ALL" ? "ALL TECHNOLOGIES" : state.activeCategory;
     const list = shell.querySelector(".bn-tech-list");
-    const catalog = isTowersResearchShell(shell) ? unassignedResearchTopics() : researchStatusEnabled() ? visibleResearchTopics() : state.catalog;
+    const catalog = panelResearchTopics(shell);
     const topics = state.activeCategory === "ALL" ? catalog : catalog.filter(topic => topic.category === state.activeCategory);
     shell.querySelector(".bn-tech-available-count").textContent = String(topics.length);
     if (researchStatusEnabled() && (!state.bridgeSyncs || !topics.length)) delete list.dataset.statusSignature;
@@ -1179,7 +1196,11 @@
       const status = researchTopicState(topic), order = selected.findIndex(value => value.id === topic.id);
       const chosen = towers ? order >= 0 : topic.nativeIndex === state.selectedTopicIndex;
       const lines = detailLines(topic);
-      return `<div class="bn-tech-row" role="listitem"><button class="bn-tech-card research-${status.kind}${chosen ? ' selected' : ''}" type="button" data-topic-id="${escapeHtml(topic.id)}" data-topic-index="${topic.nativeIndex ?? ''}" data-research-state="${status.kind}" aria-pressed="${chosen}" data-selection-order="${chosen ? order + 1 : ''}" aria-label="${escapeHtml(topic.name)} · ${escapeHtml(researchStatusLabel(status))}"><span class="bn-tech-icon"><img src="${topicImage(topic)}" alt=""></span><span class="bn-tech-copy"><strong>${escapeHtml(topic.name)}</strong><small class="bn-native-category">${escapeHtml(lines[0])}</small><small class="bn-native-cost">${escapeHtml(lines[1])}</small></span></button><button class="bn-tech-info" type="button" data-info-topic="${escapeHtml(topic.id)}" aria-label="Information about ${escapeHtml(topic.name)}"><span aria-hidden="true">i</span></button></div>`;
+      const assigned = compactMultiplayerResearch(shell) && status.kind !== 'ready';
+      const label = researchStatusLabel(status);
+      const detail = assigned ? `<small class="bn-native-status">${escapeHtml(label)}</small>`
+        : `<small class="bn-native-cost">${escapeHtml(lines[1])}</small>`;
+      return `<div class="bn-tech-row" role="listitem"><button class="bn-tech-card research-${status.kind}${chosen ? ' selected' : ''}" type="button" data-topic-id="${escapeHtml(topic.id)}" data-topic-index="${topic.nativeIndex ?? ''}" data-research-state="${status.kind}"${assigned ? '' : ` aria-pressed="${chosen}"`} data-selection-order="${chosen ? order + 1 : ''}" aria-label="${escapeHtml(topic.name)} · ${escapeHtml(label)}"><span class="bn-tech-icon"><img src="${topicImage(topic)}" alt=""></span><span class="bn-tech-copy"><strong>${escapeHtml(topic.name)}</strong><small class="bn-native-category">${escapeHtml(lines[0])}</small>${detail}</span></button><button class="bn-tech-info" type="button" data-info-topic="${escapeHtml(topic.id)}" aria-label="Information about ${escapeHtml(topic.name)}"><span aria-hidden="true">i</span></button></div>`;
     }).join("");
     if (researchStatusEnabled()) list.scrollTop = scrollTop;
     list.querySelectorAll("img").forEach((image, index) => {

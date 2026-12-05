@@ -36,16 +36,40 @@ function workerFixture({store=new Map(),rejectNetwork=false,streamMode='complete
   assert.equal(JSON.parse(events[1].data).name,'Žed');assert.equal(events[2].type,'synced');assert.equal(events[2].id,'11_6_1_100');
   const broken=new H.SSEParser(()=>{});broken.push('data: unfinished');assert.throws(()=>broken.finish());
  });
- await check('All three own rating models match retained reference outputs for48 actual public game records',()=>{
+ await check('The three rating models match the retained public sample for competitors',()=>{
   assert.equal(normalized.length,48);
   for(const board of ['global','1v1','ffa']){
    const model=H.calculate(normalized,fixture.playerPublicKeys,fixture.playerSpoiledPublicKeys,board,true);
-   assert.equal(model.rankings.length,expected[board].length,board);
-   for(const e of expected[board]){const a=model.rankings.find(a=>a.id===e.id);assert.ok(a,e.id);for(const key of ['name','games','wins','losses','draws','eligible'])assert.equal(a[key],e[key],board+' '+key);
+   // The historical reference included a fictitious account for anonymous spectators.
+   const competitors=expected[board].filter(row=>row.id!=='Spectator');
+   assert.equal(model.rankings.length,competitors.length,board);
+   for(const e of competitors){const a=model.rankings.find(a=>a.id===e.id);assert.ok(a,e.id);for(const key of ['name','games','wins','losses','draws','eligible'])assert.equal(a[key],e[key],board+' '+key);
     if(e.rating===null)assert.equal(a.rating,null);else assert.ok(Math.abs(a.rating-e.rating)<1e-8);
     assert.ok(Math.abs(a.researchRatio-e.researchRatio)<1e-8);
    }
   }
+ });
+ await check('Spectators remain in match details without affecting mode, teams or account history',()=>{
+  const key=n=>Buffer.alloc(32,n).toString('base64'),one=key(1),two=key(2);
+  const game=H.normalize({game:{startDate:1,timeGameEnd:600000,alliancesType:2},endDate:600001,playerData:[
+   {name:'One',publicKey:one,position:0,team:0,usertype:'winner'},
+   {name:'Two',publicKey:two,position:1,team:1,usertype:'loser'},
+   {name:'Named spectator',publicKey:one,position:2,team:1,usertype:'spectator'},
+   {position:3,team:2,usertype:'spectator'}
+  ]},'spectator-fixture');
+  const fixture=[game],duels=H.calculate(fixture,{}, {},'1v1',true);
+  assert.equal(duels.games.length,1);
+  const detail=H.query(duels,{view:'match',matchId:game.id}).match;
+  assert.equal(detail.playerCount,2);
+  const spectators=detail.players.filter(p=>p.outcome==='spectator');
+  assert.equal(spectators.length,2);
+  assert.equal(spectators[0].name,'Named spectator');
+  assert.equal(spectators[1].name,'Spectator');
+  assert.ok(spectators.every(p=>p.id===''&&p.team===undefined));
+  assert.equal(duels.rankings.length,2);
+  assert.equal(duels.rankings.find(p=>p.id===one).games,1);
+  assert.equal(H.query(duels,{view:'player',playerId:''}).total,0);
+  assert.equal(H.calculate(fixture,{}, {},'ffa',true).games.length,0);
  });
  await check('Incomplete history never publishes a rank/rating, while actual result rows remain queryable',()=>{
   const model=H.calculate(normalized,fixture.playerPublicKeys,fixture.playerSpoiledPublicKeys,'global',false);

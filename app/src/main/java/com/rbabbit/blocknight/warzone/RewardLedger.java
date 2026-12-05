@@ -297,6 +297,7 @@ final class RewardLedger {
     else if (!run.pinned) discardUnknownRemaining(run);
     run.settled = true;
     run.suspended = run.pinned;
+    refundClosedPurchases(run);
     run.receipt = new Receipt(won, run.map, run.wave, total,
         Math.addExact(Math.addExact(run.waveCredits, run.completionCredits), run.difficultyCredits), balance, reason);
     return run.receipt;
@@ -324,6 +325,7 @@ final class RewardLedger {
     else if (!run.pinned) discardUnknownRemaining(run);
     run.settled = true;
     run.suspended = run.pinned;
+    refundClosedPurchases(run);
     run.receipt = new Receipt(won, run.map, 0, 0, run.completionCredits, balance, reason);
     return run.receipt;
   }
@@ -344,7 +346,11 @@ final class RewardLedger {
 
   void abandon(String session, boolean authoritativeRemaining) {
     Run run = runs.get(session);
-    if (run == null || run.settled || run.suspended) return;
+    if (run == null || run.suspended) return;
+    if (run.settled) {
+      refundClosedPurchases(run);
+      return;
+    }
     // A crash cannot refund a building from a potentially stale snapshot.
     run.returnAllowed = !run.applied || authoritativeRemaining;
     if (run.pinned) run.suspended = true;
@@ -352,6 +358,17 @@ final class RewardLedger {
       if (run.returnAllowed) restoreUnused(run, !run.applied);
       else discardUnknownRemaining(run);
       run.settled = true;
+      refundClosedPurchases(run);
+    }
+  }
+
+  private void refundClosedPurchases(Run run) {
+    if (!run.settled || run.pinned) return;
+    // A resumable save may still contain a native receipt for the purchase.
+    for (LiveTx transaction : run.transactions.values()) {
+      if (!"pending".equals(transaction.status)) continue;
+      balance = Math.addExact(balance, transaction.cost);
+      transaction.status = "rejected";
     }
   }
 
@@ -459,6 +476,7 @@ final class RewardLedger {
       if (run.returnAllowed || !run.applied) restoreUnused(run, !run.applied);
       else discardUnknownRemaining(run);
       run.settled = true; run.suspended = false;
+      refundClosedPurchases(run);
     }
   }
 

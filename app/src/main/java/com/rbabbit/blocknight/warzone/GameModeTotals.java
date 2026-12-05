@@ -1,33 +1,40 @@
 package com.rbabbit.blocknight.warzone;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.util.Log;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.HttpsURLConnection;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Sends aggregate inputs without blocking the battlefield or queuing offline reports. */
+/** Anonymous match summaries. Files, account IDs and player names stay on the device. */
 final class GameModeTotals {
     private static final String TAG = "WarzoneModeTotals";
     private static final String ENDPOINT = "https://wz2100.uk/api/game-mode-count";
+    private static final String PREFERENCES = "match_stats_outbox_v2";
+    private static final long MAX_AGE_MS = TimeUnit.DAYS.toMillis(7);
+    private static final int MAX_PENDING = 128;
+    private static final int MAX_SECONDS = 604800;
     private static final int TIMEOUT_MS = 8000;
-    private static final ThreadPoolExecutor WORKER = new ThreadPoolExecutor(
-            0, 1, 15, TimeUnit.SECONDS, new ArrayBlockingQueue<>(8),
-            new ThreadPoolExecutor.DiscardPolicy());
+    private static final ScheduledExecutorService WORKER = Executors.newSingleThreadScheduledExecutor();
+    private static final Object LOCK = new Object();
+    private static boolean scheduled;
+    private static int retrySeconds = 2;
 
     private GameModeTotals() {}
-
-    static void matchStarted(String mode) {
-        submit(mode, "text/plain");
-    }
 
     static String onlineMap(Context context, String candidate) {
         if (candidate != null && candidate.length() <= 160) {
@@ -41,25 +48,45 @@ final class GameModeTotals {
         return "Online map";
     }
 
+    static void resumePending(Context context) {
+        schedule(context.getApplicationContext(), 0);
+    }
+
     /** Lives only in the activity. All calls run on the UI thread. */
     static final class Tracker {
+        private Context context;
+        private String sessionId;
+        private String outboxKey;
         private String mode;
         private String map;
         private String difficulty;
+        private boolean resumed;
         private long elapsedMs;
         private long foregroundSince = -1;
+        private int engineSeconds = -1;
+        private JSONArray participants;
+        private String mapHash;
 
-        void start(String mode, String map, String difficulty, boolean foreground) {
-            if (this.mode != null) return;
+        void start(Context context, String mode, String map, String difficulty, boolean foreground, boolean resumed,
+                   String knownMapHash) {
+            if (sessionId != null) return;
+            this.context = context.getApplicationContext();
+            this.sessionId = UUID.randomUUID().toString();
+            this.outboxKey = System.currentTimeMillis() + "/" + sessionId;
             this.mode = mode;
             this.map = map;
             this.difficulty = difficulty;
+            this.resumed = resumed;
             elapsedMs = 0;
+            engineSeconds = -1;
+            participants = null;
+            mapHash = validMapHash(knownMapHash) ? knownMapHash : null;
             setForeground(foreground);
+            enqueue(this.context, outboxKey, "begin", packet("start"));
         }
 
         void setForeground(boolean foreground) {
-            if (mode == null) return;
+            if (sessionId == null) return;
             long now = SystemClock.elapsedRealtime();
             if (foreground && foregroundSince < 0) foregroundSince = now;
             if (!foreground && foregroundSince >= 0) {
@@ -80,63 +107,260 @@ final class GameModeTotals {
             if ("multiplayer".equals(mode) && "Online map".equals(map)) map = value;
         }
 
-        long elapsedMs() { return elapsedMs; }
+        void updateEvidence(JSONObject evidence) {
+            if (sessionId == null) return;
+            Object seconds = evidence.opt("engineSeconds");
+            if (seconds instanceof Integer && (int) seconds >= 0 && (int) seconds <= MAX_SECONDS)
+                engineSeconds = Math.max(engineSeconds, (int) seconds);
+            JSONArray records = evidence.optJSONArray("participants");
+            if (records != null && records.length() > 0 && records.length() <= 16) participants = records;
+            String digest = evidence.optString("mapHash");
+            if (mapHash == null && validMapHash(digest)) mapHash = digest;
+        }
 
-        void finish(boolean finished) {
-            if (mode == null) return;
+        long elapsedMs() {
+            return elapsedMs + (foregroundSince < 0 ? 0 : SystemClock.elapsedRealtime() - foregroundSince);
+        }
+
+        void finish(String result, long nativeElapsedMs) {
+            if (sessionId == null) return;
             setForeground(false);
-            String reportedMode = mode;
-            mode = null;
-            int seconds = (int) Math.min(604800L, (elapsedMs + 999L) / 1000L);
-            if (seconds == 0) return;
+            if (nativeElapsedMs > 0 && nativeElapsedMs <= MAX_SECONDS * 1000L)
+                engineSeconds = Math.max(engineSeconds, (int) ((nativeElapsedMs + 999L) / 1000L));
+            JSONObject report = packet("end");
             try {
-                JSONObject report = new JSONObject()
-                        .put("mode", reportedMode).put("map", map).put("difficulty", difficulty)
-                        .put("seconds", seconds).put("result", finished ? "finished" : "left");
-                submit(report.toString(), "application/json");
+                report.put("result", result).put("seconds", Math.min(MAX_SECONDS, (elapsedMs + 999L) / 1000L));
+                if (engineSeconds > 0) report.put("engineSeconds", engineSeconds);
+                if (participants != null) report.put("participants", participants);
+                enqueue(context, outboxKey, "end", report);
             } catch (JSONException ignored) {
-                Log.w(TAG, "Could not encode play-time report");
+                Log.w(TAG, "Could not encode match summary");
+            } finally {
+                sessionId = null;
+                mode = null;
+                participants = null;
+            }
+        }
+
+        void leave(long nativeElapsedMs) { finish("left", nativeElapsedMs); }
+
+        private JSONObject packet(String phase) {
+            try {
+                return new JSONObject().put("schema", 2).put("sessionId", sessionId).put("phase", phase)
+                        .put("mode", mode).put("map", map).put("difficulty", difficulty)
+                        .put("resumed", resumed).put("mapHash", mapHash).put("appVersion", BuildConfig.VERSION_NAME)
+                        .put("distribution", BuildConfig.PLAY_STORE_BUILD ? "play" : "direct");
+            } catch (JSONException impossible) {
+                throw new IllegalStateException(impossible);
             }
         }
     }
 
-    private static void submit(String body, String contentType) {
-        byte[] payload = body.getBytes(StandardCharsets.UTF_8);
-        WORKER.execute(() -> send(payload, contentType));
+    private static boolean validMapHash(String value) {
+        return value != null && value.matches("[a-f0-9]{64}");
     }
 
-    private static void send(byte[] payload, String contentType) {
-        for (int attempt = 0; attempt < 2; attempt++) {
-            HttpsURLConnection request = null;
-            boolean writing = false;
+    private static SharedPreferences outbox(Context context) {
+        return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+    }
+
+    private static JSONObject read(SharedPreferences preferences, String key) {
+        try { return new JSONObject(preferences.getString(key, "{}")); }
+        catch (JSONException ignored) { return new JSONObject(); }
+    }
+
+    private static void enqueue(Context context, String key, String field, JSONObject payload) {
+        synchronized (LOCK) {
+            SharedPreferences preferences = outbox(context);
+            JSONObject record = read(preferences, key);
             try {
-                request = (HttpsURLConnection) new URL(ENDPOINT).openConnection();
-                request.setInstanceFollowRedirects(false);
-                request.setConnectTimeout(TIMEOUT_MS);
-                request.setReadTimeout(TIMEOUT_MS);
-                request.setRequestMethod("POST");
-                request.setDoOutput(true);
-                request.setUseCaches(false);
-                request.setRequestProperty("User-Agent", "WarzoneModeTotals");
-                request.setRequestProperty("Content-Type", contentType);
-                request.setFixedLengthStreamingMode(payload.length);
-                try (OutputStream output = request.getOutputStream()) {
-                    writing = true;
-                    output.write(payload);
-                }
-                int status = request.getResponseCode();
-                if (status == 204) Log.d(TAG, "Game stats accepted");
-                else Log.w(TAG, "Game stats response HTTP " + status);
-                return;
-            } catch (IOException ignored) {
-                // Retry only before writing. A lost response after writing may already be counted.
-                if (writing || attempt == 1) {
-                    Log.w(TAG, writing ? "Game stats acknowledgement unavailable" : "Game stats connection unavailable");
+                record.put(field, payload);
+                preferences.edit().putString(key, record.toString()).apply();
+            } catch (JSONException impossible) {
+                throw new IllegalStateException(impossible);
+            }
+        }
+        schedule(context, 0);
+    }
+
+    private static void schedule(Context context, int delaySeconds) {
+        synchronized (LOCK) {
+            if (scheduled) return;
+            scheduled = true;
+        }
+        WORKER.schedule(() -> drain(context), delaySeconds, TimeUnit.SECONDS);
+    }
+
+    private static void drain(Context context) {
+        SharedPreferences preferences = outbox(context);
+        while (true) {
+            Pending pending;
+            synchronized (LOCK) {
+                pending = next(preferences);
+                if (pending == null) {
+                    scheduled = false;
+                    retrySeconds = 2;
                     return;
                 }
-            } finally {
-                if (request != null) request.disconnect();
             }
+            if (pending.legacy && !reserveLegacyAttempt(preferences, pending)) {
+                WORKER.schedule(() -> drain(context), 2, TimeUnit.SECONDS);
+                return;
+            }
+            Delivery result = deliver(pending);
+            synchronized (LOCK) {
+                JSONObject latest = read(preferences, pending.key);
+                latest.remove("legacyAttempt");
+                if (result == Delivery.RETRY) {
+                    if (pending.legacy) preferences.edit().putString(pending.key, latest.toString()).apply();
+                    int delay = retrySeconds;
+                    retrySeconds = Math.min(retrySeconds * 2, 120);
+                    WORKER.schedule(() -> drain(context), delay, TimeUnit.SECONDS);
+                    return;
+                }
+                retrySeconds = 2;
+                if (latest.length() == 0) continue;
+                try {
+                    if (result == Delivery.USE_LEGACY) {
+                        latest.put("transport", "legacy");
+                    } else {
+                        if (result == Delivery.ACCEPTED && !pending.legacy) latest.put("transport", "v2");
+                        latest.remove(pending.field);
+                    }
+                    if (!latest.has("begin") && !latest.has("end") && "end".equals(pending.field)) {
+                        preferences.edit().remove(pending.key).apply();
+                    } else {
+                        preferences.edit().putString(pending.key, latest.toString()).apply();
+                    }
+                } catch (JSONException impossible) {
+                    throw new IllegalStateException(impossible);
+                }
+            }
+        }
+    }
+
+    private static boolean reserveLegacyAttempt(SharedPreferences preferences, Pending pending) {
+        synchronized (LOCK) {
+            JSONObject record = read(preferences, pending.key);
+            try {
+                record.put("legacyAttempt", pending.field);
+                // A process crash after a legacy write must not send that phase twice.
+                if (preferences.edit().putString(pending.key, record.toString()).commit()) return true;
+                record.remove("legacyAttempt");
+                preferences.edit().putString(pending.key, record.toString()).apply();
+                return false;
+            } catch (JSONException impossible) {
+                throw new IllegalStateException(impossible);
+            }
+        }
+    }
+
+    private static Pending next(SharedPreferences preferences) {
+        List<String> keys = new ArrayList<>(preferences.getAll().keySet());
+        keys.sort(Comparator.naturalOrder());
+        long cutoff = System.currentTimeMillis() - MAX_AGE_MS;
+        int excess = Math.max(0, keys.size() - MAX_PENDING);
+        Pending next = null;
+        SharedPreferences.Editor expired = preferences.edit();
+        boolean removed = false;
+        for (String key : keys) {
+            if (createdAt(key) < cutoff || excess > 0) {
+                expired.remove(key);
+                excess--;
+                removed = true;
+            } else if (next == null) {
+                JSONObject record = read(preferences, key);
+                String attempted = record.optString("legacyAttempt");
+                if (!attempted.isEmpty()) {
+                    record.remove(attempted);
+                    record.remove("legacyAttempt");
+                    if ("end".equals(attempted)) expired.remove(key);
+                    else expired.putString(key, record.toString());
+                    removed = true;
+                }
+                String field = record.has("begin") ? "begin" : "end";
+                JSONObject payload = record.optJSONObject(field);
+                if (payload != null)
+                    next = new Pending(key, field, payload, record.optString("transport"));
+            }
+        }
+        if (removed) expired.apply();
+        return next;
+    }
+
+    private static long createdAt(String key) {
+        int separator = key.indexOf('/');
+        if (separator <= 0) return 0;
+        try { return Long.parseLong(key.substring(0, separator)); }
+        catch (NumberFormatException ignored) { return 0; }
+    }
+
+    private enum Delivery { ACCEPTED, RETRY, REJECTED, USE_LEGACY }
+
+    private static final class Pending {
+        final String key;
+        final String field;
+        final JSONObject payload;
+        final String transport;
+        final boolean legacy;
+
+        Pending(String key, String field, JSONObject payload, String transport) {
+            this.key = key;
+            this.field = field;
+            this.payload = payload;
+            this.transport = transport;
+            legacy = "legacy".equals(transport);
+        }
+    }
+
+    private static Delivery deliver(Pending pending) {
+        JSONObject payload = pending.payload;
+        boolean begin = "begin".equals(pending.field);
+        if (pending.legacy && ((begin && payload.optBoolean("resumed")) || (!begin && payload.optInt("seconds") <= 0)))
+            return Delivery.ACCEPTED;
+        HttpsURLConnection request = null;
+        boolean writing = false;
+        try {
+            String contentType = "application/json";
+            String body;
+            if (!pending.legacy) {
+                body = payload.toString();
+            } else if (begin) {
+                body = payload.getString("mode");
+                contentType = "text/plain";
+            } else {
+                body = new JSONObject().put("mode", payload.getString("mode")).put("map", payload.getString("map"))
+                        .put("difficulty", payload.getString("difficulty")).put("seconds", payload.getInt("seconds"))
+                        .put("result", "left".equals(payload.getString("result")) ? "left" : "finished").toString();
+            }
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            request = (HttpsURLConnection) new URL(ENDPOINT).openConnection();
+            request.setInstanceFollowRedirects(false);
+            request.setConnectTimeout(TIMEOUT_MS);
+            request.setReadTimeout(TIMEOUT_MS);
+            request.setRequestMethod("POST");
+            request.setDoOutput(true);
+            request.setUseCaches(false);
+            request.setRequestProperty("User-Agent", TAG);
+            request.setRequestProperty("Content-Type", contentType);
+            request.setFixedLengthStreamingMode(bytes.length);
+            try (OutputStream output = request.getOutputStream()) {
+                writing = true;
+                output.write(bytes);
+            }
+            int status = request.getResponseCode();
+            if (status == 204) return Delivery.ACCEPTED;
+            if (status == 400 && pending.transport.isEmpty()) return Delivery.USE_LEGACY;
+            if (!pending.legacy && (status == 429 || status >= 500)) return Delivery.RETRY;
+            Log.w(TAG, "Match stats response HTTP " + status);
+            return Delivery.REJECTED;
+        } catch (IOException ignored) {
+            // Legacy requests cannot be retried after bytes might have reached the server.
+            return pending.legacy && writing ? Delivery.REJECTED : Delivery.RETRY;
+        } catch (JSONException ignored) {
+            return Delivery.REJECTED;
+        } finally {
+            if (request != null) request.disconnect();
         }
     }
 }

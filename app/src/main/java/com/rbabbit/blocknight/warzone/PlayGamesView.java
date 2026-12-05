@@ -76,7 +76,9 @@ final class PlayGamesView extends FrameLayout {
         LinearLayout.LayoutParams enabledParams=new LinearLayout.LayoutParams(-1,dp(44)); enabledParams.topMargin=dp(8);
         account.addView(enabled,enabledParams);
         enabled.setOnCheckedChangeListener((view,checked)->{ if(!refreshing)controller.setEnabled(checked); });
-        connect=button("CONNECT",true,controller::connect);
+        connect=button("CONNECT",true,()->{
+            if(controller.signedIn())controller.refreshProgress();else controller.connect();
+        });
         LinearLayout.LayoutParams connectParams=new LinearLayout.LayoutParams(-1,dp(44)); connectParams.topMargin=dp(4);
         account.addView(connect,connectParams);
         body.addView(account,new LinearLayout.LayoutParams(dp(210),-1));
@@ -142,7 +144,10 @@ final class PlayGamesView extends FrameLayout {
                 controller.enabled()?"Not connected":"Play Games is off"));
         accountTitle.setTextColor(connected?MINT:INK);
         status.setText(GameLanguage.text(named?"Achievements and rankings sync with your Google profile.":message));
-        connect.setVisibility(connected?GONE:VISIBLE);connect.setEnabled(ready&&!connected);
+        boolean retry=connected&&controller.canRetryProgress();
+        connect.setText(GameLanguage.text(retry?"RETRY SYNC":"CONNECT"));
+        connect.setVisibility(!connected||retry?VISIBLE:GONE);
+        connect.setEnabled(ready&&(!connected||retry));
         for(Button button:tabButtons)button.setEnabled(!controller.busy());
         if(connected!=wasConnected) {
             wasConnected=connected;requestSerial++;achievementsData=null;leaderboardsData=null;scoresData=null;

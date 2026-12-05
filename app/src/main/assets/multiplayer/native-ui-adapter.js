@@ -3,7 +3,10 @@
  'use strict';
  let prepared=null,module=null,serial=0,cameraSerial=0,combatSerial=0,repairSerial=0,lastEvent=0,lastAcknowledgedEvent=0,lastTerrainRevision=-1,lastRoomKey='',lastRoomDelivery=0,roomPending=false,queue=Promise.resolve(),polling=false,stopped=false;
  let guardedInput=null;
+ const worldInput='/tmp/mp-mobile-input.json';
+ const guardedActions=new Set(['select-box','select-visible-trucks','select-combat-tanks','select-combat-borgs','stop-selected']);
  const prefix='/data/mp/multiplay/script/rules/';
+ const roomInput='/tmp/mp-mobile-room-input.json',roomTimeoutMs=5000;
  const fencedInput={pointer:0,mouse:0,touch:0,wheel:0};
  let roomPreviewCache=null;
  const native=globalThis.PcMultiplayerNative={state:null,room:null,terrain:null,reports:{ready:false,reports:[]},errors:[],
@@ -87,32 +90,43 @@
  function cancelGuardedInput(){
   const pending=guardedInput;if(!pending||pending.current()!==false)return;
   guardedInput=null;
-  try{const path='/tmp/mp-mobile-input.json',request=read(path);
-   if(request?.nonce===pending.nonce&&request.action===pending.action&&['select-visible-trucks','select-combat-tanks','select-combat-borgs','stop-selected'].includes(request.action))module.FS.writeFile(path,JSON.stringify({nonce:pending.nonce+'-cancel',action:'cancel'}));
+  try{const request=read(worldInput);
+   if(request?.nonce===pending.nonce&&request.action===pending.action)writeWorldInput({nonce:pending.nonce+'-cancel',action:'cancel'});
   }catch(error){fail(error);}
  }
+ function writeWorldInput(request){
+  const temporary=worldInput+'.tmp';
+  module.FS.writeFile(temporary,JSON.stringify(request));
+  module.FS.rename(temporary,worldInput);
+ }
  function command(action,data={},current=()=>true,timeout=2500){
+  const duration=Math.min(2500,Math.max(1,timeout));
+  const boxDeadline=action==='select-box'?Math.floor(Date.now()+duration):null;
   const run=()=>new Promise(resolve=>{
    if(current()===false){resolve({ok:false,reason:'selection-cancelled'});return;}
+   const remaining=boxDeadline===null?duration:Math.min(duration,boxDeadline-Date.now());
+   if(remaining<=0){resolve({ok:false,reason:'native-timeout'});return;}
    if(stopped||!module?.FS||!native.state?.worldReady){resolve({ok:false,reason:'world-not-ready'});return;}
    if(!ordersAllowed()){resolve({ok:false,reason:'spectator-read-only'});return;}
    const nonce='mp-ui-'+Date.now()+'-'+(++serial),request={...data,action,nonce};
+   if(boxDeadline!==null)request.deadline=boxDeadline;
    let expired=false;
    try{
-    module.FS.writeFile('/tmp/mp-mobile-input.json',JSON.stringify(request));
-    if(['select-visible-trucks','select-combat-tanks','select-combat-borgs','stop-selected'].includes(action))guardedInput={nonce,action,current:()=>!expired&&current()};
+    writeWorldInput(request);
+    if(guardedActions.has(action))guardedInput={nonce,action,current:()=>!expired&&current()};
     if(action==='stop-selected')native.combatStopIntent=Object.freeze(request);
    }catch(error){fail(error);resolve({ok:false,reason:'native-unavailable'});return;}
    const start=performance.now();
+   const retire=(reason)=>{expired=true;cancelGuardedInput();resolve({ok:false,reason});};
    const inspect=()=>{
-    if(current()===false){cancelGuardedInput();resolve({ok:false,reason:'selection-cancelled'});return;}
-    if(stopped){resolve({ok:false,reason:'session-ended'});return;}
+    if(current()===false){retire('selection-cancelled');return;}
+    if(stopped){retire('session-ended');return;}
     poll();
-    if(current()===false){cancelGuardedInput();resolve({ok:false,reason:'selection-cancelled'});return;}
-    if(stopped||!native.state?.worldReady||!ordersAllowed()){resolve({ok:false,reason:stopped?'session-ended':!ordersAllowed()?'spectator-read-only':'world-not-ready'});return;}
+    if(current()===false){retire('selection-cancelled');return;}
+    if(stopped||!native.state?.worldReady||!ordersAllowed()){retire(stopped?'session-ended':!ordersAllowed()?'spectator-read-only':'world-not-ready');return;}
     const response=read('/tmp/mp-mobile-input-result.json');
     if(response?.nonce===nonce){if(guardedInput?.nonce===nonce)guardedInput=null;resolve(response);return;}
-    if(performance.now()-start>=Math.min(2500,Math.max(1,timeout))){expired=true;cancelGuardedInput();resolve({ok:false,reason:'native-timeout'});return;}
+    if(performance.now()-start>=remaining){retire('native-timeout');return;}
     setTimeout(inspect,16);
    };inspect();
   });
@@ -131,18 +145,28 @@
   roomPending=true;
   return new Promise(resolve=>{
    const finish=response=>{roomPending=false;resolve(response);};
-   try{module.FS.writeFile('/tmp/mp-mobile-room-input.json.tmp',JSON.stringify(request));module.FS.rename('/tmp/mp-mobile-room-input.json.tmp','/tmp/mp-mobile-room-input.json');}
+   const retire=()=>{
+    const queued=read(roomInput);
+    if(queued?.generation===generation&&queued.nonce===nonce)try{module.FS.unlink(roomInput);}catch(error){fail(error);}
+   };
+   const temporary=roomInput+'.tmp';
+   request.deadline=Date.now()+roomTimeoutMs;
+   try{module.FS.writeFile(temporary,JSON.stringify(request));module.FS.rename(temporary,roomInput);}
    catch(error){fail(error);finish({ok:false,generation,nonce,reason:'The room connection is unavailable.'});return;}
    const start=performance.now();
    const inspect=()=>{
-    if(stopped||native.state?.phase!=='room'||native.state.roomGeneration!==generation){finish({ok:false,generation,nonce,reason:'The room changed.'});return;}
+    if(stopped||native.state?.phase!=='room'||native.state.roomGeneration!==generation){retire();finish({ok:false,generation,nonce,reason:'The room changed.'});return;}
     poll();
     // A new native frame can leave the room while this inspection is polling.
     // Never let that frame's stale mailbox acknowledgement confirm old intent.
-    if(stopped||native.state?.phase!=='room'||native.state.roomGeneration!==generation){finish({ok:false,generation,nonce,reason:'The room changed.'});return;}
+    if(stopped||native.state?.phase!=='room'||native.state.roomGeneration!==generation){retire();finish({ok:false,generation,nonce,reason:'The room changed.'});return;}
     const response=read('/tmp/mp-mobile-room-input-result.json');
     if(response?.nonce===nonce&&response.generation===generation){finish(response);return;}
-    if(performance.now()-start>=5000){finish({ok:false,generation,nonce,reason:'The host did not acknowledge the room change. Please try again.'});return;}
+    if(performance.now()-start>=roomTimeoutMs){
+     retire();
+     // The native dispatcher may already have sent the action to the host.
+     finish({ok:false,unconfirmed:true,generation,nonce,reason:'Delivery could not be confirmed. Check room messages before sending again.'});return;
+    }
     setTimeout(inspect,25);
    };inspect();
   });

@@ -1,0 +1,554 @@
+{
+  "version": "0.99.203",
+  "versionCode": 95000312,
+  "apkSha256": "e59b0bd83dfb8e9bca889140cd0675f75a38de15c6488326fef925167ade2980",
+  "apkBytes": 294391826,
+  "baseCommit": "605db17e62cf586bfedf485077452d2658ed013c",
+  "applicationFilesMatchedToDeliveredSourceArchive": 95,
+  "selectedProductionFilesMatched": 104,
+  "directAPKAssetsIndependentlyCompared": 2508,
+  "directAPKAssetMismatches": 0,
+  "buildGeneratedDependencyAssets": [
+    "assets/dexopt/baseline.prof",
+    "assets/dexopt/baseline.profm",
+    "assets/PublicSuffixDatabase.list"
+  ],
+  "frozenEscortAssetsByteIdenticalToPublished199": [
+    "assets/warzone/escort/warzone2100-towers-052.js",
+    "assets/warzone/escort/warzone2100-towers-052.wasm"
+  ],
+  "nativeBinaryChanged": "app/src/main/assets/multiplayer/warzone2100.wasm; corresponding native source and build recipe included; below100MiB",
+  "excluded": [
+    "separate tools/vps server and website changes",
+    "unrelated World/prototypes",
+    "generated native objects and private QA/user states",
+    "keystores/signing values",
+    "APK/AAB/source archives"
+  ],
+  "verificationLimits": [
+    "Retained203FFA reached active native play; no new gameplay test during publication",
+    "Terminal telemetry, complete games and exact restoration remain unverified"
+  ],
+  "files": [
+    {
+      "path": "app/build.gradle.kts",
+      "bytes": 5281,
+      "sha256": "06c63f2926d8aa59ee506515c03a9ecbcb737a9f168cd3b7ebec228b3cadded6"
+    },
+    {
+      "path": "app/src/main/assets/hub/hub-data.js",
+      "bytes": 13857,
+      "sha256": "48fb56676e5d45749418e220833b8a07173352ceed99e1ae9066bf871d592fe0"
+    },
+    {
+      "path": "app/src/main/assets/hub/hub-worker.js",
+      "bytes": 8105,
+      "sha256": "5f0233f0c4f6f160c4774d18f416c77fac0597656140e2246a9531432840162b"
+    },
+    {
+      "path": "app/src/main/assets/hub/hub.js",
+      "bytes": 24556,
+      "sha256": "3d2463a001643f249f3642b313060e1ecf86dd63fbfb30e1197bd93958384ff0"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/engine.html",
+      "bytes": 5349,
+      "sha256": "82c40128b8ad2f2a808ec69bc9108d4b0ac0907fb2c7967d8ccaaa23e768be84"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/mobile-controls.js",
+      "bytes": 46553,
+      "sha256": "a85576157eb22b3a9267398af33c2372e776bf0324af34013615e2ca286e4d3c"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/native-ui-adapter.js",
+      "bytes": 18110,
+      "sha256": "5091ac093eebbb20a97bf45f74cb5cbd71278ef72f31a18198e3d331ea533c0f"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/play-games-progress.js",
+      "bytes": 5052,
+      "sha256": "4726a1dfeb75dc3255679a5d2cb5811880875c3f416238708095dbbc56bfc451"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/room-ui.js",
+      "bytes": 32013,
+      "sha256": "d0e0ba92c7feb6e14ed56d7aaf9e86ec46fc32a3e96dcdcfbcd8863388d6dc91"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/session.js",
+      "bytes": 35059,
+      "sha256": "ec5600e8a7a75e9ac0dae8730ddd99b8eb2ca87ed1ae9d2cd0aad3ccf0d530da"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/warzone2100.js",
+      "bytes": 726954,
+      "sha256": "f6420871391231f44abf5674758cfacfd09890656cff1cff7458c62589dfd56e"
+    },
+    {
+      "path": "app/src/main/assets/multiplayer/warzone2100.wasm",
+      "bytes": 13790350,
+      "sha256": "e3d47d8d871d95c3de59bcc8bba96e65404811ae92e96b6cfa5c1838bcf1fbee"
+    },
+    {
+      "path": "app/src/main/assets/warzone-challenge-hud.js",
+      "bytes": 5185,
+      "sha256": "36042cef65f68013f17fd72231d3365f36c0e73273464340904cd886226e1fa7"
+    },
+    {
+      "path": "app/src/main/assets/warzone-command-pages.js",
+      "bytes": 230330,
+      "sha256": "eb6f26d12447a26bc5a2558a764de9a16d47ac5f1697c87d9b8b64a208451a6d"
+    },
+    {
+      "path": "app/src/main/assets/warzone-ffa-hud.js",
+      "bytes": 7006,
+      "sha256": "ecc54e9db09a18fdfba8169a47d490076b12ab368e4eaf95bc94655aedb658f4"
+    },
+    {
+      "path": "app/src/main/assets/warzone-html-session.js",
+      "bytes": 17470,
+      "sha256": "fed2a9bb5b2f530188e524427b233f587ee3de41823ad58cc37a498f70c5835e"
+    },
+    {
+      "path": "app/src/main/assets/warzone-mobile-research.js",
+      "bytes": 99272,
+      "sha256": "ef4d3d677ff12e4c0af4d11b6f49ff55f267783e330ebf7a1b5ac9aefc8c2cee"
+    },
+    {
+      "path": "app/src/main/assets/warzone/challenge-saved-games.js",
+      "bytes": 24439,
+      "sha256": "357d35c871002a939db3782f205107ba20ec8eacf95fbf307cdd5898b0cbdf7c"
+    },
+    {
+      "path": "app/src/main/assets/warzone/index-campaign.html",
+      "bytes": 99907,
+      "sha256": "24bddb674fe19f6266df03f4fc361dcb458895d1a9944842ad439b7196ba7585"
+    },
+    {
+      "path": "app/src/main/assets/warzone/index-challenge.html",
+      "bytes": 116393,
+      "sha256": "b59420f98a8b8cb2a75e2597817bf41e998349a7e636ba448fa8c9d7d83a7c8a"
+    },
+    {
+      "path": "app/src/main/assets/warzone/index-duel.html",
+      "bytes": 96863,
+      "sha256": "0db1527feac756109ffef242c1efc723ef3db27016a95e9afa8deb6ad5ce1870"
+    },
+    {
+      "path": "app/src/main/assets/warzone/index-ffa.html",
+      "bytes": 142654,
+      "sha256": "6961d16479f2612bba0f37e12f8404767d2b26e6d3f32a88da75f256abd8a97e"
+    },
+    {
+      "path": "app/src/main/assets/warzone/index-survival.html",
+      "bytes": 102443,
+      "sha256": "21a6c4d513ed8af7911108f452167180f40d771a9a38a1c3cab2ad17cb3792dd"
+    },
+    {
+      "path": "app/src/main/assets/warzone/index.html",
+      "bytes": 102769,
+      "sha256": "9b36c1f5184159ecef37d9c55a2dba3417b51743679a2ce43ca37a7f341f900e"
+    },
+    {
+      "path": "app/src/main/assets/warzone/play-games-campaign.js",
+      "bytes": 4989,
+      "sha256": "d798a6c33b659b946fb707911886c897886643a5e231cfebb9e4a4422488e21a"
+    },
+    {
+      "path": "app/src/main/assets/warzone/quick-towers.js",
+      "bytes": 38268,
+      "sha256": "3023362396e03d76c8c93dc4f73cc315301703a445ae5a9853f9bda764a100b4"
+    },
+    {
+      "path": "app/src/main/assets/warzone/saved-games.js",
+      "bytes": 44110,
+      "sha256": "3119963199bd3133d49072c651ee395c7a735810c3f545efb3fd6f4281b3527a"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/build-display.js",
+      "bytes": 34001,
+      "sha256": "6dce83eaac4a32bcefea1cc3075f32f6254e828c5fca62519146b7f953452dea"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/build-native.js",
+      "bytes": 4098,
+      "sha256": "17de2cb5e4d67599ac1d071af721015b035898a795b7b04037d224bbe0d479ee"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/ar_SA.json",
+      "bytes": 260348,
+      "sha256": "dec0aa212a5a906388086046171faf2081a1a236c796a33107252fca2257a18c"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/bg_BG.json",
+      "bytes": 88621,
+      "sha256": "50c35ec9b09396f573ffd7d3916631502d22af1d73578913b055751fd0c4d326"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/ca_ES.json",
+      "bytes": 320217,
+      "sha256": "87c204336b2e6da7f66bc2774d0bda0b9d48298f8713dfb39fbae3d11ef9e174"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/cs.json",
+      "bytes": 89790,
+      "sha256": "32e6504cd86c46c48bc3a6552f0f7141a3d92302c507222f2beea433d35731aa"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/da.json",
+      "bytes": 34038,
+      "sha256": "3b06131706da8da7571c62a2511ae7c1d0a5a0d6570e6b1978ec5a2817e211c9"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/de.json",
+      "bytes": 274027,
+      "sha256": "7955d09f234bf2ff3577d3178834930b4f8a4153f8e3ff8c4ea21d2230c1da80"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/el.json",
+      "bytes": 293800,
+      "sha256": "0d001b5b896ea09c0aaac5df3dce932b1e5c48a21e87563bec92f88d2be4e3a2"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/en_GB.json",
+      "bytes": 16928,
+      "sha256": "cff6b035569c9d1bb3b697f22d438c4d74cdf1d910ead0d15b07ecb455255196"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/eo.json",
+      "bytes": 1993,
+      "sha256": "4de3c47408fba723c46d44250b710d901239841bfdbf3784efa87186e475250b"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/es.json",
+      "bytes": 290047,
+      "sha256": "0ca87aedfadafeaea6355c3720ef1b4fce9b30879fafd85b0ef665285342dc7d"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/et_EE.json",
+      "bytes": 148571,
+      "sha256": "7f8cda14ae7d2cac6cec93d5e0accc91795b7840d35dc058944d18f307a80707"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/fa_IR.json",
+      "bytes": 4733,
+      "sha256": "93e86ab8fc022fe58fbaee0db66df45e444760c8ca7cd045a649d08f4b8d2b41"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/fi.json",
+      "bytes": 11447,
+      "sha256": "ce38a7549258c6efaef96bf9aaecf674ab1d4a9fe5ab7b8efd4324009b56294b"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/fr.json",
+      "bytes": 357457,
+      "sha256": "2427e93bbca8dc0c5e9304cb2e0043d488a5b9bb6f6c9ab35aa1e7427c53eae7"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/fy.json",
+      "bytes": 6946,
+      "sha256": "b8fd57e3f558f731b0680b2c94bbc9bc53ba4990412ef75415be542f5881acef"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/ga.json",
+      "bytes": 2022,
+      "sha256": "422a04fe637f195ef2514b846274f363d26cf715334a67f18f6f8a03d083fe77"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/he_IL.json",
+      "bytes": 41677,
+      "sha256": "34547b2ab20b16c85d7a14aad26b28bdac57db0c99fceed4369055f955bf5676"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/hr.json",
+      "bytes": 100993,
+      "sha256": "d7785ad290cb0180574816bbd684870dea39591ef3903265090b922fc7acba41"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/hu.json",
+      "bytes": 324140,
+      "sha256": "ce8e4e8e4d03d2c3c075fe0ba80d60980974d6cf42ae27974cbe2e543a078d77"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/id.json",
+      "bytes": 257066,
+      "sha256": "5a00648f8034c02c014810af8a95ed308108db5d81562e334f035b8200426251"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/index.json",
+      "bytes": 7022,
+      "sha256": "2130db91649d5cccecaea5ecd02765a54a47e1a6403ecf103d91939977e264ba"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/it.json",
+      "bytes": 262602,
+      "sha256": "ff58be25c1d0bc4d1fc57bda60482964dd39cf2ab99b8a2fcdab6784a42142c4"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/ja_JP.json",
+      "bytes": 297399,
+      "sha256": "7d67628e3e297ab73420f9a2696ebae6a62008b35a5bd49830bcb9f7adb9b2b3"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/ko.json",
+      "bytes": 211149,
+      "sha256": "6f7b7f34f674945d50657ec81a53e3bff5e95a9151b0c99ecfd7bb7a572dc104"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/la.json",
+      "bytes": 3750,
+      "sha256": "c7f26f39b74c34889c7601b6fe3aa7737e5cdab175edf555352e7a99eb0a4072"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/lt.json",
+      "bytes": 3149,
+      "sha256": "1954f4407072c074ad5792de15e2c2a911cbad070e098ef4d0af0ebd8c783899"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/my_MM.json",
+      "bytes": 1799,
+      "sha256": "6e31498196ad3e3b532d5f190eade2a4f2ccc4bbe734defbd8f18c034039d70a"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/nb.json",
+      "bytes": 35048,
+      "sha256": "e38964b1501c6d7f9383ab6de7e0686d5c5210058bfd759d7fe605f4f961f595"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/nl.json",
+      "bytes": 206127,
+      "sha256": "2b91d07d07b33d31d03caef59c58361307324f76d024fb2f8764e93c827bd9b4"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/pl.json",
+      "bytes": 209452,
+      "sha256": "1896ada290660cd5ce1bd042f73c9c1372f4648f8d0560ae568d09e9d6ad8f4a"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/pt.json",
+      "bytes": 231673,
+      "sha256": "02437dfd5432d8a73ff120729692c7845184a363d07cdb6bf78e5a262bd6b432"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/pt_BR.json",
+      "bytes": 334345,
+      "sha256": "9ce3ada8ee0792c8bf003121f145c474d633c4dee05be5a3148b09c05f4746e7"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/ro.json",
+      "bytes": 189461,
+      "sha256": "c2296ec172bf46f3ec8053d85b179135b0f5b98f56751eec9adc3048d2c7feca"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/ru.json",
+      "bytes": 425596,
+      "sha256": "b2082d537c794ceda1a0519703924b1efc059472557abd774ffeecbd91c30509"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/sk.json",
+      "bytes": 58043,
+      "sha256": "4cdae7ed828c6101ded7b8b6b1a4b6a1ae738a32fa0ee46771a57dc871ccf0fc"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/sl.json",
+      "bytes": 191485,
+      "sha256": "3dfcf6d162c9cf9b871635afaae910d5467127e9a7edde15e3ccd10699c3a301"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/sr_CS.json",
+      "bytes": 134140,
+      "sha256": "d4ecb4d44abe58c3ba33fa452d29907c5da19e7340dad9fe0a036692f6e3ac55"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/tr.json",
+      "bytes": 245585,
+      "sha256": "49dd3f9a1847f7d5aaff7ec2ddededd680a6e7cc2a5f48eb648b0176c2dd5b72"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/tt_RU.json",
+      "bytes": 5274,
+      "sha256": "cb9501ff1fb4670455c86481fad64be3cf66529a70126b88424181def273e161"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/uk_UA.json",
+      "bytes": 335095,
+      "sha256": "1a0bb4aff40e5a00ec8a064e0ffa1d725f6064458c3564a5338166bc9ded73d7"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/zh_CN.json",
+      "bytes": 306607,
+      "sha256": "c75415af3fc3b98edc885ea52807abc596f958d99411e034aa99acb08d1cca83"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/locales/zh_TW.json",
+      "bytes": 228996,
+      "sha256": "a2f3a1235c4b3bfa0a19e0674d11de553ce509f0bdbd74aa93a4fc86c74fc9a1"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/towers-commands.css",
+      "bytes": 47917,
+      "sha256": "2ec93ac9fbb5fe09647467731c73ed8bea0405a21357f1fd5524b28b9c2f8a73"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/unit-controls-native.js",
+      "bytes": 2911,
+      "sha256": "c52f9dd0e326a4bd326e9b2f768a94e78e23ddff8e6553970d419798351f5c30"
+    },
+    {
+      "path": "app/src/main/assets/warzone/ui/vtol-controls.js",
+      "bytes": 16975,
+      "sha256": "c2189a6625fd6206d676d3d1a5fb2115f398768362f0503266a3b8341fa0a333"
+    },
+    {
+      "path": "app/src/main/assets/warzone/world-build.js",
+      "bytes": 50816,
+      "sha256": "c6c61a3fe9856f9c871749852445b955751a669d820427d778ad73e792ab7ac5"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/AppUpdateController.java",
+      "bytes": 23439,
+      "sha256": "87f1f112785ae82f6122b5c65cb3bcabaf915b24a1df53b1330634eb2301be8d"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/BlueprintStore.java",
+      "bytes": 9769,
+      "sha256": "92f021b1adf99a147471cac8da17f0081acef368117a82a295039a6387ac1d7d"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/DirectDataBootstrap.java",
+      "bytes": 7001,
+      "sha256": "ae19cf058e694afc097dbacf1e5118260a6329d1ea71d61505788c62481d4163"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/DirectGameData.java",
+      "bytes": 10866,
+      "sha256": "4f0f68589bb8290454090477d131f22dfa02c5b5c92ff55c6434789a05d4d7a5"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/FfaMapCatalog.java",
+      "bytes": 7173,
+      "sha256": "3df54db1d556429e345edb87edccae73c2810ad7fc810d0ce68d6593b793b627"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/GameModeTotals.java",
+      "bytes": 15909,
+      "sha256": "9866dfcdfc2f864913087f1183558997dcf49584ed54f41fcfb8c44723528946"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/GraphicsSetupView.java",
+      "bytes": 37740,
+      "sha256": "f07dbec556b291804cbb7e7f9bb6ad7e7b4f64adfa9beac242e4c67463f14e5d"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/HomeLayout087.java",
+      "bytes": 5425,
+      "sha256": "fad85747b7c761bd88b4e90278bb59fe7fda152d17c879898b9eab2d3a38ccd8"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/HomeModesView.java",
+      "bytes": 11839,
+      "sha256": "690249898f02c13f989656e2974af3e0be776edf1133664cf9c88352ec4bf320"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/HubView.java",
+      "bytes": 21385,
+      "sha256": "cd29eb5bc0dccf5bdaee3ac7a5628a6d247682d450dc9937c59c29a2ed19bbcf"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/MainActivity.java",
+      "bytes": 178761,
+      "sha256": "bd2dc6e9aa8ee6a6c84c7042ef76da5970c630c10ae808570f9a3537641d9538"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/MapsSetupView.java",
+      "bytes": 36264,
+      "sha256": "9854d012e2db73660c01d04af6c1c7b8de2826278fd6374d7cbe6611dae46690"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/MapsStore.java",
+      "bytes": 16517,
+      "sha256": "d2bf279d721216be8f4e898729ab47b6f88dc1db7726d350a306d3faa4183d71"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/MultiplayerActivity.java",
+      "bytes": 66394,
+      "sha256": "744317d87ebe50f0d45bfd1d2895c10e72e2588c264d1a0e06f3ae97e8e93f79"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesBackupStore.java",
+      "bytes": 39280,
+      "sha256": "0d6cf98818de84b52e627f5254a1e3190be790c090ad8f7b025865a76f5ab84d"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesController.java",
+      "bytes": 47279,
+      "sha256": "34d4fa7f26319255e938d1b5dfde82bcc7cd97720929d1068a331f24f933da5f"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesProgressStore.java",
+      "bytes": 24810,
+      "sha256": "c9ec67cdfbd2fcacf749924cef803ec0d4c0770f3261b4f8f6dddfaddb05f6e7"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/PlayGamesView.java",
+      "bytes": 26946,
+      "sha256": "dd085213a431964fa1590781fb573c1d01600ed952d64ca393d3a77086fb5564"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/RewardLedger.java",
+      "bytes": 28057,
+      "sha256": "9ef5087d1243a9bcd29c9e43780e0ff561181564da33874a601d58902e676c60"
+    },
+    {
+      "path": "app/src/main/java/com/rbabbit/blocknight/warzone/SaveGameStore.java",
+      "bytes": 31420,
+      "sha256": "b06ceb36d1dd49e69856122527c464e5c4d414e3c17ee142a40d19b29f870d77"
+    },
+    {
+      "path": "tools/build-language-catalogs.py",
+      "bytes": 2839,
+      "sha256": "6943ef7323ccd3c4d51dae8a50b931f0bcba1e67ca3b05f8e41975d699485e9b"
+    },
+    {
+      "path": "tools/build-multiplayer-room-recovery.py",
+      "bytes": 5833,
+      "sha256": "59b0d1199ee98db3a56f2e04f4c7a8e1e7b7dc5c15518cfe028026c273884051"
+    },
+    {
+      "path": "tools/check-language-support.cjs",
+      "bytes": 3930,
+      "sha256": "64417f7bc829ab0f90f41a3b8124dae364fac5976acb2a06b88a77330ddb1e69"
+    },
+    {
+      "path": "tools/test-hub-data-075.cjs",
+      "bytes": 13390,
+      "sha256": "d72017cbd77c390535c14ba619295d137858b556c3bf2ee1f32aa68a98b9955e"
+    },
+    {
+      "path": "tools/test-hub-ui-075.cjs",
+      "bytes": 26663,
+      "sha256": "3de982343f49352cfbab0a2aeb647e961c7031c4cf04fc642848cbe560340c52"
+    },
+    {
+      "path": "translations/mobile-construction.tsv",
+      "bytes": 3816,
+      "sha256": "fb270748da0b8c0929fb9bc2cf9181ca01ee5e7583b333f3b301eb70f180292a"
+    },
+    {
+      "path": "vendor/native-122/source/multiplayer/src/mobile-room-native.cpp.inc",
+      "bytes": 18079,
+      "sha256": "ee32d316afa1b448c5aa09c7194ea145dd13ced6c38a2324b0fd8547b7fd3433"
+    },
+    {
+      "path": "vendor/native-122/source/multiplayer/src/multiint.cpp",
+      "bytes": 269241,
+      "sha256": "95c11a74bb51bb9be1dd6b0b7a4cbbc40a13d35bd14978f6bf5778291d46e6bf"
+    },
+    {
+      "path": "vendor/native-structure-clearance-154/source/multiplayer/quickjs_backend.cpp",
+      "bytes": 193334,
+      "sha256": "50c54a5f6c7cea800e874f06640776d64ae9db7bbe5562b60f281a97188658b3"
+    }
+  ]
+}

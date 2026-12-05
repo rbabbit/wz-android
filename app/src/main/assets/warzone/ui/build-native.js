@@ -1,4 +1,39 @@
 /* Private construction queue policy; native geometry and orders remain authoritative. */
+function wtcmd_isReadOnlyReply(action) {
+    return ['state','demolish-state','preview-build','validate-design','save-design','reward-inventory','command-receipts'].includes(action);
+}
+
+var wtcmd_seenReceiptCache = null;
+if (typeof hackDoNotSave === 'function') hackDoNotSave('wtcmd_seenReceiptCache');
+function wtcmd_pruneTelemetryReceipts() {
+    if (wtcmd_seenReceiptCache === wtcmd_replies) return;
+    wtcmd_seenReceiptCache = wtcmd_replies;
+    wtcmd_replyOrder = wtcmd_replyOrder.filter(function(nonce) {
+        if (wtcmd_replies[nonce] && !wtcmd_isReadOnlyReply(wtcmd_replies[nonce].action)) return true;
+        delete wtcmd_replies[nonce];
+        return false;
+    });
+}
+
+var wtcmd_answerWithReceipt = wtcmd_answer;
+wtcmd_answer = function(command, ok, reason, result) {
+    wtcmd_pruneTelemetryReceipts();
+    if (wtcmd_isReadOnlyReply(command.action)) {
+        dump('WTCMD:' + JSON.stringify({nonce:command.nonce,action:command.action,ok:ok,
+            reason:reason || '',result:result || null,gameTime:gameTime}));
+        return;
+    }
+    wtcmd_answerWithReceipt(command,ok,reason,result);
+};
+
+function wtcmd_commandReceipts(command) {
+    wtcmd_pruneTelemetryReceipts();
+    const nonces = Array.isArray(command.nonces) ? command.nonces.slice(0,32) : [];
+    const receipts = nonces.filter(nonce => typeof nonce === 'string' && /^cmd-[0-9]+-[0-9]+$/.test(nonce))
+        .map(nonce => ({nonce:nonce,reply:wtcmd_replies[nonce] || null}));
+    wtcmd_answer(command,true,'',{receipts:receipts});
+}
+
 var wtcmd_buildPlan156 = wtcmd_planBuild;
 wtcmd_planBuild = function(command) {
     const plan = wtcmd_buildPlan156(command);

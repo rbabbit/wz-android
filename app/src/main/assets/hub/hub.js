@@ -8,6 +8,7 @@
   const refresh = el('hub-refresh');
   const PAGE_SIZE = 30;
   let worker = null, sequence = 0, queryId = 0, disposed = false, paused = false;
+  let workerCheckpoint = null;
   let waitingForLoad = true, searchTimer = 0, lastResult = null, lastPartialQueryAt = 0;
   let state = {status: 'loading', summary: {complete: false}};
   let route = {view: 'results', board: 'global', search: '', offset: 0};
@@ -326,7 +327,7 @@
     return true;
   }
   function onMessage(event) {
-    if (disposed || paused || !event || !event.data) return;
+    if (disposed || paused || workerCheckpoint || !event || !event.data) return;
     const message = event.data;
     if (message.type === 'state') {
       const prior = state.summary || {}, summary = message.summary || prior;
@@ -373,28 +374,56 @@
     }
   }
   function load() {
-    if (disposed || paused) return;
+    if (disposed || paused || workerCheckpoint) return;
     const freshWorker = !worker;
     if (freshWorker && !startWorker()) return;
     waitingForLoad = true;
     state.status = 'loading'; showStatus();
     send(freshWorker || !lastResult ? 'load' : 'refresh');
   }
+  function stopWorker() {
+    if (workerCheckpoint) return workerCheckpoint;
+    if (!worker) return Promise.resolve();
+    const closing = worker, requestId = ++sequence;
+    workerCheckpoint = new Promise(resolve => {
+      const finish = () => {
+        clearTimeout(timeout);
+        closing.removeEventListener('message', checkpointComplete);
+        closing.terminate();
+        if (worker === closing) worker = null;
+        resolve();
+      };
+      const checkpointComplete = event => {
+        if (event.data?.type === 'checkpoint-complete' && event.data.requestId === requestId) finish();
+      };
+      const timeout = setTimeout(finish, 1400);
+      closing.addEventListener('message', checkpointComplete);
+      try { closing.postMessage({type:'cancel', requestId}); }
+      catch (_) { finish(); }
+    }).finally(() => {
+      workerCheckpoint = null;
+      if (!paused && !disposed) load();
+    });
+    return workerCheckpoint;
+  }
   function pause() {
     if (disposed || paused) return;
     clearTimeout(searchTimer);
     replayLifecycle('warzone-hub-pause');
-    send('cancel');
     paused = true;
-    if (worker) { worker.terminate(); worker = null; }
+    stopWorker();
   }
   function resume() {
     if (disposed || !paused) return;
     paused = false; replayLifecycle('warzone-hub-resume'); load();
   }
   function dispose() {
-    if (disposed) return;
-    pause(); closeReplay(false); disposed = true;
+    if (!disposed) {
+      pause();
+      closeReplay(false);
+      disposed = true;
+    }
+    return stopWorker();
   }
   tabs.results.addEventListener('click', () => showRoot('results'));
   tabs.rankings.addEventListener('click', () => showRoot('rankings'));

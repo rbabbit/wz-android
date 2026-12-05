@@ -4009,6 +4009,7 @@ nlohmann::json wz_qjs_to_json(JSToJsonContext &c, JSValue value)
 #include <fstream>
 #include <memory>
 #include <cmath>
+#include <chrono>
 
 static std::unique_ptr<quickjs_scripting_instance> mpMobileVM;
 static std::deque<std::string> mpMobileEvents;
@@ -4313,6 +4314,34 @@ static const char *mpMobileReportCategoryAudio(const RESEARCH &research)
     case IMAGE_RES_STRUCTURETECH:case IMAGE_RES_DEFENCE:return "sequenceaudio/res_strutech.ogg";
     default:return nullptr;}
 }
+static bool mpMobileBoxSelectionCurrent(const nlohmann::json &request)
+{
+    const auto deadline = request.find("deadline");
+    if (deadline == request.end() || !deadline->is_number_unsigned()) return false;
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    const auto expires = deadline->get<uint64_t>();
+    if (now < 0 || expires <= static_cast<uint64_t>(now) || expires - static_cast<uint64_t>(now) > 2500) return false;
+
+    const auto context = request.find("context");
+    if (context == request.end() || !context->is_string() || mpMobileCombatPolicy.context.empty()
+        || *context != mpMobileCombatPolicy.context) return false;
+    if (InGameOpUp || isInGamePopupUp || bLoadSaveUp || intMode != INT_NORMAL || gamePaused() || gameUpdatePaused()) return false;
+
+    const auto view = request.find("view");
+    if (view == request.end() || !view->is_object()) return false;
+    const std::pair<const char *, double> expected[] = {
+        {"width", pie_GetVideoBufferWidth()}, {"height", pie_GetVideoBufferHeight()},
+        {"x", playerPos.p.x}, {"y", playerPos.p.z}, {"yaw", playerPos.r.y}, {"pitch", playerPos.r.x},
+        {"distance", getViewDistance()}
+    };
+    for (const auto &field : expected)
+    {
+        const auto value = view->find(field.first);
+        if (value == view->end() || !value->is_number() || value->get<double>() != field.second) return false;
+    }
+    return true;
+}
 static void mpMobileInput()
 {
     const auto data=mpMobileReadFile("/tmp/mp-mobile-input.json",16384);
@@ -4324,6 +4353,12 @@ static void mpMobileInput()
     mpMobileInputNonce=nonce;
     const auto action=request.value("action",std::string());bool ok=false;
     const bool allowed=mpMobileCanIssueOrders();
+    if (action == "select-box" && (!allowed || !mpMobileBoxSelectionCurrent(request)))
+    {
+        mpMobileWriteFile("/tmp/mp-mobile-input-result.json", nlohmann::json{
+            {"nonce",nonce},{"ok",false},{"reason","selection-no-longer-current"}}.dump());
+        return;
+    }
     if(action=="stop-selected") {
         const bool safe=allowed&&!InGameOpUp&&!isInGamePopupUp&&!bLoadSaveUp&&intMode==INT_NORMAL&&!gamePaused()&&!gameUpdatePaused();
         std::vector<DROID*> droids;

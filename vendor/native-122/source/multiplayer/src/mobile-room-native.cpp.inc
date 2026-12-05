@@ -1,5 +1,6 @@
 // Private Android waiting-room presentation bridge. No simulation / protocol changes.
 #if defined(__EMSCRIPTEN__)
+#include <chrono>
 #include <fstream>
 #include <deque>
 #include <unordered_map>
@@ -153,6 +154,10 @@ static RoomJson mpRoomAction(const RoomJson &request, bool ready)
     auto reject = [&](const char *why) {result["reason"]=why;return result;};
     if (nonce.empty() || nonce.size() > 96) return reject("Invalid request identity");
     if (!ready || !mpRoomLive || generation != mpRoomGeneration || !ingame.localJoiningInProgress) return reject("The waiting room has changed");
+    const auto deadline = request.find("deadline");
+    if (deadline == request.end() || !deadline->is_number_unsigned()) return reject("Invalid room command deadline");
+    const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    if (deadline->get<uint64_t>() <= static_cast<uint64_t>(now)) return reject("The room command expired before it was sent.");
     if (selectedPlayer >= NetPlay.players.size() || !NetPlay.players[selectedPlayer].allocated) return reject("Your player slot is unavailable");
     const auto permissions = mpRoomPermissions();
     const auto action = request.value("action",std::string());

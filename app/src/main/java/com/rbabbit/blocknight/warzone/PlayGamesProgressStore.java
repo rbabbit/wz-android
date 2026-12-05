@@ -20,7 +20,7 @@ import org.json.JSONObject;
 final class PlayGamesProgressStore {
     private static final Object LOCK = new Object();
     private static final String KEY = "history_v1";
-    private static final int MAX_RUNS = 4096, MAX_ACCOUNTS = 8, MAX_HISTORY_BYTES = 8 * 1024 * 1024, MAX_WAVE = 10000;
+    private static final int MAX_ACCOUNTS = 8, MAX_HISTORY_BYTES = 8 * 1024 * 1024, MAX_WAVE = 10000;
     private static final long MAX_TIME_MS = 7L * 24 * 60 * 60 * 1000, WAVE_SCALE = 1000000000L;
     private static final Set<String> MODES = new HashSet<>(Arrays.asList("campaign", "towers", "survival", "ffa", "challenge", "maps", "multiplayer"));
     private final SharedPreferences preferences;
@@ -64,17 +64,90 @@ final class PlayGamesProgressStore {
                 owner = owner(owner);
                 if (owner.isEmpty()) throw new IllegalArgumentException("Connect a Play Games account before claiming local progress.");
                 JSONObject root = read(), pending = root.getJSONObject("unowned"), target = state(root, owner, true);
-                JSONObject runs = target.getJSONObject("runs"), incoming = pending.getJSONObject("runs");
-                for (Iterator<String> keys = incoming.keys(); keys.hasNext();) {
-                    String id = keys.next(); JSONObject run = incoming.getJSONObject(id), previous = runs.optJSONObject(id);
-                    if (previous == null) {
-                        if (runs.length() >= MAX_RUNS) throw new IllegalStateException("Local Play Games progress storage is full.");
-                        runs.put(id, new JSONObject(run.toString()));
-                    } else mergeRun(previous, run);
-                }
+                mergeRuns(target.getJSONObject("runs"), pending.getJSONObject("runs"));
                 root.put("unowned", emptyState());
                 write(root);
             } catch (Exception error) { throw failure(error); }
+        }
+    }
+
+    JSONObject backupAccount(String account) throws Exception {
+        synchronized (LOCK) {
+            String id = accountKey(account);
+            JSONObject saved = read().getJSONObject("accounts").optJSONObject(id);
+            return new JSONObject().put("owner", id)
+                    .put("runs", saved == null ? JSONObject.NULL : saved.getJSONObject("runs"));
+        }
+    }
+
+    JSONObject mergeBackupAccount(String account, JSONObject incoming, JSONObject previous) throws Exception {
+        String id = accountKey(account);
+        if (!id.equals(incoming.getString("owner")))
+            throw new IllegalArgumentException("This achievement history belongs to a different Play Games account.");
+        JSONObject runs = incoming.isNull("runs") ? new JSONObject() : incoming.getJSONObject("runs");
+        validateRuns(runs);
+        if (runs.length() == 0) return previous;
+        JSONObject merged = previous.isNull("runs") ? new JSONObject() : new JSONObject(previous.getJSONObject("runs").toString());
+        mergeRuns(merged, runs);
+        return new JSONObject().put("owner", id).put("runs", merged);
+    }
+
+    // The interrupted-restore journal supplies the previously captured account,
+    // so startup recovery does not require a Google sign-in.
+    void restoreBackupAccount(JSONObject state) throws Exception {
+        synchronized (LOCK) {
+            String id = state.getString("owner");
+            if (!id.matches("[a-f0-9]{64}") || !state.has("runs"))
+                throw new IllegalArgumentException("Invalid Play Games backup account.");
+            JSONObject root = read(), accounts = root.getJSONObject("accounts");
+            if (state.isNull("runs")) accounts.remove(id);
+            else {
+                JSONObject runs = state.getJSONObject("runs");
+                validateRuns(runs);
+                if (!accounts.has(id) && accounts.length() >= MAX_ACCOUNTS)
+                    throw new IllegalStateException("Too many Play Games accounts have local progress on this device.");
+                accounts.put(id, new JSONObject().put("runs", runs));
+            }
+            write(root);
+        }
+    }
+
+    private static String accountKey(String account) throws Exception {
+        if (owner(account).isEmpty()) throw new IllegalArgumentException("Connect a Play Games account first.");
+        return hash(account);
+    }
+
+    private static void mergeRuns(JSONObject target, JSONObject incoming) throws Exception {
+        for (Iterator<String> keys = incoming.keys(); keys.hasNext();) {
+            String id = keys.next();
+            JSONObject run = incoming.getJSONObject(id), previous = target.optJSONObject(id);
+            if (previous == null) target.put(id, run);
+            else mergeRun(previous, run);
+        }
+    }
+
+    private static void validateRuns(JSONObject runs) throws Exception {
+        for (Iterator<String> keys = runs.keys(); keys.hasNext();) {
+            String id = keys.next();
+            JSONObject run = runs.getJSONObject(id);
+            String mode = run.getString("mode"), type = run.getString("gameType");
+            if (!id.matches("[a-f0-9]{64}") || !MODES.contains(mode) || !("ffa".equals(type) || "teams".equals(type))
+                    || !Arrays.asList("easy", "medium", "hard", "normal", "insane", "online").contains(run.getString("difficulty")))
+                throw new IllegalArgumentException("Invalid run in the achievement backup.");
+            identity(run.getString("map"), 160);
+            token(run.getString("botType"), 80);
+            identity(run.getString("classification"), 400);
+            JSONArray assignments = run.getJSONArray("teams");
+            teams(assignments, type, (int)integer(run.get("players"), 1, 10));
+            for (String key : Arrays.asList("finished", "won", "campaignComplete", "serverVerified"))
+                if (!(run.get(key) instanceof Boolean)) throw new IllegalArgumentException("Invalid saved run outcome.");
+            BitSet completed = waves(run);
+            for (String mission : strings(run.getJSONArray("missions"))) identity(mission, 160);
+            integer(run.get("waveScore"), 0, (MAX_WAVE + 1L) * WAVE_SCALE);
+            integer(run.get("finishElapsedMs"), -1, MAX_TIME_MS);
+            if (run.getBoolean("won") && !run.getBoolean("finished")
+                    || !("towers".equals(mode) || "survival".equals(mode)) && !completed.isEmpty())
+                throw new IllegalArgumentException("Invalid saved run result.");
         }
     }
 
@@ -108,7 +181,6 @@ final class PlayGamesProgressStore {
         String id = hash(mode + "\n" + runId + (missionIdentity.isEmpty() ? "" : "\n" + missionIdentity));
         JSONObject runs = state.getJSONObject("runs"), run = runs.optJSONObject(id);
         if (run == null) {
-            if (runs.length() >= MAX_RUNS) throw new IllegalStateException("Local Play Games progress storage is full.");
             run = new JSONObject().put("mode", mode).put("map", map).put("difficulty", difficulty).put("classification", classification)
                     .put("botType", bot).put("gameType", type).put("players", players).put("teams", teams)
                     .put("waves", "").put("missions", new JSONArray()).put("finished", false).put("won", false)
@@ -135,12 +207,13 @@ final class PlayGamesProgressStore {
         } else if ("campaign_completed".equals(kind)) run.put("campaignComplete", true);
         else {
             boolean won = event.optBoolean("won");
-            if (run.optBoolean("finished") && run.optBoolean("won") != won) throw new IllegalArgumentException("Conflicting terminal gameplay result.");
-            run.put("finished", true).put("won", won);
-            if (elapsed > 0) {
-                long previous = run.optLong("finishElapsedMs", -1);
-                run.put("finishElapsedMs", previous < 0 ? elapsed : Math.min(previous, elapsed));
-            }
+            boolean previousWin = run.optBoolean("won");
+            if ("multiplayer".equals(mode) && run.optBoolean("finished") && previousWin != won)
+                throw new IllegalArgumentException("Conflicting terminal gameplay result.");
+            // Offline checkpoints can lead to both a defeat and a victory under the same run ID.
+            long bestWin = previousWin ? run.optLong("finishElapsedMs", -1) : -1;
+            if (won && elapsed > 0) bestWin = bestWin > 0 ? Math.min(bestWin, elapsed) : elapsed;
+            run.put("finished", true).put("won", previousWin || won).put("finishElapsedMs", bestWin);
             if (event.optBoolean("serverVerified")) run.put("serverVerified", true);
         }
         return !before.equals(run.toString());
@@ -206,15 +279,19 @@ final class PlayGamesProgressStore {
     private static void mergeRun(JSONObject target, JSONObject source) throws Exception {
         for (String key : Arrays.asList("mode", "map", "difficulty", "classification"))
             if (!target.getString(key).equals(source.getString(key))) throw new IllegalArgumentException("Pending progress belongs to a different match identity.");
-        if (target.optBoolean("finished") && source.optBoolean("finished") && target.optBoolean("won") != source.optBoolean("won"))
+        boolean targetWin = target.optBoolean("won"), sourceWin = source.optBoolean("won");
+        if ("multiplayer".equals(target.getString("mode")) && target.optBoolean("finished")
+                && source.optBoolean("finished") && targetWin != sourceWin)
             throw new IllegalArgumentException("Pending progress has a conflicting match result.");
         BitSet waves = waves(target); waves.or(waves(source)); target.put("waves", Base64.getEncoder().encodeToString(waves.toByteArray()));
         JSONArray missions = target.getJSONArray("missions"); Set<String> known = strings(missions);
         for (String mission : strings(source.getJSONArray("missions"))) if (known.add(mission)) missions.put(mission);
         for (String key : Arrays.asList("finished", "won", "campaignComplete", "serverVerified")) target.put(key, target.optBoolean(key) || source.optBoolean(key));
         target.put("waveScore", Math.max(target.optLong("waveScore"), source.optLong("waveScore")));
-        long first = target.optLong("finishElapsedMs", -1), second = source.optLong("finishElapsedMs", -1);
-        if (second > 0 && (first < 0 || second < first)) target.put("finishElapsedMs", second);
+        // Legacy losing runs may still carry a time. Never use it as a victory record.
+        long first = targetWin ? target.optLong("finishElapsedMs", -1) : -1;
+        long second = sourceWin ? source.optLong("finishElapsedMs", -1) : -1;
+        target.put("finishElapsedMs", second > 0 && (first <= 0 || second < first) ? second : first);
     }
 
     private JSONObject read() throws Exception {

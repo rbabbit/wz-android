@@ -36,6 +36,8 @@ final class MapsStore {
     private static final int MAX_CATALOG = 12 * 1024 * 1024;
     private static final int MAX_ARCHIVE = 8 * 1024 * 1024;
     private static final int MAX_EXPANDED = 24 * 1024 * 1024;
+    private static final Comparator<Entry> CATALOGUE_ORDER =
+            Comparator.comparing((Entry entry) -> entry.name.toLowerCase(Locale.ROOT)).thenComparing(entry -> entry.hash);
     private final File directory;
 
     static final class Entry {
@@ -72,15 +74,27 @@ final class MapsStore {
     }
 
     List<Entry> cachedCatalog() {
-        try { return parseCatalog(new JSONObject(new String(read(new File(directory, "catalog.json"), MAX_CATALOG), StandardCharsets.UTF_8))); }
-        catch (Exception ignored) { return Collections.emptyList(); }
+        List<Entry> catalogue;
+        try { catalogue = parseCatalog(new JSONObject(new String(read(new File(directory, "catalog.json"), MAX_CATALOG), StandardCharsets.UTF_8))); }
+        catch (Exception ignored) { catalogue = Collections.emptyList(); }
+        return includeInstalled(catalogue);
     }
 
     List<Entry> refreshCatalog() throws Exception {
         byte[] bytes = fetch(CATALOG_URL, MAX_CATALOG);
         List<Entry> result = parseCatalog(new JSONObject(new String(bytes, StandardCharsets.UTF_8)));
         write(new File(directory, "catalog.json"), bytes);
-        return result;
+        return includeInstalled(result);
+    }
+
+    private List<Entry> includeInstalled(List<Entry> catalogue) {
+        Map<String, Entry> entries = new LinkedHashMap<>();
+        for (Entry entry : catalogue) entries.put(entry.id, entry);
+        // Installed metadata describes the retained archive even after an upstream revision is removed.
+        for (Entry entry : installedEntries()) entries.put(entry.id, entry);
+        List<Entry> result = new ArrayList<>(entries.values());
+        result.sort(CATALOGUE_ORDER);
+        return Collections.unmodifiableList(result);
     }
 
     private List<Entry> parseCatalog(JSONObject value) throws Exception {
@@ -91,7 +105,7 @@ final class MapsStore {
             if (ids.add(entry.id)) entries.add(entry);
         }
         if (entries.isEmpty()) throw new IOException("The map catalogue is empty");
-        entries.sort(Comparator.comparing((Entry e) -> e.name.toLowerCase(Locale.ROOT)).thenComparing(e -> e.hash));
+        entries.sort(CATALOGUE_ORDER);
         return Collections.unmodifiableList(entries);
     }
 
@@ -103,7 +117,7 @@ final class MapsStore {
                 if (isInstalled(entry)) result.add(entry);
             } catch (Exception ignored) { }
         }
-        result.sort(Comparator.comparing(e -> e.name.toLowerCase(Locale.ROOT)));
+        result.sort(CATALOGUE_ORDER);
         return result;
     }
 

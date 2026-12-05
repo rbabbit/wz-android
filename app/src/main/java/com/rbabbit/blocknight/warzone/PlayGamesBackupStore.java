@@ -18,6 +18,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,10 +30,14 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Explicit single-player snapshots. No account credentials or device settings enter this archive. */
 final class PlayGamesBackupStore {
+    private static final Object RESTORE_LOCK = new Object();
+    private static final int RETAINED_RECOVERY_COPIES = 2;
+    private static final String RECOVERY_FILENAME = "before-restore-[0-9]+-[a-f0-9-]{36}\\.zip";
     private static final int CLOUD_LIMIT = 3 * 1024 * 1024;
     private static final int EXPANDED_LIMIT = 64 * 1024 * 1024;
     private static final int ENTRY_LIMIT = 34 * 1024 * 1024, ENTRY_COUNT = 512;
@@ -40,6 +45,7 @@ final class PlayGamesBackupStore {
     private static final String BLUEPRINTS = "prefs/tank_blueprints.json";
     private static final String QUICK_GAME = "prefs/quick_towers_progress.txt";
     private static final String LOCAL_PROGRESS = "prefs/local_progress_v1.json";
+    private static final String ACHIEVEMENTS = "prefs/play_games_progress.json";
     private static final int BLUEPRINT_BYTES = BlueprintStore.MAX_DOCUMENT * 3;
     private static final List<String> MODES = Arrays.asList("towers", "campaign", "ffa", "survival", "challenge", "quick");
     private final Context context;
@@ -47,6 +53,7 @@ final class PlayGamesBackupStore {
     private final SharedPreferences rewards;
     private final BlueprintStore blueprints;
     private final QuickTowersProgress quickGameProgress;
+    private final PlayGamesProgressStore achievements;
 
     PlayGamesBackupStore(Context context) {
         this.context = context.getApplicationContext();
@@ -56,55 +63,91 @@ final class PlayGamesBackupStore {
         rewards = this.context.getSharedPreferences("towers_rewards", Context.MODE_PRIVATE);
         blueprints = new BlueprintStore(this.context);
         quickGameProgress = new QuickTowersProgress(this.context);
+        achievements = new PlayGamesProgressStore(this.context);
     }
 
-    synchronized byte[] exportBackup() throws Exception {
-        recoverPendingRestore();
-        Map<String, byte[]> entries = collect();
-        File stage = stage(entries);
-        try { validate(entries, stage); return encode(entries, true); }
-        finally { discardStage(stage); }
+    byte[] exportBackup(boolean includeFiles, String owner) throws Exception {
+        synchronized (RESTORE_LOCK) {
+            recoverPendingRestore();
+            Map<String, byte[]> entries = collect(includeFiles, owner);
+            File stage = stage(entries);
+            try { validate(entries, stage); return encode(entries, true); }
+            finally { discardStage(stage); }
+        }
     }
 
-    /** Call only after the user confirms replacement while no battle is running. */
-    synchronized void importBackup(byte[] archive) throws Exception {
-        importBackup(archive, () -> true);
+    /** Add cloud saves and maps without replacing files already present on this device. */
+    boolean importBackup(byte[] archive, String owner, java.util.function.BooleanSupplier stillAllowed) throws Exception {
+        synchronized (RESTORE_LOCK) {
+            try { return restoreBackup(archive, owner, stillAllowed); }
+            finally { pruneRecoveryCopies(); }
+        }
     }
 
-    synchronized void importBackup(byte[] archive, java.util.function.BooleanSupplier stillAllowed) throws Exception {
+    private boolean restoreBackup(byte[] archive, String owner, java.util.function.BooleanSupplier stillAllowed) throws Exception {
         requireAllowed(stillAllowed);
         recoverPendingRestore();
         Map<String, byte[]> incoming = decode(archive, true);
+        filterRetiredSaves(incoming);
         File stage = stage(incoming, stillAllowed), previousStage = null;
         try {
             validate(incoming, stage, stillAllowed);
             requireAllowed(stillAllowed);
-            Map<String, byte[]> previous = collect();
+            Map<String, byte[]> previous = collect(false, incoming.containsKey(ACHIEVEMENTS) ? owner : null);
+            if (incoming.containsKey(ACHIEVEMENTS)) {
+                JSONObject merged = achievements.mergeBackupAccount(owner,
+                        json(incoming.get(ACHIEVEMENTS)), json(previous.get(ACHIEVEMENTS)));
+                incoming.put(ACHIEVEMENTS, jsonBytes(merged));
+            }
             if (incoming.containsKey(QUICK_GAME) && quickGameLevel(incoming) < quickGameLevel(previous)) {
                 incoming.put(QUICK_GAME, previous.get(QUICK_GAME));
+            }
+            mergeLocalProgress(incoming, previous);
+            mergeBlueprints(incoming, previous);
+            boolean preserveWallet = !Arrays.equals(previous.get(WALLET), incoming.get(WALLET)) && hasRewardSaves();
+            if (preserveWallet) {
+                incoming.remove(WALLET);
+                incoming.keySet().removeIf(PlayGamesBackupStore::isRewardSave);
+            }
+            JSONArray newFiles = new JSONArray();
+            for (java.util.Iterator<String> names = incoming.keySet().iterator(); names.hasNext();) {
+                String path = names.next();
+                if (!path.startsWith("files/")) continue;
+                String name = path.substring(6);
+                File file = target(name);
+                if (Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                    requireRegular(file);
+                    if (name.startsWith("downloaded-maps/") && name.endsWith(".wz")
+                            && !Arrays.equals(incoming.get(path), read(file, ENTRY_LIMIT))) {
+                        throw new IOException("An installed map with the same identity differs from the cloud copy.");
+                    }
+                    names.remove();
+                } else newFiles.put(name);
             }
             previousStage = stage(previous, stillAllowed);
             File retained = new File(backups, "before-restore-" + System.currentTimeMillis() + "-" + UUID.randomUUID() + ".zip");
             write(retained, encode(previous, false));
             requireAllowed(stillAllowed);
             File pending = new File(backups, "restore-pending.tmp");
-            write(pending, new JSONObject().put("backup", retained.getName()).toString().getBytes(StandardCharsets.UTF_8));
+            write(pending, jsonBytes(new JSONObject().put("backup", retained.getName()).put("newFiles", newFiles)));
             move(pending, journal);
             try {
                 requireAllowed(stillAllowed);
-                apply(incoming, stage, stillAllowed);
+                apply(incoming, stage, false, stillAllowed);
                 requireAllowed(stillAllowed);
                 Files.delete(journal.toPath());
             } catch (Exception error) {
-                try { apply(previous, previousStage); Files.deleteIfExists(journal.toPath()); }
+                try { rollback(previous, previousStage, newFiles); Files.deleteIfExists(journal.toPath()); }
                 catch (Exception rollback) { error.addSuppressed(rollback); }
                 throw new IOException("Cloud restore failed. The original device backup is retained for recovery.", error);
             }
+            return preserveWallet;
         } finally { discardStage(stage); if (previousStage != null) discardStage(previousStage); }
     }
 
     synchronized String describeBackup(byte[] archive) throws Exception {
         Map<String, byte[]> entries = decode(archive, true);
+        filterRetiredSaves(entries);
         int saves = 0, maps = 0;
         for (String path : entries.keySet()) {
             if (path.contains("-saved-games/")) saves++;
@@ -115,33 +158,63 @@ final class PlayGamesBackupStore {
             " · " + BlueprintStore.parse(new String(designs, StandardCharsets.UTF_8)).length() + " blueprints";
         String quickGame = entries.containsKey(QUICK_GAME)
             ? " · " + quickGameLevel(entries) + " Quick Game levels cleared" : "";
-        return saves + " saved games · " + maps + " downloaded maps" + library + quickGame + " · Crystals and progress";
+        String gameFiles = saves == 0 && maps == 0 ? "Progress only" : saves + " saved games · " + maps + " downloaded maps";
+        String history = entries.containsKey(ACHIEVEMENTS) ? " · achievement history" : "";
+        return gameFiles + library + quickGame + " · Crystals and progress" + history;
     }
 
     /** Recover an interrupted replacement before the caller opens a battle or reads the wallet. */
-    synchronized void recoverPendingRestore() throws Exception {
-        ensureBackups();
-        if (!Files.exists(journal.toPath(), LinkOption.NOFOLLOW_LINKS)) return;
-        requireRegular(journal);
-        JSONObject pending = new JSONObject(new String(read(journal, 4096), StandardCharsets.UTF_8));
-        String name = pending.getString("backup");
-        if (!name.matches("before-restore-[0-9]+-[a-f0-9-]{36}\\.zip")) throw new IOException("Invalid local restore recovery record.");
-        File retained = new File(backups, name);
-        Map<String, byte[]> previous = decode(read(retained, EXPANDED_LIMIT + 1024 * 1024), false);
-        File stage = stage(previous);
-        try { apply(previous, stage); Files.delete(journal.toPath()); }
-        finally { discardStage(stage); }
+    void recoverPendingRestore() throws Exception {
+        synchronized (RESTORE_LOCK) {
+            ensureBackups();
+            if (recoveryPending()) {
+                requireRegular(journal);
+                JSONObject pending = json(read(journal, 128 * 1024));
+                String name = pending.getString("backup");
+                if (!name.matches(RECOVERY_FILENAME)) throw new IOException("Invalid local restore recovery record.");
+                File retained = new File(backups, name);
+                Map<String, byte[]> previous = decode(read(retained, EXPANDED_LIMIT + 1024 * 1024), false);
+                File stage = stage(previous);
+                try { rollback(previous, stage, pending.optJSONArray("newFiles")); Files.delete(journal.toPath()); }
+                finally { discardStage(stage); }
+            }
+            pruneRecoveryCopies();
+        }
     }
 
-    private Map<String, byte[]> collect() throws Exception {
+    boolean recoveryPending() {
+        synchronized (RESTORE_LOCK) {
+            return !Files.notExists(journal.toPath(), LinkOption.NOFOLLOW_LINKS);
+        }
+    }
+
+    // Hold RESTORE_LOCK so another activity cannot create a journal after this check.
+    private void pruneRecoveryCopies() {
+        if (recoveryPending() || !Files.isDirectory(backups.toPath(), LinkOption.NOFOLLOW_LINKS)) return;
+        File[] files = backups.listFiles((directory, name) -> name.matches(RECOVERY_FILENAME));
+        if (files == null) return;
+        List<File> copies = new ArrayList<>();
+        for (File file : files) {
+            if (Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS)) copies.add(file);
+        }
+        copies.sort(Comparator.comparingLong(File::lastModified).thenComparing(File::getName).reversed());
+        for (int i = RETAINED_RECOVERY_COPIES; i < copies.size(); i++) {
+            try { Files.deleteIfExists(copies.get(i).toPath()); }
+            catch (IOException ignored) { /* Retain inaccessible copies and retry next time. */ }
+        }
+    }
+
+    private Map<String, byte[]> collect(boolean includeFiles, String owner) throws Exception {
         Map<String, byte[]> entries = new LinkedHashMap<>();
         long size = 0;
-        for (String name : ownedFiles()) {
+        for (String name : includeFiles ? ownedFiles() : Collections.<String>emptyList()) {
             File file = target(name);
+            if (isRetiredSave("files/" + name, file)) continue;
             if (file.length() > EXPANDED_LIMIT - size) throw tooLarge();
             byte[] data = read(file, (int)Math.min(ENTRY_LIMIT, EXPANDED_LIMIT - size));
             size += data.length; entries.put("files/" + name, data);
         }
+        if (owner != null && !owner.isEmpty()) entries.put(ACHIEVEMENTS, jsonBytes(achievements.backupAccount(owner)));
         JSONObject wallet = new JSONObject().put("ledger_v1", rewards.contains("ledger_v1") ? rewards.getString("ledger_v1", null) : JSONObject.NULL);
         entries.put(WALLET, wallet.toString().getBytes(StandardCharsets.UTF_8));
         entries.put(BLUEPRINTS, blueprints.load().getBytes(StandardCharsets.UTF_8));
@@ -186,6 +259,97 @@ final class PlayGamesBackupStore {
         return names;
     }
 
+    private static boolean isRewardSave(String name) {
+        return name.startsWith("files/towers-saved-games/") || name.startsWith("files/survival-saved-games/")
+                || name.startsWith("files/challenge-saved-games/");
+    }
+
+    private boolean hasRewardSaves() throws Exception {
+        for (String mode : Arrays.asList("towers", "survival", "challenge")) {
+            File folder = target(mode + "-saved-games");
+            if (!Files.exists(folder.toPath(), LinkOption.NOFOLLOW_LINKS)) continue;
+            String[] names = folder.list((directory, name) -> name.matches("wt_[a-f0-9]{32}\\.zip"));
+            if (names == null) throw new IOException("Local reward-backed saves could not be read.");
+            if (names.length > 0) return true;
+        }
+        return false;
+    }
+
+    private static boolean retiredIdentity(byte[] metadata) throws Exception {
+        JSONObject save = json(metadata);
+        String id = save.optString("mapId"), level = save.optString("nativeLevel");
+        return "ffa".equals(save.optString("mode"))
+                && ("world-warzone".equals(id) && "WORLD-WARZONE-158".equals(level)
+                || "world-impossible".equals(id) && "WORLD-IMPOSSIBLE-190".equals(level));
+    }
+
+    private static boolean isRetiredSave(String path, File file) throws Exception {
+        if (!path.startsWith("files/ffa-saved-games/")) return false;
+        try (ZipFile zip = new ZipFile(file)) {
+            ZipEntry metadata = zip.getEntry("metadata.json");
+            if (metadata == null) return false;
+            try (InputStream input = zip.getInputStream(metadata)) { return retiredIdentity(read(input, 65536)); }
+        }
+    }
+
+    private static void filterRetiredSaves(Map<String, byte[]> entries) throws Exception {
+        for (java.util.Iterator<Map.Entry<String, byte[]>> files = entries.entrySet().iterator(); files.hasNext();) {
+            Map.Entry<String, byte[]> file = files.next();
+            if (!file.getKey().startsWith("files/ffa-saved-games/")) continue;
+            // SaveGameStore always writes metadata first. Validate all other saves normally.
+            try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(file.getValue()))) {
+                ZipEntry entry = zip.getNextEntry();
+                if (entry != null && "metadata.json".equals(entry.getName()) && retiredIdentity(read(zip, 65536))) files.remove();
+            }
+        }
+    }
+
+    private static void mergeBlueprints(Map<String, byte[]> incoming, Map<String, byte[]> previous) throws Exception {
+        if (incoming.containsKey(BLUEPRINTS)) {
+            String merged = BlueprintStore.mergeBackup(new String(previous.get(BLUEPRINTS), StandardCharsets.UTF_8),
+                    new String(incoming.get(BLUEPRINTS), StandardCharsets.UTF_8));
+            incoming.put(BLUEPRINTS, merged.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    private static void mergeLocalProgress(Map<String, byte[]> incoming, Map<String, byte[]> previous) throws Exception {
+        if (!incoming.containsKey(LOCAL_PROGRESS)) return;
+        JSONObject local = localProgress(previous), cloud = localProgress(incoming);
+        JSONObject records = local.getJSONObject("records"), additions = cloud.getJSONObject("records");
+        for (java.util.Iterator<String> keys = additions.keys(); keys.hasNext();) {
+            String key = keys.next();
+            JSONObject candidate = additions.getJSONObject(key), existing = records.optJSONObject(key);
+            if (existing == null || preferredRecord(key, candidate, existing)) records.put(key, candidate);
+        }
+        local.put("mazeCompleted", Math.max(local.getInt("mazeCompleted"), cloud.getInt("mazeCompleted")));
+        incoming.put(LOCAL_PROGRESS, jsonBytes(local));
+        localProgress(incoming);
+    }
+
+    private static boolean preferredRecord(String key, JSONObject candidate, JSONObject existing) throws Exception {
+        String type = candidate.getString("type");
+        if (!type.equals(existing.getString("type"))) return false;
+        switch (type) {
+            case "boolean": return candidate.getBoolean("value") && !existing.getBoolean("value");
+            case "string": return key.endsWith(".adDay") && candidate.getString("value").compareTo(existing.getString("value")) > 0;
+            case "int": return candidate.getInt("value") > existing.getInt("value");
+            case "long":
+                long value = candidate.getLong("value"), current = existing.getLong("value");
+                if (key.endsWith(".bestMs") && !key.startsWith("survival."))
+                    return value > 0 && (current == 0 || value < current);
+                return value > current;
+            default: return false;
+        }
+    }
+
+    private static byte[] jsonBytes(JSONObject value) {
+        return value.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static JSONObject json(byte[] value) throws Exception {
+        return new JSONObject(new String(value, StandardCharsets.UTF_8));
+    }
+
     private void validate(Map<String, byte[]> entries, File stage) throws Exception {
         validate(entries, stage, () -> true);
     }
@@ -202,6 +366,7 @@ final class PlayGamesBackupStore {
             @Override public Context getApplicationContext() { return this; }
         };
         MapsStore maps = new MapsStore(staged);
+        Map<String, FfaMapCatalog.MapInfo> validationMaps = new LinkedHashMap<>();
         for (String path : entries.keySet()) if (path.startsWith("files/downloaded-maps/")) {
             requireAllowed(stillAllowed);
             String name = path.substring("files/downloaded-maps/".length());
@@ -209,24 +374,20 @@ final class PlayGamesBackupStore {
             if (!entries.containsKey("files/downloaded-maps/" + hash + ".entry.json")
                     || !entries.containsKey("files/downloaded-maps/download-" + hash + ".wz"))
                 throw new IOException("A downloaded map is missing its installation files. The local game has not been changed.");
-            if (name.endsWith(".entry.json")) FfaMapCatalog.registerDownloaded(maps.installBundle("download-" + hash).getJSONObject("map"));
-        }
-        for (String path : entries.keySet()) for (String mode : MODES) {
-            String prefix = "files/" + mode + "-saved-games/";
-            if (!path.startsWith(prefix)) continue;
-            requireAllowed(stillAllowed);
-            String id = path.substring(prefix.length(), path.length() - 4);
-            if ("ffa".equals(mode)) try (ZipFile zip = new ZipFile(new File(stage, path.substring(6)))) {
-                ZipEntry member = zip.getEntry("metadata.json");
-                if (member == null) throw new IOException("A saved map has no identity.");
-                JSONObject meta;
-                try (InputStream input = zip.getInputStream(member)) { meta = new JSONObject(new String(read(input, 65536), StandardCharsets.UTF_8)); }
-                String mapId = meta.getString("mapId");
-                if (FfaMapCatalog.isDownloaded(mapId) && !entries.containsKey("files/downloaded-maps/" + mapId + ".wz"))
-                    throw new IOException("A saved game needs a downloaded map missing from this backup. The local game has not been changed.");
+            if (name.endsWith(".entry.json")) {
+                FfaMapCatalog.MapInfo info = new FfaMapCatalog.MapInfo(maps.installBundle("download-" + hash).getJSONObject("map"));
+                validationMaps.put(info.id, info);
             }
-            new SaveGameStore(staged, mode).load(id);
         }
+        FfaMapCatalog.validateWithBackupMaps(validationMaps, () -> {
+            for (String path : entries.keySet()) for (String mode : MODES) {
+                String prefix = "files/" + mode + "-saved-games/";
+                if (!path.startsWith(prefix)) continue;
+                requireAllowed(stillAllowed);
+                String id = path.substring(prefix.length(), path.length() - 4);
+                new SaveGameStore(staged, mode).load(id);
+            }
+        });
         requireAllowed(stillAllowed);
     }
 
@@ -283,11 +444,23 @@ final class PlayGamesBackupStore {
         return entries;
     }
 
-    private void apply(Map<String, byte[]> entries, File stage) throws Exception {
-        apply(entries, stage, () -> true);
+    private void rollback(Map<String, byte[]> entries, File stage, JSONArray newFiles) throws Exception {
+        if (newFiles != null) {
+            if (newFiles.length() > ENTRY_COUNT) throw new IOException("Invalid local restore recovery record.");
+            for (int i = 0; i < newFiles.length(); i++) {
+                String name = newFiles.getString(i);
+                if (!allowed("files/" + name)) throw new IOException("Invalid local restore recovery path.");
+                File file = target(name);
+                Files.deleteIfExists(file.toPath());
+                Files.deleteIfExists(new File(file.getParentFile(), file.getName() + ".playrestore").toPath());
+            }
+        }
+        // Older versions recorded a full pre-restore snapshot instead of new file paths.
+        apply(entries, stage, newFiles == null, () -> true);
     }
 
-    private void apply(Map<String, byte[]> entries, File stage, java.util.function.BooleanSupplier stillAllowed) throws Exception {
+    private void apply(Map<String, byte[]> entries, File stage, boolean replaceFiles,
+                       java.util.function.BooleanSupplier stillAllowed) throws Exception {
         requireAllowed(stillAllowed);
         Set<String> incoming = new HashSet<>();
         for (String name : entries.keySet()) if (name.startsWith("files/")) {
@@ -305,15 +478,17 @@ final class PlayGamesBackupStore {
             }
             finally { Files.deleteIfExists(temporary.toPath()); }
         }
-        for (String name : ownedFiles()) if (!incoming.contains(name)
+        for (String name : replaceFiles ? ownedFiles() : Collections.<String>emptyList()) if (!incoming.contains(name)
                 && (!name.startsWith("quick-saved-games/") || entries.containsKey(LOCAL_PROGRESS))) {
             requireAllowed(stillAllowed); Files.delete(target(name).toPath());
         }
-        JSONObject wallet = new JSONObject(new String(entries.get(WALLET), StandardCharsets.UTF_8));
-        SharedPreferences.Editor editor = rewards.edit();
-        if (wallet.isNull("ledger_v1")) editor.remove("ledger_v1"); else editor.putString("ledger_v1", wallet.getString("ledger_v1"));
-        requireAllowed(stillAllowed);
-        if (!editor.commit()) throw new IOException("The restored wallet could not be saved.");
+        if (entries.containsKey(WALLET)) {
+            JSONObject wallet = json(entries.get(WALLET));
+            SharedPreferences.Editor editor = rewards.edit();
+            if (wallet.isNull("ledger_v1")) editor.remove("ledger_v1"); else editor.putString("ledger_v1", wallet.getString("ledger_v1"));
+            requireAllowed(stillAllowed);
+            if (!editor.commit()) throw new IOException("The restored wallet could not be saved.");
+        }
         requireAllowed(stillAllowed);
         // Archives made before blueprint backup leave the local library intact.
         if (entries.containsKey(BLUEPRINTS))
@@ -339,6 +514,8 @@ final class PlayGamesBackupStore {
                     .putInt("completed", progress.getInt("mazeCompleted")).commit())
                 throw new IOException("Map and Maze progress could not be saved.");
         }
+        requireAllowed(stillAllowed);
+        if (entries.containsKey(ACHIEVEMENTS)) achievements.restoreBackupAccount(json(entries.get(ACHIEVEMENTS)));
         requireAllowed(stillAllowed);
     }
 
@@ -393,7 +570,7 @@ final class PlayGamesBackupStore {
     }
 
     private static boolean allowed(String name) {
-        if (WALLET.equals(name) || BLUEPRINTS.equals(name) || QUICK_GAME.equals(name) || LOCAL_PROGRESS.equals(name)) return true;
+        if (WALLET.equals(name) || BLUEPRINTS.equals(name) || QUICK_GAME.equals(name) || LOCAL_PROGRESS.equals(name) || ACHIEVEMENTS.equals(name)) return true;
         for (String mode : MODES) if (name.matches("files/" + mode + "-saved-games/wt_[a-f0-9]{32}\\.zip")) return true;
         return name.matches("files/downloaded-maps/(?:download-[a-f0-9]{64}\\.wz|[a-f0-9]{64}\\.entry\\.json)");
     }
@@ -413,6 +590,7 @@ final class PlayGamesBackupStore {
 
     private static int entryLimit(String name) {
         if (LOCAL_PROGRESS.equals(name)) return 2 * 1024 * 1024;
+        if (ACHIEVEMENTS.equals(name)) return 8 * 1024 * 1024;
         if (QUICK_GAME.equals(name)) return Integer.toString(QuickTowersProgress.LAST_LEVEL).length();
         return BLUEPRINTS.equals(name) ? BLUEPRINT_BYTES : ENTRY_LIMIT;
     }

@@ -54,13 +54,17 @@
   const accounts=new Map(),all=[];
   for(const raw of records){const value=raw.game?raw:normalize(raw.value,raw.id),game={...value.game,id:value.id,endDate:value.endDate,replayUrl:value.replayUrl,duration:value.game.timeGameEnd,players:[],slots:[],teams:[]};const teams=new Map();
    for(const [index,p]of value.playerData.slice().sort((a,b)=>a.position-b.position).entries()){
+    if(p.usertype==='spectator'){
+     game.slots.push({account:{id:'',bot:false},name:p.name||'Spectator',userType:'spectator',researchKnown:false});
+     continue;
+    }
     const who=identity(p,aliases,spoiled);let account=accounts.get(who.id);
     if(!account){account={...who,name:'',names:new Map(who.spoiled&&!who.optedOut?[[who.id,Infinity]]:[]),publicKeys:new Set(),games:[],elo:DEFAULTS.base,eloCount:0,wins:0,losses:0,draws:0};accounts.set(who.id,account);}
     if(who.key)account.publicKeys.add(who.key);account.names.set(who.name,(account.names.get(who.name)||0)+1);account.games.push(game);
     const key=game.alliancesType?p.team:index;let team=teams.get(key);if(!team){team={id:key,players:[],slots:[],userType:null,power:0};teams.set(key,team);}
     const player={account,name:who.name,userType:p.usertype,researchRatio:research(p),researchKnown:finite(p.researchRatio)||finite(p.recentResearchPerformance)&&finite(p.recentResearchPotential)||finite(p.labResearchPerformance)&&finite(p.labResearchPotential)||finite(p.labActivity),power:p.recentPowerWon,left:p.playerLeftGameTime,team:key};game.slots.push(player);team.slots.push(player);
     if(account.id){game.players.push(player);team.players.push(player);}
-   }game.teams=Array.from(teams.values());all.push(game);
+   }game.teams=Array.from(teams.values()).filter(team=>team.players.length>0);all.push(game);
   }
   for(const account of accounts.values()){
    if(account.spoiled&&!account.optedOut)account.name=account.id;
@@ -84,7 +88,7 @@
    researchRatio:complete?a.researchRatio:null,researchRecorded:complete&&a.researchKnown,quitRatio:complete?a.quitRatio:null,eligible:complete&&!a.discounted,bot:a.bot,spoiled:a.spoiled,optedOut:a.optedOut,ratedGames:complete?a.eloCount:null,aliases:Array.from(a.names.keys())}));
   const rows=games.map(g=>({id:g.id,mapName:g.mapName,startDate:g.startDate,endDate:g.endDate,duration:g.duration,version:g.version,replayUrl:g.replayUrl,playerCount:g.players.length,
    alliancesType:g.alliancesType,valid:complete?g.ratingWeight!==undefined:null,ratingReason:complete?g.reason||'rated':'History is still syncing',
-   players:g.slots.filter(p=>p.account.id).map(p=>({id:p.account.id,name:p.name,outcome:p.userType||null,team:p.team,bot:p.account.bot,researchRatio:p.researchRatio,researchRecorded:p.researchKnown,earlyQuit:p.earlyQuit===true,
+   players:g.slots.filter(p=>p.account.id||p.userType==='spectator').map(p=>({id:p.account.id,name:p.name,outcome:p.userType||null,team:p.team,bot:p.account.bot,researchRatio:p.researchRatio,researchRecorded:p.researchKnown,earlyQuit:p.earlyQuit===true,
     ratingBefore:complete&&!p.account.discounted&&finite(p.before)?p.before:null,ratingDelta:complete&&finite(p.delta)?p.delta:null}))})).reverse();
   return{board,complete,games:rows,rankings};
  }
@@ -116,7 +120,7 @@
   const match=row=>!search||[row.mapName,...row.players.map(p=>p.name)].some(s=>String(s||'').toLocaleLowerCase().includes(search));
   let items=[],player,matchDetail;
   if(request.view==='rankings')items=model.complete?model.rankings.filter(a=>!search||[a.name,...a.aliases].some(s=>String(s).toLocaleLowerCase().includes(search))):[];
-  else if(request.view==='player'){player=model.rankings.find(a=>a.id===request.playerId)||null;items=model.games.filter(g=>g.players.some(p=>p.id===request.playerId)&&match(g));}
+  else if(request.view==='player'){player=model.rankings.find(a=>a.id===request.playerId)||null;items=model.games.filter(g=>g.players.some(p=>p.id&&p.id===request.playerId)&&match(g));}
   else if(request.view==='match')matchDetail=model.games.find(g=>g.id===request.matchId)||null;
   else items=model.games.filter(match);
   return{view:request.view||'results',board:model.board,total:items.length,offset,limit,items:items.slice(offset,offset+limit),available:request.view!=='rankings'||model.complete,...(player!==undefined?{player}:{}),...(matchDetail!==undefined?{match:matchDetail}:{})};

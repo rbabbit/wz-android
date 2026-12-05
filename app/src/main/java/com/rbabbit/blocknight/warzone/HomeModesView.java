@@ -10,6 +10,8 @@ import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -177,4 +179,13 @@ final class HomeModesView extends FrameLayout {
     void showStatus(String message,boolean error){status.setText(GameLanguage.text(message));status.setVisibility(error&&message!=null&&!message.trim().isEmpty()?VISIBLE:GONE);}
     void setArtworkVisible(boolean visible){background.setVisibility(visible?VISIBLE:INVISIBLE);}
     void focusPlayGames(){settings.requestFocus();}
+    void focusMode(int mode) {
+        View tile=bodyViews[mode];
+        if (!tile.isShown()) return;
+        if (!tile.isInTouchMode()) tile.requestFocus();
+        AccessibilityManager manager=getContext().getSystemService(AccessibilityManager.class);
+        if (manager!=null && manager.isTouchExplorationEnabled()) {
+            tile.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null);
+        }
+    }
 }

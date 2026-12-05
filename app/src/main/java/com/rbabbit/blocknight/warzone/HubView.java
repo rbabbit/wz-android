@@ -9,6 +9,8 @@ import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.WindowInsets;
 import android.view.inputmethod.InputMethodManager;
@@ -16,6 +18,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -43,10 +46,13 @@ final class HubView extends FrameLayout {
     private static final String START_URL = "https://" + APP_HOST + "/assets/hub/index.html";
     private final WebView browser;
     private final Runnable close;
+    private final Handler lifecycle = new Handler(Looper.getMainLooper());
+    private final Runnable disposeTimeout = this::finishDispose;
     private volatile boolean disposed, paused;
-    private boolean backPending;
+    private boolean backPending, browserDestroyed;
     private int backGeneration;
     private Runnable backTimeout;
+    private Runnable disposeCompletion;
 
     HubView(Context context, Runnable onClose) {
         super(context); close = onClose;
@@ -62,6 +68,11 @@ final class HubView extends FrameLayout {
 
         browser = new WebView(context);
         browser.addJavascriptInterface(new GameLanguage.Bridge(context), "WarzoneLanguageAndroid"); browser.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        browser.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void checkpointDone() {
+                lifecycle.post(() -> { if (disposed) finishDispose(); });
+            }
+        }, "WarzoneHubLifecycleAndroid");
         browser.setOverScrollMode(OVER_SCROLL_NEVER);
         WebSettings settings = browser.getSettings();
         settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true); settings.setDatabaseEnabled(true);
@@ -90,9 +101,11 @@ final class HubView extends FrameLayout {
         }).build();
         browser.setWebViewClient(new WebViewClient() {
             @Override public boolean onRenderProcessGone(WebView failed, android.webkit.RenderProcessGoneDetail detail) {
+                boolean closing = disposed;
                 disposed=true;paused=true;backGeneration++;clearBack();cancelReplayRequests();
-                if (failed.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)failed.getParent()).removeView(failed);
-                failed.destroy(); post(close); return true;
+                finishDispose();
+                if (!closing) lifecycle.post(close);
+                return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -319,10 +332,26 @@ final class HubView extends FrameLayout {
         if (disposed) return; paused=false;browser.onResume();
         browser.evaluateJavascript("window.dispatchEvent(new Event('warzone-hub-resume'));", null);
     }
-    void dispose() {
-        if (disposed) return;disposed=true;paused=true;backGeneration++;clearBack();cancelReplayRequests();
-        browser.evaluateJavascript("window.WarzoneHub?.dispose?.();", null);
-        browser.stopLoading();if(browser.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)browser.getParent()).removeView(browser);browser.destroy();
+    void dispose(Runnable completion) {
+        if (browserDestroyed) { completion.run(); return; }
+        if (disposed) return;
+        disposed=true;paused=true;backGeneration++;clearBack();cancelReplayRequests();
+        disposeCompletion = completion;
+        setVisibility(INVISIBLE);
+        lifecycle.postDelayed(disposeTimeout, 1800);
+        browser.evaluateJavascript("Promise.resolve(window.WarzoneHub?.dispose?.()).finally("
+                + "()=>window.WarzoneHubLifecycleAndroid?.checkpointDone());true", null);
+    }
+    private void finishDispose() {
+        if (browserDestroyed) return;
+        browserDestroyed = true;
+        lifecycle.removeCallbacks(disposeTimeout);
+        if (getParent() instanceof android.view.ViewGroup parent) parent.removeView(this);
+        removeView(browser);
+        browser.destroy();
+        Runnable completion = disposeCompletion;
+        disposeCompletion = null;
+        if (completion != null) completion.run();
     }
     @Override protected void onAttachedToWindow() { super.onAttachedToWindow();requestApplyInsets(); }
     private int dp(int value) { return Math.round(value*getResources().getDisplayMetrics().density); }

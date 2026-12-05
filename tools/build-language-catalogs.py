@@ -33,11 +33,11 @@ def messages(path):
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    with (ROOT / 'translations/mobile-labels.tsv').open(encoding='utf-8', newline='') as stream:
-        supplements = {row.pop('locale'): row for row in csv.DictReader(stream, delimiter='|')}
-    with (ROOT / 'translations/mobile-navigation.tsv').open(encoding='utf-8', newline='') as stream:
-        for row in csv.DictReader(stream, delimiter='|'):
-            supplements[row.pop('locale')].update(row)
+    supplements = {}
+    for filename in ('mobile-labels.tsv', 'mobile-navigation.tsv', 'mobile-construction.tsv'):
+        with (ROOT / 'translations' / filename).open(encoding='utf-8', newline='') as stream:
+            for row in csv.DictReader(stream, delimiter='|'):
+                supplements.setdefault(row.pop('locale'), {}).update(row)
     locales = []
     for source in sorted(SOURCE.glob('*.po')):
         catalog = dict(messages(source))

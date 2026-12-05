@@ -2,7 +2,8 @@
 (() => {
   "use strict";
 
-  const VERSION = 191;
+  const VERSION = 202;
+  const QUEUE_TIMEOUT_MS = 6000;
   const campaign = window.__warzoneCampaignMode === true || (typeof location !== 'undefined' && typeof URLSearchParams === 'function' && new URLSearchParams(location.search).get('mode') === 'campaign');
   const QUEUE_COMMAND_PATH = (campaign ? '/data/base/script/campaign/mobile/' : '/data/mp/multiplay/script/rules/') + 'blocknight-queue-command.json';
   const CATEGORIES = ["ALL", "WEAPONS", "DEFENCE", "VEHICLES", "CYBORG", "SYSTEMS", "STRUCTURES"];
@@ -33,6 +34,8 @@
     selectedTopicId: null, catalogPlayer: null, completedTopicIds: {}
   };
 
+  const retiredQueueCommands = new Map();
+  const latestQueueNonces = new Map();
   const canvas = () => document.getElementById("canvas");
   const vibrate = (duration = 10) => { try { navigator.vibrate?.(duration); } catch (_) {} };
 
@@ -278,6 +281,7 @@
       "topic-unavailable": "That technology was just started or is no longer available.",
       "wrong-player": "The engine rejected the player assignment.",
       "engine-rejected": "Warzone rejected the research command. Try another laboratory.",
+      "expired": "The queue request expired before Warzone could apply it.",
       "invalid": "Warzone rejected the queue data. Your selections were kept."
     })[String(reason || "")] || "The research command was not accepted.";
   }
@@ -343,6 +347,8 @@
 
   function resetOnLoad(){
     {
+      if (state.runner?.sent) retireQueueCommand(state.runner.nonce);
+      retiredQueueCommands.clear(); latestQueueNonces.clear();
       clearRunnerTimers(state.runner);state.runner=null;state.pendingCommand=null;state.assigning=false;state.syncBlocked=false;
       state.labQueues={};state.syncedQueues={};state.dirtyLabs={};state.queueStateTime=-1;state.requestedLabId=null;state.selectedTopicIds=[];
       if (researchStatusEnabled()) { state.selectedTopicId=null;state.selectedTopicIndex=null;state.topicHistory={};state.completedTopicIds={}; }
@@ -351,7 +357,31 @@
   function pruneLabs(){
     const live=new Set(state.engineLabs.map(l=>String(l.id)));
     for(const map of [state.labQueues,state.syncedQueues,state.dirtyLabs])for(const key of Object.keys(map))if(!live.has(key))delete map[key];
+    for (const labId of latestQueueNonces.keys()) if (!live.has(String(labId))) latestQueueNonces.delete(labId);
     if(state.runner?.labIds.some(id=>!live.has(String(id))))finishRunnerFailure(state.runner,'A laboratory was removed.',false);
+  }
+  function reconcileRetiredQueue(ack, runner) {
+    retiredQueueCommands.delete(runner.nonce);
+    if (!ack.ok || !Array.isArray(ack.queues)) return;
+    applyEngineQueueState(ack);
+    let reconciled = false;
+    for (const labId of runner.labIds) {
+      if (latestQueueNonces.get(labId) !== runner.nonce || !state.engineLabs.some(lab => lab.id === labId)) continue;
+      const key = String(labId);
+      const local = queueForLab(labId).map(topic => topic.id);
+      const submitted = runner.intent[key];
+      if (local.length !== submitted.length || local.some((id, index) => id !== submitted[index])) continue;
+      state.labQueues[key] = (state.syncedQueues[key] || [])
+        .map(id => researchStatusEnabled() ? researchTopicMetadata(id) : knownTopic(id)).filter(Boolean);
+      delete state.dirtyLabs[key];
+      reconciled = true;
+    }
+    if (reconciled && !state.runner && !Object.keys(state.dirtyLabs).length) {
+      state.syncBlocked = false;
+      state.assignmentError = "";
+      hideQueueStatus();
+    }
+    renderAll();
   }
   function acceptQueues(queues,time,rewound=false){
     if(!Array.isArray(queues))return;
@@ -386,9 +416,13 @@
         const ack = parsePayload(text, "BNQUEUE:");
         const runner = state.runner;
         if (!ack) return;
-        window.__towersHtml?.consume('blocknight-queue-command.json',ack.nonce);
+        if (ack.nonce) retireQueueCommand(ack.nonce);
         const matching = Boolean(runner && ack.nonce && String(ack.nonce) === runner.nonce);
-        if(ack.nonce && !matching)return;
+        if (ack.nonce && !matching) {
+          const retired = retiredQueueCommands.get(ack.nonce);
+          if (retired) reconcileRetiredQueue(ack, retired);
+          return;
+        }
         // A rejection reports the actual native queue, but must not erase the
         // unsent local intent before the existing retry path retains it.
         applyEngineQueueState(ack,matching && (!researchStatusEnabled() || ack.ok !== false));
@@ -957,6 +991,18 @@
     return null;
   }
 
+  function retireQueueCommand(nonce) {
+    const fs = queueModule()?.FS;
+    if (!fs?.readFile || !fs?.writeFile || !fs?.rename) return;
+    try {
+      const pending = JSON.parse(fs.readFile(QUEUE_COMMAND_PATH, { encoding: "utf8" }));
+      if (pending?.nonce !== nonce) return;
+      const temporaryPath = `${QUEUE_COMMAND_PATH}.tmp`;
+      fs.writeFile(temporaryPath, '{"nonce":""}', { encoding: "utf8" });
+      fs.rename(temporaryPath, QUEUE_COMMAND_PATH);
+    } catch (_) { /* The native request still has its own expiry if storage is unavailable. */ }
+  }
+
   function writeQueueCommand(command) {
     if (window.__towersHtml?.isEnded?.()) return false;
     const fs = queueModule()?.FS;
@@ -985,6 +1031,13 @@
     if (state.runner !== runner) return;
     const background = runner.background || !state.open;
     clearRunnerTimers(runner);
+    if (runner.sent) {
+      retireQueueCommand(runner.nonce);
+      if (timedOut) {
+        retiredQueueCommands.set(runner.nonce, runner);
+        if (retiredQueueCommands.size > 16) retiredQueueCommands.delete(retiredQueueCommands.keys().next().value);
+      }
+    }
     runner.labIds.forEach(labId => { if(state.engineLabs.some(l=>l.id===labId))state.dirtyLabs[String(labId)] = true; });
     state.runner = null;
     state.pendingCommand = null;
@@ -1020,9 +1073,11 @@
       if (lab) labCommands.push({ labId: lab.id, topicIds });
       delete state.dirtyLabs[String(labId)];
     });
-    const nonce = `${Date.now().toString(36)}-${(++state.queueSerial).toString(36)}`;
+    const now = Date.now();
+    const nonce = `${now.toString(36)}-${(++state.queueSerial).toString(36)}`;
+    const intent = Object.fromEntries(labIds.map(labId => [labId, queueForLab(labId).map(topic => topic.id)]));
     const runner = {
-      labIds, topics, nonce, timeoutId: null, startedAt: performance.now(),
+      labIds, topics, nonce, intent, sent: false, timeoutId: null, startedAt: performance.now(),
       background: !state.open, transport: "atomic-file"
     };
     state.runner = runner;
@@ -1030,13 +1085,15 @@
     state.assigning = true;
     state.assignmentError = "Sending your exact research order to Warzone…";
     renderAll();
-    const command = { version: 32, nonce, labs: labCommands };
+    const command = { version: 32, nonce, expiresAt: Date.now() + QUEUE_TIMEOUT_MS, labs: labCommands };
     if (!writeQueueCommand(command)) {
       finishRunnerFailure(runner, "The queue link is unavailable.", false);
       return false;
     }
+    runner.sent = true;
+    for (const labId of labIds) latestQueueNonces.set(labId, nonce);
     runner.timeoutId = setTimeout(() => finishRunnerFailure(runner,
-      "The queue sync timed out.", true), 6000);
+      "The queue sync timed out.", true), QUEUE_TIMEOUT_MS);
     return true;
   }
 

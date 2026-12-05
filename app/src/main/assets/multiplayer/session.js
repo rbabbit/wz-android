@@ -3,7 +3,7 @@
  'use strict';
  const byId=id=>document.getElementById(id), sockets=new Map();
  let frame=null,poll=null,closeTimer=null,generation=0,everReceived=false,roomEstablished=false,transportFailures=[];
- let nativeLoading=false,terminalJoinFailure=false,lastMessage='',lastReason='',lastReasonKind='',lastMode=null,reasonCapture=null;
+ let nativeLoading=false,returnIsTerminal=false,redirecting=false,redirectedRoom='',lastMessage='',lastReason='',lastReasonKind='',lastMode=null,reasonCapture=null;
  let matchStartCounted=false;
  let matchMap='',matchCapacity=0;
  let nativeUi=null,roomSnapshot=null,joinName='',returning=false,toastTimer=null,lastPowerLayout=0,lastPowerKey='',ownerUiDenied=false;
@@ -109,16 +109,17 @@
   if(session.errors[session.errors.length-1]!==message)session.errors.push(message);
   if(session.errors.length>80)session.errors.shift();
  }
- function cancelReturn(){clearTimeout(closeTimer);closeTimer=null;byId('transition').hidden=true;}
+ function cancelReturn(){clearTimeout(closeTimer);closeTimer=null;returnIsTerminal=false;byId('transition').hidden=true;}
  function queueReturn(terminal=false){
-  if(!session.active)return;
+  if(!session.active||returnIsTerminal&&!terminal)return;
+  returnIsTerminal=terminal;
   if(terminal)child()?.WarzoneMapMusic?.setBattleActive?.(false);
   clearTimeout(closeTimer);byId('transition').hidden=false;
   const token=generation;
   // NETclose can precede the native kick-reason log. Let that native turn finish;
   // a newly opened fallback transport cancels a nonterminal exit.
   closeTimer=setTimeout(()=>{
-   closeTimer=null;
+   closeTimer=null;returnIsTerminal=false;
    if(session.active&&token===generation&&(terminal||!sockets.size)){
     session.returnToLobby(lastReason||'The connection ended. Choose a room to join again.');
    }else byId('transition').hidden=true;
@@ -152,6 +153,8 @@
   if(!session.active||returning)return;
   let snapshot=value;try{if(typeof snapshot==='string')snapshot=JSON.parse(snapshot);}catch{return;}
   if(!snapshot||typeof snapshot!=='object')return;
+  if(redirectedRoom&&snapshot.phase==='room'&&snapshot.roomGeneration===redirectedRoom)return;
+  if(snapshot.phase==='room'||snapshot.phase==='game')redirectedRoom='';
   nativeUi=snapshot;
   const w=child();if(w?.PcMultiplayerState)Object.assign(w.PcMultiplayerState,{nativeMenuOpen:Boolean(snapshot.nativeMenuOpen),radar:snapshot.radar,worldReady:Boolean(snapshot.worldReady&&snapshot.rendered),worldSafe:snapshot.worldSafe,cameraSafe:snapshot.cameraSafe,canIssueOrders:snapshot.canIssueOrders,spectator:snapshot.spectator,realPlayer:snapshot.realPlayer,player:snapshot.player});
   if(snapshot.phase==='leaving'){child()?.WarzoneMapMusic?.setBattleActive?.(false);renderStatus();if(byId('mp-power-hud'))byId('mp-power-hud').hidden=true;cover('Leaving game','Returning to the multiplayer lobby…');if(!closeTimer)queueReturn(true);return;}
@@ -187,15 +190,9 @@
   const kick=message.match(/You have been kicked, because\s*([\s\S]*)/i);
   const failed=message.match(/Failed to join with error:\s*([\s\S]*)/i);
   const timeout=message.match(/Failed to join with timeout, state:\s*([^\n]*)/i);
-  // An autohost can cancel its waiting room, restart NET, and connect to the
-  // match port. The new native join supersedes that room's pending exit.
-  if(/\[updateJoiningStatus:\d+\]\s*Establishing connection with host/i.test(message)){
-   cancelReturn();nativeUi=null;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();cover('Joining match','Connecting to the match room…');terminalJoinFailure=false;roomEstablished=false;reasonCapture=null;
-   lastReason='';lastReasonKind='';updateMode();
-  }
   if(kick)captureReason('kick',kick[1]);
-  else if(failed){captureReason('join',failed[1]+(/Failed to open connection/i.test(failed[1])&&transportFailures.length?'\n'+transportFailures.slice(-2).join('\n'):''));terminalJoinFailure=true;queueReturn(true);}
-  else if(timeout){captureReason('join','Host did not respond before timeout. Join stage: '+timeout[1]);terminalJoinFailure=true;queueReturn(true);}
+  else if(failed){captureReason('join',failed[1]+(/Failed to open connection/i.test(failed[1])&&transportFailures.length?'\n'+transportFailures.slice(-2).join('\n'):''));queueReturn(true);}
+  else if(timeout){captureReason('join','Host did not respond before timeout. Join stage: '+timeout[1]);queueReturn(true);}
   else if(!forceError&&reasonCapture&&!structured&&Date.now()-reasonCapture.at<1000&&reasonCapture.lines.length<10){
    // stderr callbacks can split one native multiline rejection into separate calls.
    const previous=lastReason;reasonCapture.lines.push(...message.trim().split('\n').slice(0,10-reasonCapture.lines.length));
@@ -213,9 +210,19 @@
   }
   // Overall native cancel/failure paths also cover failure before any data.
   // Individual endpoint failures and NET_REJECTED redirects do not end a join.
-  if(/(?:We have stopped joining\.|Canceling game\.\.\.)/i.test(message)){terminalJoinFailure=true;queueReturn(true);}
+  if(!redirecting&&/(?:We have stopped joining\.|Canceling game\.\.\.)/i.test(message))queueReturn(true);
  };
- session.failed=reason=>{session.message(reason,true);session.returnToLobby();};
+ session.joinRedirect=(source,stage)=>{
+  if(!session.active||returning||source!==child())return;
+  if(stage==='starting'){
+   redirecting=true;redirectedRoom=roomSnapshot?.generation||nativeUi?.roomGeneration||'';
+   cancelReturn();nativeUi=null;roomSnapshot=null;roomEstablished=false;reasonCapture=null;
+   lastReason='';lastReasonKind='';transportFailures=[];
+   globalThis.PcMultiplayerRoomUI?.reset?.();setPhase('connecting');cover('Joining match','Connecting to the match room…');
+  }else if(stage==='connecting')redirecting=false;
+  else if(stage==='failed'){redirecting=false;captureReason('join','The host redirect could not be joined.');queueReturn(true);}
+ };
+ session.failed=(source,reason)=>{if(!session.active||source!==child())return;session.message(reason,true);session.returnToLobby(reason);};
  session.loading=on=>{nativeLoading=Boolean(on);if(nativeLoading){nativeUi=null;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();}record('loading',nativeLoading);if(session.active)updateMode();renderPower();};
  session.status=text=>{session.statusText=String(text||'');if(session.active&&byId('loading-cover')&&!byId('loading-cover').hidden&&byId('loading-detail'))byId('loading-detail').textContent=session.statusText||'Connecting to the room…';};
  session.engineReady=()=>{
@@ -250,7 +257,7 @@
  PcSocket.receive=(id,type,payload)=>{
   receive(id,type,payload);
   if(!session.active)return;
-  if(type==='open'){sockets.set(id,{received:0});terminalJoinFailure=false;cancelReturn();record('socket-open',id);}
+  if(type==='open'){sockets.set(id,{received:0});if(!returnIsTerminal)cancelReturn();record('socket-open',id);}
   if(type==='data'){const socket=sockets.get(id);if(socket){socket.received+=Math.floor(String(payload||'').length*3/4);everReceived=true;}}
   if(type==='error'){const detail=String(payload||'Connection error').slice(0,600);transportFailures.push(detail);if(transportFailures.length>3)transportFailures.shift();session.message(detail,true);}
   if(type==='close'){
@@ -264,7 +271,7 @@
   if(!savePlayerName())return false;
   if(!nativeSessionActive(true)){byId('notice').textContent='Could not start multiplayer. Please reopen Multiplayer.';byId('notice').hidden=false;return false;}
   generation++;session.active=true;session.arguments=Array.from(args);everReceived=false;roomEstablished=false;transportFailures=[];matchStartCounted=false;matchMap='';matchCapacity=0;
-  nativeLoading=false;nativeUi=null;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();returning=false;terminalJoinFailure=false;lastMessage='';lastReason='';lastReasonKind='';lastMode=null;reasonCapture=null;sockets.clear();cancelReturn();cover('Joining game','Starting Warzone…');
+  nativeLoading=false;nativeUi=null;roomSnapshot=null;globalThis.PcMultiplayerRoomUI?.reset?.();returning=false;redirecting=false;redirectedRoom='';lastMessage='';lastReason='';lastReasonKind='';lastMode=null;reasonCapture=null;sockets.clear();cancelReturn();cover('Joining game','Starting Warzone…');
   byId('setup').hidden=true;byId('notice').hidden=true;byId('engine-host').hidden=false;byId('room-leave').hidden=false;
   let musicSession='';try{musicSession=String(JSON.parse(AndroidMultiplayerMusic.musicState()).session||'');}catch{}
   frame=document.createElement('iframe');frame.id='warzone-game-frame';frame.title='Warzone multiplayer game';frame.allow='autoplay; fullscreen';frame.src='engine.html'+(musicSession?'?battle_session='+encodeURIComponent(musicSession):'');byId('engine-host').append(frame);setPhase('connecting');record('join-requested',args[0]);return true;

@@ -121,7 +121,7 @@ final class MapsSetupView extends FrameLayout {
         scene.page(new BrowserPage(saves));scene.footerActions(play);addView(scene,new LayoutParams(-1,-1));
         search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void afterTextChanged(Editable e){}public void onTextChanged(CharSequence s,int a,int b,int c){filter();}});
         sizes.setOnItemSelectedListener(selection(this::filter));updateDifficultyChoices();
-        catalogue=store.cachedCatalog();if(catalogue.isEmpty())catalogue=store.installedEntries();filter();refresh();
+        catalogue=store.cachedCatalog();filter();refresh();
     }
 
     private android.graphics.drawable.Drawable compactPlate(boolean selected){return new android.graphics.drawable.InsetDrawable(WarTable.plate(getContext(),selected),0,dp(6),0,dp(6));}

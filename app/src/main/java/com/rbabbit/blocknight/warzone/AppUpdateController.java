@@ -26,6 +26,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -67,6 +68,7 @@ final class AppUpdateController {
     private void checkQuietly() {
         int token = cancelWork();
         worker.execute(() -> {
+            pruneInstalledApk();
             try {
                 AppUpdatePolicy feed = fetchFeed(token, STARTUP_TIMEOUT_MS, STARTUP_TIMEOUT_MS);
                 if (!feed.newerThan(version(installedPackage()))) return;
@@ -224,6 +226,8 @@ final class AppUpdateController {
             try {
                 File apk = AppUpdateProvider.apkFile(activity), directory = apk.getParentFile();
                 if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Could not prepare the update download.");
+                ensureActive(token);
+                pruneInstalledApk();
                 if (!matches(apk, feed, token)) {
                     if (directory.getUsableSpace() < feed.sizeBytes + 32L * 1024 * 1024) {
                         throw new IOException("Not enough free space for the update. Free some storage and retry.");
@@ -274,6 +278,23 @@ final class AppUpdateController {
 
     private boolean matches(File file, AppUpdatePolicy feed, int token) throws Exception {
         return AppUpdateTransfer.matches(file, feed.sizeBytes, feed.sha256, () -> ensureActive(token));
+    }
+
+    private void pruneInstalledApk() {
+        File apk = AppUpdateProvider.apkFile(activity);
+        if (Files.isSymbolicLink(apk.getParentFile().toPath())
+                || !Files.isRegularFile(apk.toPath(), LinkOption.NOFOLLOW_LINKS)) return;
+        try {
+            PackageInfo candidate = activity.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), signingFlags());
+            PackageInfo installed = installedPackage();
+            if (candidate != null && installed.packageName.equals(candidate.packageName)
+                    && version(candidate) <= version(installed)
+                    && AppUpdatePolicy.sameSigners(signers(installed), signers(candidate))) {
+                Files.deleteIfExists(apk.toPath());
+            }
+        } catch (Exception unavailable) {
+            android.util.Log.w("WarzoneUpdate", "Could not reclaim the previous update download", unavailable);
+        }
     }
 
     private void validateApk(File apk, AppUpdatePolicy feed) throws Exception {

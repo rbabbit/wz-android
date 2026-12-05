@@ -90,15 +90,18 @@
     const geometry={key,id:target.id,modelId,foot:foot.every(Boolean)?foot:[],faces,outline,at,bounds,height:h};
     state.geometry.set(target.id,geometry);return geometry;
   }
-  function rawTargetLabel(target){
+  const language=()=>window.WarzoneI18n||window.parent?.WarzoneI18n;
+  function targetLabel(target){
+    const i18n=language(),text=value=>i18n?.text?.(value)||value;
     const maximum=Number(target.maximum)||1,used=Math.min(maximum,Number(target.modules||0)+Number(target.reserved||0));
-    if(target.eligible)return ['queued','upgrading'].includes(target.status)?`QUEUE ${Math.min(maximum,used+1)}/${maximum}`:`UPGRADE ${target.modules||0}/${maximum}`;
-    if(target.status==='upgrading')return `UPGRADING ${used}/${maximum}`;
-    if(target.status==='queued')return `QUEUED ${used}/${maximum}`;
-    if(target.status==='full'||target.statusReason==='module-limit')return `FULL ${used}/${maximum}`;
-    return target.status==='unfinished'?'BUILD FIRST':'UNAVAILABLE';
+    if(target.eligible)return ['queued','upgrading'].includes(target.status)
+      ?`${text('QUEUE')} ${Math.min(maximum,used+1)}/${maximum}`
+      :`${text('UPGRADE')} ${target.modules||0}/${maximum}`;
+    if(target.status==='upgrading')return `${text('UPGRADING')} ${used}/${maximum}`;
+    if(target.status==='queued')return `${text('QUEUED')} ${used}/${maximum}`;
+    if(target.status==='full'||target.statusReason==='module-limit')return `${text('FULL')} ${used}/${maximum}`;
+    return text(target.status==='unfinished'?'BUILD FIRST':'UNAVAILABLE');
   }
-  function targetLabel(target){const label=rawTargetLabel(target);return (window.WarzoneI18n||window.parent?.WarzoneI18n)?.text?.(label)||label;}
   function labelRect(view,masks,geometry,label){
     ctx.font='600 11px system-ui,sans-serif';const width=Math.ceil(ctx.measureText(label).width)+12,height=18,b=geometry.bounds;
     const candidates=[{x:geometry.at.x-width/2,y:b.top-height-5},{x:b.right+5,y:b.top+2},{x:geometry.at.x-width/2,y:b.bottom+5}];
@@ -118,7 +121,7 @@
     if(!entry.visible)return;const t=entry.target,g=entry.geometry,selected=state.preview?.parentId===t.id;
     const rejected=selected&&state.preview?.rejected,colour=rejected?'#f48d7d':t.eligible?(selected?'#c6ed78':'#72e6c0'):['queued','upgrading'].includes(t.status)?'#d9b36a':'#91a5ac';
     ctx.strokeStyle=colour;ctx.lineWidth=selected?1.8:1.1;ctx.globalAlpha=selected&&t.eligible ? .72+.22*Math.sin(now/180) : .72;outline(g.outline);ctx.globalAlpha=.9;outline(g.foot);
-    const box=entry.labelRect;if(box){ctx.globalAlpha=.94;ctx.fillStyle='#071b22';ctx.fillRect(box.x,box.y,box.width,box.height);ctx.strokeStyle=colour;ctx.lineWidth=1;ctx.strokeRect(box.x,box.y,box.width,box.height);ctx.globalAlpha=1;ctx.font='600 11px system-ui,sans-serif';ctx.fillStyle=colour;ctx.fillText(entry.label,box.x+6,box.y+12);}
+    const box=entry.labelRect;if(box){ctx.globalAlpha=.94;ctx.fillStyle='#071b22';ctx.fillRect(box.x,box.y,box.width,box.height);ctx.strokeStyle=colour;ctx.lineWidth=1;ctx.strokeRect(box.x,box.y,box.width,box.height);ctx.globalAlpha=1;ctx.font='600 11px system-ui,sans-serif';ctx.fillStyle=colour;ctx.textAlign='left';ctx.fillText(entry.label,box.x+6,box.y+12);ctx.textAlign='start';}
     state.moduleDrawn.push({id:t.id,itemId:t.itemId,moduleId:t.moduleId,status:t.status,eligible:t.eligible,selected,colour,label:entry.label,labelRect:box,bounds:g.bounds});
   }
   function triangleHit(points,x,y,slop=6){
@@ -296,7 +299,7 @@
     // while native panels/videos retain exclusive ownership of their screen.
     if(campaign){const display=view&&!concealed?'block':'none';if(canvas.style.display!==display)canvas.style.display=display;}
     const masks=view&&!concealed?blockedRects(view):[];
-    const key=(!concealed&&view?viewKey(view):'hidden')+':'+innerWidth+','+innerHeight+':'+JSON.stringify(masks)+':'+pulse;
+    const key=(!concealed&&view?viewKey(view):'hidden')+':'+innerWidth+','+innerHeight+':'+JSON.stringify(masks)+':'+pulse+':'+(state.moduleTargets.length?language()?.locale||'en':'');
     if(!state.dirty&&key===state.key)return;state.key=key;state.dirty=false;
     const started=performance.now(),ratio=Math.min(devicePixelRatio||1,2);
     if(canvas.width!==Math.round(innerWidth*ratio)||canvas.height!==Math.round(innerHeight*ratio)){canvas.width=Math.round(innerWidth*ratio);canvas.height=Math.round(innerHeight*ratio)}

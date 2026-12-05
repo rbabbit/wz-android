@@ -69,7 +69,7 @@
   }
   window.__warzoneFfa={accept,consume,nativeOutput:consume,poll,nativeUiActive,
     report:()=>({snapshot:state.snapshot,frame:state.frame,nativeState:state.frame,lastError:state.lastError,ended:state.ended})};
-  window.addEventListener('blocknight-engine-output',event=>consume(event.detail?.text||''));
+  if(!window.__towersHtml)window.addEventListener('blocknight-engine-output',event=>consume(event.detail?.text||''));
   window.addEventListener('warzone-battle-ended',()=>{state.ended=true;});
   window.addEventListener('pagehide',()=>{state.ended=true;});
   setInterval(poll,150);

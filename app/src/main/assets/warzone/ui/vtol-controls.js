@@ -7,29 +7,101 @@
   const paths = ['/data/mp/tests/warzone-towers-commands.js', '/data/mp/tests/ffa-commands.js',
     '/data/mp/tests/challenge-commands.js', '/data/mp/tests/duel-commands.js',
     '/data/base/script/campaign/mobile/campaign-bridge.js'];
+  const researchPaths = ['/data/mp/tests/blocknight-queue-rules.js', '/data/mp/tests/warzone-towers-bridge.js',
+    '/data/mp/tests/ffa-research-bridge.js', '/data/mp/tests/challenge-research-bridge.js',
+    '/data/mp/tests/duel-research-bridge.js'];
   const marker = '/* WZ_MOBILE_VTOL_141 */';
+  const researchMarker = '/* WZ_RESEARCH_REQUEST_EXPIRY */';
+  const geometryName = 'structure-model-clearance-154.json';
+  const skirmishGeometryPath = '/data/mp/multiplay/script/rules/' + geometryName;
+  const campaignGeometryPath = '/data/base/script/campaign/' + geometryName;
+  const preparedFilesystems = new WeakSet();
   const ready = Promise.all(['/warzone/ui/vtol-native.js','/warzone/ui/unit-controls-native.js','/warzone/ui/build-native.js'].map(path=>fetch(path).then(r => {
     if (!r.ok) throw Error('Aircraft controls could not load');
     return r.text();
   }))).then(sources => { nativeSource = sources.join('\n'); });
+  function decorateResearch(source) {
+    if (source.includes(researchMarker) || !source.includes('function blockNightV32PollQueueCommand()')) return source;
+    const anchor = 'if (!Array.isArray(command.labs) || command.labs.length < 1 || command.labs.length > 16)';
+    if (source.split(anchor).length !== 2) throw Error('Research queue adapter is unavailable');
+    return source.replace(anchor, researchMarker + '\n'
+      + '    if (command.expiresAt !== undefined && (!Number.isSafeInteger(command.expiresAt) || Date.now() >= command.expiresAt)) {\n'
+      + '        blockNightV28EmitQueueState(command.nonce, false, "expired", []);\n'
+      + '        return;\n'
+      + '    }\n    ' + anchor);
+  }
   function decorateNative(source) {
+    source = decorateResearch(source);
     if (source.includes(marker)) return source;
     const anchor = 'if (command.action === "state") wtcmd_answer(command, true, "", wtcmd_snapshot());';
     if (!source.includes(anchor) || !nativeSource) throw Error('Aircraft command adapter is unavailable');
     const head='const job = wtcmd_jobs.filter(function (j) { return j.id === ids[0]; })[0];';
     if(source.split(head).length!==2)throw Error('Construction queue adapter is unavailable');
+    const productionTick = 'factories.forEach(function (factory, index) {';
+    if (source.split(productionTick).length !== 2) throw Error('Manufacturing queue adapter is unavailable');
     return source.replace(head,'const job = wtcmd_nextBuild156(ids,droid);')
+      .replace(productionTick, 'wtuc_pruneLostFactories(factories);\n    ' + productionTick)
       .replaceAll('(wtcmd_workers[String(d.id)]||[])[0]===job.id','wtcmd_nextBuild156(wtcmd_workers[String(d.id)]||[])?.id===job.id')
       .replaceAll('ids[0] === job.id','wtcmd_nextBuild156(ids)?.id === job.id')
-      .replace(anchor,anchor+'\n            else if (command.action === \"cancel-recipe-production\" || command.action === \"cancel-all-production\") wtuc_cancelProduction(command);') + '\n' + marker + '\n' + nativeSource;
+      .replace(anchor,anchor+'\n            else if (command.action === \"command-receipts\") wtcmd_commandReceipts(command);'
+        +'\n            else if (command.action === \"cancel-recipe-production\" || command.action === \"cancel-all-production\") wtuc_cancelProduction(command);') + '\n' + marker + '\n' + nativeSource;
+  }
+  function installOfflineFilesystem(module) {
+    const fs = module.FS;
+    if (preparedFilesystems.has(fs) || !window.BlockNightAndroid || !module.WZVAL_configDirPath) return;
+    preparedFilesystems.add(fs);
+    if (window.__warzoneCampaignMode === true) {
+      const open = fs.open;
+      fs.open = function(path, ...args) {
+        return open.call(this, path === skirmishGeometryPath ? campaignGeometryPath : path, ...args);
+      };
+    }
+
+    // Native dump() opens a player script log, writes one complete packet and
+    // closes it. Deliver command replies in memory through the usual JS event.
+    const logDir = module.WZVAL_configDirPath.replace(/\/+$/, '') + '/logs/';
+    const prefix = 'WTCMD:';
+    const packets = new WeakMap();
+    const write = fs.write, close = fs.close;
+    fs.write = function(stream, buffer, offset, length, ...args) {
+      let packet = packets.get(stream);
+      if (!packet && length >= prefix.length && stream.path?.startsWith(logDir)
+          && /\.\d+\.log$/.test(stream.path)
+          && Array.from(prefix).every((char, index) => buffer[offset + index] === char.charCodeAt(0))) {
+        packet = {decoder:new TextDecoder(),text:''};
+        packets.set(stream,packet);
+      }
+      if (!packet) return write.call(this,stream,buffer,offset,length,...args);
+      // TextDecoder requires an unshared buffer, while Emscripten writes from shared memory.
+      const bytes = new Uint8Array(buffer.subarray(offset,offset+length));
+      packet.text += packet.decoder.decode(bytes,{stream:true});
+      return length;
+    };
+    fs.close = function(stream) {
+      const packet = packets.get(stream);
+      const result = close.call(this,stream);
+      if (packet) {
+        packets.delete(stream);
+        const text = (packet.text + packet.decoder.decode()).trimEnd();
+        queueMicrotask(() => window.dispatchEvent(new CustomEvent('blocknight-engine-output', {detail:{text}})));
+      }
+      return result;
+    };
   }
   function installNative(module) {
     if (!module?.FS) return;
+    installOfflineFilesystem(module);
     for (const path of paths) {
       if (!module.FS.analyzePath(path).exists) continue;
       const source = module.FS.readFile(path, {encoding:'utf8'});
       if (!source.includes(marker) && source.includes('function wtcmd_snapshot()'))
         module.FS.writeFile(path, decorateNative(source));
+    }
+    for (const path of researchPaths) {
+      if (!module.FS.analyzePath(path).exists) continue;
+      const source = module.FS.readFile(path, {encoding:'utf8'});
+      const decorated = decorateResearch(source);
+      if (decorated !== source) module.FS.writeFile(path, decorated);
     }
   }
   function prepare(module) {

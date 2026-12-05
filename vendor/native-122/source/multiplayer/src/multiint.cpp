@@ -30,6 +30,9 @@
 #include "lib/framework/wzpaths.h"
 
 #include <time.h>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+#endif
 
 #include "lib/framework/frameresource.h"
 #include "lib/framework/file.h"
@@ -5967,13 +5970,20 @@ void WzMultiplayerOptionsTitleUI::handleKickRedirect(uint8_t kickerPlayerIdx, co
 	}
 
 	// Stop current joining
+#if defined(__EMSCRIPTEN__)
+	MAIN_THREAD_EM_ASM({ if (typeof wz_js_mp_join_redirect === 'function') wz_js_mp_join_redirect('starting'); });
+#endif
 	stopJoining(parent, ERROR_REDIRECT);
 
 	// Attempt a redirect join
 	ExpectedHostProperties expectedHostProps;
 	expectedHostProps.hostPublicKey = hostPublicKey;
 	expectedHostProps.gamePassword = redirectInfo->gamePassword;
-	if (!startJoinRedirectAttempt(sPlayer, redirectInfo->connList, redirectInfo->asSpectator, expectedHostProps))
+	const bool redirectStarted = startJoinRedirectAttempt(sPlayer, redirectInfo->connList, redirectInfo->asSpectator, expectedHostProps);
+#if defined(__EMSCRIPTEN__)
+	MAIN_THREAD_EM_ASM({ if (typeof wz_js_mp_join_redirect === 'function') wz_js_mp_join_redirect($0 ? 'connecting' : 'failed'); }, static_cast<int>(redirectStarted));
+#endif
+	if (!redirectStarted)
 	{
 		// Display a message box about being kicked, and unable to rejoin
 		debug(LOG_INFO, "startJoinRedirectAttempt failed");

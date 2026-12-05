@@ -37,10 +37,15 @@
   const reason=denial(action);if(reason){setFeedback(reason);return false;}
   const session=globalThis.PcMultiplayerSession;if(typeof session?.roomCommand!=='function'){setFeedback('The room connection is not available.');return false;}
   const mine={...data,action,serial:++serial,generation:snapshot.generation,revision:snapshot.revision,accepted:false,timer:null};pending=mine;setFeedback('');renderActions();
-  mine.timer=setTimeout(()=>{if(pending===mine)clearPending('The room change was not confirmed. Please try again.');},10000);
+  mine.timer=setTimeout(()=>{if(pending===mine)clearPending('The host did not confirm the room change.');},10000);
   let reply;try{reply=await session.roomCommand(action,data);}catch{reply={ok:false,reason:'The room connection is unavailable.'};}
   if(pending!==mine||!visible||snapshot?.generation!==mine.generation)return false;
   if(reply?.generation&&reply.generation!==mine.generation){clearPending('The room changed. Please try again.');return false;}
+  if(reply?.unconfirmed===true){
+   if(action==='chat'||action==='quickchat'){clearPending(text(reply.reason));return false;}
+   mine.accepted=true;
+   inspectPending();renderActions();return false;
+  }
   if(reply?.ok!==true){clearPending(text(reply?.reason||'The host did not accept that change.'));return false;}
   mine.accepted=true;
   if(action==='chat'||action==='quickchat'){
@@ -124,7 +129,8 @@
  function renderActions(){
   if(!snapshot)return;
   const s=localState(),p=snapshot.permissions,busy=Boolean(pending),ready=$('mp-room-ready'),spectate=$('mp-room-spectate');
-  const full=(snapshot.blind===true?snapshot.readyPlayers+snapshot.waitingPlayers:snapshot.players.filter(x=>occupied(x)&&!x.spectator).length)>=snapshot.maxPlayers;ready.classList.toggle('available',p.canReady===true&&(full||s.ready));ready.disabled=busy||p.canReady!==true||s.downloading||(!s.ready&&!full);ready.textContent=pending?.action==='ready'?'WAITING…':s.ready?'READY ✓':'READY';ready.setAttribute('aria-pressed',String(s.ready));ready.title=text(p.readyReason||'');
+  const canReady=p.canReady===true&&!s.downloading;
+  ready.classList.toggle('available',canReady);ready.disabled=busy||!canReady;ready.textContent=pending?.action==='ready'?'WAITING…':s.ready?'READY ✓':'READY';ready.setAttribute('aria-pressed',String(s.ready));ready.title=text(p.readyReason||'');
   spectate.disabled=busy||(s.spectator?p.canPlay:p.canSpectate)!==true||s.downloading;spectate.textContent=s.spectator?'PLAY':'SPECTATE';spectate.setAttribute('aria-pressed',String(s.spectator));spectate.title=text(s.spectator?p.playReason||'':p.spectatorReason||'');
   const position=$('mp-room-position'),positions=slotPositions();
   const canMove=p.canPosition===true&&positions.some(value=>value!==s.position);

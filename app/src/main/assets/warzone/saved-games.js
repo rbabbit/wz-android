@@ -509,6 +509,16 @@
       if(state.ended)throw Error('The FFA save was cancelled.');
       state.ready=true;emit();return true;
     }
+    async function beforeDeadline(promise,deadline,token,message){
+      let timer;
+      try{
+        const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),Math.max(0,deadline-Date.now()));});
+        const value=await Promise.race([promise,timeout]);
+        if(state.ended||token!==serial)throw Error('The '+label+' save was cancelled.');
+        if(Date.now()>=deadline)throw Error(message);
+        return value;
+      }finally{clearTimeout(timer);}
+    }
     async function until(predicate,deadline,token,message){
       for(;;){if(state.ended||token!==serial)throw Error('The '+label+' save was cancelled.');const value=predicate();if(value)return value;if(Date.now()>=deadline)throw Error(message);await pause(50);}
     }
@@ -536,8 +546,11 @@
         const campaign=controller(),commands=window.__warzoneCommands,module=current(),fs=module?.FS;
         if(!commands||!fs?.syncfs||typeof persist!=='function')throw Error((ffa?'FFA':'Campaign')+' save storage is unavailable.');
         window.__blockNightResearch?.close?.();window.__kalaWarzoneTouch?.closeHelp?.();
-        const closed=await commands.afterBuildExit(()=>true);if(closed===false)throw Error('Finish the current '+label+' action before saving.');
-        await commands.close();window.__kalaWarzoneTouch?.releaseAll?.(true,false);
+        const finishBuild='Finish the current '+label+' action before saving.';
+        const closed=await beforeDeadline(commands.afterBuildExit(()=>true),deadline,token,finishBuild);
+        if(closed===false)throw Error(finishBuild);
+        await beforeDeadline(commands.close(),deadline,token,finishBuild);
+        window.__kalaWarzoneTouch?.releaseAll?.(true,false);
         const before=frame();if(!before?.worldSafe||!Number.isFinite(Number(before.gameTime)))throw Error('Resume the '+label+' before saving.');
         const mission=campaign.report().snapshot,missionSession=mission?.session;
         await until(()=>Number(frame()?.gameTime)>Number(before.gameTime),deadline,token,'The '+label+' is paused. Resume before saving.');

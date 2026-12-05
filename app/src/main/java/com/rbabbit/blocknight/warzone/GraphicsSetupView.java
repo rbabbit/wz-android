@@ -486,6 +486,10 @@ final class GraphicsSetupView extends FrameLayout {
 
     boolean isHomeModesVisible() { return !towersMapVisible; }
 
+    void focusHomeMode(int mode) {
+        if (isHomeModesVisible()) homeModes.focusMode(mode);
+    }
+
     void focusPlayGames() { homeModes.focusPlayGames(); }
 
     boolean handleHomeBack() {

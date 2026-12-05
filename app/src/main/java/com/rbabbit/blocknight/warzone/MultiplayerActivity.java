@@ -86,6 +86,7 @@ public final class MultiplayerActivity extends Activity {
   private static final String DEFAULT_PLAYER_NAME = "Player" + PLAYER_NAME_SUFFIX;
   private static final String NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested";
   private static final int NOTIFICATION_PERMISSION_REQUEST = 8701;
+  private static final long COMMAND_WHEEL_BACK_TIMEOUT_MS = 500;
 
   private final Object connectionsLock = new Object();
   private final Map<Integer, Connection> connections = new ConcurrentHashMap<>();
@@ -428,7 +429,7 @@ public final class MultiplayerActivity extends Activity {
       // protection here, so an immediate Home cannot overtake a posted UI task.
       if (active) startSessionProtectionFromJoin();
       runOnUiThread(() -> {
-        if (!active && wasActive) gameTotals.finish(false);
+        if (!active && wasActive) gameTotals.leave(-1);
         syncSessionProtection();
         publishActivityState();
       });
@@ -523,9 +524,8 @@ public final class MultiplayerActivity extends Activity {
     @JavascriptInterface public void countMatchStart(String map) {
       runOnUiThread(() -> {
         if (!sessionActive || destroyed.get()) return;
-        GameModeTotals.matchStarted("multiplayer");
-        gameTotals.start("multiplayer", GameModeTotals.onlineMap(MultiplayerActivity.this, map),
-            "online", activityResumed);
+        gameTotals.start(MultiplayerActivity.this, "multiplayer",
+            GameModeTotals.onlineMap(MultiplayerActivity.this, map), "online", activityResumed, false, null);
       });
     }
     @JavascriptInterface public void leave() {
@@ -539,7 +539,7 @@ public final class MultiplayerActivity extends Activity {
     }
     /** Native terminal reports only; leaving, joining and spectating never count. */
     @JavascriptInterface public void playGamesEvent(String session, String json) {
-      if (destroyed.get() || !sessionActive || session == null || json == null || json.length() > 32768) return;
+      if (destroyed.get() || !sessionActive || session == null || json == null || json.length() > 120 * 1024) return;
       synchronized (musicPreferenceLock) {
         if (session.isEmpty() || !session.equals(musicSession)) return;
       }
@@ -558,17 +558,20 @@ public final class MultiplayerActivity extends Activity {
             || !(runId + ":finished").equals(event.optString("eventId"))
             || player < 0 || player >= 10 || players < 2 || players > 10 || elapsed <= 0
             || map.isEmpty() || map.length() > 160 || map.codePoints().anyMatch(Character::isISOControl)) return;
+        boolean won = event.getBoolean("won");
+        JSONObject stats = new JSONObject().put("participants", event.optJSONArray("participants"))
+            .put("mapHash", event.optString("mapHash"));
         runOnUiThread(() -> {
           // The bridge checked the current session above. Preserve callback
           // order if the lobby clears musicSession before this runs.
           gameTotals.setOnlineMap(GameModeTotals.onlineMap(MultiplayerActivity.this, map));
-          gameTotals.finish(true);
+          gameTotals.updateEvidence(stats);
+          gameTotals.finish(won ? "win" : "loss", elapsed);
         });
         // Local native proof can unlock personal achievements, never a verified
         // global online board. No account sign-in or cloud operation happens here.
         event.put("serverVerified", false).put("difficulty", "online");
-        String owner = getSharedPreferences("optional_play_games_v1", MODE_PRIVATE).getString("lastAccount", "");
-        new PlayGamesProgressStore(MultiplayerActivity.this).recordEvent(owner, event);
+        PlayGamesController.recordMultiplayerEvent(MultiplayerActivity.this, event);
       } catch (Exception unavailable) {
         Log.w(TAG, "Optional multiplayer progress could not be recorded");
       }
@@ -884,10 +887,42 @@ public final class MultiplayerActivity extends Activity {
     return true;
   }
 
-  private boolean commandWheelBackDispatching;
+  private Runnable commandWheelBackTimeout;
+  private String commandWheelBackSession = "";
+
+  private void requestCommandWheelBack() {
+    final String session;
+    synchronized (musicPreferenceLock) { session = musicSession; }
+    if (commandWheelBackTimeout != null) {
+      if (commandWheelBackSession.equals(session)) return;
+      lifecycleHandler.removeCallbacks(commandWheelBackTimeout);
+    }
+    final MultiplayerWebView view = webView;
+    Runnable timeout = new Runnable() {
+      @Override public void run() { finishCommandWheelBack(this, view, session, false); }
+    };
+    commandWheelBackSession = session;
+    commandWheelBackTimeout = timeout;
+    lifecycleHandler.postDelayed(timeout, COMMAND_WHEEL_BACK_TIMEOUT_MS);
+    long expires = System.currentTimeMillis() + COMMAND_WHEEL_BACK_TIMEOUT_MS;
+    view.evaluateJavascript(
+        "(() => {const frame=document.getElementById('warzone-game-frame');"
+            + "return Boolean(Date.now()<=" + expires + "&&frame&&"
+            + "new URL(frame.src).searchParams.get('battle_session')===" + JSONObject.quote(session)
+            + "&&window.WarzoneCommandWheel?.handleBack?.());})()",
+        value -> finishCommandWheelBack(timeout, view, session, "true".equals(value)));
+  }
+
+  private void finishCommandWheelBack(Runnable timeout, MultiplayerWebView view, String session, boolean handled) {
+    if (commandWheelBackTimeout != timeout) return;
+    commandWheelBackTimeout = null;
+    lifecycleHandler.removeCallbacks(timeout);
+    if (handled || webView != view || roomBackState.active) return;
+    synchronized (musicPreferenceLock) { if (!musicSession.equals(session)) return; }
+    showLobbyLeaveDialog();
+  }
 
   @Override
-
   public void onBackPressed() {
     if (webView == null) { super.onBackPressed(); return; }
     if (leaveDialog != null && !leaveDialog.isShowing()) leaveDialog = null;
@@ -897,16 +932,22 @@ public final class MultiplayerActivity extends Activity {
       if (keyboard != null) keyboard.hideSoftInputFromWindow(webView.getWindowToken(), 0);
       return;
     }
-      if (InGameUiSettings.commandWheel(this) && sessionActive && !roomBackState.active && !commandWheelBackDispatching) {
-        webView.evaluateJavascript("Boolean(window.WarzoneCommandWheel?.handleBack?.())", value -> {
-          if (isFinishing() || isDestroyed() || "true".equals(value)) return;
-          commandWheelBackDispatching = true;
-          try { onBackPressed(); } finally { commandWheelBackDispatching = false; }
-        });
-        return;
-      }
-      if (handleRoomBack()) return;
-      if (!sessionActive) { if(nativeLobby!=null&&nativeLobby.getVisibility()==View.VISIBLE)saveLandingName(nativeLobby.draft());finish(); return; }
+    if (InGameUiSettings.commandWheel(this) && sessionActive && !roomBackState.active) {
+      requestCommandWheelBack();
+      return;
+    }
+    if (handleRoomBack()) return;
+    if (!sessionActive) {
+      if (nativeLobby != null && nativeLobby.getVisibility() == View.VISIBLE) saveLandingName(nativeLobby.draft());
+      finish();
+      return;
+    }
+    showLobbyLeaveDialog();
+  }
+
+  private void showLobbyLeaveDialog() {
+    if (webView == null || !sessionActive || destroyed.get() || isFinishing() || isDestroyed()
+        || leaveDialog != null || pendingLobbyNavigation) return;
       Typeface face = Typeface.createFromAsset(getAssets(), "warzone/ui/Oswald.ttf");
       TextView title = new TextView(this);
       title.setText(GameLanguage.text("Return to multiplayer lobby?"));
@@ -970,7 +1011,7 @@ public final class MultiplayerActivity extends Activity {
 
   private void returnToLobbyNative() {
     if (webView == null || pendingLobbyNavigation || destroyed.get()) return;
-    gameTotals.finish(false);
+    gameTotals.leave(-1);
     synchronized (musicPreferenceLock) { musicSession = ""; }
     sessionActive = false;
     syncSessionProtection();
@@ -1063,6 +1104,7 @@ public final class MultiplayerActivity extends Activity {
   @Override
   protected void onResume() {
     super.onResume();
+    GameModeTotals.resumePending(this);
     activityResumed = true;
     gameTotals.setForeground(true);
     syncSessionProtection();publishActivityState();
@@ -1097,10 +1139,12 @@ public final class MultiplayerActivity extends Activity {
 
   @Override
   protected void onDestroy() {
-    if (isFinishing()) gameTotals.finish(false);
+    if (isFinishing()) gameTotals.leave(-1);
     multiplayerMusicLifecycle("dispose");
     destroyed.set(true);
     sessionActive = false;
+    if (commandWheelBackTimeout != null) lifecycleHandler.removeCallbacks(commandWheelBackTimeout);
+    commandWheelBackTimeout = null;
     syncSessionProtection();
     if (connectivity != null && networkCallback != null) {
       try { connectivity.unregisterNetworkCallback(networkCallback); } catch (RuntimeException ignored) { }

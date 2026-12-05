@@ -326,6 +326,8 @@
     escortResult.id = 'escort-result';
     escortResult.setAttribute('role', 'status');
     escortResult.textContent = won ? (mission === 15 ? 'Campaign Complete' : 'Escort Complete') : 'Escort Failed';
+    window.__towersHtml.publishMatchStats?.(snapshot?.gameTime);
+    window.BlockNightAndroid?.escortResult?.(session, mission, won);
     const saved = won && window.BlockNightAndroid?.saveEscortWin?.(session, mission);
     if (won) {
       const detail = doc.createElement('p');

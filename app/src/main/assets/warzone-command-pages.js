@@ -14,6 +14,10 @@
   const blueprintLimit = 200;
   const importedTemplateFiles = new Map();
   const PATH = (campaign ? '/data/base/script/campaign/mobile/' : '/data/mp/multiplay/script/rules/') + 'warzone-towers-command.json';
+  const commandTimeoutMs = 12000;
+  const readOnlyCommands = new Set(['state','demolish-state','preview-build','validate-design','save-design','reward-inventory','command-receipts']);
+  const unconfirmedCommands = new Map();
+  let reconcilingCommands = false, nextReceiptCheck = 0;
   const state = {page:'',catalog:null,snapshot:null,pending:new Map(),serial:0,writes:0,acks:0,
     timeouts:0,lastWrite:0,lastPoll:0,nativeMenu:'',history:[],placement:null,session:'',category:'DEFENCES',search:'',buildChoice:'',buildOpen:false,siteChecks:0,cancelSerial:0,nativeHudHidden:false,pendingItem:'',designStep:'body',designSearch:'',nativeItem:'',
     selected:'',deletePending:'',confirmNew:false,draftOriginal:'',saved:[],draft:{id:'',name:'',body:'',propulsion:'',turrets:['']},validation:null,
@@ -64,7 +68,8 @@
     'production-changed':polishedTowers?'Manufacturing has changed. Check the updated queue.':'Production has changed. Check the updated queue.',
     'production-unavailable':polishedTowers?'This factory could not be stopped. Check the updated queue.':'This production cannot be cancelled here.',
     'job-missing':polishedTowers?'That waiting manufacturing order has already changed. Check the updated queue.':'That waiting production has already changed. Check the updated queue.',
-    timeout:'No reply yet. Your command is kept; Retry uses the same order.',
+    timeout:'The game did not confirm the command. Check the current queue before retrying.',
+    'unconfirmed-command':'Checking whether the earlier command reached the game.',
     'engine-rejected':'Warzone rejected this command. Your other queued orders were kept.'}[code] || String(code||''));
 
   function readLibrary(data) {
@@ -119,8 +124,11 @@
   function send(action,data={},options={}){
     if(window.__towersHtml?.isEnded?.())return Promise.resolve({action,ok:false,reason:'battle-ended'});
     if(action==='state'&&!options.fresh){const existing=Array.from(state.pending.values()).find(p=>p.command.action==='state');if(existing?.promise)return existing.promise;}
+    const readOnly=readOnlyCommands.has(action);
+    if(!readOnly&&Array.from(unconfirmedCommands.values()).some(entry=>entry.command.action===action))
+      return Promise.resolve({action,ok:false,reason:'unconfirmed-command'});
     const nonce=`cmd-${Date.now()}-${++state.serial}`;
-    const entry={command:{...data,action,nonce},at:Date.now(),warned:false};
+    const entry={command:{...data,action,nonce},at:Date.now(),readOnly,written:false,stopGeneration:state.stopGeneration};
     const promise=new Promise(resolve=>{entry.resolve=resolve;state.pending.set(nonce,entry);flush();});entry.promise=promise;return promise;
   }
   function flush(force=false){
@@ -130,16 +138,45 @@
     try {const commands=Array.from(state.pending.values()).slice(0,8).map(p=>p.command);
       const revision=`r-${Date.now()}-${++state.writes}`;fs.writeFile(PATH+'.tmp',JSON.stringify({revision,commands}),{encoding:'utf8'});
       fs.rename(PATH+'.tmp',PATH);state.lastWrite=Date.now();state.lastBatch={revision,nonces:commands.map(c=>c.nonce)};
+      for(const command of commands)state.pending.get(command.nonce).written=true;
     }catch(_){/* Engine filesystem is not ready during launcher startup. */}
+  }
+  function settleUnconfirmed(nonce,reply){
+    const entry=unconfirmedCommands.get(nonce);
+    if(!entry)return;
+    unconfirmedCommands.delete(nonce);
+    if(polishedTowers&&entry.command.action==='queue-build'&&entry.stopGeneration!==state.stopGeneration&&reply?.ok&&reply.result?.id)
+      void send('cancel-job',{jobId:reply.result.id});
+    requestState();
+  }
+  function expireCommands(){
+    const now=Date.now();
+    for(const [nonce,entry] of state.pending){
+      if(now-entry.at<commandTimeoutMs)continue;
+      state.pending.delete(nonce);
+      if(entry.written&&!entry.readOnly)unconfirmedCommands.set(nonce,entry);
+      state.timeouts++;
+      entry.resolve({action:entry.command.action,nonce,ok:false,reason:'timeout'});
+    }
+    if(state.lastBatch&&state.lastBatch.nonces.every(nonce=>!state.pending.has(nonce))){
+      window.__towersHtml?.consume('warzone-towers-command.json',null,state.lastBatch.revision);
+      state.lastBatch=null;
+    }
+    if(reconcilingCommands||!unconfirmedCommands.size||now<nextReceiptCheck)return;
+    reconcilingCommands=true;
+    const nonces=Array.from(unconfirmedCommands.keys()).slice(0,32);
+    send('command-receipts',{nonces}).then(reply=>{
+      if(reply.ok&&Array.isArray(reply.result?.receipts))for(const receipt of reply.result.receipts)settleUnconfirmed(receipt.nonce,receipt.reply);
+    }).finally(()=>{reconcilingCommands=false;nextReceiptCheck=Date.now()+1500;});
   }
   function accept(reply){
     if(reply.action==='demolish-reset'){cancelDemolish();return;}
     if(reply.action==='build-ready'){if(state.nativeMenu==='build'&&reply.generation===state.nativeBuildGeneration&&state.nativeToolSelectionAt){state.nativeToolReady=true;flushNativeSites();}return;}
     if(reply.action==='selection'&&state.snapshot){state.selectionEventSerial++;state.snapshot.selectedUnits=reply.result;const ids=new Set(reply.result.map(u=>u.id));state.snapshot.trucks.forEach(t=>t.selected=ids.has(t.id));if(state.demolition&&!sameDemolitionWorkers(state.demolition.workers,reply.result.filter(u=>u.constructor).map(u=>u.id)))cancelDemolish();syncBuildGroup();updateHUD();return;}
-    const pending=state.pending.get(reply.nonce);if(!pending)return;
+    const pending=state.pending.get(reply.nonce);if(!pending){settleUnconfirmed(reply.nonce,reply);return;}
     state.pending.delete(reply.nonce);state.acks++;
     if(state.lastBatch&&state.lastBatch.nonces.every(n=>!state.pending.has(n))){window.__towersHtml?.consume('warzone-towers-command.json',null,state.lastBatch.revision);state.lastBatch=null;}
-    if(!['state','demolish-state','preview-build','validate-design'].includes(reply.action)){state.history.push(reply);state.history=state.history.slice(-100);}
+    if(!['state','demolish-state','preview-build','validate-design','command-receipts'].includes(reply.action)){state.history.push(reply);state.history=state.history.slice(-100);}
     if(reply.action==='state'&&reply.ok){const before=state.snapshot;
       if(polishedTowers)reconcileManufacturingDisplay(before,reply.result);
       if(before&&reply.result.gameTime<before.gameTime){cancelDemolish();state.siteNumbers.clear();state.truckSelectionCache?.clear();state.modulePending?.clear();state.buildSelectionView='';window.WarzoneBuildDisplay?.reset();cancelPlacement();state.nativeToolReady=false;state.nativeItem='';renderSidebar();}
@@ -904,13 +941,24 @@
     for(const key of state.productionAllDrafts.keys())if(!live.has(key.slice(0,key.indexOf(':'))))state.productionAllDrafts.delete(key);
   }
   function repeatDraftKey(factoryId,recipeKey){return `${factoryId}:${recipeKey}`;}
+  function liveRepeatForRecipe(peers,recipe){
+    return peers.some(factory=>factory.repeat?.enabled && factory.repeat.design
+      && templateParts(factory.repeat.design)===recipe.key);
+  }
+  function repeatDisplayState(factory,recipe){
+    if(!factory||!recipe)return 'off';
+    if(liveRepeatForRecipe(productionScope(factory,recipe),recipe))return 'active';
+    return state.productionRepeatDrafts.get(repeatDraftKey(factory.id,recipe.key))===true?'next':'off';
+  }
   function repeatForRecipe(factory,recipe){
-    if(!factory||!recipe)return false;
-    const peers=allForRecipe(factory,recipe)?allProductionPeers(factory,recipe):[factory];
-    return peers.some(f=>{
-      const key=repeatDraftKey(f.id,recipe.key);
-      return state.productionRepeatDrafts.has(key)?state.productionRepeatDrafts.get(key):Boolean(f.repeat?.enabled&&f.repeat.design&&templateParts(f.repeat.design)===recipe.key);
-    });
+    return repeatDisplayState(factory,recipe)!=='off';
+  }
+  function applyRepeatResult(result,recipeKey){
+    for(const row of result?.factories||(result?.repeat?[result]:[])){
+      const current=state.snapshot?.factories.find(factory=>factory.id===row.factoryId);
+      if(current&&row.repeat)current.repeat=row.repeat;
+      state.productionRepeatDrafts.delete(repeatDraftKey(row.factoryId,recipeKey));
+    }
   }
   function factoryIsBusy(factoryId){return state.productionRepeatRequests.has(factoryId)||state.productionCancellations.has(factoryId);}
   function isAllProductionFactory(factory){
@@ -962,9 +1010,13 @@
     }
   }
   function repeatControl(recipe,factory){
-    const on=repeatForRecipe(factory,recipe),busy=factory?productionScopeBusy(factory,recipe):false;
+    const display=repeatDisplayState(factory,recipe),on=display!=='off',busy=factory?productionScopeBusy(factory,recipe):false;
+    const label=repeatLabel(recipe,display);
     const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H8a4 4 0 0 0-4 4v1M17 4l3 3-3 3M4 17h12a4 4 0 0 0 4-4v-1M7 20l-3-3 3-3"/></svg>';
-    return button(icon,`data-production-repeat="${esc(recipe.key)}" aria-pressed="${on}" aria-label="Repeat ${esc(recipe.name)} ${on?'on':'off'}" title="Repeat manufacturing ${on?'on':'off'}"${!recipe.compatible||busy?' disabled':''}${busy?' aria-busy="true"':''}`,'wt-factory-repeat'+(on?' active':''));
+    return button(icon,`data-production-repeat="${esc(recipe.key)}" data-repeat-state="${display}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(label)}"${!recipe.compatible||busy?' disabled':''}${busy?' aria-busy="true"':''}`,'wt-factory-repeat'+(display==='active'?' active':''));
+  }
+  function repeatLabel(recipe,display){
+    return `Repeat ${recipe.name} ${display==='next'?'on the next manufacture':display==='active'?'on':'off'}`;
   }
   function factoryInlineStatus(recipe,factory){
     const observation=factory?productionStatus(factory):null;
@@ -980,8 +1032,8 @@
       if(status&&status._html!==html){status.innerHTML=html;status._html=html;status.hidden=!html;}
       if(status)status.dataset.productionState=productionStatus(factory).mode;
       const cancel=row.querySelector('.wt-factory-cancel-recipe');if(cancel)cancel.disabled=state.productionCancellations.size>0||state.productionRequests.size>0||!recipeHasOrders(recipe);
-      const repeat=row.querySelector('.wt-factory-repeat'),on=repeatForRecipe(factory,recipe);
-      if(repeat){repeat.classList.toggle('active',on);repeat.setAttribute('aria-pressed',String(on));repeat.setAttribute('aria-label',`Repeat ${recipe.name} ${on?'on':'off'}`);repeat.title=`Repeat manufacturing ${on?'on':'off'}`;repeat.disabled=!recipe.compatible||productionScopeBusy(factory,recipe);repeat.setAttribute('aria-busy',String(productionScopeBusy(factory,recipe)));}
+      const repeat=row.querySelector('.wt-factory-repeat'),display=repeatDisplayState(factory,recipe),label=repeatLabel(recipe,display);
+      if(repeat){repeat.dataset.repeatState=display;repeat.classList.toggle('active',display==='active');repeat.setAttribute('aria-pressed',String(display!=='off'));repeat.setAttribute('aria-label',label);repeat.title=label;repeat.disabled=!recipe.compatible||productionScopeBusy(factory,recipe);repeat.setAttribute('aria-busy',String(productionScopeBusy(factory,recipe)));}
       const all=row.querySelector('.wt-factory-all'),allOn=allForRecipe(factory,recipe);
       if(all){all.classList.toggle('active',allOn);all.setAttribute('aria-pressed',String(allOn));all.setAttribute('aria-label',`All ${factoryFamily(factory)} factories for ${recipe.name} ${allOn?'on':'off'}`);all.disabled=!recipe.compatible||productionScopeBusy(factory,recipe);}
     }
@@ -991,20 +1043,24 @@
   function toggleProductionRepeat(b){
     const factory=state.snapshot?.factories.find(f=>f.id===state.factory&&f.ready),recipe=factoryRecipes(factory).find(r=>r.key===b.dataset.productionRepeat);
     if(!factory||!recipe?.compatible||productionScopeBusy(factory,recipe))return;
-    const key=repeatDraftKey(factory.id,recipe.key),previous=repeatForRecipe(factory,recipe),enabled=!previous;
-    state.productionRepeatDrafts.set(key,enabled);
+    const key=repeatDraftKey(factory.id,recipe.key);
     const all=allForRecipe(factory,recipe),peers=productionScope(factory,recipe);
-    const livePlan=peers.some(f=>f.repeat?.enabled&&f.repeat.design&&templateParts(f.repeat.design)===recipe.key);
+    const livePlan=liveRepeatForRecipe(peers,recipe);
     const liveWork=peers.some(f=>[f.currentProduction,f.active?.design,...(f.queue||[]).map(j=>j.design)].some(d=>d&&templateParts(d)===recipe.key));
-    if(!livePlan&&!liveWork){updateFactoryRows(factory);return;}
+    if(!livePlan&&state.productionRepeatDrafts.delete(key)){updateFactoryRows(factory);return;}
+    if(!livePlan&&!liveWork){state.productionRepeatDrafts.set(key,true);updateFactoryRows(factory);return;}
     const token={epoch:state.manufacturingEpoch};for(const f of peers)state.productionRepeatRequests.set(f.id,token);updateFactoryRows(factory);
-    send('set-production-repeat',{factoryId:factory.id,enabled,...(all?{all:true}:{}),...(recipe.produceNative?{templateId:recipe.produceId}:{design:recipe.display})}).then(reply=>{
+    send('set-production-repeat',{factoryId:factory.id,enabled:!livePlan,...(all?{all:true}:{}),...(recipe.produceNative?{templateId:recipe.produceId}:{design:recipe.display})}).then(reply=>{
       if(state.productionRepeatRequests.get(factory.id)!==token||token.epoch!==state.manufacturingEpoch)return;
-      if(!reply.ok){state.productionRepeatDrafts.set(key,previous);notify(reason(reply.reason));}
-      else if(all){for(const row of reply.result?.factories||[]){const peer=peers.find(f=>f.id===row.factoryId);if(peer){peer.repeat=row.repeat;state.productionRepeatDrafts.set(repeatDraftKey(peer.id,recipe.key),enabled);}}}
-      else factory.repeat=reply.result;
-    }).catch(()=>{if(state.productionRepeatRequests.get(factory.id)===token){state.productionRepeatDrafts.set(key,previous);notify('Repeat manufacturing could not be confirmed.');}}).finally(()=>{
-      if(state.productionRepeatRequests.get(factory.id)===token){for(const f of peers)if(state.productionRepeatRequests.get(f.id)===token)state.productionRepeatRequests.delete(f.id);updateFactoryRows(factory);requestState();}
+      if(!reply.ok){notify(reason(reply.reason));return;}
+      state.productionRepeatDrafts.delete(key);
+      applyRepeatResult(all?reply.result:{factoryId:factory.id,repeat:reply.result},recipe.key);
+    }).catch(()=>{if(state.productionRepeatRequests.get(factory.id)===token)notify('Repeat manufacturing could not be confirmed.');}).finally(()=>{
+      if(state.productionRepeatRequests.get(factory.id)===token){
+        for(const f of peers)if(state.productionRepeatRequests.get(f.id)===token)state.productionRepeatRequests.delete(f.id);
+        const current=state.snapshot?.factories.find(f=>f.id===factory.id);if(current)updateFactoryRows(current);
+        requestState();
+      }
     });
   }
   function factoryRecipeRow(recipe){
@@ -1069,7 +1125,9 @@
       if(!state.productionRequests.has(key)||epoch!==state.manufacturingEpoch)return;state.productionRequests.delete(key);
       if(reply.ok){
         feedback.accepted+=Number(reply.result?.count)||count;
-        if(all)for(const row of reply.result?.factories||[]){const peer=peers.find(f=>f.id===row.factoryId);if(peer){peer.repeat=row.repeat;state.productionRepeatDrafts.set(repeatDraftKey(peer.id,recipe.key),Boolean(row.repeat?.enabled));}}
+        state.productionRepeatDrafts.delete(repeatDraftKey(factoryId,recipe.key));
+        applyRepeatResult(reply.result,recipe.key);
+        const current=state.snapshot?.factories.find(f=>f.id===factoryId);if(current)updateFactoryRows(current);
         if(all&&reply.result?.skippedFactoryIds?.length){feedback.error='Some factory queues are full. Check Queue.';notify(feedback.error);}
       }
       else {feedback.error=reason(reply.reason);notify(feedback.error);}
@@ -1172,7 +1230,11 @@
     const token={epoch:state.manufacturingEpoch};state.productionCancellations.set(factoryId,token);refreshLive();
     send('stop-production',{factoryId}).then(reply=>{
       if(state.productionCancellations.get(factoryId)!==token||token.epoch!==state.manufacturingEpoch)return;
-      if(reply.ok){for(const key of state.productionRepeatDrafts.keys())if(key.startsWith(`${factoryId}:`))state.productionRepeatDrafts.delete(key);factory.repeat=reply.result?.repeat||{enabled:false,key:'',design:null};}
+      if(reply.ok){
+        for(const key of state.productionRepeatDrafts.keys())if(key.startsWith(`${factoryId}:`))state.productionRepeatDrafts.delete(key);
+        const current=state.snapshot?.factories.find(value=>value.id===factoryId);
+        if(current)current.repeat=reply.result?.repeat||{enabled:false,key:'',design:null};
+      }
       else if(reply.reason!=='battle-ended')notify(reason(reply.reason));
     }).catch(()=>{if(state.productionCancellations.get(factoryId)===token)notify('Stopping manufacturing could not be confirmed. Check the queue.');}).finally(()=>{
       if(state.productionCancellations.get(factoryId)===token){state.productionCancellations.delete(factoryId);requestState();refreshLive();}
@@ -1513,7 +1575,8 @@
   function nativeBuildGeometry(){
     if(state.buildGeometry)return state.buildGeometry;
     try{
-      const value=JSON.parse(module().FS.readFile('/data/mp/multiplay/script/rules/structure-model-clearance-154.json',{encoding:'utf8'}));
+      const directory=campaign?'/data/base/script/campaign/':'/data/mp/multiplay/script/rules/';
+      const value=JSON.parse(module().FS.readFile(directory+'structure-model-clearance-154.json',{encoding:'utf8'}));
       if(value&&typeof value==='object')state.buildGeometry=value;
     }catch(_){}
     return state.buildGeometry;
@@ -1573,7 +1636,21 @@
   }
   async function drainBuildInput(){
     const started=Date.now();let warned=false,lastClock=(campaign?window.__warzoneCampaign?.report?.().snapshot?.gameTime:['ffa','challenge'].includes(window.__warzoneFfaConfig?.mode)?window.__warzoneFfa?.report?.().snapshot?.gameTime:window.__warzoneTowersWaves?.report?.().snapshot?.gameTime),lastAdvance=Date.now();
-    while(state.siteChecks||state.nativePendingSites.length||window.__kalaWarzoneTouch?.report().pendingClicks){flushNativeSites();window.__blockNightResearch?.pollOutput?.();const clock=(campaign?window.__warzoneCampaign?.report?.().snapshot?.gameTime:['ffa','challenge'].includes(window.__warzoneFfaConfig?.mode)?window.__warzoneFfa?.report?.().snapshot?.gameTime:window.__warzoneTowersWaves?.report?.().snapshot?.gameTime);if(clock!==lastClock){lastClock=clock;lastAdvance=Date.now();}if(Date.now()-lastAdvance>2500&&!state.nativePendingSites.length){if(state.nativeClosePromise){window.__kalaWarzoneTouch?.releaseAll?.(true);return false;}if(!window.__kalaWarzoneTouch?.report().pendingClicks)return false;}if(!warned&&Date.now()-started>5000){warned=true;notify('Waiting for accepted game input. STOP cancels pending taps.');}await pause(40);}
+    while(state.siteChecks||state.nativePendingSites.length||window.__kalaWarzoneTouch?.report().pendingClicks){
+      if(window.__towersHtml?.isEnded?.()||Date.now()-started>=commandTimeoutMs){
+        state.nativePendingSites=[];window.__kalaWarzoneTouch?.releaseAll?.(true);return false;
+      }
+      flushNativeSites();window.__blockNightResearch?.pollOutput?.();
+      const clock=(campaign?window.__warzoneCampaign?.report?.().snapshot?.gameTime:['ffa','challenge'].includes(window.__warzoneFfaConfig?.mode)?window.__warzoneFfa?.report?.().snapshot?.gameTime:window.__warzoneTowersWaves?.report?.().snapshot?.gameTime);
+      if(clock!==lastClock){lastClock=clock;lastAdvance=Date.now();}
+      if(Date.now()-lastAdvance>2500&&!state.nativePendingSites.length){
+        if(state.nativeClosePromise){window.__kalaWarzoneTouch?.releaseAll?.(true);return false;}
+        if(!window.__kalaWarzoneTouch?.report().pendingClicks)return false;
+      }
+      if(!warned&&Date.now()-started>5000){warned=true;notify('Waiting for accepted game input. STOP cancels pending taps.');}
+      await pause(40);
+    }
+    return true;
   }
   function sameDemolitionWorkers(a,b){return a.length===b.length&&a.every(id=>b.includes(id));}
   function writeDemolitionIntent(intent,active){
@@ -1675,22 +1752,24 @@
     state.exitingBuild=true;++state.menuRevision;
     if(state.selectionPromise&&(discard||!state.siteChecks&&!window.__kalaWarzoneTouch?.report().queuedPointerEvents)){++state.selectionSerial;window.__kalaWarzoneTouch?.releaseAll?.(true);}
     state.exitPromise=(async()=>{
+      let drained=true;
       if(discard){state.nativePendingSites=[];window.__kalaWarzoneTouch?.releaseAll?.(true);
         if(state.placement){
-          await drainBuildInput();
+          drained=await drainBuildInput();
           const fresh=await selectionState();
           if(fresh.ok)await Promise.all((fresh.result.jobs||[]).filter(j=>j.workers.some(id=>state.nativeBuildGroup.includes(id)||(state.buildParticipants||[]).includes(id))).map(j=>send('cancel-job',{jobId:j.id})));
         }
       }
-      else await drainBuildInput();
+      else drained=await drainBuildInput();
+      if(!drained){++state.cancelSerial;state.nativePendingSites=[];}
       await Promise.resolve(state.selectionPromise).catch(()=>{});++state.selectionSerial;
       try{
         state.buildOpen=Boolean(keepSidebar&&state.buildOpen);element('wt-build-sidebar').hidden=!state.buildOpen;cancelPlacement();window.__kalaWarzoneTouch?.releaseAll?.(true);await close();const closed=await awaitNativeClose(closeNative(true));
-        host.WarzoneHost?.restoreBattlefield?.();document.getElementById('canvas')?.focus({preventScroll:true});updateHUD();return closed?.ok!==false;
+        host.WarzoneHost?.restoreBattlefield?.();document.getElementById('canvas')?.focus({preventScroll:true});updateHUD();return drained&&closed?.ok!==false;
       }finally{renderSidebar();}
     })().finally(()=>{state.exitPromise=null;state.exitingBuild=false;if(!keepSidebar&&!keepDemolition&&!keepCombatOverride)window.__kalaWarzoneTouch?.resumeCombatSelection?.();});return state.exitPromise;
   }
-  async function afterBuildExit(action,discard=false){if(campaign&&window.__warzoneCampaign?.nativeUiActive?.()){window.__warzoneCampaign.revealNativeUi();return false;}window.WarzoneRewards?.cancelTarget?.();const navigation=++state.navigationSerial;await selectMode(discard);if(navigation===state.navigationSerial)return action();}
+  async function afterBuildExit(action,discard=false){if(campaign&&window.__warzoneCampaign?.nativeUiActive?.()){window.__warzoneCampaign.revealNativeUi();return false;}window.WarzoneRewards?.cancelTarget?.();const navigation=++state.navigationSerial,closed=await selectMode(discard);if(navigation===state.navigationSerial&&closed!==false)return action();return false;}
   async function selectNearbyTrucks(){
     window.__kalaWarzoneTouch?.holdCombatSelection?.('constructors');
     const navigation=++state.navigationSerial,closed=await selectMode(false,false,false,true);
@@ -2143,7 +2222,7 @@
     for(const id of ['wt-command-pages','wt-build-sidebar','wt-native-back','wt-build-busy']){const node=element(id);if(node)node.hidden=true;}
     delete doc.body.dataset.commandPage;
     for(const pending of state.pending.values())pending.resolve({ok:false,reason:'battle-ended'});
-    state.pending.clear();state.lastBatch=null;
+    state.pending.clear();unconfirmedCommands.clear();state.lastBatch=null;
     state.headerRequest=null;state.productionRequests.clear();state.productionFeedback.clear();state.productionCancellations.clear();state.productionRepeatDrafts.clear();state.productionRepeatRequests.clear();state.productionAllDrafts.clear();state.manufacturingEpoch++;updateHeaderMenus();
   }
   function revealNativePause(){
@@ -2189,7 +2268,8 @@
     if(state.demolition&&Date.now()-state.demolition.lastRefresh>1500)refreshDemolition();
     if(state.page!=='players'&&!state.snapshot&&window.__kalaWarzoneTouch?.report().hudVisible)install();
     if(state.page!=='players'&&!state.pendingItem&&!state.buildingOpening&&window.__kalaWarzoneTouch?.report().hudVisible&&Date.now()-state.lastPoll>(state.placement||state.nativeMenu==='build'||state.snapshot?.jobs?.length?250:state.page?1600:1200))requestState();
-    if(state.pending.size){window.__blockNightResearch?.pollOutput?.();if(Date.now()-state.lastWrite>1500)flush(true);
-      for(const p of state.pending.values())if(!p.warned&&Date.now()-p.at>12000){p.warned=true;state.timeouts++;if(p.command.action!=='state')notify(reason('timeout'));}}
+    if(state.pending.size)window.__blockNightResearch?.pollOutput?.();
+    expireCommands();
+    if(state.pending.size&&Date.now()-state.lastWrite>1500)flush(true);
   },150);
 })();

@@ -6,6 +6,7 @@
   const delivered=new Set();
   function consume(text) {
     if (session && String(text).trim() === 'BNPGSCAMPAIGN-LOSS') {
+      window.__towersHtml?.publishMatchStats?.();
       (window.BlockNightAndroid || parent.BlockNightAndroid)?.battleFinished?.(session);
       return;
     }
@@ -18,6 +19,7 @@
           ||typeof packet.eventId!=='string'||delivered.has(packet.eventId))return;
       const bridge=window.BlockNightAndroid||parent.BlockNightAndroid;
       if(typeof bridge?.playGamesEvent!=='function')return;
+      window.__towersHtml?.publishMatchStats?.(packet.gameTime);
       bridge.playGamesEvent(session,JSON.stringify(packet));delivered.add(packet.eventId);
     } catch(_) { /* Optional progress must never interrupt a mission. */ }
   }

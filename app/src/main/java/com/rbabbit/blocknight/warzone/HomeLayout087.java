@@ -20,11 +20,14 @@ final class HomeLayout087 {
     private HomeLayout087(float width,float height) {
         compact=width<880||height<440;
         boolean stacked = width < 520;
-        float pad=compact?8:16, gap=compact?6:14;
+        float pad=Math.min(compact?8:16,width/16), gap=Math.min(compact?6:14,width/24);
         columns=3;
-        float footerButtonHeight=compact?48:clamp(height*.105f,56,72);
-        float footerGap=compact?4:8, footerPad=compact?6:10;
         footerRows=width<600?2:1;
+        float footerGap=Math.min(compact?4:8,Math.min(width/40,height/32));
+        float footerPad=Math.min(compact?6:10,height/24);
+        float footerShare=stacked&&height<240?.38f:.55f;
+        float maxFooterButton=(height*footerShare-2*footerPad-footerGap*(footerRows-1))/footerRows;
+        float footerButtonHeight=Math.min(compact?48:clamp(height*.105f,56,72),maxFooterButton);
         footerHeight=footerButtonHeight*footerRows+footerGap*(footerRows-1)+footerPad*2;
         viewportBodyHeight=Math.max(1,height-footerHeight);
         float[] aspects={226f/83,210f/83,221f/84,352f/85,197f/83};
@@ -44,19 +47,24 @@ final class HomeLayout087 {
             }
         }
 
-        float left=clamp(width*.275f,136,340), mainX=stacked?pad:pad+left+gap;
-        float mainW=Math.max(1,width-mainX-pad), vh=viewportBodyHeight;
+        float left=clamp(width*.275f,136,340);
+        if (stacked) left=Math.min(left,(width-2*pad-gap)*.55f);
+        boolean shortStack=stacked&&viewportBodyHeight<155;
+        if (shortStack) left=Math.min(left,viewportBodyHeight*.3f*(513f/278));
+        float mainX=stacked?pad:pad+left+gap;
+        float mainW=width-mainX-pad, vh=viewportBodyHeight;
         float logoH=compact?left/(513f/278):Math.min(left/(513f/278),vh*.36f);
         body[BRAND]=new Box(pad,pad,left,logoH);
         float titleH=compact?42:clamp(vh*.18f,62,96);
         float titleX=stacked?pad+left+gap:mainX;
+        if (stacked) titleH=Math.min(titleH,Math.min(logoH,(width-pad-titleX)/(296f/134)));
         float titleY=stacked?pad+(logoH-titleH)/2:compact?pad:vh*.065f;
-        body[TITLE]=new Box(titleX,titleY,titleH*(296f/134),titleH);
+        body[TITLE]=new Box(titleX,titleY,Math.min(titleH*(296f/134),width-pad-titleX),titleH);
 
         float tabW=stacked?(width-2*pad-gap)/2:left;
         float singleY=stacked||compact?pad+logoH+gap:Math.max(pad+logoH+gap,vh*.43f);
         float maxTabHeight=compact?90:clamp((vh-singleY-2*gap-pad-38)/2,48,90);
-        float tabH=clamp(tabW/(448f/152),48,maxTabHeight);
+        float tabH=shortStack?40:clamp(tabW/(448f/152),48,maxTabHeight);
         body[SINGLE]=new Box(pad,singleY,tabW,tabH);
         body[MULTI]=stacked?new Box(pad+tabW+gap,singleY,tabW,tabH)
                 :new Box(pad,singleY+tabH+gap,tabW,tabH);
@@ -84,7 +92,7 @@ final class HomeLayout087 {
         bodyHeight=Math.max(vh,Math.max(lastBottom,noteY+noteH)+pad);
     }
     static HomeLayout087 calculate(float widthDp,float heightDp) {
-        return new HomeLayout087(Math.max(320,widthDp),Math.max(240,heightDp));
+        return new HomeLayout087(Math.max(1,widthDp),Math.max(1,heightDp));
     }
     private static float clamp(float value,float min,float max){return Math.max(min,Math.min(max,value));}
 }

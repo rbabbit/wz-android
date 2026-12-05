@@ -56,6 +56,7 @@ import java.util.Map;
 import java.util.Set;
 import org.json.JSONObject;
 import org.json.JSONArray;
+import org.json.JSONException;
 
 /** Android shell for the official Warzone 2100 4.7 WebAssembly engine. */
 public final class MainActivity extends Activity {
@@ -65,6 +66,7 @@ public final class MainActivity extends Activity {
   private static final float MIN_ENGINE_CSS_WIDTH = 642f;
   private static final float MIN_ENGINE_CSS_HEIGHT = 482f;
   private static final float COMMAND_STRIP_CSS_HEIGHT = 72f;
+  private static final long ENGINE_STARTUP_TIMEOUT_MS = 180_000L;
 
   private FrameLayout root;
   private DirectDataBootstrap dataBootstrap;
@@ -87,8 +89,10 @@ public final class MainActivity extends Activity {
   private boolean touchTestMode;
   private boolean touchSuiteMode;
   private boolean researchSuiteMode;
+  private boolean engineDebugMode;
   private boolean isolationAllowlistAvailable;
   private boolean startupAutomationStarted;
+  private Runnable engineStartupTimeout;
   private String webViewVersion = "unknown";
   private GraphicsSetupView graphicsSetup;
   private QuickGameSetupView quickGameSetup;
@@ -98,6 +102,8 @@ public final class MainActivity extends Activity {
   private QuickTowersProgress quickGameProgress;
   private GuideView guideView;
   private HubView hubView;
+  private boolean hubClosing;
+  private GraphicsSetupView hubReopenScreen;
   private AboutView aboutView;
   private PlayGamesBackupStore playGamesBackups;
   private BlueprintStore blueprints;
@@ -159,7 +165,7 @@ public final class MainActivity extends Activity {
   private volatile JSONObject loadingSave;
   private volatile String loadingSaveId = "";
   private boolean restoringGame;
-  private boolean matchStartCounted;
+  private boolean matchTrackingStarted;
   private final GameModeTotals.Tracker gameTotals = new GameModeTotals.Tracker();
   private boolean rewardSetupFailed;
   private TextView appNotice;
@@ -178,9 +184,12 @@ public final class MainActivity extends Activity {
               OnBackInvokedDispatcher.PRIORITY_OVERLAY, this::onBackPressed);
     }
     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-    touchTestMode = getIntent().getBooleanExtra("touch_test", false);
-    touchSuiteMode = getIntent().getBooleanExtra("touch_suite", false);
-    researchSuiteMode = getIntent().getBooleanExtra("research_suite", false);
+    if (BuildConfig.DEBUG) {
+      touchTestMode = getIntent().getBooleanExtra("touch_test", false);
+      touchSuiteMode = getIntent().getBooleanExtra("touch_suite", false);
+      researchSuiteMode = getIntent().getBooleanExtra("research_suite", false);
+      engineDebugMode = getIntent().getBooleanExtra("engine_debug", false);
+    }
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     immersive();
 
@@ -235,9 +244,16 @@ public final class MainActivity extends Activity {
     campaignVideos = new CampaignVideoStore(this);
     String savedWalletError = null;
     JSONArray pinnedRuns = rewards.pinnedRuns();
+    Set<String> pins = new HashSet<>(), pendingSaveRuns = new HashSet<>();
+    for (int i = 0; i < pinnedRuns.length(); i++) pins.add(pinnedRuns.optString(i));
+    for (SaveGameStore store : new SaveGameStore[] {quickSaves, saveGames, campaignSaves, ffaSaves, challengeSaves, survivalSaves})
+      pendingSaveRuns.addAll(store.recoverInterruptedSaves(pins));
     for (int i = 0; i < pinnedRuns.length(); i++) {
       String run = pinnedRuns.optString(i);
-      try { if (!saveGames.hasRun(run) && !survivalSaves.hasRun(run) && !challengeSaves.hasRun(run)) rewards.unpinRun(run); }
+      try {
+        if (!pendingSaveRuns.contains(run) && !saveGames.hasRun(run) && !survivalSaves.hasRun(run) && !challengeSaves.hasRun(run))
+          rewards.unpinRun(run);
+      }
       catch (RuntimeException error) { savedWalletError = "Saved-game stock could not be reconciled. Restart to retry."; }
     }
     musicEnabled = getPreferences(MODE_PRIVATE).getBoolean("music_enabled", true);
@@ -478,7 +494,12 @@ public final class MainActivity extends Activity {
   }
 
   private void showHub() {
-    if (hubView != null || guideView != null || aboutView != null || playGamesView != null || graphicsSetup == null || campaignHomeBusy) return;
+    if (isFinishing() || isDestroyed() || hubView != null || guideView != null || aboutView != null
+        || playGamesView != null || graphicsSetup == null || campaignHomeBusy) return;
+    if (hubClosing) {
+      hubReopenScreen = graphicsSetup;
+      return;
+    }
     hubView = new HubView(this, this::closeHub);
     graphicsSetup.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
     root.addView(hubView, new FrameLayout.LayoutParams(-1, -1));
@@ -595,7 +616,7 @@ public final class MainActivity extends Activity {
     BattleLaunchSpec launch = battleLaunch;
     if (launch != null && !launch.isCrystalSkirmish()) {
       long elapsed = playGamesElapsedMs;
-      if (elapsed <= 0 && recordStartsFromBeginning && matchStartCounted) elapsed = gameTotals.elapsedMs();
+      if (elapsed <= 0 && recordStartsFromBeginning && matchTrackingStarted) elapsed = gameTotals.elapsedMs();
       if (launch.isSurvival()) {
         mapRecords.recordSurvival(launch.mapId, currentTowersLevel().difficulty, elapsed);
       } else if (won && (launch.isFfa() || launch.isChallenge() || "towers".equals(launch.matchMode))) {
@@ -615,13 +636,18 @@ public final class MainActivity extends Activity {
     hideKeyboard();
     HubView closing = hubView;
     hubView = null;
-    root.removeView(closing);
-    closing.dispose();
     if (graphicsSetup != null) {
       graphicsSetup.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
       graphicsSetup.requestFocus();
     }
     immersive();
+    hubClosing = true;
+    closing.dispose(() -> {
+      hubClosing = false;
+      GraphicsSetupView reopen = hubReopenScreen;
+      hubReopenScreen = null;
+      if (reopen != null && reopen == graphicsSetup && reopen.isHomeModesVisible()) showHub();
+    });
   }
 
   private void closeGuide() {
@@ -786,14 +812,16 @@ public final class MainActivity extends Activity {
       @Override public void challenge() { closeFfaSetup(); showChallengeSetup(false); }
       @Override public void maps() { closeFfaSetup(); showMapsSetup(false); }
     }, FfaMapCatalog.isDownloaded(ffaMapId) ? "emag" : ffaMapId, ffaDifficulty);
-    root.addView(ffaSetup, new FrameLayout.LayoutParams(-1, -1));
+    attachModeSetup(ffaSetup, "Single Player");
   }
 
   private void closeFfaSetup() {
     closeSavedGames();
     if (ffaSetup != null) {
       ffaMapId = ffaSetup.selectedMapId();
-      root.removeView(ffaSetup); ffaSetup = null;
+      FfaSetupView closing = ffaSetup;
+      ffaSetup = null;
+      detachModeSetup(closing, HomeLayout087.FFA);
     }
   }
 
@@ -821,11 +849,15 @@ public final class MainActivity extends Activity {
       @Override public void saves() { showFfaSaves(); }
       @Override public void back() { backFromMapsSetup(); }
     });
-    root.addView(mapsSetup, new FrameLayout.LayoutParams(-1, -1));
+    attachModeSetup(mapsSetup, "Maps");
   }
 
   private void closeMapsSetup() {
-    if (mapsSetup != null) { root.removeView(mapsSetup); mapsSetup = null; }
+    if (mapsSetup != null) {
+      MapsSetupView closing = mapsSetup;
+      mapsSetup = null;
+      detachModeSetup(closing, mapsFromHome ? HomeLayout087.MAPS : HomeLayout087.FFA);
+    }
   }
   private void backFromMapsSetup() {
     closeMapsSetup();
@@ -889,15 +921,38 @@ public final class MainActivity extends Activity {
       @Override public void back() { backFromChallengeSetup(); }
     }, challengeMapId, challengeDifficulty, fromHome);
     challengeSetup.setRewardBalance(rewards.balance());
-    root.addView(challengeSetup, new FrameLayout.LayoutParams(-1,-1)); challengeSetup.requestFocus();
+    attachModeSetup(challengeSetup, "Challenge");
   }
   private void closeChallengeSetup() {
     closeSavedGames();
-    if (challengeSetup != null) { challengeMapId = challengeSetup.selectedMap(); root.removeView(challengeSetup); challengeSetup = null; }
+    if (challengeSetup != null) {
+      challengeMapId = challengeSetup.selectedMap();
+      ChallengeSetupView closing = challengeSetup;
+      challengeSetup = null;
+      detachModeSetup(closing, challengeFromHome ? HomeLayout087.CHALLENGE : HomeLayout087.FFA);
+    }
   }
   private void backFromChallengeSetup() {
     closeChallengeSetup();
     if (!challengeFromHome) showFfaSetup();
+  }
+
+  private void attachModeSetup(View setup, String title) {
+    graphicsSetup.setVisibility(View.INVISIBLE);
+    if (Build.VERSION.SDK_INT >= 28) setup.setAccessibilityPaneTitle(GameLanguage.text(title));
+    setup.setFocusableInTouchMode(true);
+    root.addView(setup, new FrameLayout.LayoutParams(-1, -1));
+    setup.requestFocus();
+  }
+
+  private void detachModeSetup(View setup, int origin) {
+    root.removeView(setup);
+    GraphicsSetupView home = graphicsSetup;
+    if (home == null || ffaSetup != null || mapsSetup != null || challengeSetup != null) return;
+    home.setVisibility(View.VISIBLE);
+    home.post(() -> {
+      if (graphicsSetup == home && home.isShown()) home.focusHomeMode(origin);
+    });
   }
   private void showChallengeSaves() {
     if (graphicsSetup == null || challengeSetup == null || savedGamesView != null || loadingOverlay != null) return;
@@ -1200,7 +1255,7 @@ public final class MainActivity extends Activity {
 
   private void finishTowersRewards(boolean won) {
     if (isMazeEscortBattle()) return;
-    gameTotals.finish(true);
+    gameTotals.finish(won ? "win" : "loss", playGamesElapsedMs);
     if (isQuickTowersBattle()) {
       if (battleSession.isEmpty()) return;
       int level = battleLaunch.quickTowersLevel;
@@ -1464,8 +1519,10 @@ public final class MainActivity extends Activity {
                     || "/warzone/mobile-challenge.html".equals(page.getPath())
                     || "/warzone/mobile-survival.html".equals(page.getPath())
                     || "/warzone/mobile-campaign.html".equals(page.getPath()))) return;
+            String session = page.getQueryParameter("battle_session");
+            if (view != webView || !isStartingEngine(session)) return;
             if (battleControls != null) battleControls.pageReady(url);
-            verifyEnginePrerequisites();
+            verifyEnginePrerequisites(session);
           }
         });
     webView.setWebChromeClient(
@@ -1569,19 +1626,19 @@ public final class MainActivity extends Activity {
   }
 
   private void createLoadingPanel() {
-    gameTotals.finish(false);
+    gameTotals.leave(playGamesElapsedMs);
     mapMusicLifecycle("dispose");
     dismissMainMenuDialog();
     mainMenuReturnPending = false;
     if (webView != null) webView.setVisibility(View.VISIBLE);
     battleSession = java.util.UUID.randomUUID().toString();
-    matchStartCounted = false;
+    matchTrackingStarted = false;
     JSONObject progressMetadata = loadingSave == null ? null : loadingSave.optJSONObject("metadata");
     playGamesRunId = progressMetadata == null ? battleSession : progressMetadata.optString("progressRunId",
         progressMetadata.optString("rewardRunId", progressMetadata.optString("session", battleSession)));
     if (playGamesRunId.isEmpty() || playGamesRunId.length() > 160) playGamesRunId = battleSession;
     playGamesElapsedMs = -1;
-    recordStartsFromBeginning = progressMetadata == null;
+    recordStartsFromBeginning = progressMetadata == null && quickLoadingSave == null;
     rewardSetupFailed = false;
     rewardTerminalFreshSession = "";
     rewardInventoryFreshSession = "";
@@ -1610,6 +1667,10 @@ public final class MainActivity extends Activity {
         new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     loadingOverlay.bringToFront();
+    cancelEngineStartupTimeout();
+    String session = battleSession;
+    engineStartupTimeout = () -> failEngineStartup(session, "Engine startup timed out.");
+    root.postDelayed(engineStartupTimeout, ENGINE_STARTUP_TIMEOUT_MS);
   }
 
   private int dp(int value) {
@@ -1621,6 +1682,7 @@ public final class MainActivity extends Activity {
   }
 
   private void hideLoadingPanel() {
+    cancelEngineStartupTimeout();
     if (loadingOverlay != null) {
       root.removeView(loadingOverlay);
       loadingOverlay = null;
@@ -1655,8 +1717,8 @@ public final class MainActivity extends Activity {
     }
   }
 
-  private void verifyEnginePrerequisites() {
-    if (webView == null || isFinishing()) return;
+  private void verifyEnginePrerequisites(String session) {
+    if (!isStartingEngine(session)) return;
     webView.evaluateJavascript(
         "JSON.stringify({crossOriginIsolated:Boolean(window.crossOriginIsolated),"
             + "sharedArrayBuffer:typeof SharedArrayBuffer==='function',"
@@ -1665,9 +1727,10 @@ public final class MainActivity extends Activity {
     webView.evaluateJavascript(
         "typeof SharedArrayBuffer==='function'",
         result -> {
+          if (!isStartingEngine(session)) return;
           if ("true".equals(result)) {
             installTouchControls();
-            installAutoLauncher();
+            installAutoLauncher(session);
             return;
           }
           String detail =
@@ -1677,13 +1740,32 @@ public final class MainActivity extends Activity {
                   + "Cross-origin allowlist support: "
                   + isolationAllowlistAvailable
                   + ".";
-          showEngineFailure(detail);
+          failEngineStartup(session, detail);
         });
+  }
+
+  private boolean isStartingEngine(String session) {
+    return session != null && !session.isEmpty() && session.equals(battleSession)
+        && engineStartupTimeout != null && webView != null && graphicsSetup == null
+        && !isFinishing() && !isDestroyed();
+  }
+
+  private void cancelEngineStartupTimeout() {
+    if (engineStartupTimeout == null) return;
+    root.removeCallbacks(engineStartupTimeout);
+    engineStartupTimeout = null;
+  }
+
+  private void failEngineStartup(String session, String detail) {
+    if (!isStartingEngine(session)) return;
+    webView.evaluateJavascript("window.__blockNightStopAutoLaunch?.();true", null);
+    showEngineFailure(detail);
   }
 
   private void showEngineFailure(String detail) {
     Log.e(TAG, "Warzone engine unavailable: " + detail);
     if (isFinishing() || isDestroyed() || graphicsSetup != null) return;
+    cancelEngineStartupTimeout();
     if (loadingOverlay == null) {
       WarTableLoadingView panel = new WarTableLoadingView(this);
       loadingOverlay = panel; loading = panel.status; loadingSpinner = panel.progress;
@@ -1699,10 +1781,7 @@ public final class MainActivity extends Activity {
     loadingOverlay.bringToFront();
   }
 
-  private void installAutoLauncher() {
-    if (isCampaignBattle()) webView.evaluateJavascript(
-        "window.addEventListener('error',()=>{if(!window.LaunchedModule?.calledRun)"
-            + "BlockNightAndroid.engineFailed('Campaign could not start. Tap to return Home.');},{once:true});true", null);
+  private void installAutoLauncher(String session) {
     // A narrow official log category exposes authoritative game/frontend
     // transitions. It lets the HTML shell cover the frontend before it paints.
     webView.evaluateJavascript(
@@ -1718,7 +1797,7 @@ public final class MainActivity extends Activity {
         null);
     // Explicit ADB diagnostic mode gets an isolated save directory and
     // verbose engine logs. Normal launches retain the player's data.
-    if (getIntent().getBooleanExtra("engine_debug", false)) {
+    if (engineDebugMode) {
       webView.evaluateJavascript(
           "(() => {const original=constructWZModuleConfig;"
               + "constructWZModuleConfig=(args)=>{WZ_CONFIG_DIR_SUFFIX='"
@@ -1728,20 +1807,29 @@ public final class MainActivity extends Activity {
     }
     String js =
         "(() => {"
+            + "const session=" + JSONObject.quote(session) + ";"
+            + "if(new URLSearchParams(location.search).get('battle_session')!==session)return;"
             + "if(window.__blockNightAutoLaunch)return;window.__blockNightAutoLaunch=true;"
             + "if(typeof SharedArrayBuffer!=='function'){"
-            + "BlockNightAndroid.engineFailed('SharedArrayBuffer is unavailable');return;}"
+            + "BlockNightAndroid.engineStartupFailed(session,'SharedArrayBuffer is unavailable');return;}"
             + "const music=document.getElementById('launchOption_loadMusic');"
             + "if(music)music.checked=false;"
             + "const terrain=document.getElementById('launchOption_loadClassicTerrain');"
             + "if(terrain)terrain.checked=false;"
-            + "const deadline=Date.now()+90000;const timer=setInterval(()=>{"
-            + "const b=document.getElementById('start-button');"
-            + "if(b&&!b.disabled){clearInterval(timer);b.click();"
-            + "const e=setInterval(()=>{if(window.LaunchedModule?.calledRun){"
-            + "clearInterval(e);BlockNightAndroid.engineReady();}},400);"
-            + "}else if(Date.now()>deadline){clearInterval(timer);"
-            + "BlockNightAndroid.engineFailed('Launcher timeout');}},200);"
+            + "let clicked=false;const launcherDeadline=Date.now()+90000;"
+            + "const fail=detail=>{stop();BlockNightAndroid.engineStartupFailed(session,detail);};"
+            + "const reportError=event=>{if(clicked&&!window.LaunchedModule?.calledRun)"
+            + "fail(event.message||'Engine startup failed');};"
+            + "const stop=()=>{clearInterval(timer);window.removeEventListener('error',reportError);};"
+            + "window.__blockNightStopAutoLaunch=stop;"
+            + "window.addEventListener('error',reportError);"
+            + "const timer=setInterval(()=>{"
+            + "if(window.LaunchedModule?.calledRun){stop();BlockNightAndroid.engineReady(session);return;}"
+            + "if(clicked)return;"
+            + "const button=document.getElementById('start-button');"
+            + "if(button&&!button.disabled){clicked=true;button.click();}"
+            + "else if(Date.now()>=launcherDeadline)fail('Launcher timeout');"
+            + "},200);"
             + "})();";
     webView.evaluateJavascript(js, null);
   }
@@ -1865,6 +1953,26 @@ public final class MainActivity extends Activity {
     }
 
     @JavascriptInterface
+    public void escortResult(String session, int mission, boolean won) {
+      runOnUiThread(() -> {
+        if (session == null || session.isEmpty() || !session.equals(battleSession)
+            || !isMazeEscortBattle() || mission != battleLaunch.escortMission) return;
+        gameTotals.finish(won ? "win" : "loss", playGamesElapsedMs);
+      });
+    }
+
+    @JavascriptInterface
+    public void matchStats(String session, String packet) {
+      if (session == null || session.isEmpty() || packet == null || packet.length() > 120 * 1024) return;
+      try {
+        JSONObject reading = new JSONObject(packet);
+        runOnUiThread(() -> {
+          if (session.equals(battleSession)) gameTotals.updateEvidence(reading);
+        });
+      } catch (JSONException ignored) { }
+    }
+
+    @JavascriptInterface
     public void advanceEscort(String session, int mission) {
       runOnUiThread(() -> {
         if (mazeEscortCampaign == null || session == null || session.isEmpty() || !session.equals(battleSession)
@@ -1904,7 +2012,7 @@ public final class MainActivity extends Activity {
         runOnUiThread(() -> {
           if (!session.equals(battleSession)) return;
           gameTotals.setCampaignDifficulty(difficulty);
-          if ("campaign_completed".equals(kind)) gameTotals.finish(true);
+          if ("campaign_completed".equals(kind)) gameTotals.finish("win", event.optLong("elapsedMs", -1));
         });
         event.put("players", 1).put("botType", "scripted").put("strategy", "native");
         playGames.recordEvent(event);
@@ -2329,10 +2437,11 @@ public final class MainActivity extends Activity {
     }
 
     @JavascriptInterface
-    public void engineReady() {
+    public void engineReady(String session) {
       runOnUiThread(() -> {
-        if (webView == null || graphicsSetup != null || isFinishing() || isDestroyed()) return;
-        if (getIntent().getBooleanExtra("engine_debug", false)) hideLoadingPanel();
+        if (!isStartingEngine(session)) return;
+        cancelEngineStartupTimeout();
+        if (engineDebugMode) hideLoadingPanel();
         updateLoadingStatus(isCampaignBattle() ? "OPENING THE CAMPAIGN…" : isDuelBattle() ? "PREPARING YOUR MATCH…" : "PREPARING YOUR DEFENCES…");
         webView.requestFocus();
         if (isCampaignBattle()) { startupAutomationStarted = true; awaitCampaignCanvas(0, battleSession); }
@@ -2356,6 +2465,11 @@ public final class MainActivity extends Activity {
         webView.postDelayed(MainActivity.this::dumpEngineErrors, 2000);
         webView.postDelayed(MainActivity.this::dumpEngineErrors, 18000);
       });
+    }
+
+    @JavascriptInterface
+    public void engineStartupFailed(String session, String detail) {
+      runOnUiThread(() -> failEngineStartup(session, detail));
     }
 
     @JavascriptInterface
@@ -2419,12 +2533,31 @@ public final class MainActivity extends Activity {
 
     @JavascriptInterface
     public void battleExited(String session) {
+      runOnUiThread(() -> completeBattleExit(session, true));
+    }
+
+    @JavascriptInterface
+    public void battleExitStorageFailed(String session) {
+      runOnUiThread(() -> completeBattleExit(session, false));
+    }
+
+    @JavascriptInterface
+    public void battleGraphicsLost(String session) {
       runOnUiThread(() -> {
-        if (!battleSession.equals(session)) return;
-        if (mainMenuReturnPending) returnToMainMenu();
-        else showBattleExitPanel();
+        if (session == null || session.isEmpty() || !battleSession.equals(session) || graphicsSetup != null) return;
+        mainMenuReturnPending = false;
+        dismissMainMenuDialog();
+        showEngineFailure("The battle lost its graphics context.");
       });
     }
+  }
+
+  private void completeBattleExit(String session, boolean storageSaved) {
+    if (session == null || session.isEmpty() || !battleSession.equals(session)) return;
+    if (mainMenuReturnPending) {
+      returnToMainMenu();
+      if (!storageSaved) showAppNotice("The game could not write its latest settings to storage.", true);
+    } else showBattleExitPanel();
   }
 
   private void dismissMainMenuDialog() {
@@ -2463,6 +2596,9 @@ public final class MainActivity extends Activity {
               if (webView == null || !battleSession.equals(session)) return;
               mainMenuReturnPending = true;
               rewardInventoryFreshSession = "";
+              root.postDelayed(() -> {
+                if (mainMenuReturnPending && battleSession.equals(session)) completeBattleExit(session, false);
+              }, 22000);
               webView.evaluateJavascript(
                   "window.__towersHtml?.returnToMainMenu(" + JSONObject.quote(session) + ")",
                   result -> {
@@ -2532,7 +2668,7 @@ public final class MainActivity extends Activity {
 
   private void returnToMainMenu() {
     if (mazeNarration != null) mazeNarration.endSession();
-    gameTotals.finish(false);
+    gameTotals.leave(playGamesElapsedMs);
     final boolean returnToQuickGame = graphicsSetup == null && isQuickTowersBattle();
     quickLoadingSave=null;
     final boolean returnToMazeEscort = graphicsSetup == null && isMazeEscortBattle();
@@ -2646,7 +2782,7 @@ public final class MainActivity extends Activity {
   private void showBattleExitPanel() {
     if (!isDuelBattle()) { returnToMainMenu(); return; }
     if (root == null || isFinishing() || isDestroyed() || !battleOutcome.isEmpty()) return;
-    gameTotals.finish(false);
+    gameTotals.leave(playGamesElapsedMs);
     dismissMainMenuDialog();
     battleOutcome = "exited";
     mapMusicLifecycle("dispose");
@@ -2781,7 +2917,7 @@ public final class MainActivity extends Activity {
         + "? (report.snapshot?.statsDifficulty || 'unknown') : null;})()", result -> {
       if (!session.equals(battleSession) || graphicsSetup != null) return;
       if (result != null && result.startsWith("\"")) {
-        countMatchStart();
+        startMatchTracking();
         gameTotals.setCampaignDifficulty(result.substring(1, result.length() - 1));
         hideLoadingPanel();
         webView.requestFocus();
@@ -2835,6 +2971,7 @@ public final class MainActivity extends Activity {
         "(() => {const r=window."
             + (isSkirmishBattle() ? "__warzoneFfa" : isDuelBattle() ? "__warzoneDuel" : "__warzoneTowersWaves") + "?.report?.();"
             + "return Boolean(document.getElementById('canvas')"
+            + "&&(!window.WarzoneSavedGames?.loading||window.WarzoneSavedGames.ready)"
             + "&&r?.snapshot?.mode==='" + (isChallengeBattle() ? "challenge" : isFfaBattle() ? "ffa" : isDuelBattle() ? "duel" : isSurvivalBattle() ? "survival" : "tower-defense") + "');})()";
     webView.evaluateJavascript(
         script,
@@ -2888,6 +3025,7 @@ public final class MainActivity extends Activity {
 
   private void revealBattlefield() {
     if (webView == null || isFinishing()) return;
+    startMatchTracking();
     if (isQuickTowersBattle() || isMazeEscortBattle()) {
       showCombatHud();
       hideLoadingPanel();
@@ -2895,7 +3033,6 @@ public final class MainActivity extends Activity {
       webView.requestFocus();
       return;
     }
-    countMatchStart();
     // Establish this map's battlefield-facing view while the splash still covers
     // the canvas. Waves and BASE must never change the camera direction.
     if (!restoringGame && !isSkirmishBattle()) faceOpponent();
@@ -2903,12 +3040,12 @@ public final class MainActivity extends Activity {
     awaitInitialCamera(0);
   }
 
-  private void countMatchStart() {
-    if (matchStartCounted || restoringGame || battleLaunch == null || touchTestMode
-        || touchSuiteMode || researchSuiteMode || getIntent().getBooleanExtra("engine_debug", false)) return;
-    matchStartCounted = true;
-    String mode = isCrystalSkirmish() ? "crystal-skirmish" : battleLaunch.matchMode;
-    GameModeTotals.matchStarted(mode);
+  private void startMatchTracking() {
+    if (matchTrackingStarted || battleLaunch == null || touchTestMode
+        || touchSuiteMode || researchSuiteMode || engineDebugMode) return;
+    matchTrackingStarted = true;
+    String mode = isCrystalSkirmish() ? "crystal-skirmish"
+        : isFfaBattle() && FfaMapCatalog.isDownloaded(battleLaunch.mapId) ? "maps" : battleLaunch.matchMode;
     String map;
     String difficulty = "unknown";
     switch (mode) {
@@ -2923,16 +3060,23 @@ public final class MainActivity extends Activity {
         difficulty = battleLaunch.ffaDifficulty;
         break;
       case "ffa":
-        map = FfaMapCatalog.isDownloaded(battleLaunch.mapId)
-            ? "Downloaded map" : FfaMapCatalog.get(this).map(battleLaunch.mapId).name;
+        map = FfaMapCatalog.get(this).map(battleLaunch.mapId).name;
         difficulty = battleLaunch.ffaDifficulty;
+        break;
+      case "maps":
+        map = "Downloaded map";
+        difficulty = battleLaunch.ffaDifficulty;
+        break;
+      case "maze-escort":
+        map = mazeEscortCampaign.title(battleLaunch.escortMission);
         break;
       default:
         MapLevelCatalog.Level level = currentTowersLevel();
         map = level.name;
         difficulty = level.difficulty;
     }
-    gameTotals.start(mode, map, difficulty, activityResumed);
+    String mapHash = "maps".equals(mode) ? battleLaunch.mapId.substring("download-".length()) : null;
+    gameTotals.start(this, mode, map, difficulty, activityResumed, !recordStartsFromBeginning, mapHash);
   }
 
   private void awaitInitialCamera(int attempt) {
@@ -3318,6 +3462,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onResume() {
     super.onResume();
+    GameModeTotals.resumePending(this);
     if (monetisation != null) monetisation.refresh(false);
     refreshMapAccess();
     if (playGames != null) playGames.refreshProgress();
@@ -3332,10 +3477,11 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onDestroy() {
+    cancelEngineStartupTimeout();
     if (dataBootstrap != null) dataBootstrap.close();
     if (mazeNarration != null) mazeNarration.close();
     if (monetisation != null) monetisation.close();
-    if (isFinishing()) gameTotals.finish(false);
+    if (isFinishing()) gameTotals.leave(playGamesElapsedMs);
     if (root != null && updateHomeLayoutListener != null) {
       root.getViewTreeObserver().removeOnGlobalLayoutListener(updateHomeLayoutListener);
       updateHomeLayoutListener = null;

@@ -23,6 +23,7 @@ import com.google.android.gms.tasks.Task;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +35,7 @@ import java.util.function.Consumer;
 /** Optional, explicit-connect Google Play Games integration. No SDK calls at startup. */
 public final class PlayGamesController {
     private static final int MAX_BACKUP_BYTES=3*1024*1024;
+    private static volatile WeakReference<PlayGamesController> activeController = new WeakReference<>(null);
     private final Activity activity;
     private final Runnable changed;
     private final PlayGamesBackupStore backup;
@@ -44,9 +46,9 @@ public final class PlayGamesController {
     private final Set<Snapshot> opened=new HashSet<>();
     private final Set<ReadRequest> reads=new HashSet<>();
     private volatile boolean enabled, signedIn, busy, closed, importing;
-    private volatile String status, playerId="";
+    private volatile String status, playerId="", progressWarning="";
     private volatile long generation, restoredGeneration;
-    private boolean initialized, flushing;
+    private boolean initialized, flushing, flushRequested, progressSyncFailed;
     private AlertDialog dialog;
     private SnapshotsClient snapshots;
 
@@ -57,6 +59,7 @@ public final class PlayGamesController {
         progress=new PlayGamesProgressStore(activity);
         enabled=prefs.getBoolean("enabled", false);
         status=!config.configured()?config.error:enabled?"Choose Connect to use Google Play Games.":"Google Play Games is off.";
+        activeController = new WeakReference<>(this);
     }
     public boolean enabled() { return enabled; }
     public boolean configured() { return config.configured(); }
@@ -64,26 +67,64 @@ public final class PlayGamesController {
     public boolean hasLeaderboards() { return config.configured()&&!config.leaderboards.isEmpty(); }
     public boolean signedIn() { return enabled&&signedIn; }
     public boolean busy() { return busy; }
-    public String status() { return status; }
+    boolean canRetryProgress() { return progressSyncFailed && !flushing; }
+    public String status() { return progressWarning.isEmpty() ? status : status + "\n" + progressWarning; }
     public long restoredGeneration() { return restoredGeneration; }
-    public void recordEvent(JSONObject event) { activity.runOnUiThread(()->{
-        if(closed||event==null)return;
-        String owner=signedIn?playerId:prefs.getString("lastAccount", "");
-        try { progress.recordEvent(owner,event); flush(); }
-        catch(Exception ignored) { /* Optional awards cannot interrupt gameplay. */ }
-    }); }
+    public void recordEvent(JSONObject event) {
+        long token = generation;
+        String owner = playerId;
+        activity.runOnUiThread(() -> {
+            if (closed || event == null) return;
+            try {
+                progress.recordEvent(progressOwner(token, owner), event);
+                flush();
+            } catch (Exception error) {
+                String reason = error.getMessage();
+                String warning = reason != null && (reason.contains("storage is full") || reason.contains("Too many Play Games accounts"))
+                        ? "Achievement history is full. Back up Play Games progress to retain your recorded results."
+                        : "The latest result could not be recorded for Play Games achievements.";
+                if (!warning.equals(progressWarning)) {
+                    progressWarning = warning;
+                    android.util.Log.w("WarzonePlayGames", "Could not retain a gameplay result", error);
+                    notifyChanged();
+                }
+            }
+        });
+    }
+
+    static void recordMultiplayerEvent(Activity activity, JSONObject event) {
+        PlayGamesController controller = activeController.get();
+        if (controller == null) {
+            new PlayGamesProgressStore(activity).recordEvent("", event);
+            return;
+        }
+        long token = controller.generation;
+        String owner = controller.progressOwner(token, controller.playerId);
+        controller.progress.recordEvent(owner, event);
+        if (owner.isEmpty()) return;
+        controller.activity.runOnUiThread(() -> {
+            if (controller.live(token, owner)) controller.flush();
+        });
+    }
+
     public void refreshProgress() { activity.runOnUiThread(this::flush); }
-    private void notifyChanged() { if (!closed) changed.run(); }
+    private void notifyChanged() {
+        if (closed) return;
+        changed.run();
+        drainProgress();
+    }
     private void message(String value) { status=value; notifyChanged(); }
     private boolean live(long token) { return !closed&&enabled&&token==generation&&!activity.isFinishing()&&!activity.isDestroyed(); }
     private boolean live(long token, String owner) { return live(token)&&signedIn&&owner.equals(playerId); }
+    private String progressOwner(long token, String owner) { return live(token,owner) ? owner : ""; }
     private void failure(long token, String text) {
         if (!live(token)) return;
-        busy=importing; flushing=false; discardAll(); message(text);
+        busy=importing; discardAll(); message(text);
     }
     public void setEnabled(boolean value) { activity.runOnUiThread(()->{
         if (closed||enabled==value) return;
         generation++; enabled=value; signedIn=false; busy=importing; flushing=false; playerId="";
+        flushRequested=false; progressSyncFailed=false;
         cancelReads(value?"Play Games connection changed. Reopen this tab after connecting.":"Google Play Games is off.");
         prefs.edit().putBoolean("enabled", value).apply();
         if (dialog!=null) { dialog.dismiss(); dialog=null; }
@@ -96,6 +137,7 @@ public final class PlayGamesController {
         if (!config.configured()) { message(config.error); return; }
         long token=++generation;
         signedIn=false; playerId=""; busy=true; flushing=false;
+        flushRequested=false; progressSyncFailed=false;
         cancelReads("Reconnecting to Google Play Games. Reopen this tab after connecting.");
         message("Connecting to Google Play Games…");
         try {
@@ -107,7 +149,6 @@ public final class PlayGamesController {
                     if (!live(token)) return;
                     String owner=player.getPlayerId();
                     playerId=owner; signedIn=true; snapshots=PlayGames.getSnapshotsClient(activity); busy=false;
-                    prefs.edit().putString("lastAccount",owner).apply();
                     message("Connected as "+player.getDisplayName()+".");
                     offerDeviceProgress(token,owner);
                 });
@@ -125,7 +166,7 @@ public final class PlayGamesController {
         readFreshPlayer(token,player->{
             if (!live(token,owner)) return;
             if (!owner.equals(player.getPlayerId())) {
-                invalidateAccount(token,"Google Play Games account changed. Choose Connect again.",true);
+                invalidateAccount(token,"Google Play Games account changed. Choose Connect again.");
                 return;
             }
             action.run();
@@ -140,23 +181,23 @@ public final class PlayGamesController {
                 if (!live(token)) return;
                 Player player=result==null?null:result.get();
                 if (result==null||result.isStale()||player==null||player.getPlayerId()==null||player.getPlayerId().isEmpty()) {
-                    invalidateAccount(token,"Could not refresh your Play Games profile. Choose Connect again. Your local progress is safe.",false);
+                    invalidateAccount(token,"Could not refresh your Play Games profile. Choose Connect again. Your local progress is safe.");
                     return;
                 }
                 action.accept(player);
             }).addOnFailureListener(error->invalidateAccount(token,
-                    "Could not refresh your Play Games profile. Choose Connect again. Your local progress is safe.",false));
+                    "Could not refresh your Play Games profile. Choose Connect again. Your local progress is safe."));
         } catch(Exception unavailable) {
-            invalidateAccount(token,"Google Play Games is unavailable. Choose Connect again. Your local progress is safe.",false);
+            invalidateAccount(token,"Google Play Games is unavailable. Choose Connect again. Your local progress is safe.");
         }
     }
-    private void invalidateAccount(long token, String text, boolean accountChanged) {
+    private void invalidateAccount(long token, String text) {
         if (!live(token)) return;
         generation++; signedIn=false; playerId=""; busy=importing; flushing=false;
+        flushRequested=false; progressSyncFailed=false;
         cancelReads(text);
         if (dialog!=null) { dialog.dismiss(); dialog=null; }
         discardAll(); snapshots=null;
-        if (accountChanged) prefs.edit().remove("lastAccount").apply();
         message(text);
     }
     public void showAchievements() { activity.runOnUiThread(()->{
@@ -351,27 +392,48 @@ public final class PlayGamesController {
     public void uploadBackup() { activity.runOnUiThread(()->{
         if (!ready()) return;
         long token=generation; String owner=playerId; busy=true;
-        confirm(token,owner,"Back up to Google Play Games?",
-                "Upload this device’s local progress to your connected account? This replaces that account’s existing manual backup.",
+        dialog=new AlertDialog.Builder(activity).setTitle("Choose what to back up")
+                .setItems(new String[]{"Progress, saved games and downloaded maps", "Progress only"},(view,which)->{
+                    dialog=null; confirmUpload(token,owner,which==0);
+                }).setNegativeButton("Cancel",(view,which)->{
+                    dialog=null; failure(token,"Backup cancelled.");
+                }).setOnCancelListener(view->{ dialog=null; failure(token,"Backup cancelled."); }).create();
+        dialog.show();
+    }); }
+    private void confirmUpload(long token, String owner, boolean includeFiles) {
+        String scope=includeFiles ? "Upload progress, saved games and downloaded maps?"
+                : "Upload Crystals, blueprints, completion records and this account’s achievement history?";
+        confirm(token,owner,"Back up to Google Play Games?",scope+
+                " This replaces the account’s existing manual backup. A progress-only backup leaves saved games and maps on this device.",
                 "Upload backup",()->verifyIdentity(token,owner,()->prepareBlueprints(token,owner,()->{
                     message("Preparing your backup…");
                     io.execute(()->{
                         try {
                             if (!live(token,owner)) return;
-                            byte[] bytes=backup.exportBackup();
+                            byte[] bytes=backup.exportBackup(includeFiles,owner);
                             if (bytes.length==0||bytes.length>MAX_BACKUP_BYTES) throw new IllegalArgumentException("size");
                             activity.runOnUiThread(()->{
                                 if (!live(token,owner)) return;
                                 snapshots.getMaxDataSize().addOnSuccessListener(max->{
                                     if (!live(token,owner)) return;
-                                    if (bytes.length>max) { failure(token,"This backup exceeds the Google Play Games size limit. Local progress is unchanged."); return; }
+                                    if (bytes.length>max) { failure(token,backupSizeMessage(includeFiles)); return; }
                                     open(token,owner,true,bytes);
                                 }).addOnFailureListener(error->failure(token,"Cloud backup is unavailable. Local progress is unchanged."));
                             });
-                        } catch (Exception error) { activity.runOnUiThread(()->failure(token,"Could not prepare a backup within the 3 MB cloud limit. Local progress is unchanged.")); }
+                        } catch (Exception error) {
+                            String detail=error.getMessage();
+                            String issue=detail!=null&&detail.contains("3 MB maximum") ? backupSizeMessage(includeFiles)
+                                    : "Could not prepare this backup. "+(includeFiles?"Try Progress only if a saved game or installed map is unreadable.":"Local progress is unchanged.");
+                            android.util.Log.w("WarzonePlayGames", "Could not prepare cloud backup", error);
+                            activity.runOnUiThread(()->failure(token,issue));
+                        }
                     });
                 })));
-    }); }
+    }
+    private static String backupSizeMessage(boolean includeFiles) {
+        return includeFiles ? "This backup exceeds the cloud size limit. Choose Progress only to keep saved games and maps on this device."
+                : "This progress backup exceeds the cloud size limit. Your local progress is unchanged.";
+    }
     public void restoreBackup() { activity.runOnUiThread(()->{
         if (!ready()) return;
         long token=generation; String owner=playerId; busy=true;
@@ -443,31 +505,43 @@ public final class PlayGamesController {
                     if (!live(token,owner)) { activity.runOnUiThread(()->discard(snapshot)); return; }
                     byte[] contents=readSnapshot(snapshot);
                     if (contents.length==0||contents.length>MAX_BACKUP_BYTES) throw new IllegalArgumentException("size");
+                    String contentsSummary=backup.describeBackup(contents);
                     activity.runOnUiThread(()->{
                         discard(snapshot);
                         if (!live(token,owner)) return;
                         confirm(token,owner,"Restore cloud progress?",
-                                "Import this cloud backup into this device? Matching local progress may be replaced. Cancel keeps the current local progress.",
+                                contentsSummary+"\n\nNew saves, maps and blueprints will be added. Existing copies stay here. The cloud wallet is used when no local save needs this device’s wallet.",
                                 "Restore",()->verifyIdentity(token,owner,()->{
                                     if (!live(token,owner)) return;
                                     importing=true;
                                     message("Restoring cloud progress…");
                                     io.execute(()->{
                                         boolean restored=false;
+                                        boolean walletPreserved=false;
                                         try {
                                             if(live(token,owner)) {
-                                                backup.importBackup(contents,()->live(token,owner));
+                                                walletPreserved=backup.importBackup(contents,owner,()->live(token,owner));
                                                 restoredGeneration++; restored=true;
                                             }
-                                        } catch(Exception error) { /* The helper rolls back cancellation or import failure. */ }
+                                        } catch(Exception error) {
+                                            android.util.Log.w("WarzonePlayGames", "Cloud restore could not complete", error);
+                                        }
                                         final boolean completed=restored;
+                                        final boolean preserved=walletPreserved;
+                                        final boolean recoveryPending=!completed && backup.recoveryPending();
                                         activity.runOnUiThread(()->{
                                             // Off invalidates the operation immediately, but navigation
                                             // stays busy until the helper has finished any rollback.
                                             importing=false; busy=false;
-                                            if(live(token,owner))message(completed?"Cloud progress restored on this device.":
-                                                    "This cloud backup could not be imported. Local progress was preserved.");
-                                            else notifyChanged();
+                                            if(live(token,owner)) {
+                                                message(completed ? (preserved
+                                                        ? "Cloud progress restored. The local wallet and its saves were kept. Cloud saves that need the other wallet were skipped."
+                                                        : "Cloud progress restored on this device.")
+                                                        : recoveryPending
+                                                            ? "Cloud restore could not complete. Your recovery copy was kept. Restart the app to finish recovery before playing."
+                                                            : "Cloud restore could not complete. Your local progress was kept.");
+                                                if(completed)flush();
+                                            } else notifyChanged();
                                         });
                                     });
                                 }));
@@ -513,11 +587,13 @@ public final class PlayGamesController {
         catch (Exception invalid) { return new JSONArray(); }
     }
     private void record(String kind, String mode, String map, String difficulty, int value, String classification) {
+        long token=generation;
+        String account=playerId;
         activity.runOnUiThread(()->{
             if (closed||value<=0||mode==null||map==null||difficulty==null||classification==null
                     ||!mode.matches("[A-Za-z0-9_.:-]{1,80}")||!map.matches("[A-Za-z0-9_.:-]{1,160}")
                     ||!difficulty.matches("[A-Za-z0-9_.:-]{1,40}")||!classification.matches("[A-Za-z0-9_.:-]{1,80}")) return;
-            String owner=signedIn?playerId:prefs.getString("lastAccount","");
+            String owner=progressOwner(token,account);
             JSONArray data=facts(); JSONObject found=null;
             for(int i=0;i<data.length();i++) {
                 JSONObject item=data.optJSONObject(i); if(item==null)continue;
@@ -569,7 +645,13 @@ public final class PlayGamesController {
         return value instanceof Number?((Number)value).longValue():0;
     }
     private void flush() {
-        if(closed||!enabled||!signedIn||flushing||busy)return;
+        if(closed||!enabled||!signedIn)return;
+        flushRequested=true;
+        drainProgress();
+    }
+    private void drainProgress() {
+        if(!flushRequested||closed||!enabled||!signedIn||flushing||busy)return;
+        flushRequested=false;
         String owner=playerId; long token=generation; JSONArray data=facts(); List<Submission> work=new ArrayList<>();
         JSONArray earned;
         try { earned=progress.facts(owner); }
@@ -591,33 +673,55 @@ public final class PlayGamesController {
             long prior=sentValue(key);
             if(prior<=0||(type==1&&mapping.smallerIsBetter?amount<prior:amount>prior))work.add(new Submission(mapping,amount,type==1));
         }
-        if(work.isEmpty())return;
+        if(work.isEmpty()) {
+            progressSyncCompleted();
+            return;
+        }
         flushing=true;
+        if(progressSyncFailed)notifyChanged();
         verifyIdentity(token,owner,()->submit(token,owner,work,0));
     }
     private void submit(long token,String owner,List<Submission> work,int index) {
-        if(!live(token,owner)) { flushing=false; return; }
-        if(index>=work.size()) { flushing=false; return; }
+        if(!live(token,owner)) return;
+        if(index>=work.size()) {
+            flushing=false;
+            progressSyncCompleted();
+            drainProgress();
+            return;
+        }
         Submission item=work.get(index); Task<?> task;
         try {
             task=item.board?PlayGames.getLeaderboardsClient(activity).submitScoreImmediate(item.mapping.id,item.value)
                     :item.mapping.incremental?PlayGames.getAchievementsClient(activity).setStepsImmediate(item.mapping.id,(int)item.value)
                     :PlayGames.getAchievementsClient(activity).unlockImmediate(item.mapping.id);
-        } catch(Exception error) { flushing=false; return; }
+        } catch(Exception error) { progressSyncFailed(token,owner); return; }
         task.addOnSuccessListener(result->{
-            if(!live(token,owner)) { flushing=false; return; }
+            if(!live(token,owner)) return;
             String key="sent:"+owner+":"+(item.board?1:0)+":"+item.mapping.id;
             long prior=sentValue(key);
             long next=prior<=0?item.value:item.board&&item.mapping.smallerIsBetter?Math.min(item.value,prior):Math.max(item.value,prior);
             prefs.edit().putLong(key,next).apply();
             verifyIdentity(token,owner,()->submit(token,owner,work,index+1));
-        }).addOnFailureListener(error->{
-            if(live(token,owner)) { flushing=false; if(!busy)message("Progress is kept on this device. Connect again to retry sharing it."); }
-        });
+        }).addOnFailureListener(error->progressSyncFailed(token,owner));
+    }
+    private void progressSyncFailed(long token, String owner) {
+        if (!live(token,owner)) return;
+        flushing=false;
+        flushRequested=false;
+        progressSyncFailed=true;
+        if(!busy)message("Progress is kept on this device. Tap Retry sync to share it.");
+        else notifyChanged();
+    }
+    private void progressSyncCompleted() {
+        if (!progressSyncFailed) return;
+        progressSyncFailed=false;
+        if(!busy)message("Progress synced to Google Play Games.");
+        else notifyChanged();
     }
     public void close() { activity.runOnUiThread(()->{
         if(closed)return;
         closed=true; generation++; signedIn=false; busy=false; flushing=false; playerId="";
+        flushRequested=false; progressSyncFailed=false;
         cancelReads("This Play Games page is closed.");
         if(dialog!=null){dialog.dismiss();dialog=null;}
         discardAll(); io.shutdownNow();

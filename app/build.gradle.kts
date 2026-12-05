@@ -25,8 +25,8 @@ android {
         applicationId = "com.rbabbit.warzonetowers.lab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 95_000_308
-        versionName = "0.99.199"
+        versionCode = 95_000_312
+        versionName = "0.99.203"
         buildConfigField("boolean", "DIRECT_DATA_DOWNLOAD", directDataDownload.toString())
         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())

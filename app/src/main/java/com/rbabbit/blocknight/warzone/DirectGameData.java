@@ -94,6 +94,25 @@ final class DirectGameData {
   void pause(){paused.set(true);Call active=call;if(active!=null)active.cancel();}
   void resume(){paused.set(false);}
   private void checkPaused() throws IOException {if(paused.get() || Thread.currentThread().isInterrupted())throw new IOException("Download paused");}
+
+  /** Reclaim only obsolete content addressed by an earlier direct APK manifest. */
+  void pruneObsolete() {
+    try (RandomAccessFile lockFile=new RandomAccessFile(new File(directory,"download.lock"),"rw");
+         FileLock lock=lockFile.getChannel().tryLock()) {
+      if (lock==null || !ready()) return;
+      Set<String> liveHashes=new HashSet<>();
+      for (Entry entry:entries) liveHashes.add(entry.sha256);
+      File[] obsolete=directory.listFiles((dir,name)->
+          name.matches("[a-f0-9]{64}\\.(data|part|ok(?:\\.tmp)?)") && !liveHashes.contains(name.substring(0,64)));
+      if (obsolete==null) return;
+      for (File file:obsolete) {
+        if (Files.isRegularFile(file.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)) Files.deleteIfExists(file.toPath());
+      }
+    } catch (IOException | java.nio.channels.OverlappingFileLockException retryLater) {
+      Log.d("WarzoneGameData","Obsolete game data will be checked on the next startup",retryLater);
+    }
+  }
+
   void download(Progress progress) throws IOException {
     try(RandomAccessFile lockFile=new RandomAccessFile(new File(directory,"download.lock"),"rw");FileLock lock=lockFile.getChannel().tryLock()){
       if(lock==null)throw new IOException("Game-data setup is already running");

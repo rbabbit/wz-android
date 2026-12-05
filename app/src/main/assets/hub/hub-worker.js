@@ -53,10 +53,21 @@ function query(request){const data=visible(),board=['global','1v1','ffa'].includ
  if(!model){model=Hub.calculate(data.records,data.keys,data.spoiled,board,data.complete);models.set(board,model);}
  postMessage({type:'result',requestId:request.requestId,...Hub.query(model,request)});
 }
+async function cancel(requestId) {
+ generation++;
+ controller?.abort();
+ controller=null;
+ status='cancelled';
+ message='Sync paused.';
+ notify(true);
+ if(pending?.records.length) await saveCache(pending,false);
+ else await storageQueue;
+ postMessage({type:'checkpoint-complete',requestId});
+}
 onmessage=event=>{const request=event.data||{};try{
  if(request.type==='load')load().catch(error=>{status='error';message=String(error.message||error);notify(true);});
  else if(request.type==='refresh')refresh();
  else if(request.type==='query')query(request);
- else if(request.type==='cancel'){generation++;controller?.abort();controller=null;if(pending?.records.length)saveCache(pending,false);status='cancelled';message='Sync paused.';notify(true);}
+ else if(request.type==='cancel')cancel(request.requestId);
  else postMessage({type:'error',requestId:request.requestId,message:'Unknown Hub request.'});
  }catch(error){postMessage({type:'error',requestId:request.requestId,message:String(error.message||error)});}};

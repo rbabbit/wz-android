@@ -17,11 +17,16 @@ vm.runInContext(fs.readFileSync(path.join(root,'app/src/main/assets/warzone/ui/l
 async function main(){
  const api=context.WarzoneI18n;await api.ready;
  assert.equal(index.locales.length,41);
- for(const row of index.locales){await api.setLanguage(row.code);const raw=JSON.parse(fs.readFileSync(path.join(dir,row.code+'.json')));assert.equal(api.text('Manufacturing'),raw.Manufacturing,row.code);assert.equal(api.text('Blueprints'),raw.Blueprints,row.code);}
+ for(const row of index.locales){await api.setLanguage(row.code);const raw=JSON.parse(fs.readFileSync(path.join(dir,row.code+'.json')));assert.equal(api.text('Manufacturing'),raw.Manufacturing,row.code);assert.equal(api.text('Blueprints'),raw.Blueprints,row.code);
+  for(const label of ['Queue','Upgrade','Upgrading','Queued','Full','Build first','Unavailable']){
+   assert.ok(raw[label],row.code+' '+label);
+   assert.equal(api.text(label.toUpperCase()),raw[label],row.code+' '+label);
+  }
+ }
  for(const row of index.nativeLanguages){await api.setLanguage(row.language);assert.equal(api.locale,row.catalog,row.language);}
  await api.setLanguage('fr');assert.equal(api.text('MANUFACTURING'),'Fabrication');assert.equal(api.text('Engineering'),'Ingénérie');assert.equal(api.text('Wave 12'),'Vague 12');
  assert.equal(api.text('Arc Wave 2026'),'Arc Wave 2026');assert.equal(api.text('Cyborg mitrailleur'),'Cyborg mitrailleur');
- const files=new Map();const module={WZVAL_configDirPath:'/saved',FS:{readFile:key=>{if(!files.has(key))throw Error('missing');return files.get(key);},writeFile:(key,value)=>files.set(key,value)}};
+ const files=new Map();const module={WZVAL_configDirPath:'/saved',FS:{mkdirTree(){},readFile:key=>{if(!files.has(key))throw Error('missing');return files.get(key);},writeFile:(key,value)=>files.set(key,value)}};
  files.set('/saved/config','[General]\nmouseKeyPan=2\ncdvol=73\n[Other]\nlanguage=de\n');api.prepare(module);
  assert.match(files.get('/saved/config'),/language=fr/);assert.match(files.get('/saved/config'),/cdvol=73/);assert.match(files.get('/saved/config'),/\[Other\]\nlanguage=de/);
  await api.setLanguage('cs_CZ');api.prepare(module);assert.match(files.get('/saved/config'),/language=cs_CZ/);

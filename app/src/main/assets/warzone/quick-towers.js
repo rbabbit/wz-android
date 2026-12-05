@@ -93,7 +93,6 @@
   let healthPercent, healthBar, saving=false, restoreOffered=false, restoring=false, restorePayload=null;
   try { restorePayload=JSON.parse(window.BlockNightAndroid?.quickSavePayload?.(session)||'{}');restoring=Boolean(restorePayload.metadata); }
   catch (_) { startupFailed=true;startup='The saved game could not be read.'; }
-  const checkpointKey='warzone-quick-checkpoint-v108';
   let gameSpeed = 1, speedBusy = false;
   let selectedTier = 0, selectedStructure, catalogueFailed = false, buildMenuOpen = true;
   let placementArmed = false, pickerRevision = 0, pendingPlacement = null;
@@ -463,11 +462,6 @@
     } catch (_) { hint.textContent = 'The engine could not receive the order. Tap again.'; return false; }
   }
 
-  // The optional Command Wheel opens the existing picker, rather than toggling
-  // the hidden original tier button. Original UI handlers remain unchanged.
-  function checkpoint() {
-    try { return JSON.parse(localStorage.getItem(checkpointKey)||'null'); } catch (_) { return null; }
-  }
   function saveRoot() {
     const m=window.LaunchedModule||window.Module;
     return {fs:m?.FS,root:(m?.WZVAL_configDirPath||window.wz_js_get_config_dir_path?.()||'/warzone2100')+'/savegames/skirmish/QuickSave'};
@@ -537,7 +531,6 @@
       const metadata={session,mode:'quick',level:scenario.level,mapId:new URLSearchParams(location.search).get('map')||'beginner',nativeLevel:gam.levelName,gameTime:gam.gameTime,wave:savedState.quickTowerState.wave,totalWaves:scenario.rounds};
       const archived=JSON.parse(window.BlockNightAndroid?.quickSave?.(session,JSON.stringify(metadata),JSON.stringify(captureCheckpoint(fs,root)))||'{}');
       if(archived.ok!==true)throw Error(archived.error||'The saved game could not be added to Saved Games.');
-      localStorage.setItem(checkpointKey,JSON.stringify({session,level:scenario.level,nativeLevel:gam.levelName,gameTime:gam.gameTime,wave:savedState.quickTowerState.wave}));
       updateHud('Game saved');window.BlockNightAndroid?.showNotice?.('Game saved');return true;
     }catch(e){updateHud('Save failed: '+String(e.message||e));window.BlockNightAndroid?.showNotice?.('Save failed: '+String(e.message||e));return false;}
     finally{saving=false;}

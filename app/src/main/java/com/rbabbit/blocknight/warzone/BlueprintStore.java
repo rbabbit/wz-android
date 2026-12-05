@@ -163,6 +163,15 @@ final class BlueprintStore {
         }
     }
 
+    static String mergeBackup(String local, String backup) throws JSONException {
+        JSONArray current = parse(local), incoming = parse(backup);
+        for (int i = 0; i < incoming.length(); i++) {
+            JSONObject design = incoming.getJSONObject(i);
+            if (indexOf(current, design.getString("id")) < 0) current.put(design);
+        }
+        return encode(current);
+    }
+
     static JSONArray parse(String document) throws JSONException {
         if (document == null || document.length() > MAX_DOCUMENT) throw new JSONException("Blueprint library is too large.");
         JSONObject value = new JSONObject(document);

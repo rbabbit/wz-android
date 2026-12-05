@@ -1,4 +1,13 @@
 /* Player-private manufacturing controls, using the existing native cancellation API. */
+function wtuc_pruneLostFactories(factories) {
+    const live = new Set(factories.map(factory => String(factory.id)));
+    for (const records of [wtcmd_production, wtcmd_factoryActive]) {
+        for (const id of Object.keys(records)) {
+            if (!live.has(id)) delete records[id];
+        }
+    }
+}
+
 function wtuc_cancelProduction(command) {
     const key = command.action === "cancel-recipe-production" ? command.recipeKey : null;
     if (key !== null && (typeof key !== "string" || key.length > 2048)) {

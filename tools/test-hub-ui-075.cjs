@@ -3,7 +3,8 @@
  * This is not an Android/emulator, native game or complete-history rating test. */
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),os=require('os'),cp=require('child_process'),crypto=require('crypto'),assert=require('assert/strict'),vm=require('vm');
-const root=path.resolve(__dirname,'..'),assets=path.join(root,'app/src/main/assets'),out=path.join(root,'qa/hub-075');
+const root=path.resolve(__dirname,'..'),assets=path.join(root,'app/src/main/assets');
+const out=process.env.WZ_HUB_TEST_OUTPUT||path.join(root,'qa/hub-075');
 const runLive=process.argv.includes('--live');
 const liveOnly=process.argv.includes('--live-only');
 const argument=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1]};
@@ -37,7 +38,12 @@ f.answer=m=>{
 window.Worker=class{
  constructor(url){this.url=url;this.listeners={};this.terminated=false;f.workers.push(this)}
  addEventListener(type,fn){(this.listeners[type]||=[]).push(fn)}
- postMessage(m){f.messages.push(structuredClone(m));if(m.type==='query')queueMicrotask(()=>{if(!this.terminated)f.answer(m)})}
+ removeEventListener(type,fn){this.listeners[type]=(this.listeners[type]||[]).filter(listener=>listener!==fn)}
+ postMessage(m){
+  f.messages.push(structuredClone(m));
+  if(m.type==='query')queueMicrotask(()=>{if(!this.terminated)f.answer(m)});
+  if(m.type==='cancel'&&!f.deferCheckpoint)queueMicrotask(()=>this.emit({type:'checkpoint-complete',requestId:m.requestId}));
+ }
  emit(data){if(!this.terminated)for(const fn of this.listeners.message||[])fn({data})}
  terminate(){this.terminated=true}
 };
@@ -46,9 +52,14 @@ window.Worker=class{
 const badRequests=[],exceptions=[],checks=[],viewports=[],screenshots=[];let liveBrowser=null;
 function pass(name){checks.push(name);console.log('PASS '+name)}
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf'};
+// Android serves these decorative PNGs through WarTableWeb088, outside the asset tree.
+const androidSkins=new Set(['cream','orange','paper','hub-battle','hub-base','hub-skirmish','hub-detail']
+ .map(name=>'/assets/warzone/ui/skin-'+name+'-088.png'));
+const skinPlaceholder=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxT0AAAAASUVORK5CYII=','base64');
 const csp="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; worker-src 'self'; connect-src https://warzone2100.retropaganda.info; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'";
 const server=http.createServer((req,res)=>{let name,url;try{url=new URL(req.url,'http://fixture');name=decodeURIComponent(url.pathname)}catch{res.writeHead(400);res.end();return}
  if(name==='/favicon.ico'){res.writeHead(204);res.end();return}
+ if(androidSkins.has(name)){res.writeHead(200,{'Content-Type':'image/png'});res.end(skinPlaceholder);return}
  let file=path.resolve(assets,'.'+name.replace(/^\/assets/,''));
  if(!file.startsWith(assets+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){badRequests.push(name);res.writeHead(404);res.end();return}
  const headers={'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'};
@@ -95,7 +106,16 @@ async function fresh(origin,width=800,height=360,scale=1){await send('Emulation.
  await evaluate('hubFixture.ready(true,"offline")');await click('#tab-results');await until(()=>evaluate('document.querySelectorAll(".result-row").length===30'),'offline saved results');assert(await evaluate("document.querySelector('#hub-status').textContent.includes('Offline')"));
  await evaluate("hubFixture.mode='empty';document.querySelector('#hub-search').value='missing';document.querySelector('#hub-search').dispatchEvent(new Event('input'))");await until(()=>evaluate("document.querySelector('#hub-main').textContent.includes('No matches found')"),'empty search');pass('Offline cached results and empty searches have clear, separate states');
  await evaluate("hubFixture.mode='query-error'");await click('#tab-results');await until(()=>evaluate("document.querySelector('#hub-main').textContent.includes('Fixture query failed')"),'query error');pass('Query errors show recovery without stale result claims');
- await evaluate("hubFixture.mode='normal';dispatchEvent(new Event('warzone-hub-pause'))");assert(await evaluate("WarzoneHub.report().paused&&hubFixture.workers[0].terminated&&hubFixture.messages.at(-1).type==='cancel'"));await evaluate("dispatchEvent(new Event('warzone-hub-resume'))");assert.equal(await evaluate('hubFixture.workers.length'),2);assert.equal(await evaluate('hubFixture.messages.at(-1).type'),'load','New worker must restore IndexedDB even when lastResult is retained');await ready();await evaluate('WarzoneHub.dispose()');assert(await evaluate('WarzoneHub.report().disposed&&!WarzoneHub.report().workerActive&&hubFixture.worker().terminated'));pass('Native pause/resume and disposal cancel/terminate worker; fresh worker always loads saved cache');
+ await evaluate("hubFixture.mode='normal';hubFixture.deferCheckpoint=true;dispatchEvent(new Event('warzone-hub-pause'))");
+ assert(await evaluate("WarzoneHub.report().paused&&!hubFixture.workers[0].terminated&&hubFixture.messages.at(-1).type==='cancel'"));
+ await evaluate("dispatchEvent(new Event('warzone-hub-resume'));hubFixture.emit({type:'checkpoint-complete',requestId:-1})");
+ assert.equal(await evaluate('hubFixture.workers.length'),1,'Reopening must wait for the matching checkpoint');
+ await evaluate("hubFixture.deferCheckpoint=false;hubFixture.emit({type:'checkpoint-complete',requestId:hubFixture.messages.at(-1).requestId})");
+ await until(()=>evaluate('hubFixture.workers.length===2'),'worker restarted after checkpoint');
+ assert.equal(await evaluate('hubFixture.messages.at(-1).type'),'load','New worker must restore IndexedDB even when lastResult is retained');
+ await ready();await evaluate('WarzoneHub.dispose()');
+ assert(await evaluate('WarzoneHub.report().disposed&&!WarzoneHub.report().workerActive&&hubFixture.worker().terminated'));
+ pass('Pause and disposal wait for the matching worker checkpoint; an early resume reloads the saved cache once');
  for(const[width,height,scale]of[[1164,554,1],[800,360,1],[600,300,1],[600,300,1.3],[360,300,1.3]]){
   await fresh(origin,width,height,scale);await ready();
   for(const view of['results','rankings']){

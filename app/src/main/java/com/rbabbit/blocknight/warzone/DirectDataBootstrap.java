@@ -75,7 +75,10 @@ final class DirectDataBootstrap implements AutoCloseable {
   void pause(){if(running && store!=null){store.pause();pause.setEnabled(false);status.setText(GameLanguage.text("Pausing… Progress will be kept."));}}
   void back(){if(running)pause();else activity.finish();}
   private void finish(){
-    if(closed || completed)return;completed=true;blocking=false;if(screen!=null)root.removeView(screen);worker.shutdown();complete.run();
+    if(closed || completed)return;completed=true;blocking=false;if(screen!=null)root.removeView(screen);
+    worker.execute(store::pruneObsolete);
+    worker.shutdown();
+    complete.run();
   }
   @Override public void close(){closed=true;if(store!=null && blocking)store.pause();worker.shutdownNow();main.removeCallbacksAndMessages(null);}
 }

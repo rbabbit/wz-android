@@ -18,7 +18,7 @@
   let generation=0,pumping=false,activeJob=null,heldMouse=null,longTimer=null,multiTimer=null,intentTimer=null;
   let panelOpen=false,lastMiddleDown=-Infinity,lastLeftDown=-Infinity;
   let lastPoint={x:0,y:0},lastAction='idle',lastError='';
-  let manualSelectionRevision=0,combatLock=false,facadeSerial=0;
+  let manualSelectionRevision=0,boxSelectionRevision=0,combatLock=false,facadeSerial=0;
   let combatContext='',combatOverride='',combatOffPending=false,combatGestureSerial=0;
   const combatOffNonces=new Set();
   let combatIntent=null,combatQueries=0,combatInteractionUntil=0,combatTimer=null,combatPageHidden=false,combatActivation='',combatActivationSerial=0;
@@ -571,10 +571,33 @@
     return fs && context ? {fs, context, bounds:nativeSelectionBounds()} : null;
   }
   function nativeBoxSelect(left,top,right,bottom,add=false){
-    const b=bounds(),view=window.PcMultiplayerNative?.state?.view;
-    if(!game()||!ordersAllowed()||!b||!view||![view.width,view.height,left,top,right,bottom].every(Number.isFinite)||view.width<=0||view.height<=0||right<=left||bottom<=top||left<b.left||top<b.top||right>b.right||bottom>b.bottom)return Promise.resolve(false);
+    const native=window.PcMultiplayerNative,b=bounds(),view=native?.state?.view;
+    const camera=view?.camera,context=native?.state?.combatLock?.context;
+    if(!game()||!ordersAllowed()||!b||!camera||!context||b.width<=0||b.height<=0
+        ||![view.width,view.height,left,top,right,bottom].every(Number.isFinite)||view.width<=0||view.height<=0
+        ||right<=left||bottom<=top||left<b.left||top<b.top||right>b.right||bottom>b.bottom)return Promise.resolve(false);
+    const cameraFields=['x','y','yaw','pitch','distance'];
+    if(!cameraFields.every(key=>Number.isFinite(camera[key])))return Promise.resolve(false);
+    const expectedView={width:view.width,height:view.height};
+    for(const key of cameraFields)expectedView[key]=camera[key];
+    const revision=++boxSelectionRevision,token=generation,manual=manualSelectionRevision,gesture=combatGestureSerial;
+    const current=()=>{
+      if(revision!==boxSelectionRevision||token!==generation||manual!==manualSelectionRevision||gesture!==combatGestureSerial
+          ||native!==window.PcMultiplayerNative||!game()||!ordersAllowed()||document.hidden||combatPageHidden)return false;
+      const live=native.state?.view,rect=bounds();
+      return native.state?.combatLock?.context===context&&live?.width===expectedView.width&&live?.height===expectedView.height
+        &&cameraFields.every(key=>live?.camera?.[key]===expectedView[key])
+        &&['left','top','width','height'].every(key=>rect?.[key]===b[key]);
+    };
+    const horizontalScale=view.width/b.width,verticalScale=view.height/b.height;
+    const box={left:(left-b.left)*horizontalScale,top:(top-b.top)*verticalScale,
+      right:(right-b.left)*horizontalScale,bottom:(bottom-b.top)*verticalScale,
+      add:Boolean(add),context,view:expectedView};
     combatQueries++;refreshCombatLock();
-    try{return Promise.resolve(window.PcMultiplayerNative.command('select-box',{left:(left-b.left)*view.width/b.width,top:(top-b.top)*view.height/b.height,right:(right-b.left)*view.width/b.width,bottom:(bottom-b.top)*view.height/b.height,add:Boolean(add)})).then(r=>r?.ok===true).finally(()=>{combatQueries--;refreshCombatLock();});}
+    try{
+      return Promise.resolve(native.command('select-box',box,current)).then(r=>r?.ok===true&&current())
+        .finally(()=>{combatQueries--;refreshCombatLock();});
+    }
     catch(error){combatQueries--;refreshCombatLock();lastError=String(error);return Promise.resolve(false);}
   }
   function nativeWorldClick(x,y,ctrl=false,button=0){

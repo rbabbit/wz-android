@@ -187,6 +187,16 @@
         throw error;
       }
     }
+    async function beforeDeadline(promise,deadline,token,message){
+      let timer;
+      try{
+        const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),Math.max(0,deadline-Date.now()));});
+        const value=await Promise.race([promise,timeout]);
+        if(state.ended||token!==serial)throw Error('The '+label+' save was cancelled.');
+        if(Date.now()>=deadline)throw Error(message);
+        return value;
+      }finally{clearTimeout(timer);}
+    }
     async function until(predicate,deadline,token,message){
       for(;;){if(state.ended||token!==serial)throw Error('The '+label+' save was cancelled.');const value=predicate();if(value)return value;if(Date.now()>=deadline)throw Error(message);await pause(50);}
     }
@@ -214,10 +224,14 @@
         const campaign=controller(),commands=window.__warzoneCommands,module=current(),fs=module?.FS;
         if(!commands||!fs?.syncfs||typeof persist!=='function')throw Error((ffa?'Challenge':'Campaign')+' save storage is unavailable.');
         window.__blockNightResearch?.close?.();window.__kalaWarzoneTouch?.closeHelp?.();
-        const closed=await commands.afterBuildExit(()=>true);if(closed===false)throw Error('Finish the current '+label+' action before saving.');
-        await commands.close();window.__kalaWarzoneTouch?.releaseAll?.(true,false);
-        await window.WarzoneRewards.reconcilePending(commands,docSession);
-        const inventory=await commands.send('reward-inventory');
+        const finishBuild='Finish the current '+label+' action before saving.';
+        const closed=await beforeDeadline(commands.afterBuildExit(()=>true),deadline,token,finishBuild);
+        if(closed===false)throw Error(finishBuild);
+        await beforeDeadline(commands.close(),deadline,token,finishBuild);
+        window.__kalaWarzoneTouch?.releaseAll?.(true,false);
+        const reconcile='The match purchases could not be confirmed before saving.';
+        await beforeDeadline(window.WarzoneRewards.reconcilePending(commands,docSession),deadline,token,reconcile);
+        const inventory=await beforeDeadline(commands.send('reward-inventory'),deadline,token,reconcile);
         if(!inventory.ok||bridge()?.rewardInventorySnapshot?.(docSession,JSON.stringify(inventory.result))!==true)throw Error('The match purchases could not be saved.');
         const before=frame();if(!before?.worldSafe||!Number.isFinite(Number(before.gameTime)))throw Error('Resume the '+label+' before saving.');
         const mission=campaign.report().snapshot,missionSession=mission?.session;

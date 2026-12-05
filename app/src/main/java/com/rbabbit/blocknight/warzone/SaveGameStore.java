@@ -1,6 +1,7 @@
 package com.rbabbit.blocknight.warzone;
 
 import android.content.Context;
+import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 import org.json.JSONArray;
@@ -28,6 +31,7 @@ import org.json.JSONObject;
 
 /** Complete native save folders, atomically archived in private phone storage. */
 final class SaveGameStore {
+  private static final Object ARCHIVE_WRITES = new Object();
   private static final int MAX_BYTES = 32 * 1024 * 1024, MAX_FILES = 256, MAX_SLOTS = 40;
   private static final String[] REQUIRED_FILES = {"gam.json", "main.json", "gameinfo.json", "scriptstate.json", "game.map"};
   private final File root;
@@ -50,6 +54,12 @@ final class SaveGameStore {
   }
 
   synchronized String save(JSONObject metadata, JSONObject encodedFiles) throws Exception {
+    synchronized (ARCHIVE_WRITES) {
+      return writeArchive(metadata, encodedFiles);
+    }
+  }
+
+  private String writeArchive(JSONObject metadata, JSONObject encodedFiles) throws Exception {
     if (list().length() >= MAX_SLOTS) throw new IOException("Delete an old saved game before creating another.");
     if (encodedFiles.length() < 5 || encodedFiles.length() > MAX_FILES) throw new IOException("The native save is incomplete.");
     for (String name : REQUIRED_FILES)
@@ -77,11 +87,55 @@ final class SaveGameStore {
         write(zip, "manifest.json", manifest.toString().getBytes(StandardCharsets.UTF_8));
         zip.finish(); output.getFD().sync();
       }
-      read(partial, id); // CRC and SHA validation before the slot becomes visible.
-      try { Files.move(partial.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE); }
-      catch (AtomicMoveNotSupportedException error) { Files.move(partial.toPath(), target.toPath()); }
+      read(partial, id, false); // CRC and SHA validation before the slot becomes visible.
+      promote(partial, target);
       return id;
     } finally { if (partial.exists()) Files.delete(partial.toPath()); }
+  }
+
+  synchronized Set<String> recoverInterruptedSaves(Set<String> pinnedRuns) {
+    Set<String> pendingRewardRuns = new HashSet<>();
+    synchronized (ARCHIVE_WRITES) {
+      File[] partials = root.listFiles((directory, name) -> name.matches("wt_[a-f0-9]{32}\\.partial"));
+      if (partials == null) return pendingRewardRuns;
+      for (File partial : partials) {
+        if (!Files.isRegularFile(partial.toPath(), LinkOption.NOFOLLOW_LINKS)) continue;
+        String name = partial.getName();
+        String id = name.substring(0, name.lastIndexOf('.'));
+        try {
+          if (!hasManifest(partial)) {
+            Files.deleteIfExists(partial.toPath());
+            continue;
+          }
+          JSONObject metadata = read(partial, id, false).getJSONObject("metadata");
+          boolean backedByRewards = "towers".equals(mode) || "survival".equals(mode) || "challenge".equals(mode);
+          String run = metadata.getString("challenge".equals(mode) ? "rewardRunId" : "session");
+          if (backedByRewards && !pinnedRuns.contains(run)) continue;
+          File target = file(id, ".zip");
+          if (Files.exists(target.toPath(), LinkOption.NOFOLLOW_LINKS)) continue;
+          if (backedByRewards) pendingRewardRuns.add(run);
+          promote(partial, target);
+          if (backedByRewards) pendingRewardRuns.remove(run);
+        } catch (Exception unavailable) {
+          // Retain a sealed archive when its identity or storage cannot be verified.
+          Log.w("WarzoneSaves", "Could not recover an interrupted " + mode + " save", unavailable);
+        }
+      }
+    }
+    return pendingRewardRuns;
+  }
+
+  private static boolean hasManifest(File partial) throws IOException {
+    try (ZipFile archive = new ZipFile(partial)) {
+      return archive.getEntry("manifest.json") != null;
+    } catch (ZipException unfinished) {
+      return false;
+    }
+  }
+
+  private static void promote(File partial, File target) throws IOException {
+    try { Files.move(partial.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE); }
+    catch (AtomicMoveNotSupportedException error) { Files.move(partial.toPath(), target.toPath()); }
   }
 
   synchronized JSONArray list() {
@@ -98,7 +152,7 @@ final class SaveGameStore {
     return new JSONArray(values);
   }
 
-  synchronized JSONObject load(String id) throws Exception { return read(file(id, ".zip"), id); }
+  synchronized JSONObject load(String id) throws Exception { return read(file(id, ".zip"), id, true); }
   synchronized boolean hasRun(String session) {
     JSONArray slots = list();
     for (int i = 0; i < slots.length(); i++) if (session.equals(slots.optJSONObject(i).optString("challenge".equals(mode) ? "rewardRunId" : "session"))) return true;
@@ -114,7 +168,7 @@ final class SaveGameStore {
     return metadata.getString("challenge".equals(mode) ? "rewardRunId" : "session");
   }
 
-  private JSONObject read(File source, String id) throws Exception {
+  private JSONObject read(File source, String id, boolean includeFiles) throws Exception {
     try (ZipFile zip = new ZipFile(source)) {
       JSONObject meta = new JSONObject(new String(bytes(zip, "metadata.json", 65536), StandardCharsets.UTF_8));
       if (meta.getInt("version") != 1 || !id.equals(meta.getString("id"))) throw new IOException("Invalid save metadata.");
@@ -139,7 +193,7 @@ final class SaveGameStore {
         if ("gam.json".equals(name)) gamData = data;
         if ("main.json".equals(name)) mainData = data;
         if ("scriptstate.json".equals(name)) scriptData = data;
-        encoded.put(name, Base64.getEncoder().encodeToString(data));
+        if (includeFiles) encoded.put(name, Base64.getEncoder().encodeToString(data));
       }
       validateNativeGam(meta, gamData);
       if ("ffa".equals(meta.optString("mode"))) validateFfaArchive(meta, mainData, scriptData);

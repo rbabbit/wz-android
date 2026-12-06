@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "preparedAtUTC": "2026-12-06T02:18:24.876815+00:00",
+  "release": "0.99.205",
+  "scope": "Production fresh initial-segment FFA schema3; other modes/resumed sessions remain existingv2",
+  "files": {
+    "wz2100_schema3.py": {
+      "sha256": "8d3493d6c942b3ec207db0587451716436e8d29cae1faef09973dd309c9b8f81",
+      "bytes": 15895,
+      "target": "/opt/wz2100-mode-totals/wz2100_schema3.py"
+    },
+    "wz2100_mode_totals.py": {
+      "sha256": "eab81a504579881a534408e7adf4c0b5cf93e5effb3b1ae252441fe8a0a9c50f",
+      "bytes": 23397,
+      "target": "/opt/wz2100-mode-totals/wz2100_mode_totals.py"
+    },
+    "wz2100_public_battles.py": {
+      "sha256": "48583f05189d1e4b220cb2809cd548b429e54b36fce89231912353dce05d0244",
+      "bytes": 4263,
+      "target": "/opt/wz2100-mode-totals/wz2100_public_battles.py"
+    }
+  },
+  "baseline": {
+    "observedAtUTC": "2026-12-06T02:09:01.545472+00:00",
+    "caddySHA256": "c484e0b7813843b35071155ff1da9bf2d4f0bac8bc5a3d8731154206e1a9eee0",
+    "files": {
+      "wz2100_mode_totals.py": "38923947d5608c961fce902af7b98eb1a18d508af3067c9e0958954bd667d3ac",
+      "wz2100_match_reports.py": "31527918eb29af4c03f11865bd316b4f626228c5d23c05f032400294aa76864e",
+      "wz2100_public_battles.py": "69c3bbe4e50cbec73e98b717f20c2351b66795bc20b0b070b66c31063109d7cb",
+      "wz2100_stats_maps.json": "585c6f32033ba9e4ff7b1854e261f32c2b2397e326c5ff38ad76fc5e4e509626",
+      "wz2100_public_research.json": "ab2fdf5d2d418b0675a229c0f81775ff3a1671721bc5da1a1828799da4be0012"
+    }
+  },
+  "http": {
+    "path": "/api/game-mode-count",
+    "maxBodyBytes": 131072,
+    "newStatus": 201,
+    "duplicateStatus": 200,
+    "receiptEnvironment": "production",
+    "routeHeader": "X-WZ-Telemetry-Schema: 3"
+  },
+  "storage": {
+    "migration": "add v3_games/v3_events and indexes only; no existing row publication/backfill",
+    "journalMode": "retain existing DELETE",
+    "synchronous": "EXTRA per schema3 ingestion connection",
+    "transaction": "raw event + game projection + existing aggregate counter increments, single COMMIT before successreceipt"
+  },
+  "routing": {
+    "production": "127.0.0.1:8796",
+    "excludedOperatorSchema3": "127.0.0.1:8797",
+    "stagingDatabase": "/var/lib/wz2100-mode-totals-qa205/counts.sqlite3",
+    "mainPublicGETsUnchanged": true,
+    "legacyOperator204Unchanged": true
+  },
+  "deploymentPerformedByThisAgent": false,
+  "intakeRequestsSentToProduction": 0,
+  "databaseImportedFromQA": false,
+  "rollback": "Preserve allDBs; oldcode+Caddy rollback only if no accepted productionv3events, otherwise forwardfix required"
+}

@@ -5,6 +5,10 @@ plugins {
 val playStoreBuild = providers.gradleProperty("playStoreBuild").map(String::toBoolean).orElse(false).get()
 val directDataDownload = !playStoreBuild && providers.gradleProperty("directDataDownload").map(String::toBoolean).orElse(false).get()
 val testAds = providers.gradleProperty("warzoneMonetisationTest").map(String::toBoolean).orElse(false).get()
+val telemetryQa = providers.gradleProperty("warzoneTelemetryQa").map(String::toBoolean).orElse(false).get()
+val telemetryProductionFfa = providers.gradleProperty("warzoneTelemetryProductionFfa").map(String::toBoolean).orElse(false).get()
+require(!telemetryQa || (testAds && !playStoreBuild)) { "Telemetry QA requires a direct test-ads build" }
+require(!telemetryProductionFfa || (!telemetryQa && !playStoreBuild)) { "Production FFA telemetry requires a direct build without QA routing" }
 val liveAdApp = providers.gradleProperty("warzoneAdMobAppId").orNull.orEmpty()
 val liveAdUnit = providers.gradleProperty("warzoneAdMobRewardedUnit").orNull.orEmpty()
 val liveAds = providers.gradleProperty("warzoneMonetisationLive").map(String::toBoolean).orElse(playStoreBuild).get()
@@ -25,8 +29,11 @@ android {
         applicationId = "com.rbabbit.warzonetowers.lab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 95_000_312
-        versionName = "0.99.203"
+        versionCode = 95_000_314
+        versionName = "0.99.205"
+        buildConfigField("boolean", "TELEMETRY_QA", telemetryQa.toString())
+        buildConfigField("boolean", "TELEMETRY_PRODUCTION_FFA", telemetryProductionFfa.toString())
+        buildConfigField("String", "TELEMETRY_QA_ENDPOINT", if (telemetryQa) "\"http://127.0.0.1:8970/api/game-mode-count\"" else "\"\"")
         buildConfigField("boolean", "DIRECT_DATA_DOWNLOAD", directDataDownload.toString())
         buildConfigField("boolean", "PLAY_STORE_BUILD", playStoreBuild.toString())
         buildConfigField("boolean", "MONETISATION_ENABLED", monetisation.toString())
@@ -82,9 +89,14 @@ android {
         // the same files through the install-time warzone-data asset pack instead.
         sourceSets.getByName("main").assets.directories.add("../warzone-data/src/main/assets")
     }
+    if (telemetryQa) {
+        sourceSets.getByName("release").manifest.srcFile("src/telemetryQa/AndroidManifest.xml")
+        sourceSets.getByName("release").res.directories.add("src/telemetryQa/res")
+    }
 }
 
 dependencies {
+    implementation("androidx.work:work-runtime:2.7.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("org.chromium.net:cronet-bundled:500.1.0")
     implementation("androidx.webkit:webkit:1.18.0")

@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "apkBuildPerformed": false,
+  "telemetryRequests": 0,
+  "configurations": [
+    {
+      "configuration": "production",
+      "javaCompile": true,
+      "contractsPassed": true
+    },
+    {
+      "configuration": "qa",
+      "javaCompile": true,
+      "contractsPassed": true
+    },
+    {
+      "configuration": "legacy-default",
+      "javaCompile": true,
+      "contractsPassed": true
+    }
+  ],
+  "sqliteSourcePredicateTests": {
+    "leasedBytesSurviveReopen": true,
+    "recoveryUsesSourceSQL": true,
+    "onlyMatchingEnvironmentEndpointSelected": true,
+    "staleOwnerCannotAck": true
+  },
+  "topicTests": {
+    "completedAndDifferenceSets": 2500,
+    "truncated": false,
+    "unknownFieldsOmitted": true,
+    "observedZeroPreserved": true
+  },
+  "rawUTF8EnvelopeLimit": 131072,
+  "dependency": {
+    "hostOnly": true,
+    "source": "https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar",
+    "sha256": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed"
+  },
+  "sourceSha256": {
+    "app\\src\\main\\java\\com\\rbabbit\\blocknight\\warzone\\GameModeTotals.java": "a90f5dfc96297beb0fc53ca002f208c8807108b6e8cbcddd91197af4aaf9e5c9",
+    "app\\src\\main\\java\\com\\rbabbit\\blocknight\\warzone\\FfaTelemetryChannel.java": "e68b4d6ed6e9361eea528b7a640f46640003220888d378abc362802f154bafd9",
+    "app\\src\\main\\java\\com\\rbabbit\\blocknight\\warzone\\FfaTelemetryProtocol.java": "cba80eba92681906bc3b8b171812306573615525135ae00fa3684d85ea370388",
+    "app\\src\\main\\java\\com\\rbabbit\\blocknight\\warzone\\FfaTelemetryStore.java": "5a3f541e0490afc6a927ffaba28d9324118e1cb3f3161ae2600008ef8b5a5598",
+    "app\\src\\main\\java\\com\\rbabbit\\blocknight\\warzone\\FfaTelemetryTracker.java": "c5158d67e2a92e1db588a6489de2452939759ca503e600c7870b75bfdfd9e9e8",
+    "app\\src\\main\\java\\com\\rbabbit\\blocknight\\warzone\\FfaTelemetryWorker.java": "de92fc7f2d0e339f6f1b657eccf34028369fe66f0a121eca8f9f49ab10391ed8",
+    "app\\build.gradle.kts": "c8d363951656a96b31cfb31fc314ef90a7106134676d28dd526de0b65516e344"
+  },
+  "limits": [
+    "Host SQLite checks are not Android pending-event process-death proof.",
+    "Exact production APK, HTTPS production receipt, gameplay, and app restart must be verified by root.",
+    "FFA restored saves stay schema2; cross-save lineage is not implemented.",
+    "Existing native bridge 120KiB character guard remains an earlier bound; oversized encoded events are retained/quarantined, never silently truncated."
+  ]
+}

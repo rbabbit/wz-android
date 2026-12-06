@@ -13,10 +13,20 @@
   let result = '', phase = 'loading', exitReason = '', menuRequested = false;
   const matchBridge = window.BlockNightAndroid;
   const nativeLog = (ffa || challenge || duel) && typeof matchBridge?.matchStats === 'function';
+  const ffaConfig = window.__warzoneFfaConfig;
+  // Downloaded maps and Crystal share the FFA launcher, but retain their
+  // existing capture path until their own terminal sources are verified.
+  const terminalFfa = nativeLog && ffa && typeof ffaConfig.map === 'string'
+    && ffaConfig.map !== 'crystal-skirmish' && !ffaConfig.map.startsWith('download-');
   const startedAt = Date.now();
   const researchId = /^R-[A-Za-z0-9_.-]{1,95}$/;
   const ownResearch = new Map();
   let observedWave = null;
+  let ffaContext = null, capturePending = false;
+  let ffaCapture = {status:'not-requested', attempts:0};
+  const nativeCounters = {unitKills:'kills', unitsLost:'droidsLost',
+    structuresDestroyed:'structureKills', structuresLost:'structuresLost', unitsBuilt:'droidsBuilt',
+    structuresBuilt:'structuresBuilt'};
   if (nativeLog) {
     const construct = window.constructWZModuleConfig;
     if (typeof construct === 'function') {
@@ -34,15 +44,124 @@
   function statCount(value) { return Number.isSafeInteger(value) && value >= 0 && value <= 1000000; }
   function observeResearch(text) {
     const marker = 'BNTECHDONE:', start = text.indexOf(marker);
-    if (phase !== 'playing' || start < 0 || text.length - start > 4096) return;
+    if (phase !== 'playing' && !(terminalFfa && capturePending) || start < 0 || text.length - start > 4096) return;
     try {
       const topic = JSON.parse(text.slice(start + marker.length));
       if (!validSlot(topic.player) || typeof topic.id !== 'string' || !researchId.test(topic.id)
           || !validGameTime(topic.gameTime)) return;
+      if (terminalFfa && (topic.gameTime > (observedWave?.gameTime ?? 0) + 2000
+          || !ffaContext || topic.gameTime < ffaContext.firstClock)) return;
       let seen = ownResearch.get(topic.player);
       if (!seen) ownResearch.set(topic.player, seen = new Set());
       if (seen.size < 2048) seen.add(topic.id);
     } catch (_) { /* The optional packet may arrive incomplete. */ }
+  }
+
+  function validFfaWave(wave) {
+    return wave?.mode === 'ffa' && wave.map === ffaConfig.map && wave.nativeLevel === ffaConfig.level
+      && wave.maxPlayers === ffaConfig.players && validSlot(wave.player)
+      && typeof wave.session === 'string' && wave.session.length > 0 && wave.session.length <= 256
+      && validGameTime(wave.gameTime) && Array.isArray(wave.players)
+      && ['active','victory','defeated'].includes(wave.phase);
+  }
+  function rememberFfa(wave) {
+    if (!terminalFfa || !validFfaWave(wave)) return;
+    const module = window.LaunchedModule || window.Module;
+    if (!ffaContext || ffaContext.nativeSession !== wave.session || wave.gameTime < ffaContext.lastClock
+        || ffaContext.module && ffaContext.module !== module) {
+      // A reload/rollback begins a new observation baseline. Never union topic
+      // observations from an abandoned native session or save branch.
+      ownResearch.clear();
+      const baselines = new Map();
+      if (wave.phase === 'active') for (const row of wave.players) {
+        if (!validSlot(row?.player) || !Array.isArray(row.researchCompleted)) continue;
+        const ids = new Set(row.researchCompleted.filter(value => typeof value === 'string' && researchId.test(value)));
+        if (ids.size === row.researchCompleted.length && ids.size === row.researchCompletedCount)
+          baselines.set(row.player, [...ids]);
+      }
+      ffaContext = {nativeSession:wave.session, module, fs:module?.FS, baselines,
+        firstClock:wave.gameTime, lastClock:wave.gameTime, localSlot:wave.player, target:null};
+    }
+    if (!ffaContext.module && module) { ffaContext.module = module; ffaContext.fs = module.FS; }
+    ffaContext.lastClock = wave.gameTime;
+    pinFfaLog(ffaContext);
+  }
+  function pinFfaLog(context) {
+    if (context.target) return;
+    try {
+      const directory = (context.module?.WZVAL_configDirPath || window.wz_js_get_config_dir_path?.()) + '/logs';
+      const candidates = context.fs.readdir(directory).map(name => {
+        const match = /^gamelog_(\d+)\.log$/.exec(name);
+        return match ? {path:directory + '/' + name, timestamp:Number(match[1])} : null;
+      }).filter(log => log && Number.isSafeInteger(log.timestamp)
+        && log.timestamp >= startedAt - 5000 && log.timestamp <= Date.now() + 5000);
+      // Multiple fresh files are ambiguous; do not choose whichever looks newest.
+      if (candidates.length === 1) context.target = candidates[0];
+    } catch (_) { /* The native log may not have been created yet. */ }
+  }
+  function readFfaTerminal(context, wave) {
+    if (!validFfaWave(wave) || context !== ffaContext || context.nativeSession !== wave.session
+        || window.__warzoneFfaConfig !== ffaConfig || context.localSlot !== wave.player
+        || context.module !== (window.LaunchedModule || window.Module) || context.fs !== context.module?.FS)
+      return {reason:'session-changed'};
+    pinFfaLog(context);
+    if (!context.target) return {reason:'native-log-unavailable-or-ambiguous'};
+    try {
+      const fs = context.fs, target = context.target, size = fs.stat(target.path).size;
+      if (!Number.isSafeInteger(size) || size > 2 * 1024 * 1024) return {reason:'native-log-size'};
+      const text = fs.readFile(target.path, {encoding:'utf8'}), marker = '__REPORTextended__';
+      const start = text.lastIndexOf(marker), end = text.indexOf('__ENDREPORTextended__', start + marker.length);
+      if (start < 0 || end < 0) return {reason:'terminal-report-pending'};
+      const report = JSON.parse(text.slice(start + marker.length, end)), game = report.game;
+      if (!game || game.cheated !== false || game.startDate !== target.timestamp
+          || !Number.isSafeInteger(report.endDate) || report.endDate < game.startDate
+          || report.endDate > Date.now() + 5000 || game.timeGameEnd !== report.gameTime
+          || !validGameTime(report.gameTime) || Math.abs(report.gameTime - wave.gameTime) > 2000)
+        return {reason:'terminal-clock-or-provenance-mismatch'};
+      if (game.maxPlayers !== ffaConfig.players || ![ffaConfig.level, ffaConfig.mapName].filter(Boolean).includes(game.mapName))
+        return {reason:'terminal-map-or-players-mismatch'};
+      if (!Array.isArray(report.playerData)) return {reason:'terminal-participants-missing'};
+      const expected = wave.players.filter(row => row?.player === wave.player || row?.isAI === true);
+      if (expected.length !== ffaConfig.players || new Set(expected.map(row => row.player)).size !== expected.length
+          || report.playerData.length !== expected.length) return {reason:'terminal-participants-mismatch'};
+      for (const player of expected) {
+        const rows = report.playerData.filter(row => row?.index === player.player);
+        if (!validSlot(player.player) || rows.length !== 1
+            || Object.values(nativeCounters).some(key => !statCount(rows[0][key])))
+          return {reason:'terminal-counters-incomplete'};
+      }
+      const local = report.playerData.find(row => row.index === wave.player);
+      if (['winner','loser'].includes(local?.usertype)
+          && local.usertype !== (wave.phase === 'victory' ? 'winner' : 'loser'))
+        return {reason:'terminal-verdict-mismatch'};
+      return {report};
+    } catch (_) { return {reason:'terminal-report-not-readable'}; }
+  }
+  function captureFfaTerminal(wave, notify) {
+    const context = ffaContext, began = Date.now();
+    capturePending = true;
+    ffaCapture = {status:'waiting', attempts:0, gameTime:wave.gameTime,
+      source:'native-gamelog', researchProvenance:'completed-topic-state'};
+    const probe = () => {
+      ffaCapture.attempts++;
+      const reading = context ? readFfaTerminal(context, wave) : {reason:'native-session-unavailable'};
+      if (reading.report || Date.now() - began >= 1500) {
+        const status = reading.report ? 'terminal-native' : 'partial-timeout';
+        ffaCapture.status = status;
+        if (reading.reason) ffaCapture.reason = reading.reason;
+        else delete ffaCapture.reason;
+        ffaCapture.waitedMs = Date.now() - began;
+        publishMatchStats(wave.gameTime, false, {report:reading.report, status});
+        capturePending = false;
+        notify();
+        return;
+      }
+      ffaCapture.reason = reading.reason;
+      setTimeout(probe, 50);
+    };
+    // Let the actual gameOverMessage call finish its current native turn, then
+    // poll an observable report instead of assuming it exists after 120 ms.
+    setTimeout(probe, 0);
   }
 
   function latestNativeReport(gameTime) {
@@ -77,10 +196,11 @@
       if (typeof value === 'string' && researchId.test(value)) unique.add(value);
     if (statCount(observedCount)) player.researchCount = Math.max(observedCount, unique.size);
     else if (unique.size) player.researchCount = unique.size;
-    if (unique.size) player.researchCompleted = [...unique].slice(0, 1024);
+    if (unique.size || terminalFfa && observedCount === 0)
+      player.researchCompleted = terminalFfa ? [...unique] : [...unique].slice(0, 1024);
   }
 
-  function publishMatchStats(gameTime = observedWave?.gameTime, terminal = false) {
+  function publishMatchStats(gameTime = observedWave?.gameTime, terminal = false, evidence = null) {
     if (!session || typeof matchBridge?.matchStats !== 'function') return;
     try {
       const participants = new Map();
@@ -95,20 +215,18 @@
         }
       }
       const knownResearch = ownResearch.get(localSlot);
-      if (knownResearch?.size && !participants.has(localSlot)) {
-        const player = {slot:localSlot, side:'local'};
-        researchStats(player, knownResearch);
+      if (knownResearch?.size && (terminalFfa || !participants.has(localSlot))) {
+        const player = participants.get(localSlot) || {slot:localSlot, side:'local'};
+        researchStats(player, [...(player.researchCompleted || []), ...knownResearch], player.researchCount);
         participants.set(localSlot, player);
       }
-      const report = terminal && latestNativeReport(gameTime);
+      const report = evidence?.report || terminal && !terminalFfa && latestNativeReport(gameTime);
       if (report) {
         gameTime = report.gameTime;
         for (const row of report.playerData) {
           if (!validSlot(row?.index) || row.index !== localSlot && !row.ai && !participants.has(row.index)) continue;
           const player = participants.get(row.index) || {slot:row.index, side:row.index === localSlot ? 'local' : 'bot'};
-          for (const [key, field] of Object.entries({unitKills:'kills', unitsLost:'droidsLost',
-            structuresDestroyed:'structureKills', structuresLost:'structuresLost', unitsBuilt:'droidsBuilt',
-            structuresBuilt:'structuresBuilt'})) {
+          for (const [key, field] of Object.entries(nativeCounters)) {
             if (statCount(row[field])) player[key] = row[field];
           }
           const topics = (Array.isArray(report.researchComplete) ? report.researchComplete : [])
@@ -121,16 +239,57 @@
       }
       const packet = {};
       if (validGameTime(gameTime)) packet.engineSeconds = Math.floor(gameTime / 1000);
+      if (terminalFfa) for (const player of participants.values()) {
+        const baseline = ffaContext?.baselines.get(player.slot);
+        if (baseline && Array.isArray(player.researchCompleted)) {
+          const prior = new Set(baseline);
+          player.researchBaseline = baseline.slice();
+          player.researchBaselineCount = baseline.length;
+          player.researchBaselineGameTime = ffaContext.firstClock;
+          player.researchDuringMatch = player.researchCompleted.filter(id => !prior.has(id));
+          player.researchDuringMatchCount = player.researchDuringMatch.length;
+        }
+      }
       if (participants.size) packet.participants = [...participants.values()];
       if (packet.engineSeconds === undefined && !packet.participants) return;
+      if (terminalFfa && evidence) {
+        packet.captureStatus = evidence.status;
+        packet.captureSource = report ? 'native-gamelog' : 'native-ffa-snapshot';
+        // Includes known/completed topic state and grants; this is not a count
+        // of laboratory-earned topics or a percentage of an assumed ruleset.
+        packet.researchProvenance = 'completed-topic-state;grants-included;first-active-baseline-difference';
+        ffaCapture.source = packet.captureSource;
+        ffaCapture.researchProvenance = packet.researchProvenance;
+        ffaCapture.gameTime = gameTime;
+        ffaCapture.participants = [...participants.values()].map(player => ({
+          slot:player.slot, side:player.side,
+          ...Object.fromEntries(Object.keys(nativeCounters).filter(key => key in player).map(key => [key,player[key]])),
+          ...(player.researchCount !== undefined ? {researchCount:player.researchCount} : {}),
+          researchIds:player.researchCompleted?.length ?? 0,
+          ...(player.researchBaselineCount !== undefined ? {researchBaselineCount:player.researchBaselineCount,
+            researchDuringMatchCount:player.researchDuringMatchCount} : {})}));
+      }
       let body = JSON.stringify(packet);
-      if (body.length > 110000) {
+      if (terminalFfa && body.length > 120 * 1024) {
+        // Do not silently turn a full topic set into an arbitrary 64-ID sample.
+        ffaCapture.status = 'unavailable-oversize';
+        ffaCapture.reason = 'bridge-size-limit';
+        return;
+      }
+      if (!terminalFfa && body.length > 110000) {
         for (const player of participants.values())
           if (player.researchCompleted) player.researchCompleted = player.researchCompleted.slice(0, 64);
         body = JSON.stringify(packet);
       }
       matchBridge.matchStats(session, body);
-    } catch (_) { /* Optional telemetry must never delay an engine transition. */ }
+      if (terminalFfa && evidence) ffaCapture.bridgeSubmitted = true;
+    } catch (_) {
+      if (terminalFfa && evidence) {
+        ffaCapture.status = 'unavailable-publish';
+        ffaCapture.reason = 'evidence-bridge-failed';
+      }
+      /* Optional telemetry must never delay an engine transition. */
+    }
   }
   function activate(wave) {
     // Only a packet emitted by the running scenario establishes a battle.
@@ -138,6 +297,7 @@
     if (phase === 'ended' || !wave || wave.mode !== mode) return false;
     if(duel&&(!['active','victory','defeated'].includes(wave.phase)||wave.humanBranch!==config.humanBranch||wave.botBranch!==config.botBranch))return false;
     if(survival&&(wave.map!==window.__warzoneSurvivalConfig.map||wave.nativeLevel!==window.__warzoneSurvivalConfig.level||wave.profile!=='survival'||wave.totalRounds!==60))return false;
+    if (terminalFfa) rememberFfa(wave);
     if (validGameTime(wave.gameTime)) observedWave = wave;
     // The native simulation clock is used for optional score timing only.
     if (!quick && !campaign && !duel && Number.isFinite(Number(wave.gameTime))) {
@@ -210,18 +370,22 @@
     } catch (_) { /* Never clear a newer request or remove a polled file. */ }
   }
   function finish(won) {
+    // Only the accepted native FFA terminal packet may initiate this capture.
+    if (terminalFfa && (!validFfaWave(observedWave)
+        || observedWave.phase !== (won ? 'victory' : 'defeated'))) return;
     if((duel||ffa||challenge)&&result)return;
     if (result === 'exited' || result === 'victory' || result === 'defeated' && !won) return;
     result = won ? 'victory' : 'defeated';
     retire(result);
     const notify = () => {
-      publishMatchStats(observedWave?.gameTime, nativeLog);
+      if (!terminalFfa) publishMatchStats(observedWave?.gameTime, nativeLog);
       if (won) window.BlockNightAndroid?.battleWon?.(session);
       else window.BlockNightAndroid?.battleFinished?.(session);
     };
     // The scenario emits its terminal packet just before the engine writes the
     // optional native report. Retire input first and allow that turn to finish.
-    if (nativeLog) setTimeout(notify, 120);
+    if (terminalFfa) captureFfaTerminal(observedWave, notify);
+    else if (nativeLog) setTimeout(notify, 120);
     else notify();
   }
   async function back() {
@@ -310,5 +474,6 @@
   }
   window.__towersHtml = {session, consume, activate, finish, exit, back, graphicsLost, cancelMainMenuReturn, returnToMainMenu, publishMatchStats, nativeOutput:observeNativeOutput,
     isActive:()=>phase === 'playing', isEnded:()=>phase === 'ended',
-    result:()=>result, report:()=>({phase,result,exitReason,session,menuRequested,mode})};
+    result:()=>result, report:()=>({phase,result,exitReason,session,menuRequested,mode,
+      ...(terminalFfa ? {capture:JSON.parse(JSON.stringify(ffaCapture))} : {})})};
 })();

@@ -49,11 +49,15 @@ final class GameModeTotals {
     }
 
     static void resumePending(Context context) {
+        if (FfaTelemetryChannel.enabled()) FfaTelemetryStore.get(context).schedulePending();
+        if (BuildConfig.TELEMETRY_QA) return;
         schedule(context.getApplicationContext(), 0);
     }
 
     /** Lives only in the activity. All calls run on the UI thread. */
     static final class Tracker {
+        private FfaTelemetryTracker ffaTracker;
+        private boolean usingFfaV3;
         private Context context;
         private String sessionId;
         private String outboxKey;
@@ -69,7 +73,16 @@ final class GameModeTotals {
 
         void start(Context context, String mode, String map, String difficulty, boolean foreground, boolean resumed,
                    String knownMapHash) {
+            if (FfaTelemetryChannel.captures(mode, resumed)) {
+                usingFfaV3 = true;
+                if (ffaTracker == null || ffaTracker.ended())
+                    ffaTracker = new FfaTelemetryTracker(context, map, difficulty, foreground, resumed);
+                return;
+            }
+            if (BuildConfig.TELEMETRY_QA) return;
             if (sessionId != null) return;
+            usingFfaV3 = false;
+            ffaTracker = null;
             this.context = context.getApplicationContext();
             this.sessionId = UUID.randomUUID().toString();
             this.outboxKey = System.currentTimeMillis() + "/" + sessionId;
@@ -86,6 +99,8 @@ final class GameModeTotals {
         }
 
         void setForeground(boolean foreground) {
+            if (usingFfaV3) { ffaTracker.setForeground(foreground); return; }
+            if (BuildConfig.TELEMETRY_QA) return;
             if (sessionId == null) return;
             long now = SystemClock.elapsedRealtime();
             if (foreground && foregroundSince < 0) foregroundSince = now;
@@ -96,6 +111,7 @@ final class GameModeTotals {
         }
 
         void setCampaignDifficulty(String value) {
+            if (BuildConfig.TELEMETRY_QA || usingFfaV3) return;
             if (!"campaign".equals(mode)) return;
             switch (value) {
                 case "easy": case "medium": case "hard": case "insane":
@@ -104,10 +120,13 @@ final class GameModeTotals {
         }
 
         void setOnlineMap(String value) {
+            if (BuildConfig.TELEMETRY_QA || usingFfaV3) return;
             if ("multiplayer".equals(mode) && "Online map".equals(map)) map = value;
         }
 
         void updateEvidence(JSONObject evidence) {
+            if (usingFfaV3) { ffaTracker.updateEvidence(evidence); return; }
+            if (BuildConfig.TELEMETRY_QA) return;
             if (sessionId == null) return;
             Object seconds = evidence.opt("engineSeconds");
             if (seconds instanceof Integer && (int) seconds >= 0 && (int) seconds <= MAX_SECONDS)
@@ -119,10 +138,14 @@ final class GameModeTotals {
         }
 
         long elapsedMs() {
+            if (usingFfaV3) return ffaTracker.elapsedMs();
+            if (BuildConfig.TELEMETRY_QA) return 0;
             return elapsedMs + (foregroundSince < 0 ? 0 : SystemClock.elapsedRealtime() - foregroundSince);
         }
 
         void finish(String result, long nativeElapsedMs) {
+            if (usingFfaV3) { ffaTracker.finish(result, nativeElapsedMs); return; }
+            if (BuildConfig.TELEMETRY_QA) return;
             if (sessionId == null) return;
             setForeground(false);
             if (nativeElapsedMs > 0 && nativeElapsedMs <= MAX_SECONDS * 1000L)

@@ -1,0 +1,313 @@
+/* Local presentation layer. Existing 14px typography, image limits, grid
+   tracks and pagination stay in hub.css/layout.css. No remote assets. */
+@font-face {
+  font-family: "Warzone Display";
+  src: url("/assets/Oswald.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --ground: #0e1517;
+  --panel: #182326;
+  --raised: #1e2c30;
+  --edge: #37494d;
+  --edge-soft: #2b3a3e;
+  --ink: #edf0e8;
+  --muted: #afbfbd;
+  --amber: #e5ba6c;
+  --amber-light: #f2ce8c;
+  --steel: #c1d7db;
+}
+
+html, body {
+  color: var(--ink);
+  background: var(--ground);
+}
+body {
+  background-image: radial-gradient(ellipse at 20% 0%, #23323688, transparent 58%);
+}
+a { color: var(--amber); }
+a:hover { color: var(--amber-light); }
+button, .button {
+  color: var(--ink);
+  background: linear-gradient(#233236, #1a272a);
+  border-color: #485b5e;
+  border-radius: 2px;
+  box-shadow: inset 0 1px #ffffff09, 0 1px 2px #00000024;
+}
+button:hover:not(:disabled), .button:hover {
+  background: #2a3c40;
+  border-color: var(--amber);
+  color: #fff5df;
+}
+button:disabled { opacity: .5; box-shadow: none; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline-color: var(--amber-light);
+}
+::selection { background: #80602e; color: #fff; }
+.skip { color: var(--ink); background: var(--panel); }
+
+/* A short, branded navigation bar, with one clear primary action. */
+.app-header {
+  background: linear-gradient(100deg, #1e2b2f, #121b1e 58%, #11191b);
+  border-bottom-color: #4b5958;
+  box-shadow: 0 2px 12px #00000038;
+}
+.app-brand img { filter: drop-shadow(0 2px 2px #0009); }
+.app-brand span {
+  color: #c5d1cc;
+  font-family: "Warzone Display", "Segoe UI", sans-serif;
+  letter-spacing: .12em;
+}
+.app-header nav a {
+  color: #bbc9c7;
+  border-bottom-width: 2px;
+  font-weight: 600;
+}
+.app-header nav a:hover {
+  color: #fff4dc;
+  background: #e5ba6c09;
+  border-bottom-color: #8a754b;
+}
+.app-header nav a[aria-current="page"] {
+  color: var(--amber-light);
+  background: linear-gradient(0deg, #e5ba6c13, transparent);
+  border-bottom-color: var(--amber);
+}
+.download-button {
+  color: #171b17 !important;
+  background: linear-gradient(#f0c77e, #d5a350);
+  border-color: #f2ca84 #a77b38 #987034;
+  border-radius: 2px;
+  box-shadow: inset 0 1px #fff5d36b, 0 2px 5px #0004;
+}
+.download-button:hover {
+  color: #111 !important;
+  background: linear-gradient(#ffda97, #e4b362);
+  border-color: #ffdda3;
+}
+.view-heading h1 {
+  color: #e3e9e3;
+  letter-spacing: .02em;
+}
+.view-heading #view-back { color: var(--steel); }
+.preview-label { color: var(--muted); letter-spacing: .06em; }
+.app-footer {
+  color: #a7b7b5;
+  background: #10191b;
+  border-top-color: var(--edge-soft);
+}
+.app-footer a { color: #bccbc8; }
+.app-footer a:hover { color: var(--amber-light); }
+.muted, .meta { color: var(--muted); }
+.section-line h2, .install-panel h2, .mode-facts h2,
+.download-layout h2, .download-layout h3, .source-row h2 {
+  font-family: "Warzone Display", "Segoe UI", sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .055em;
+  color: #eee6d3;
+}
+.section-line a, .hub-shortcuts a { text-decoration: none; }
+.section-line a:hover, .hub-shortcuts a:hover { text-decoration: underline; }
+
+/* Steel panels and contained real imagery; no banner-sized artwork. */
+.panel, .mode-tile, .cg-map-card, .mini-map-card, .cg-detail-head,
+.cg-equipment-list, .ca-row {
+  background: linear-gradient(145deg, #202d30, #172124 75%);
+  color: var(--ink);
+  border-color: var(--edge);
+  border-radius: 3px;
+  box-shadow: inset 0 1px #ffffff07, 0 2px 4px #00000020;
+}
+.install-panel {
+  border-top-color: #a78a55;
+  background: linear-gradient(150deg, #263236, #182326 70%);
+}
+.install-panel .install-art {
+  background: radial-gradient(ellipse at 50% 80%, #46514a44, transparent 70%), #10191b;
+  box-shadow: inset 0 0 0 1px #45534d80;
+  border-radius: 2px;
+}
+.install-panel .art-note { color: var(--muted); }
+.install-panel .home-version { color: #d3dccc; }
+.install-panel .install-help { color: var(--steel); }
+.mode-tile, .cg-map-card, .mini-map-card, .cg-equipment-row, .ca-row {
+  transition: border-color 140ms, background-color 140ms, box-shadow 140ms;
+}
+.mode-tile:hover, .cg-map-card:has(a:hover), .mini-map-card:hover {
+  background: linear-gradient(145deg, #2b393b, #1c282b 75%);
+  border-color: #a38b5b;
+  box-shadow: inset 2px 0 var(--amber), 0 3px 8px #0003;
+}
+.mode-tile strong {
+  color: #f0e7d4;
+  font-family: "Warzone Display", "Segoe UI", sans-serif;
+  font-weight: 600;
+  letter-spacing: .025em;
+}
+.mode-tile .tile-summary { color: var(--muted); }
+.mode-tile img {
+  background: #0b1112;
+  box-shadow: 0 0 0 1px #5b696444, 0 2px 5px #0005;
+  border-radius: 1px;
+}
+.mode-tile .image-missing {
+  color: #bdc9c3;
+  background: #10191b;
+  box-shadow: inset 0 0 0 1px var(--edge-soft);
+}
+.hub-shortcuts { border-top-color: var(--edge); }
+.mode-still { background: #10191b; border-color: var(--edge); }
+.mode-still figcaption { color: var(--muted); }
+.mode-facts .fact-block { border-bottom-color: var(--edge-soft); }
+.mini-map-card img, .cg-map-card img, .cg-preview {
+  background: #0c1315;
+  border-color: var(--edge-soft);
+}
+.mini-map-card strong, .cg-map-card strong { color: #f0e7d4; }
+.mini-map-card .muted { color: var(--muted); }
+.mode-source dt, .download-meta dt, .cg-fact dt { color: var(--muted); }
+
+/* Compact catalogue controls, native profiles and focused detail tabs. */
+.cg-toolbar input {
+  color: var(--ink);
+  background: #101a1d;
+  border-color: #536568;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 4px #0004;
+}
+.cg-toolbar input::placeholder { color: #afbfbd; opacity: 1; }
+.cg-toolbar input:focus { border-color: var(--amber); }
+.cg-toolbar > span, .cg-toolbar > p, .cg-count { color: var(--muted); }
+.cg-map-card a { color: var(--ink); }
+.cg-map-card p, .cg-map-card small,
+.cg-card-copy > span { color: var(--muted); }
+.cg-card-copy > span { display: block; }
+.cg-card-copy > span + span { margin-top: 4px; }
+.cg-equipment-row {
+  color: #e9eade;
+  border-bottom-color: var(--edge-soft);
+}
+.cg-equipment-row:nth-child(even) { background: #ffffff03; }
+.cg-equipment-row:hover {
+  color: var(--amber-light);
+  background: #e5ba6c0c;
+  box-shadow: inset 2px 0 var(--amber);
+}
+.cg-equipment-row img { background: #0c1416; border-radius: 2px; }
+.cg-profile, .cg-category { color: var(--muted); }
+.cg-detail-identity .cg-caption { color: var(--muted); }
+.cg-detail-head img { background: #0e1719; border-radius: 2px; }
+.tabs a, .tabs button, .cg-tabs a {
+  color: #c5d3cf;
+  background: #192629;
+  border-color: #405459;
+  border-radius: 2px;
+}
+.tabs a:hover, .cg-tabs a:hover { color: var(--amber-light); border-color: #9d8455; }
+.tabs [aria-current="page"], .tabs [aria-selected="true"],
+.cg-tabs a[aria-current="page"], .cg-tabs button[aria-selected="true"] {
+  color: var(--amber-light);
+  background: #3b3425;
+  border-color: #ae8b4b;
+  box-shadow: inset 0 -2px #d9b16a;
+}
+.cg-panel > .cg-facts,
+.cg-panel th, .cg-panel td,
+.cg-detail-list a { border-bottom-color: var(--edge-soft); }
+.cg-panel > .cg-facts > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+}
+.cg-panel > .cg-facts dt { color: var(--muted); }
+.cg-panel > .cg-facts dd { color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.cg-record-links, .eq-source-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.cg-panel .eq-card > a { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cg-panel .eq-card img { width: 32px; height: 32px; object-fit: contain; }
+.cg-panel .eq-card-copy { min-width: 0; overflow-wrap: anywhere; }
+.cg-panel .eq-card-copy p, .cg-panel .caption { color: var(--muted); }
+.cg-unavailable, .cg-caption { color: var(--muted); }
+
+/* Reported play stays factual, with the game imagery supporting the records. */
+.ca-summary {
+  color: #d3dcd1;
+  background: linear-gradient(110deg, #353124, #202b2a 65%);
+  border-color: #6e6548;
+  border-radius: 2px;
+}
+.ca-totals { color: #f1cf8d; font-weight: 600; }
+.ca-receipt, .ca-duration { color: #c8d0c4; }
+.ca-periods button[aria-pressed="true"] {
+  color: var(--amber-light);
+  background: #3b3425;
+  border-color: #ae8b4b;
+}
+.ca-title { color: #ecd4a4; }
+.ca-title:hover { color: #ffe0a3; }
+.ca-detail, .ca-stats, .ca-note { color: var(--muted); }
+.ca-thumb {
+  display: grid;
+  place-items: center;
+  background: #0c1416;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--edge-soft);
+}
+.ca-thumb > img { width: 100%; height: 100%; object-fit: contain; }
+.ca-no-preview { color: #c2cfc9; text-align: center; }
+.ca-row:has(a:hover) { border-color: #9d8455; }
+.ca-report-link { text-decoration: none; font-weight: 500 !important; }
+.ca-report-link:hover { color: var(--amber-light); text-decoration: underline; }
+.ca-map-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.ca-map-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ca-map-heading > div { min-width: 0; }
+.ca-map-heading .muted { margin-top: 3px; }
+.ca-map-preview { flex-shrink: 0; width: 56px; height: 48px; background: #0c1416; object-fit: contain; }
+.ca-map-facts-link { flex-shrink: 0; }
+.ca-map-view > .tabs { margin: 10px 0; }
+.ca-map-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 20px; }
+.ca-map-fact { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 12px; border-bottom: 1px solid var(--edge-soft); padding: 7px 0; }
+.ca-map-fact dt { color: var(--muted); }
+.ca-map-fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ca-map-detail > .ca-status, .ca-day-link { display: block; margin-top: 10px; }
+.ca-map-detail .ca-status { color: #d4decf; max-width: 100ch; }
+.ca-map-detail > .ca-list { margin-top: 10px; }
+.ca-map-detail > .tabs { margin-bottom: 10px; }
+.ca-day-list { display: grid; gap: 6px; }
+.ca-day-row { display: grid; grid-template-columns: 120px minmax(0,1fr) minmax(0,1fr); gap: 12px; align-items: center; padding: 9px 12px; border: 1px solid var(--edge); background: #182326; border-radius: 2px; }
+.download-info code {
+  color: #c2d5cf;
+  background: #101a1c;
+  box-shadow: inset 0 0 0 1px var(--edge-soft);
+}
+.source-row { border-bottom-color: var(--edge); }
+.source-row p { color: #c0cdca; }
+.empty, .cg-empty, .cg-error, .ca-empty {
+  color: #d2d9ce;
+  background: #172225;
+  border-color: var(--edge);
+}
+.error, .ca-error { color: #f1c19f; background: #2a2521; border-color: #926f50; }
+
+@media (max-width: 700px) {
+  .cg-card-copy > span + span { display: none; }
+  .cg-panel > .cg-facts > div { grid-template-columns: 110px minmax(0, 1fr); gap: 8px; }
+  .app-header nav a { font-weight: 500; }
+  .ca-map-toolbar { display: block; margin-bottom: 7px; }
+  .ca-map-heading { gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+  .ca-map-preview { width: 44px; height: 40px; }
+  .ca-map-heading > div { flex: 1; }
+  .ca-map-heading .muted { line-height: 1.2; }
+  .ca-map-view > .tabs { margin-block: 7px; }
+  .ca-map-facts { grid-template-columns: 1fr; }
+  .ca-map-fact { padding-block: 5px; gap: 8px; }
+  .ca-day-row { grid-template-columns: 1fr; gap: 4px; padding: 7px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-tile, .cg-map-card, .mini-map-card, .cg-equipment-row, .ca-row { transition: none; }
+}
